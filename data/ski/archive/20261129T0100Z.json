@@ -1,0 +1,7081 @@
+{
+ "schema": 1,
+ "generated_utc": "2026-11-29T04:04Z",
+ "cycle_utc": "2026-11-29T01:00Z",
+ "model": "NOAA National Blend of Models (core CONUS, 2.5 km), via Herbie",
+ "km_to_grid_point": {
+  "snoqualmie": 0.5,
+  "stevens": 0.3,
+  "baker": 0.8,
+  "crystal": 1.6,
+  "paradise": 0.6,
+  "white_pass": 0.9,
+  "blewett": 1.1,
+  "washington_pass": 0.3,
+  "hurricane": 1.2,
+  "st_helens": 0.5,
+  "icicle": 1.0,
+  "mission": 1.1,
+  "whistler": 0.8,
+  "hood_timberline": 0.7,
+  "hood_meadows": 1.4,
+  "hood_skibowl": 1.2,
+  "north_bend": 0.8,
+  "tiger_mountain": 0.8
+ },
+ "windows_utc": [
+  {
+   "date": "2026-11-30",
+   "ski": [
+    "2026-11-30T15:00Z",
+    "2026-12-01T00:00Z"
+   ],
+   "snow": [
+    "2026-11-30T00:00Z",
+    "2026-12-01T00:00Z"
+   ]
+  },
+  {
+   "date": "2026-12-01",
+   "ski": [
+    "2026-12-01T15:00Z",
+    "2026-12-02T00:00Z"
+   ],
+   "snow": [
+    "2026-12-01T00:00Z",
+    "2026-12-02T00:00Z"
+   ]
+  },
+  {
+   "date": "2026-12-02",
+   "ski": [
+    "2026-12-02T15:00Z",
+    "2026-12-03T00:00Z"
+   ],
+   "snow": [
+    "2026-12-02T00:00Z",
+    "2026-12-03T00:00Z"
+   ]
+  },
+  {
+   "date": "2026-12-03",
+   "ski": [
+    "2026-12-03T15:00Z",
+    "2026-12-04T00:00Z"
+   ],
+   "snow": [
+    "2026-12-03T00:00Z",
+    "2026-12-04T00:00Z"
+   ]
+  }
+ ],
+ "notes": [
+  "Nearest grid point to each zone's forecast point; temperature, snowfall and wind are not corrected for the elevation of the point.",
+  "Snowfall is the median of the NBM (with 25th and 75th percentiles) over the 24 hours ending 00Z after the ski day, from four 6 h windows combined with the fitted scaled sum.",
+  "Snow level, gust, cloud, visibility and temperature are over 07:00 to 16:00 local time (Pacific)."
+ ],
+ "zones": {
+  "snoqualmie": [
+   {
+    "date": "2026-11-30",
+    "hours_sampled": [
+     39,
+     42,
+     45
+    ],
+    "snow_method": "scaled-sum of 6 h percentile",
+    "snow_p25_in": 0.0,
+    "snow_p50_in": 0.0,
+    "snow_p75_in": 0.0,
+    "snow_det_in": 0.0,
+    "liquid_in": 0.59,
+    "snow_ratio": 2.7,
+    "snow_level_ft": 5126.9,
+    "gust_mph": 21.7,
+    "cloud_pct": 83.7,
+    "vis_mi": null,
+    "temp_f": 36.0,
+    "hourly": {
+     "lh": [
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17
+     ],
+     "block": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+     ],
+     "precip_in": [
+      0.0,
+      0.0,
+      0.0,
+      0.01,
+      0.03,
+      0.01,
+      0.07,
+      0.03,
+      0.04,
+      0.04,
+      0.05,
+      0.1
+     ],
+     "temp_f": [
+      35,
+      35,
+      35,
+      35,
+      36,
+      36,
+      37,
+      37,
+      37,
+      37,
+      36,
+      36
+     ],
+     "gust_mph": [
+      19.0,
+      20.0,
+      22.0,
+      22.0,
+      21.0,
+      20.0,
+      19.0,
+      17.0,
+      16.0,
+      13.0,
+      11.0,
+      11.0
+     ],
+     "cloud_pct": [
+      80.0,
+      78.0,
+      73.0,
+      73.0,
+      80.0,
+      88.0,
+      86.0,
+      89.0,
+      90.0,
+      89.0,
+      89.0,
+      89.0
+     ],
+     "vis_mi": [
+      null,
+      2.5,
+      null,
+      null,
+      1.7,
+      null,
+      null,
+      1.9,
+      null,
+      null,
+      1.0,
+      null
+     ],
+     "snow_level_ft": [
+      5722.0,
+      5696.0,
+      5696.0,
+      5302.0,
+      5118.0,
+      4961.0,
+      4829.0,
+      4803.0,
+      4724.0,
+      4698.0,
+      4672.0,
+      4698.0
+     ],
+     "blocks": [
+      {
+       "end_lh": 10,
+       "liquid_in": 0.08
+      },
+      {
+       "end_lh": 16,
+       "liquid_in": 0.34
+      }
+     ]
+    }
+   },
+   {
+    "date": "2026-12-01",
+    "hours_sampled": [
+     62,
+     65,
+     68,
+     71
+    ],
+    "snow_method": "scaled-sum of 6 h percentile",
+    "snow_p25_in": 0.0,
+    "snow_p50_in": 0.0,
+    "snow_p75_in": 0.1,
+    "snow_det_in": 0.1,
+    "liquid_in": 0.88,
+    "snow_ratio": 7.6,
+    "snow_level_ft": 3510.5,
+    "gust_mph": 15.2,
+    "cloud_pct": 85.5,
+    "vis_mi": 2.3,
+    "temp_f": 34.0,
+    "hourly": {
+     "lh": [
+      7,
+      10,
+      13,
+      16
+     ],
+     "block": [
+      3,
+      3,
+      3,
+      3
+     ],
+     "precip_in": [
+      0.02,
+      0.01,
+      0.0,
+      0.0
+     ],
+     "temp_f": [
+      34,
+      34,
+      35,
+      34
+     ],
+     "gust_mph": [
+      15.0,
+      15.0,
+      15.0,
+      12.0
+     ],
+     "cloud_pct": [
+      86.0,
+      86.0,
+      86.0,
+      84.0
+     ],
+     "vis_mi": [
+      2.3,
+      2.3,
+      2.3,
+      2.5
+     ],
+     "snow_level_ft": [
+      3727.0,
+      3753.0,
+      3333.0,
+      3228.0
+     ],
+     "blocks": [
+      {
+       "end_lh": 10,
+       "liquid_in": 0.11
+      },
+      {
+       "end_lh": 16,
+       "liquid_in": 0.02
+      }
+     ]
+    }
+   },
+   {
+    "date": "2026-12-02",
+    "hours_sampled": [
+     86,
+     89,
+     92,
+     95
+    ],
+    "snow_method": "scaled-sum of 6 h percentile",
+    "snow_p25_in": 0.0,
+    "snow_p50_in": 0.0,
+    "snow_p75_in": 0.0,
+    "snow_det_in": 0.0,
+    "liquid_in": 0.03,
+    "snow_ratio": 8.2,
+    "snow_level_ft": 2998.7,
+    "gust_mph": 3.4,
+    "cloud_pct": 70.0,
+    "vis_mi": null,
+    "temp_f": 33.0,
+    "hourly": {
+     "lh": [
+      7,
+      10,
+      13,
+      16
+     ],
+     "block": [
+      3,
+      3,
+      3,
+      3
+     ],
+     "precip_in": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "temp_f": [
+      30,
+      32,
+      36,
+      33
+     ],
+     "gust_mph": [
+      3.0,
+      3.0,
+      3.0,
+      3.0
+     ],
+     "cloud_pct": [
+      63.0,
+      64.0,
+      74.0,
+      79.0
+     ],
+     "vis_mi": [
+      null,
+      null,
+      null,
+      null
+     ],
+     "snow_level_ft": [
+      2467.0,
+      2651.0,
+      3307.0,
+      3570.0
+     ],
+     "blocks": [
+      {
+       "end_lh": 10,
+       "liquid_in": 0.0
+      },
+      {
+       "end_lh": 16,
+       "liquid_in": 0.0
+      }
+     ]
+    }
+   },
+   {
+    "date": "2026-12-03",
+    "hours_sampled": [
+     110,
+     113,
+     116,
+     119
+    ],
+    "snow_method": "scaled-sum of 6 h percentile",
+    "snow_p25_in": 0.0,
+    "snow_p50_in": 0.0,
+    "snow_p75_in": 0.0,
+    "snow_det_in": 0.4,
+    "liquid_in": 0.08,
+    "snow_ratio": 5.7,
+    "snow_level_ft": 4002.6,
+    "gust_mph": 6.3,
+    "cloud_pct": 83.5,
+    "vis_mi": null,
+    "temp_f": 34.0,
+    "hourly": {
+     "lh": [
+      7,
+      10,
+      13,
+      16
+     ],
+     "block": [
+      3,
+      3,
+      3,
+      3
+     ],
+     "precip_in": [
+      0.01,
+      0.01,
+      0.0,
+      0.0
+     ],
+     "temp_f": [
+      33,
+      34,
+      36,
+      35
+     ],
+     "gust_mph": [
+      6.0,
+      5.0,
+      5.0,
+      4.0
+     ],
+     "cloud_pct": [
+      86.0,
+      85.0,
+      84.0,
+      79.0
+     ],
+     "vis_mi": [
+      null,
+      null,
+      null,
+      null
+     ],
+     "snow_level_ft": [
+      3885.0,
+      4042.0,
+      3990.0,
+      4094.0
+     ],
+     "blocks": [
+      {
+       "end_lh": 10,
+       "liquid_in": 0.05
+      },
+      {
+       "end_lh": 16,
+       "liquid_in": 0.01
+      }
+     ]
+    }
+   }
+  ],
+  "stevens": [
+   {
+    "date": "2026-11-30",
+    "hours_sampled": [
+     39,
+     42,
+     45
+    ],
+    "snow_method": "scaled-sum of 6 h percentile",
+    "snow_p25_in": 0.0,
+    "snow_p50_in": 0.0,
+    "snow_p75_in": 0.6,
+    "snow_det_in": 0.5,
+    "liquid_in": 0.33,
+    "snow_ratio": 3.3,
+    "snow_level_ft": 5021.9,
+    "gust_mph": 18.6,
+    "cloud_pct": 78.7,
+    "vis_mi": null,
+    "temp_f": 32.0,
+    "hourly": {
+     "lh": [
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17
+     ],
+     "block": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+     ],
+     "precip_in": [
+      0.01,
+      0.0,
+      0.0,
+      0.0,
+      0.01,
+      0.01,
+      0.01,
+      0.04,
+      0.02,
+      0.03,
+      0.02,
+      0.03
+     ],
+     "temp_f": [
+      32,
+      32,
+      31,
+      31,
+      32,
+      32,
+      32,
+      32,
+      33,
+      32,
+      32,
+      33
+     ],
+     "gust_mph": [
+      18.0,
+      19.0,
+      19.0,
+      19.0,
+      18.0,
+      17.0,
+      15.0,
+      14.0,
+      13.0,
+      11.0,
+      11.0,
+      11.0
+     ],
+     "cloud_pct": [
+      74.0,
+      81.0,
+      78.0,
+      71.0,
+      65.0,
+      69.0,
+      85.0,
+      84.0,
+      89.0,
+      87.0,
+      86.0,
+      90.0
+     ],
+     "vis_mi": [
+      null,
+      3.0,
+      null,
+      null,
+      2.6,
+      null,
+      null,
+      2.5,
+      null,
+      null,
+      1.0,
+      null
+     ],
+     "snow_level_ft": [
+      5512.0,
+      5486.0,
+      5302.0,
+      5276.0,
+      5276.0,
+      4856.0,
+      4961.0,
+      4934.0,
+      4908.0,
+      4803.0,
+      4751.0,
+      4619.0
+     ],
+     "blocks": [
+      {
+       "end_lh": 10,
+       "liquid_in": 0.03
+      },
+      {
+       "end_lh": 16,
+       "liquid_in": 0.17
+      }
+     ]
+    }
+   },
+   {
+    "date": "2026-12-01",
+    "hours_sampled": [
+     62,
+     65,
+     68,
+     71
+    ],
+    "snow_method": "scaled-sum of 6 h percentile",
+    "snow_p25_in": 0.6,
+    "snow_p50_in": 1.1,
+    "snow_p75_in": 2.9,
+    "snow_det_in": 1.8,
+    "liquid_in": 0.71,
+    "snow_ratio": 9.9,
+    "snow_level_ft": 3648.3,
+    "gust_mph": 18.1,
+    "cloud_pct": 84.5,
+    "vis_mi": 3.8,
+    "temp_f": 31.0,
+    "hourly": {
+     "lh": [
+      7,
+      10,
+      13,
+      16
+     ],
+     "block": [
+      3,
+      3,
+      3,
+      3
+     ],
+     "precip_in": [
+      0.02,
+      0.01,
+      0.0,
+      0.0
+     ],
+     "temp_f": [
+      32,
+      31,
+      31,
+      30
+     ],
+     "gust_mph": [
+      18.0,
+      17.0,
+      16.0,
+      15.0
+     ],
+     "cloud_pct": [
+      91.0,
+      84.0,
+      84.0,
+      79.0
+     ],
+     "vis_mi": [
+      2.8,
+      3.7,
+      4.0,
+      4.7
+     ],
+     "snow_level_ft": [
+      3832.0,
+      3780.0,
+      3622.0,
+      3360.0
+     ],
+     "blocks": [
+      {
+       "end_lh": 10,
+       "liquid_in": 0.11
+      },
+      {
+       "end_lh": 16,
+       "liquid_in": 0.01
+      }
+     ]
+    }
+   },
+   {
+    "date": "2026-12-02",
+    "hours_sampled": [
+     86,
+     89,
+     92,
+     95
+    ],
+    "snow_method": "scaled-sum of 6 h percentile",
+    "snow_p25_in": 0.0,
+    "snow_p50_in": 0.0,
+    "snow_p75_in": 0.1,
+    "snow_det_in": 0.1,
+    "liquid_in": 0.02,
+    "snow_ratio": 9.6,
+    "snow_level_ft": 2959.3,
+    "gust_mph": 7.4,
+    "cloud_pct": 70.8,
+    "vis_mi": null,
+    "temp_f": 30.0,
+    "hourly": {
+     "lh": [
+      7,
+      10,
+      13,
+      16
+     ],
+     "block": [
+      3,
+      3,
+      3,
+      3
+     ],
+     "precip_in": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "temp_f": [
+      27,
+      29,
+      32,
+      30
+     ],
+     "gust_mph": [
+      7.0,
+      4.0,
+      5.0,
+      5.0
+     ],
+     "cloud_pct": [
+      73.0,
+      64.0,
+      69.0,
+      77.0
+     ],
+     "vis_mi": [
+      null,
+      null,
+      null,
+      null
+     ],
+     "snow_level_ft": [
+      2336.0,
+      2598.0,
+      3333.0,
+      3570.0
+     ],
+     "blocks": [
+      {
+       "end_lh": 10,
+       "liquid_in": 0.0
+      },
+      {
+       "end_lh": 16,
+       "liquid_in": 0.0
+      }
+     ]
+    }
+   },
+   {
+    "date": "2026-12-03",
+    "hours_sampled": [
+     110,
+     113,
+     116,
+     119
+    ],
+    "snow_method": "scaled-sum of 6 h percentile",
+    "snow_p25_in": 0.0,
+    "snow_p50_in": 0.0,
+    "snow_p75_in": 1.0,
+    "snow_det_in": 1.1,
+    "liquid_in": 0.06,
+    "snow_ratio": 7.8,
+    "snow_level_ft": 3891.1,
+    "gust_mph": 6.9,
+    "cloud_pct": 82.2,
+    "vis_mi": null,
+    "temp_f": 31.0,
+    "hourly": {
+     "lh": [
+      7,
+      10,
+      13,
+      16
+     ],
+     "block": [
+      3,
+      3,
+      3,
+      3
+     ],
+     "precip_in": [
+      0.01,
+      0.01,
+      0.0,
+      0.0
+     ],
+     "temp_f": [
+      31,
+      31,
+      32,
+      32
+     ],
+     "gust_mph": [
+      7.0,
+      6.0,
+      6.0,
+      7.0
+     ],
+     "cloud_pct": [
+      92.0,
+      83.0,
+      79.0,
+      75.0
+     ],
+     "vis_mi": [
+      null,
+      null,
+      null,
+      null
+     ],
+     "snow_level_ft": [
+      3727.0,
+      3885.0,
+      3963.0,
+      3990.0
+     ],
+     "blocks": [
+      {
+       "end_lh": 10,
+       "liquid_in": 0.03
+      },
+      {
+       "end_lh": 16,
+       "liquid_in": 0.01
+      }
+     ]
+    }
+   }
+  ],
+  "baker": [
+   {
+    "date": "2026-11-30",
+    "hours_sampled": [
+     39,
+     42,
+     45
+    ],
+    "snow_method": "scaled-sum of 6 h percentile",
+    "snow_p25_in": 0.0,
+    "snow_p50_in": 0.0,
+    "snow_p75_in": 0.0,
+    "snow_det_in": 0.0,
+    "liquid_in": 0.23,
+    "snow_ratio": 3.2,
+    "snow_level_ft": 5573.1,
+    "gust_mph": 18.3,
+    "cloud_pct": 77.3,
+    "vis_mi": null,
+    "temp_f": 34.0,
+    "hourly": {
+     "lh": [
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17
+     ],
+     "block": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+     ],
+     "precip_in": [
+      0.04,
+      0.02,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.01,
+      0.01,
+      0.06,
+      0.11,
+      0.04,
+      0.04
+     ],
+     "temp_f": [
+      36,
+      36,
+      35,
+      34,
+      34,
+      34,
+      34,
+      34,
+      34,
+      34,
+      33,
+      34
+     ],
+     "gust_mph": [
+      17.0,
+      18.0,
+      18.0,
+      19.0,
+      18.0,
+      15.0,
+      13.0,
+      11.0,
+      11.0,
+      10.0,
+      10.0,
+      13.0
+     ],
+     "cloud_pct": [
+      89.0,
+      85.0,
+      75.0,
+      70.0,
+      81.0,
+      72.0,
+      75.0,
+      81.0,
+      85.0,
+      82.0,
+      87.0,
+      86.0
+     ],
+     "vis_mi": [
+      null,
+      7.6,
+      null,
+      null,
+      9.1,
+      null,
+      null,
+      5.9,
+      null,
+      null,
+      1.3,
+      null
+     ],
+     "snow_level_ft": [
+      6010.0,
+      5879.0,
+      5906.0,
+      5827.0,
+      5617.0,
+      5459.0,
+      5459.0,
+      5486.0,
+      5354.0,
+      5118.0,
+      5171.0,
+      5039.0
+     ],
+     "blocks": [
+      {
+       "end_lh": 10,
+       "liquid_in": 0.01
+      },
+      {
+       "end_lh": 16,
+       "liquid_in": 0.2
+      }
+     ]
+    }
+   },
+   {
+    "date": "2026-12-01",
+    "hours_sampled": [
+     62,
+     65,
+     68,
+     71
+    ],
+    "snow_method": "scaled-sum of 6 h percentile",
+    "snow_p25_in": 1.2,
+    "snow_p50_in": 2.0,
+    "snow_p75_in": 2.7,
+    "snow_det_in": 2.7,
+    "liquid_in": 0.7,
+    "snow_ratio": 9.2,
+    "snow_level_ft": 3576.1,
+    "gust_mph": 20.4,
+    "cloud_pct": 89.2,
+    "vis_mi": 5.5,
+    "temp_f": 31.0,
+    "hourly": {
+     "lh": [
+      7,
+      10,
+      13,
+      16
+     ],
+     "block": [
+      3,
+      3,
+      3,
+      3
+     ],
+     "precip_in": [
+      0.02,
+      0.01,
+      0.0,
+      0.0
+     ],
+     "temp_f": [
+      34,
+      30,
+      29,
+      29
+     ],
+     "gust_mph": [
+      20.0,
+      20.0,
+      15.0,
+      12.0
+     ],
+     "cloud_pct": [
+      91.0,
+      91.0,
+      86.0,
+      89.0
+     ],
+     "vis_mi": [
+      5.6,
+      4.1,
+      6.0,
+      6.2
+     ],
+     "snow_level_ft": [
+      3911.0,
+      3806.0,
+      3622.0,
+      2966.0
+     ],
+     "blocks": [
+      {
+       "end_lh": 10,
+       "liquid_in": 0.1
+      },
+      {
+       "end_lh": 16,
+       "liquid_in": 0.01
+      }
+     ]
+    }
+   },
+   {
+    "date": "2026-12-02",
+    "hours_sampled": [
+     86,
+     89,
+     92,
+     95
+    ],
+    "snow_method": "scaled-sum of 6 h percentile",
+    "snow_p25_in": 0.0,
+    "snow_p50_in": 0.0,
+    "snow_p75_in": 0.2,
+    "snow_det_in": 0.6,
+    "liquid_in": 0.01,
+    "snow_ratio": 10.1,
+    "snow_level_ft": 2808.4,
+    "gust_mph": 6.7,
+    "cloud_pct": 81.8,
+    "vis_mi": null,
+    "temp_f": 29.0,
+    "hourly": {
+     "lh": [
+      7,
+      10,
+      13,
+      16
+     ],
+     "block": [
+      3,
+      3,
+      3,
+      3
+     ],
+     "precip_in": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "temp_f": [
+      29,
+      28,
+      29,
+      29
+     ],
+     "gust_mph": [
+      6.0,
+      7.0,
+      5.0,
+      5.0
+     ],
+     "cloud_pct": [
+      82.0,
+      79.0,
+      79.0,
+      87.0
+     ],
+     "vis_mi": [
+      null,
+      null,
+      null,
+      null
+     ],
+     "snow_level_ft": [
+      2415.0,
+      2520.0,
+      2966.0,
+      3333.0
+     ],
+     "blocks": [
+      {
+       "end_lh": 10,
+       "liquid_in": 0.0
+      },
+      {
+       "end_lh": 16,
+       "liquid_in": 0.0
+      }
+     ]
+    }
+   },
+   {
+    "date": "2026-12-03",
+    "hours_sampled": [
+     110,
+     113,
+     116,
+     119
+    ],
+    "snow_method": "scaled-sum of 6 h percentile",
+    "snow_p25_in": 0.8,
+    "snow_p50_in": 1.5,
+    "snow_p75_in": 4.8,
+    "snow_det_in": 3.4,
+    "liquid_in": 0.34,
+    "snow_ratio": 7.8,
+    "snow_level_ft": 4087.9,
+    "gust_mph": 8.1,
+    "cloud_pct": 79.5,
+    "vis_mi": null,
+    "temp_f": 32.0,
+    "hourly": {
+     "lh": [
+      7,
+      10,
+      13,
+      16
+     ],
+     "block": [
+      3,
+      3,
+      3,
+      3
+     ],
+     "precip_in": [
+      0.02,
+      0.01,
+      0.0,
+      0.0
+     ],
+     "temp_f": [
+      33,
+      31,
+      32,
+      31
+     ],
+     "gust_mph": [
+      8.0,
+      5.0,
+      2.0,
+      3.0
+     ],
+     "cloud_pct": [
+      90.0,
+      86.0,
+      75.0,
+      67.0
+     ],
+     "vis_mi": [
+      null,
+      null,
+      null,
+      null
+     ],
+     "snow_level_ft": [
+      4042.0,
+      4147.0,
+      4147.0,
+      4016.0
+     ],
+     "blocks": [
+      {
+       "end_lh": 10,
+       "liquid_in": 0.1
+      },
+      {
+       "end_lh": 16,
+       "liquid_in": 0.03
+      }
+     ]
+    }
+   }
+  ],
+  "crystal": [
+   {
+    "date": "2026-11-30",
+    "hours_sampled": [
+     39,
+     42,
+     45
+    ],
+    "snow_method": "scaled-sum of 6 h percentile",
+    "snow_p25_in": 2.0,
+    "snow_p50_in": 3.2,
+    "snow_p75_in": 4.1,
+    "snow_det_in": 2.9,
+    "liquid_in": 1.13,
+    "snow_ratio": 5.9,
+    "snow_level_ft": 5441.8,
+    "gust_mph": 34.9,
+    "cloud_pct": 78.7,
+    "vis_mi": null,
+    "temp_f": 32.0,
+    "hourly": {
+     "lh": [
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17
+     ],
+     "block": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+     ],
+     "precip_in": [
+      0.0,
+      0.02,
+      0.05,
+      0.07,
+      0.07,
+      0.08,
+      0.09,
+      0.11,
+      0.11,
+      0.08,
+      0.1,
+      0.12
+     ],
+     "temp_f": [
+      32,
+      32,
+      32,
+      31,
+      32,
+      32,
+      33,
+      33,
+      33,
+      33,
+      32,
+      32
+     ],
+     "gust_mph": [
+      32.0,
+      34.0,
+      35.0,
+      33.0,
+      31.0,
+      30.0,
+      28.0,
+      26.0,
+      26.0,
+      25.0,
+      25.0,
+      28.0
+     ],
+     "cloud_pct": [
+      90.0,
+      75.0,
+      70.0,
+      83.0,
+      82.0,
+      82.0,
+      81.0,
+      82.0,
+      84.0,
+      88.0,
+      85.0,
+      85.0
+     ],
+     "vis_mi": [
+      null,
+      1.7,
+      null,
+      null,
+      0.6,
+      null,
+      null,
+      1.0,
+      null,
+      null,
+      0.8,
+      null
+     ],
+     "snow_level_ft": [
+      5801.0,
+      5801.0,
+      5538.0,
+      5354.0,
+      5302.0,
+      5354.0,
+      5433.0,
+      5302.0,
+      5433.0,
+      5381.0,
+      5249.0,
+      5144.0
+     ],
+     "blocks": [
+      {
+       "end_lh": 10,
+       "liquid_in": 0.26
+      },
+      {
+       "end_lh": 16,
+       "liquid_in": 0.51
+      }
+     ]
+    }
+   },
+   {
+    "date": "2026-12-01",
+    "hours_sampled": [
+     62,
+     65,
+     68,
+     71
+    ],
+    "snow_method": "scaled-sum of 6 h percentile",
+    "snow_p25_in": 1.1,
+    "snow_p50_in": 2.1,
+    "snow_p75_in": 2.1,
+    "snow_det_in": 1.9,
+    "liquid_in": 0.34,
+    "snow_ratio": 11.1,
+    "snow_level_ft": 3608.9,
+    "gust_mph": 31.5,
+    "cloud_pct": 72.2,
+    "vis_mi": 4.2,
+    "temp_f": 30.0,
+    "hourly": {
+     "lh": [
+      7,
+      10,
+      13,
+      16
+     ],
+     "block": [
+      3,
+      3,
+      3,
+      3
+     ],
+     "precip_in": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "temp_f": [
+      31,
+      30,
+      30,
+      28
+     ],
+     "gust_mph": [
+      32.0,
+      25.0,
+      22.0,
+      19.0
+     ],
+     "cloud_pct": [
+      80.0,
+      73.0,
+      71.0,
+      65.0
+     ],
+     "vis_mi": [
+      3.8,
+      3.6,
+      3.9,
+      5.3
+     ],
+     "snow_level_ft": [
+      3806.0,
+      3990.0,
+      3438.0,
+      3202.0
+     ],
+     "blocks": [
+      {
+       "end_lh": 10,
+       "liquid_in": 0.01
+      },
+      {
+       "end_lh": 16,
+       "liquid_in": 0.0
+      }
+     ]
+    }
+   },
+   {
+    "date": "2026-12-02",
+    "hours_sampled": [
+     86,
+     89,
+     92,
+     95
+    ],
+    "snow_method": "scaled-sum of 6 h percentile",
+    "snow_p25_in": 0.0,
+    "snow_p50_in": 0.0,
+    "snow_p75_in": 0.0,
+    "snow_det_in": 0.0,
+    "liquid_in": 0.0,
+    "snow_ratio": 8.8,
+    "snow_level_ft": 3294.0,
+    "gust_mph": 10.3,
+    "cloud_pct": 62.5,
+    "vis_mi": null,
+    "temp_f": 28.0,
+    "hourly": {
+     "lh": [
+      7,
+      10,
+      13,
+      16
+     ],
+     "block": [
+      3,
+      3,
+      3,
+      3
+     ],
+     "precip_in": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "temp_f": [
+      22,
+      29,
+      33,
+      30
+     ],
+     "gust_mph": [
+      10.0,
+      3.0,
+      2.0,
+      3.0
+     ],
+     "cloud_pct": [
+      57.0,
+      64.0,
+      61.0,
+      68.0
+     ],
+     "vis_mi": [
+      null,
+      null,
+      null,
+      null
+     ],
+     "snow_level_ft": [
+      2467.0,
+      2992.0,
+      3780.0,
+      3937.0
+     ],
+     "blocks": [
+      {
+       "end_lh": 10,
+       "liquid_in": 0.0
+      },
+      {
+       "end_lh": 16,
+       "liquid_in": 0.0
+      }
+     ]
+    }
+   },
+   {
+    "date": "2026-12-03",
+    "hours_sampled": [
+     110,
+     113,
+     116,
+     119
+    ],
+    "snow_method": "scaled-sum of 6 h percentile",
+    "snow_p25_in": 0.2,
+    "snow_p50_in": 0.3,
+    "snow_p75_in": 1.3,
+    "snow_det_in": 1.5,
+    "liquid_in": 0.03,
+    "snow_ratio": 9.7,
+    "snow_level_ft": 4455.4,
+    "gust_mph": 13.0,
+    "cloud_pct": 80.8,
+    "vis_mi": null,
+    "temp_f": 31.0,
+    "hourly": {
+     "lh": [
+      7,
+      10,
+      13,
+      16
+     ],
+     "block": [
+      3,
+      3,
+      3,
+      3
+     ],
+     "precip_in": [
+      0.0,
+      0.01,
+      0.0,
+      0.0
+     ],
+     "temp_f": [
+      30,
+      31,
+      33,
+      31
+     ],
+     "gust_mph": [
+      13.0,
+      7.0,
+      4.0,
+      6.0
+     ],
+     "cloud_pct": [
+      89.0,
+      84.0,
+      77.0,
+      73.0
+     ],
+     "vis_mi": [
+      null,
+      null,
+      null,
+      null
+     ],
+     "snow_level_ft": [
+      4226.0,
+      4514.0,
+      4698.0,
+      4383.0
+     ],
+     "blocks": [
+      {
+       "end_lh": 10,
+       "liquid_in": 0.02
+      },
+      {
+       "end_lh": 16,
+       "liquid_in": 0.01
+      }
+     ]
+    }
+   }
+  ],
+  "paradise": [
+   {
+    "date": "2026-11-30",
+    "hours_sampled": [
+     39,
+     42,
+     45
+    ],
+    "snow_method": "scaled-sum of 6 h percentile",
+    "snow_p25_in": 2.2,
+    "snow_p50_in": 4.5,
+    "snow_p75_in": 6.6,
+    "snow_det_in": 4.6,
+    "liquid_in": 1.32,
+    "snow_ratio": 6.8,
+    "snow_level_ft": 5686.8,
+    "gust_mph": 22.8,
+    "cloud_pct": 88.3,
+    "vis_mi": null,
+    "temp_f": 34.0,
+    "hourly": {
+     "lh": [
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17
+     ],
+     "block": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+     ],
+     "precip_in": [
+      0.01,
+      0.06,
+      0.09,
+      0.07,
+      0.09,
+      0.12,
+      0.1,
+      0.18,
+      0.18,
+      0.19,
+      0.2,
+      0.23
+     ],
+     "temp_f": [
+      37,
+      37,
+      36,
+      35,
+      34,
+      33,
+      33,
+      33,
+      33,
+      33,
+      33,
+      34
+     ],
+     "gust_mph": [
+      23.0,
+      23.0,
+      23.0,
+      21.0,
+      19.0,
+      18.0,
+      17.0,
+      16.0,
+      18.0,
+      18.0,
+      19.0,
+      21.0
+     ],
+     "cloud_pct": [
+      91.0,
+      90.0,
+      82.0,
+      90.0,
+      92.0,
+      93.0,
+      93.0,
+      92.0,
+      90.0,
+      95.0,
+      96.0,
+      100.0
+     ],
+     "vis_mi": [
+      null,
+      2.0,
+      null,
+      null,
+      0.9,
+      null,
+      null,
+      1.2,
+      null,
+      null,
+      0.9,
+      null
+     ],
+     "snow_level_ft": [
+      6142.0,
+      6010.0,
+      5827.0,
+      5643.0,
+      5591.0,
+      5617.0,
+      5564.0,
+      5564.0,
+      5617.0,
+      5512.0,
+      5381.0,
+      5249.0
+     ],
+     "blocks": [
+      {
+       "end_lh": 10,
+       "liquid_in": 0.29
+      },
+      {
+       "end_lh": 16,
+       "liquid_in": 0.69
+      }
+     ]
+    }
+   },
+   {
+    "date": "2026-12-01",
+    "hours_sampled": [
+     62,
+     65,
+     68,
+     71
+    ],
+    "snow_method": "scaled-sum of 6 h percentile",
+    "snow_p25_in": 6.6,
+    "snow_p50_in": 9.5,
+    "snow_p75_in": 14.2,
+    "snow_det_in": 10.7,
+    "liquid_in": 0.94,
+    "snow_ratio": 11.8,
+    "snow_level_ft": 3477.7,
+    "gust_mph": 21.7,
+    "cloud_pct": 85.8,
+    "vis_mi": 4.6,
+    "temp_f": 29.0,
+    "hourly": {
+     "lh": [
+      7,
+      10,
+      13,
+      16
+     ],
+     "block": [
+      3,
+      3,
+      3,
+      3
+     ],
+     "precip_in": [
+      0.01,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "temp_f": [
+      32,
+      29,
+      28,
+      27
+     ],
+     "gust_mph": [
+      22.0,
+      18.0,
+      16.0,
+      14.0
+     ],
+     "cloud_pct": [
+      90.0,
+      89.0,
+      82.0,
+      82.0
+     ],
+     "vis_mi": [
+      4.3,
+      4.1,
+      4.4,
+      5.6
+     ],
+     "snow_level_ft": [
+      3963.0,
+      3622.0,
+      3123.0,
+      3202.0
+     ],
+     "blocks": [
+      {
+       "end_lh": 10,
+       "liquid_in": 0.04
+      },
+      {
+       "end_lh": 16,
+       "liquid_in": 0.01
+      }
+     ]
+    }
+   },
+   {
+    "date": "2026-12-02",
+    "hours_sampled": [
+     86,
+     89,
+     92,
+     95
+    ],
+    "snow_method": "scaled-sum of 6 h percentile",
+    "snow_p25_in": 0.0,
+    "snow_p50_in": 0.0,
+    "snow_p75_in": 0.0,
+    "snow_det_in": 0.0,
+    "liquid_in": 0.0,
+    "snow_ratio": 8.3,
+    "snow_level_ft": 3366.1,
+    "gust_mph": 5.1,
+    "cloud_pct": 72.2,
+    "vis_mi": null,
+    "temp_f": 29.0,
+    "hourly": {
+     "lh": [
+      7,
+      10,
+      13,
+      16
+     ],
+     "block": [
+      3,
+      3,
+      3,
+      3
+     ],
+     "precip_in": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "temp_f": [
+      24,
+      29,
+      32,
+      30
+     ],
+     "gust_mph": [
+      5.0,
+      2.0,
+      2.0,
+      2.0
+     ],
+     "cloud_pct": [
+      65.0,
+      70.0,
+      71.0,
+      83.0
+     ],
+     "vis_mi": [
+      null,
+      null,
+      null,
+      null
+     ],
+     "snow_level_ft": [
+      2756.0,
+      2966.0,
+      3753.0,
+      3990.0
+     ],
+     "blocks": [
+      {
+       "end_lh": 10,
+       "liquid_in": 0.0
+      },
+      {
+       "end_lh": 16,
+       "liquid_in": 0.0
+      }
+     ]
+    }
+   },
+   {
+    "date": "2026-12-03",
+    "hours_sampled": [
+     110,
+     113,
+     116,
+     119
+    ],
+    "snow_method": "scaled-sum of 6 h percentile",
+    "snow_p25_in": 0.2,
+    "snow_p50_in": 0.3,
+    "snow_p75_in": 2.0,
+    "snow_det_in": 1.9,
+    "liquid_in": 0.06,
+    "snow_ratio": 9.4,
+    "snow_level_ft": 4461.9,
+    "gust_mph": 6.9,
+    "cloud_pct": 84.8,
+    "vis_mi": null,
+    "temp_f": 32.0,
+    "hourly": {
+     "lh": [
+      7,
+      10,
+      13,
+      16
+     ],
+     "block": [
+      3,
+      3,
+      3,
+      3
+     ],
+     "precip_in": [
+      0.01,
+      0.01,
+      0.0,
+      0.0
+     ],
+     "temp_f": [
+      33,
+      32,
+      32,
+      31
+     ],
+     "gust_mph": [
+      7.0,
+      4.0,
+      3.0,
+      4.0
+     ],
+     "cloud_pct": [
+      92.0,
+      91.0,
+      80.0,
+      76.0
+     ],
+     "vis_mi": [
+      null,
+      null,
+      null,
+      null
+     ],
+     "snow_level_ft": [
+      4331.0,
+      4436.0,
+      4567.0,
+      4514.0
+     ],
+     "blocks": [
+      {
+       "end_lh": 10,
+       "liquid_in": 0.05
+      },
+      {
+       "end_lh": 16,
+       "liquid_in": 0.01
+      }
+     ]
+    }
+   }
+  ],
+  "white_pass": [
+   {
+    "date": "2026-11-30",
+    "hours_sampled": [
+     39,
+     42,
+     45
+    ],
+    "snow_method": "scaled-sum of 6 h percentile",
+    "snow_p25_in": 0.0,
+    "snow_p50_in": 0.0,
+    "snow_p75_in": 0.4,
+    "snow_det_in": 0.5,
+    "liquid_in": 0.62,
+    "snow_ratio": 4.3,
+    "snow_level_ft": 5371.8,
+    "gust_mph": 26.2,
+    "cloud_pct": 80.3,
+    "vis_mi": null,
+    "temp_f": 34.0,
+    "hourly": {
+     "lh": [
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17
+     ],
+     "block": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+     ],
+     "precip_in": [
+      0.0,
+      0.01,
+      0.04,
+      0.04,
+      0.04,
+      0.02,
+      0.01,
+      0.01,
+      0.02,
+      0.03,
+      0.03,
+      0.07
+     ],
+     "temp_f": [
+      33,
+      33,
+      33,
+      33,
+      33,
+      34,
+      34,
+      34,
+      35,
+      35,
+      34,
+      35
+     ],
+     "gust_mph": [
+      23.0,
+      25.0,
+      25.0,
+      25.0,
+      23.0,
+      22.0,
+      22.0,
+      23.0,
+      26.0,
+      28.0,
+      29.0,
+      32.0
+     ],
+     "cloud_pct": [
+      73.0,
+      70.0,
+      70.0,
+      82.0,
+      88.0,
+      87.0,
+      81.0,
+      85.0,
+      84.0,
+      88.0,
+      91.0,
+      96.0
+     ],
+     "vis_mi": [
+      null,
+      2.1,
+      null,
+      null,
+      1.0,
+      null,
+      null,
+      1.2,
+      null,
+      null,
+      0.9,
+      null
+     ],
+     "snow_level_ft": [
+      5853.0,
+      5827.0,
+      5354.0,
+      5197.0,
+      5223.0,
+      5249.0,
+      5381.0,
+      5512.0,
+      5512.0,
+      5486.0,
+      5459.0,
+      5223.0
+     ],
+     "blocks": [
+      {
+       "end_lh": 10,
+       "liquid_in": 0.1
+      },
+      {
+       "end_lh": 16,
+       "liquid_in": 0.3
+      }
+     ]
+    }
+   },
+   {
+    "date": "2026-12-01",
+    "hours_sampled": [
+     62,
+     65,
+     68,
+     71
+    ],
+    "snow_method": "scaled-sum of 6 h percentile",
+    "snow_p25_in": 1.1,
+    "snow_p50_in": 2.0,
+    "snow_p75_in": 3.5,
+    "snow_det_in": 2.4,
+    "liquid_in": 0.48,
+    "snow_ratio": 9.9,
+    "snow_level_ft": 3648.3,
+    "gust_mph": 34.4,
+    "cloud_pct": 81.0,
+    "vis_mi": 4.8,
+    "temp_f": 30.0,
+    "hourly": {
+     "lh": [
+      7,
+      10,
+      13,
+      16
+     ],
+     "block": [
+      3,
+      3,
+      3,
+      3
+     ],
+     "precip_in": [
+      0.01,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "temp_f": [
+      31,
+      30,
+      31,
+      29
+     ],
+     "gust_mph": [
+      34.0,
+      31.0,
+      26.0,
+      22.0
+     ],
+     "cloud_pct": [
+      83.0,
+      85.0,
+      79.0,
+      77.0
+     ],
+     "vis_mi": [
+      4.4,
+      4.3,
+      4.5,
+      5.9
+     ],
+     "snow_level_ft": [
+      4042.0,
+      3858.0,
+      3255.0,
+      3438.0
+     ],
+     "blocks": [
+      {
+       "end_lh": 10,
+       "liquid_in": 0.03
+      },
+      {
+       "end_lh": 16,
+       "liquid_in": 0.01
+      }
+     ]
+    }
+   },
+   {
+    "date": "2026-12-02",
+    "hours_sampled": [
+     86,
+     89,
+     92,
+     95
+    ],
+    "snow_method": "scaled-sum of 6 h percentile",
+    "snow_p25_in": 0.0,
+    "snow_p50_in": 0.0,
+    "snow_p75_in": 0.0,
+    "snow_det_in": 0.0,
+    "liquid_in": 0.0,
+    "snow_ratio": 7.8,
+    "snow_level_ft": 3228.3,
+    "gust_mph": 7.4,
+    "cloud_pct": 65.8,
+    "vis_mi": null,
+    "temp_f": 30.0,
+    "hourly": {
+     "lh": [
+      7,
+      10,
+      13,
+      16
+     ],
+     "block": [
+      3,
+      3,
+      3,
+      3
+     ],
+     "precip_in": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "temp_f": [
+      25,
+      30,
+      34,
+      32
+     ],
+     "gust_mph": [
+      7.0,
+      3.0,
+      4.0,
+      4.0
+     ],
+     "cloud_pct": [
+      61.0,
+      63.0,
+      64.0,
+      75.0
+     ],
+     "vis_mi": [
+      null,
+      null,
+      null,
+      null
+     ],
+     "snow_level_ft": [
+      2388.0,
+      2966.0,
+      3701.0,
+      3858.0
+     ],
+     "blocks": [
+      {
+       "end_lh": 10,
+       "liquid_in": 0.0
+      },
+      {
+       "end_lh": 16,
+       "liquid_in": 0.0
+      }
+     ]
+    }
+   },
+   {
+    "date": "2026-12-03",
+    "hours_sampled": [
+     110,
+     113,
+     116,
+     119
+    ],
+    "snow_method": "scaled-sum of 6 h percentile",
+    "snow_p25_in": 0.0,
+    "snow_p50_in": 0.0,
+    "snow_p75_in": 0.7,
+    "snow_det_in": 0.7,
+    "liquid_in": 0.02,
+    "snow_ratio": 7.9,
+    "snow_level_ft": 4245.4,
+    "gust_mph": 11.0,
+    "cloud_pct": 80.0,
+    "vis_mi": null,
+    "temp_f": 32.0,
+    "hourly": {
+     "lh": [
+      7,
+      10,
+      13,
+      16
+     ],
+     "block": [
+      3,
+      3,
+      3,
+      3
+     ],
+     "precip_in": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "temp_f": [
+      30,
+      32,
+      34,
+      32
+     ],
+     "gust_mph": [
+      11.0,
+      8.0,
+      7.0,
+      8.0
+     ],
+     "cloud_pct": [
+      83.0,
+      85.0,
+      78.0,
+      74.0
+     ],
+     "vis_mi": [
+      null,
+      null,
+      null,
+      null
+     ],
+     "snow_level_ft": [
+      4147.0,
+      4147.0,
+      4383.0,
+      4304.0
+     ],
+     "blocks": [
+      {
+       "end_lh": 10,
+       "liquid_in": 0.01
+      },
+      {
+       "end_lh": 16,
+       "liquid_in": 0.01
+      }
+     ]
+    }
+   }
+  ],
+  "blewett": [
+   {
+    "date": "2026-11-30",
+    "hours_sampled": [
+     39,
+     42,
+     45
+    ],
+    "snow_method": "scaled-sum of 6 h percentile",
+    "snow_p25_in": 0.1,
+    "snow_p50_in": 0.2,
+    "snow_p75_in": 0.7,
+    "snow_det_in": 1.0,
+    "liquid_in": 0.14,
+    "snow_ratio": 2.8,
+    "snow_level_ft": 5065.6,
+    "gust_mph": 9.6,
+    "cloud_pct": 82.7,
+    "vis_mi": null,
+    "temp_f": 32.0,
+    "hourly": {
+     "lh": [
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17
+     ],
+     "block": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+     ],
+     "precip_in": [
+      0.0,
+      0.0,
+      0.0,
+      0.01,
+      0.03,
+      0.01,
+      0.02,
+      0.03,
+      0.01,
+      0.03,
+      0.0,
+      0.01
+     ],
+     "temp_f": [
+      31,
+      31,
+      30,
+      31,
+      32,
+      33,
+      33,
+      34,
+      34,
+      34,
+      33,
+      33
+     ],
+     "gust_mph": [
+      6.0,
+      6.0,
+      7.0,
+      9.0,
+      9.0,
+      10.0,
+      9.0,
+      9.0,
+      9.0,
+      9.0,
+      9.0,
+      10.0
+     ],
+     "cloud_pct": [
+      92.0,
+      90.0,
+      81.0,
+      84.0,
+      81.0,
+      82.0,
+      82.0,
+      78.0,
+      85.0,
+      87.0,
+      86.0,
+      88.0
+     ],
+     "vis_mi": [
+      null,
+      0.9,
+      null,
+      null,
+      0.6,
+      null,
+      null,
+      0.6,
+      null,
+      null,
+      0.5,
+      null
+     ],
+     "snow_level_ft": [
+      5696.0,
+      5249.0,
+      5223.0,
+      5381.0,
+      5039.0,
+      5066.0,
+      5039.0,
+      4777.0,
+      4908.0,
+      4987.0,
+      5039.0,
+      4908.0
+     ],
+     "blocks": [
+      {
+       "end_lh": 10,
+       "liquid_in": 0.03
+      },
+      {
+       "end_lh": 16,
+       "liquid_in": 0.04
+      }
+     ]
+    }
+   },
+   {
+    "date": "2026-12-01",
+    "hours_sampled": [
+     62,
+     65,
+     68,
+     71
+    ],
+    "snow_method": "scaled-sum of 6 h percentile",
+    "snow_p25_in": 0.0,
+    "snow_p50_in": 0.0,
+    "snow_p75_in": 0.0,
+    "snow_det_in": 0.1,
+    "liquid_in": 0.05,
+    "snow_ratio": 7.9,
+    "snow_level_ft": 3517.1,
+    "gust_mph": 25.3,
+    "cloud_pct": 50.2,
+    "vis_mi": 4.5,
+    "temp_f": 34.0,
+    "hourly": {
+     "lh": [
+      7,
+      10,
+      13,
+      16
+     ],
+     "block": [
+      3,
+      3,
+      3,
+      3
+     ],
+     "precip_in": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "temp_f": [
+      33,
+      34,
+      36,
+      32
+     ],
+     "gust_mph": [
+      25.0,
+      25.0,
+      21.0,
+      17.0
+     ],
+     "cloud_pct": [
+      64.0,
+      52.0,
+      44.0,
+      41.0
+     ],
+     "vis_mi": [
+      1.6,
+      4.2,
+      4.3,
+      8.1
+     ],
+     "snow_level_ft": [
+      3360.0,
+      3570.0,
+      3570.0,
+      3570.0
+     ],
+     "blocks": [
+      {
+       "end_lh": 10,
+       "liquid_in": 0.0
+      },
+      {
+       "end_lh": 16,
+       "liquid_in": 0.0
+      }
+     ]
+    }
+   },
+   {
+    "date": "2026-12-02",
+    "hours_sampled": [
+     86,
+     89,
+     92,
+     95
+    ],
+    "snow_method": "scaled-sum of 6 h percentile",
+    "snow_p25_in": 0.0,
+    "snow_p50_in": 0.0,
+    "snow_p75_in": 0.0,
+    "snow_det_in": 0.0,
+    "liquid_in": 0.0,
+    "snow_ratio": 8.1,
+    "snow_level_ft": 2696.9,
+    "gust_mph": 10.5,
+    "cloud_pct": 54.2,
+    "vis_mi": null,
+    "temp_f": 30.0,
+    "hourly": {
+     "lh": [
+      7,
+      10,
+      13,
+      16
+     ],
+     "block": [
+      3,
+      3,
+      3,
+      3
+     ],
+     "precip_in": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "temp_f": [
+      25,
+      31,
+      34,
+      30
+     ],
+     "gust_mph": [
+      11.0,
+      4.0,
+      4.0,
+      5.0
+     ],
+     "cloud_pct": [
+      40.0,
+      48.0,
+      57.0,
+      72.0
+     ],
+     "vis_mi": [
+      null,
+      null,
+      null,
+      null
+     ],
+     "snow_level_ft": [
+      2126.0,
+      2415.0,
+      3071.0,
+      3176.0
+     ],
+     "blocks": [
+      {
+       "end_lh": 10,
+       "liquid_in": 0.0
+      },
+      {
+       "end_lh": 16,
+       "liquid_in": 0.0
+      }
+     ]
+    }
+   },
+   {
+    "date": "2026-12-03",
+    "hours_sampled": [
+     110,
+     113,
+     116,
+     119
+    ],
+    "snow_method": "scaled-sum of 6 h percentile",
+    "snow_p25_in": 0.0,
+    "snow_p50_in": 0.0,
+    "snow_p75_in": 0.0,
+    "snow_det_in": 0.4,
+    "liquid_in": 0.0,
+    "snow_ratio": 6.6,
+    "snow_level_ft": 3530.2,
+    "gust_mph": 5.1,
+    "cloud_pct": 68.8,
+    "vis_mi": null,
+    "temp_f": 32.0,
+    "hourly": {
+     "lh": [
+      7,
+      10,
+      13,
+      16
+     ],
+     "block": [
+      3,
+      3,
+      3,
+      3
+     ],
+     "precip_in": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "temp_f": [
+      30,
+      33,
+      34,
+      31
+     ],
+     "gust_mph": [
+      4.0,
+      5.0,
+      5.0,
+      5.0
+     ],
+     "cloud_pct": [
+      81.0,
+      73.0,
+      61.0,
+      60.0
+     ],
+     "vis_mi": [
+      null,
+      null,
+      null,
+      null
+     ],
+     "snow_level_ft": [
+      3097.0,
+      3386.0,
+      3780.0,
+      3858.0
+     ],
+     "blocks": [
+      {
+       "end_lh": 10,
+       "liquid_in": 0.0
+      },
+      {
+       "end_lh": 16,
+       "liquid_in": 0.0
+      }
+     ]
+    }
+   }
+  ],
+  "washington_pass": [
+   {
+    "date": "2026-11-30",
+    "hours_sampled": [
+     39,
+     42,
+     45
+    ],
+    "snow_method": "scaled-sum of 6 h percentile",
+    "snow_p25_in": 0.5,
+    "snow_p50_in": 1.0,
+    "snow_p75_in": 1.7,
+    "snow_det_in": 1.1,
+    "liquid_in": 0.11,
+    "snow_ratio": 9.5,
+    "snow_level_ft": 4698.2,
+    "gust_mph": 14.3,
+    "cloud_pct": 78.7,
+    "vis_mi": null,
+    "temp_f": 27.0,
+    "hourly": {
+     "lh": [
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17
+     ],
+     "block": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+     ],
+     "precip_in": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.01,
+      0.01,
+      0.02,
+      0.07,
+      0.01,
+      0.02
+     ],
+     "temp_f": [
+      26,
+      26,
+      26,
+      25,
+      26,
+      27,
+      28,
+      28,
+      28,
+      27,
+      27,
+      27
+     ],
+     "gust_mph": [
+      13.0,
+      14.0,
+      14.0,
+      15.0,
+      15.0,
+      14.0,
+      14.0,
+      13.0,
+      13.0,
+      12.0,
+      11.0,
+      11.0
+     ],
+     "cloud_pct": [
+      86.0,
+      84.0,
+      79.0,
+      78.0,
+      77.0,
+      74.0,
+      80.0,
+      80.0,
+      83.0,
+      88.0,
+      87.0,
+      93.0
+     ],
+     "vis_mi": [
+      null,
+      4.1,
+      null,
+      null,
+      5.8,
+      null,
+      null,
+      3.7,
+      null,
+      null,
+      0.9,
+      null
+     ],
+     "snow_level_ft": [
+      4672.0,
+      4698.0,
+      4646.0,
+      4751.0,
+      4908.0,
+      4698.0,
+      4829.0,
+      4829.0,
+      4751.0,
+      4646.0,
+      4488.0,
+      4383.0
+     ],
+     "blocks": [
+      {
+       "end_lh": 10,
+       "liquid_in": 0.01
+      },
+      {
+       "end_lh": 16,
+       "liquid_in": 0.08
+      }
+     ]
+    }
+   },
+   {
+    "date": "2026-12-01",
+    "hours_sampled": [
+     62,
+     65,
+     68,
+     71
+    ],
+    "snow_method": "scaled-sum of 6 h percentile",
+    "snow_p25_in": 1.6,
+    "snow_p50_in": 2.4,
+    "snow_p75_in": 3.4,
+    "snow_det_in": 2.4,
+    "liquid_in": 0.17,
+    "snow_ratio": 12.1,
+    "snow_level_ft": 3392.4,
+    "gust_mph": 15.4,
+    "cloud_pct": 73.5,
+    "vis_mi": 5.9,
+    "temp_f": 26.0,
+    "hourly": {
+     "lh": [
+      7,
+      10,
+      13,
+      16
+     ],
+     "block": [
+      3,
+      3,
+      3,
+      3
+     ],
+     "precip_in": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "temp_f": [
+      28,
+      26,
+      26,
+      23
+     ],
+     "gust_mph": [
+      15.0,
+      15.0,
+      15.0,
+      13.0
+     ],
+     "cloud_pct": [
+      80.0,
+      74.0,
+      70.0,
+      70.0
+     ],
+     "vis_mi": [
+      4.3,
+      4.7,
+      7.3,
+      7.3
+     ],
+     "snow_level_ft": [
+      3465.0,
+      3438.0,
+      3780.0,
+      2887.0
+     ],
+     "blocks": [
+      {
+       "end_lh": 10,
+       "liquid_in": 0.01
+      },
+      {
+       "end_lh": 16,
+       "liquid_in": 0.0
+      }
+     ]
+    }
+   },
+   {
+    "date": "2026-12-02",
+    "hours_sampled": [
+     86,
+     89,
+     92,
+     95
+    ],
+    "snow_method": "scaled-sum of 6 h percentile",
+    "snow_p25_in": 0.0,
+    "snow_p50_in": 0.0,
+    "snow_p75_in": 0.0,
+    "snow_det_in": 0.0,
+    "liquid_in": 0.0,
+    "snow_ratio": 11.3,
+    "snow_level_ft": 2769.0,
+    "gust_mph": 9.4,
+    "cloud_pct": 63.5,
+    "vis_mi": null,
+    "temp_f": 22.0,
+    "hourly": {
+     "lh": [
+      7,
+      10,
+      13,
+      16
+     ],
+     "block": [
+      3,
+      3,
+      3,
+      3
+     ],
+     "precip_in": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "temp_f": [
+      19,
+      21,
+      25,
+      23
+     ],
+     "gust_mph": [
+      9.0,
+      5.0,
+      5.0,
+      6.0
+     ],
+     "cloud_pct": [
+      61.0,
+      57.0,
+      63.0,
+      73.0
+     ],
+     "vis_mi": [
+      null,
+      null,
+      null,
+      null
+     ],
+     "snow_level_ft": [
+      2126.0,
+      2415.0,
+      3123.0,
+      3412.0
+     ],
+     "blocks": [
+      {
+       "end_lh": 10,
+       "liquid_in": 0.0
+      },
+      {
+       "end_lh": 16,
+       "liquid_in": 0.0
+      }
+     ]
+    }
+   },
+   {
+    "date": "2026-12-03",
+    "hours_sampled": [
+     110,
+     113,
+     116,
+     119
+    ],
+    "snow_method": "scaled-sum of 6 h percentile",
+    "snow_p25_in": 0.0,
+    "snow_p50_in": 0.0,
+    "snow_p75_in": 1.3,
+    "snow_det_in": 1.2,
+    "liquid_in": 0.02,
+    "snow_ratio": 11.8,
+    "snow_level_ft": 3773.0,
+    "gust_mph": 8.1,
+    "cloud_pct": 71.0,
+    "vis_mi": null,
+    "temp_f": 25.0,
+    "hourly": {
+     "lh": [
+      7,
+      10,
+      13,
+      16
+     ],
+     "block": [
+      3,
+      3,
+      3,
+      3
+     ],
+     "precip_in": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "temp_f": [
+      24,
+      25,
+      27,
+      25
+     ],
+     "gust_mph": [
+      8.0,
+      7.0,
+      6.0,
+      6.0
+     ],
+     "cloud_pct": [
+      82.0,
+      75.0,
+      66.0,
+      61.0
+     ],
+     "vis_mi": [
+      null,
+      null,
+      null,
+      null
+     ],
+     "snow_level_ft": [
+      3360.0,
+      3675.0,
+      4173.0,
+      3885.0
+     ],
+     "blocks": [
+      {
+       "end_lh": 10,
+       "liquid_in": 0.01
+      },
+      {
+       "end_lh": 16,
+       "liquid_in": 0.01
+      }
+     ]
+    }
+   }
+  ],
+  "hurricane": [
+   {
+    "date": "2026-11-30",
+    "hours_sampled": [
+     39,
+     42,
+     45
+    ],
+    "snow_method": "scaled-sum of 6 h percentile",
+    "snow_p25_in": 0.0,
+    "snow_p50_in": 0.0,
+    "snow_p75_in": 0.0,
+    "snow_det_in": 0.0,
+    "liquid_in": 0.29,
+    "snow_ratio": 3.6,
+    "snow_level_ft": 6229.2,
+    "gust_mph": 8.5,
+    "cloud_pct": 83.0,
+    "vis_mi": null,
+    "temp_f": 32.0,
+    "hourly": {
+     "lh": [
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17
+     ],
+     "block": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+     ],
+     "precip_in": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.01,
+      0.03,
+      0.02,
+      0.03,
+      0.04,
+      0.08,
+      0.03,
+      0.01
+     ],
+     "temp_f": [
+      34,
+      34,
+      33,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32
+     ],
+     "gust_mph": [
+      8.0,
+      9.0,
+      9.0,
+      8.0,
+      8.0,
+      6.0,
+      6.0,
+      5.0,
+      6.0,
+      7.0,
+      9.0,
+      11.0
+     ],
+     "cloud_pct": [
+      83.0,
+      88.0,
+      81.0,
+      75.0,
+      89.0,
+      82.0,
+      87.0,
+      90.0,
+      86.0,
+      84.0,
+      82.0,
+      81.0
+     ],
+     "vis_mi": [
+      null,
+      8.6,
+      null,
+      null,
+      7.9,
+      null,
+      null,
+      4.0,
+      null,
+      null,
+      2.2,
+      null
+     ],
+     "snow_level_ft": [
+      6404.0,
+      6352.0,
+      6299.0,
+      6247.0,
+      6115.0,
+      6273.0,
+      6063.0,
+      6037.0,
+      6115.0,
+      5879.0,
+      5853.0,
+      5774.0
+     ],
+     "blocks": [
+      {
+       "end_lh": 10,
+       "liquid_in": 0.08
+      },
+      {
+       "end_lh": 16,
+       "liquid_in": 0.15
+      }
+     ]
+    }
+   },
+   {
+    "date": "2026-12-01",
+    "hours_sampled": [
+     62,
+     65,
+     68,
+     71
+    ],
+    "snow_method": "scaled-sum of 6 h percentile",
+    "snow_p25_in": 0.0,
+    "snow_p50_in": 0.0,
+    "snow_p75_in": 0.0,
+    "snow_det_in": 0.2,
+    "liquid_in": 0.1,
+    "snow_ratio": 8.2,
+    "snow_level_ft": 3353.0,
+    "gust_mph": 18.1,
+    "cloud_pct": 60.8,
+    "vis_mi": 10.1,
+    "temp_f": 27.0,
+    "hourly": {
+     "lh": [
+      7,
+      10,
+      13,
+      16
+     ],
+     "block": [
+      3,
+      3,
+      3,
+      3
+     ],
+     "precip_in": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "temp_f": [
+      30,
+      27,
+      27,
+      26
+     ],
+     "gust_mph": [
+      18.0,
+      14.0,
+      12.0,
+      6.0
+     ],
+     "cloud_pct": [
+      74.0,
+      63.0,
+      50.0,
+      56.0
+     ],
+     "vis_mi": [
+      10.1,
+      10.1,
+      10.1,
+      10.1
+     ],
+     "snow_level_ft": [
+      3701.0,
+      3360.0,
+      3255.0,
+      3097.0
+     ],
+     "blocks": [
+      {
+       "end_lh": 10,
+       "liquid_in": 0.01
+      },
+      {
+       "end_lh": 16,
+       "liquid_in": 0.0
+      }
+     ]
+    }
+   },
+   {
+    "date": "2026-12-02",
+    "hours_sampled": [
+     86,
+     89,
+     92,
+     95
+    ],
+    "snow_method": "scaled-sum of 6 h percentile",
+    "snow_p25_in": 0.0,
+    "snow_p50_in": 0.0,
+    "snow_p75_in": 0.0,
+    "snow_det_in": 0.0,
+    "liquid_in": 0.0,
+    "snow_ratio": 7.0,
+    "snow_level_ft": 3897.6,
+    "gust_mph": 13.0,
+    "cloud_pct": 79.8,
+    "vis_mi": null,
+    "temp_f": 28.0,
+    "hourly": {
+     "lh": [
+      7,
+      10,
+      13,
+      16
+     ],
+     "block": [
+      3,
+      3,
+      3,
+      3
+     ],
+     "precip_in": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "temp_f": [
+      27,
+      27,
+      28,
+      28
+     ],
+     "gust_mph": [
+      13.0,
+      7.0,
+      2.0,
+      4.0
+     ],
+     "cloud_pct": [
+      80.0,
+      75.0,
+      81.0,
+      83.0
+     ],
+     "vis_mi": [
+      null,
+      null,
+      null,
+      null
+     ],
+     "snow_level_ft": [
+      3202.0,
+      3517.0,
+      4252.0,
+      4619.0
+     ],
+     "blocks": [
+      {
+       "end_lh": 10,
+       "liquid_in": 0.0
+      },
+      {
+       "end_lh": 16,
+       "liquid_in": 0.0
+      }
+     ]
+    }
+   },
+   {
+    "date": "2026-12-03",
+    "hours_sampled": [
+     110,
+     113,
+     116,
+     119
+    ],
+    "snow_method": "scaled-sum of 6 h percentile",
+    "snow_p25_in": 0.0,
+    "snow_p50_in": 0.0,
+    "snow_p75_in": 0.6,
+    "snow_det_in": 0.9,
+    "liquid_in": 0.11,
+    "snow_ratio": 7.1,
+    "snow_level_ft": 4566.9,
+    "gust_mph": 10.7,
+    "cloud_pct": 70.8,
+    "vis_mi": null,
+    "temp_f": 30.0,
+    "hourly": {
+     "lh": [
+      7,
+      10,
+      13,
+      16
+     ],
+     "block": [
+      3,
+      3,
+      3,
+      3
+     ],
+     "precip_in": [
+      0.01,
+      0.01,
+      0.0,
+      0.0
+     ],
+     "temp_f": [
+      31,
+      29,
+      30,
+      29
+     ],
+     "gust_mph": [
+      11.0,
+      6.0,
+      2.0,
+      3.0
+     ],
+     "cloud_pct": [
+      79.0,
+      71.0,
+      66.0,
+      67.0
+     ],
+     "vis_mi": [
+      null,
+      null,
+      null,
+      null
+     ],
+     "snow_level_ft": [
+      4856.0,
+      4619.0,
+      4567.0,
+      4226.0
+     ],
+     "blocks": [
+      {
+       "end_lh": 10,
+       "liquid_in": 0.06
+      },
+      {
+       "end_lh": 16,
+       "liquid_in": 0.01
+      }
+     ]
+    }
+   }
+  ],
+  "st_helens": [
+   {
+    "date": "2026-11-30",
+    "hours_sampled": [
+     39,
+     42,
+     45
+    ],
+    "snow_method": "scaled-sum of 6 h percentile",
+    "snow_p25_in": 4.9,
+    "snow_p50_in": 8.1,
+    "snow_p75_in": 11.9,
+    "snow_det_in": 8.7,
+    "liquid_in": 2.4,
+    "snow_ratio": 6.3,
+    "snow_level_ft": 5660.5,
+    "gust_mph": 47.6,
+    "cloud_pct": 90.3,
+    "vis_mi": null,
+    "temp_f": 30.0,
+    "hourly": {
+     "lh": [
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17
+     ],
+     "block": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+     ],
+     "precip_in": [
+      0.16,
+      0.21,
+      0.28,
+      0.27,
+      0.3,
+      0.37,
+      0.45,
+      0.42,
+      0.37,
+      0.21,
+      0.07,
+      0.09
+     ],
+     "temp_f": [
+      31,
+      31,
+      30,
+      29,
+      29,
+      30,
+      30,
+      30,
+      30,
+      30,
+      30,
+      30
+     ],
+     "gust_mph": [
+      47.0,
+      47.0,
+      47.0,
+      48.0,
+      47.0,
+      48.0,
+      47.0,
+      46.0,
+      47.0,
+      45.0,
+      42.0,
+      43.0
+     ],
+     "cloud_pct": [
+      90.0,
+      92.0,
+      89.0,
+      86.0,
+      88.0,
+      91.0,
+      90.0,
+      88.0,
+      91.0,
+      93.0,
+      93.0,
+      95.0
+     ],
+     "vis_mi": [
+      null,
+      3.3,
+      null,
+      null,
+      1.5,
+      null,
+      null,
+      1.8,
+      null,
+      null,
+      1.4,
+      null
+     ],
+     "snow_level_ft": [
+      5774.0,
+      5591.0,
+      5591.0,
+      5617.0,
+      5696.0,
+      5696.0,
+      5827.0,
+      5696.0,
+      5696.0,
+      5564.0,
+      5433.0,
+      5171.0
+     ],
+     "blocks": [
+      {
+       "end_lh": 10,
+       "liquid_in": 0.68
+      },
+      {
+       "end_lh": 16,
+       "liquid_in": 1.11
+      }
+     ]
+    }
+   },
+   {
+    "date": "2026-12-01",
+    "hours_sampled": [
+     62,
+     65,
+     68,
+     71
+    ],
+    "snow_method": "scaled-sum of 6 h percentile",
+    "snow_p25_in": 5.2,
+    "snow_p50_in": 6.9,
+    "snow_p75_in": 10.3,
+    "snow_det_in": 7.8,
+    "liquid_in": 0.89,
+    "snow_ratio": 11.5,
+    "snow_level_ft": 3543.3,
+    "gust_mph": 20.6,
+    "cloud_pct": 83.0,
+    "vis_mi": 8.8,
+    "temp_f": 26.0,
+    "hourly": {
+     "lh": [
+      7,
+      10,
+      13,
+      16
+     ],
+     "block": [
+      3,
+      3,
+      3,
+      3
+     ],
+     "precip_in": [
+      0.01,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "temp_f": [
+      28,
+      26,
+      26,
+      25
+     ],
+     "gust_mph": [
+      21.0,
+      20.0,
+      19.0,
+      11.0
+     ],
+     "cloud_pct": [
+      89.0,
+      83.0,
+      81.0,
+      79.0
+     ],
+     "vis_mi": [
+      8.6,
+      8.6,
+      9.0,
+      9.1
+     ],
+     "snow_level_ft": [
+      4042.0,
+      3596.0,
+      3360.0,
+      3176.0
+     ],
+     "blocks": [
+      {
+       "end_lh": 10,
+       "liquid_in": 0.04
+      },
+      {
+       "end_lh": 16,
+       "liquid_in": 0.02
+      }
+     ]
+    }
+   },
+   {
+    "date": "2026-12-02",
+    "hours_sampled": [
+     86,
+     89,
+     92,
+     95
+    ],
+    "snow_method": "scaled-sum of 6 h percentile",
+    "snow_p25_in": 0.0,
+    "snow_p50_in": 0.0,
+    "snow_p75_in": 0.0,
+    "snow_det_in": 0.1,
+    "liquid_in": 0.01,
+    "snow_ratio": 6.0,
+    "snow_level_ft": 3215.2,
+    "gust_mph": 6.7,
+    "cloud_pct": 71.5,
+    "vis_mi": null,
+    "temp_f": 25.0,
+    "hourly": {
+     "lh": [
+      7,
+      10,
+      13,
+      16
+     ],
+     "block": [
+      3,
+      3,
+      3,
+      3
+     ],
+     "precip_in": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "temp_f": [
+      21,
+      25,
+      27,
+      25
+     ],
+     "gust_mph": [
+      7.0,
+      3.0,
+      2.0,
+      2.0
+     ],
+     "cloud_pct": [
+      70.0,
+      64.0,
+      71.0,
+      81.0
+     ],
+     "vis_mi": [
+      null,
+      null,
+      null,
+      null
+     ],
+     "snow_level_ft": [
+      2782.0,
+      2992.0,
+      3412.0,
+      3675.0
+     ],
+     "blocks": [
+      {
+       "end_lh": 10,
+       "liquid_in": 0.0
+      },
+      {
+       "end_lh": 16,
+       "liquid_in": 0.0
+      }
+     ]
+    }
+   },
+   {
+    "date": "2026-12-03",
+    "hours_sampled": [
+     110,
+     113,
+     116,
+     119
+    ],
+    "snow_method": "scaled-sum of 6 h percentile",
+    "snow_p25_in": 0.2,
+    "snow_p50_in": 0.3,
+    "snow_p75_in": 1.5,
+    "snow_det_in": 1.5,
+    "liquid_in": 0.04,
+    "snow_ratio": 8.2,
+    "snow_level_ft": 4265.1,
+    "gust_mph": 9.2,
+    "cloud_pct": 85.8,
+    "vis_mi": null,
+    "temp_f": 27.0,
+    "hourly": {
+     "lh": [
+      7,
+      10,
+      13,
+      16
+     ],
+     "block": [
+      3,
+      3,
+      3,
+      3
+     ],
+     "precip_in": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "temp_f": [
+      27,
+      27,
+      27,
+      26
+     ],
+     "gust_mph": [
+      9.0,
+      6.0,
+      3.0,
+      3.0
+     ],
+     "cloud_pct": [
+      89.0,
+      86.0,
+      85.0,
+      83.0
+     ],
+     "vis_mi": [
+      null,
+      null,
+      null,
+      null
+     ],
+     "snow_level_ft": [
+      4226.0,
+      4383.0,
+      4226.0,
+      4226.0
+     ],
+     "blocks": [
+      {
+       "end_lh": 10,
+       "liquid_in": 0.01
+      },
+      {
+       "end_lh": 16,
+       "liquid_in": 0.01
+      }
+     ]
+    }
+   }
+  ],
+  "icicle": [
+   {
+    "date": "2026-11-30",
+    "hours_sampled": [
+     39,
+     42,
+     45
+    ],
+    "snow_method": "scaled-sum of 6 h percentile",
+    "snow_p25_in": 1.4,
+    "snow_p50_in": 1.6,
+    "snow_p75_in": 1.8,
+    "snow_det_in": 1.8,
+    "liquid_in": 0.34,
+    "snow_ratio": 6.4,
+    "snow_level_ft": 4908.1,
+    "gust_mph": 13.6,
+    "cloud_pct": 84.0,
+    "vis_mi": null,
+    "temp_f": 30.0,
+    "hourly": {
+     "lh": [
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17
+     ],
+     "block": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+     ],
+     "precip_in": [
+      0.0,
+      0.0,
+      0.0,
+      0.01,
+      0.04,
+      0.02,
+      0.03,
+      0.07,
+      0.04,
+      0.03,
+      0.02,
+      0.02
+     ],
+     "temp_f": [
+      30,
+      30,
+      29,
+      29,
+      30,
+      29,
+      30,
+      30,
+      30,
+      31,
+      31,
+      31
+     ],
+     "gust_mph": [
+      11.0,
+      13.0,
+      13.0,
+      14.0,
+      14.0,
+      14.0,
+      13.0,
+      11.0,
+      10.0,
+      9.0,
+      9.0,
+      9.0
+     ],
+     "cloud_pct": [
+      86.0,
+      83.0,
+      83.0,
+      80.0,
+      83.0,
+      81.0,
+      85.0,
+      80.0,
+      88.0,
+      90.0,
+      91.0,
+      91.0
+     ],
+     "vis_mi": [
+      null,
+      1.7,
+      null,
+      null,
+      1.6,
+      null,
+      null,
+      1.5,
+      null,
+      null,
+      0.6,
+      null
+     ],
+     "snow_level_ft": [
+      5433.0,
+      5249.0,
+      5039.0,
+      5118.0,
+      5066.0,
+      4934.0,
+      4829.0,
+      4751.0,
+      4751.0,
+      4777.0,
+      4751.0,
+      4672.0
+     ],
+     "blocks": [
+      {
+       "end_lh": 10,
+       "liquid_in": 0.06
+      },
+      {
+       "end_lh": 16,
+       "liquid_in": 0.21
+      }
+     ]
+    }
+   },
+   {
+    "date": "2026-12-01",
+    "hours_sampled": [
+     62,
+     65,
+     68,
+     71
+    ],
+    "snow_method": "scaled-sum of 6 h percentile",
+    "snow_p25_in": 1.8,
+    "snow_p50_in": 2.5,
+    "snow_p75_in": 3.0,
+    "snow_det_in": 2.4,
+    "liquid_in": 0.4,
+    "snow_ratio": 9.9,
+    "snow_level_ft": 3490.8,
+    "gust_mph": 21.7,
+    "cloud_pct": 73.2,
+    "vis_mi": 3.3,
+    "temp_f": 30.0,
+    "hourly": {
+     "lh": [
+      7,
+      10,
+      13,
+      16
+     ],
+     "block": [
+      3,
+      3,
+      3,
+      3
+     ],
+     "precip_in": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "temp_f": [
+      31,
+      30,
+      30,
+      28
+     ],
+     "gust_mph": [
+      22.0,
+      20.0,
+      18.0,
+      15.0
+     ],
+     "cloud_pct": [
+      82.0,
+      75.0,
+      71.0,
+      65.0
+     ],
+     "vis_mi": [
+      1.5,
+      3.3,
+      3.5,
+      5.0
+     ],
+     "snow_level_ft": [
+      3648.0,
+      3701.0,
+      3570.0,
+      3045.0
+     ],
+     "blocks": [
+      {
+       "end_lh": 10,
+       "liquid_in": 0.02
+      },
+      {
+       "end_lh": 16,
+       "liquid_in": 0.01
+      }
+     ]
+    }
+   },
+   {
+    "date": "2026-12-02",
+    "hours_sampled": [
+     86,
+     89,
+     92,
+     95
+    ],
+    "snow_method": "scaled-sum of 6 h percentile",
+    "snow_p25_in": 0.0,
+    "snow_p50_in": 0.0,
+    "snow_p75_in": 0.0,
+    "snow_det_in": 0.0,
+    "liquid_in": 0.0,
+    "snow_ratio": 9.2,
+    "snow_level_ft": 2946.2,
+    "gust_mph": 9.6,
+    "cloud_pct": 62.5,
+    "vis_mi": null,
+    "temp_f": 28.0,
+    "hourly": {
+     "lh": [
+      7,
+      10,
+      13,
+      16
+     ],
+     "block": [
+      3,
+      3,
+      3,
+      3
+     ],
+     "precip_in": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "temp_f": [
+      24,
+      28,
+      32,
+      29
+     ],
+     "gust_mph": [
+      10.0,
+      2.0,
+      3.0,
+      4.0
+     ],
+     "cloud_pct": [
+      58.0,
+      58.0,
+      60.0,
+      74.0
+     ],
+     "vis_mi": [
+      null,
+      null,
+      null,
+      null
+     ],
+     "snow_level_ft": [
+      2231.0,
+      2651.0,
+      3360.0,
+      3543.0
+     ],
+     "blocks": [
+      {
+       "end_lh": 10,
+       "liquid_in": 0.0
+      },
+      {
+       "end_lh": 16,
+       "liquid_in": 0.0
+      }
+     ]
+    }
+   },
+   {
+    "date": "2026-12-03",
+    "hours_sampled": [
+     110,
+     113,
+     116,
+     119
+    ],
+    "snow_method": "scaled-sum of 6 h percentile",
+    "snow_p25_in": 0.2,
+    "snow_p50_in": 0.3,
+    "snow_p75_in": 1.7,
+    "snow_det_in": 1.4,
+    "liquid_in": 0.02,
+    "snow_ratio": 9.6,
+    "snow_level_ft": 3956.7,
+    "gust_mph": 5.6,
+    "cloud_pct": 74.5,
+    "vis_mi": null,
+    "temp_f": 30.0,
+    "hourly": {
+     "lh": [
+      7,
+      10,
+      13,
+      16
+     ],
+     "block": [
+      3,
+      3,
+      3,
+      3
+     ],
+     "precip_in": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "temp_f": [
+      29,
+      30,
+      32,
+      30
+     ],
+     "gust_mph": [
+      6.0,
+      4.0,
+      5.0,
+      5.0
+     ],
+     "cloud_pct": [
+      86.0,
+      80.0,
+      68.0,
+      64.0
+     ],
+     "vis_mi": [
+      null,
+      null,
+      null,
+      null
+     ],
+     "snow_level_ft": [
+      3780.0,
+      3937.0,
+      4173.0,
+      3937.0
+     ],
+     "blocks": [
+      {
+       "end_lh": 10,
+       "liquid_in": 0.01
+      },
+      {
+       "end_lh": 16,
+       "liquid_in": 0.01
+      }
+     ]
+    }
+   }
+  ],
+  "mission": [
+   {
+    "date": "2026-11-30",
+    "hours_sampled": [
+     39,
+     42,
+     45
+    ],
+    "snow_method": "scaled-sum of 6 h percentile",
+    "snow_p25_in": 0.1,
+    "snow_p50_in": 0.2,
+    "snow_p75_in": 1.2,
+    "snow_det_in": 1.0,
+    "liquid_in": 0.14,
+    "snow_ratio": 4.3,
+    "snow_level_ft": 5205.6,
+    "gust_mph": 11.6,
+    "cloud_pct": 85.0,
+    "vis_mi": null,
+    "temp_f": 33.0,
+    "hourly": {
+     "lh": [
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17
+     ],
+     "block": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+     ],
+     "precip_in": [
+      0.0,
+      0.0,
+      0.0,
+      0.02,
+      0.06,
+      0.02,
+      0.02,
+      0.07,
+      0.03,
+      0.05,
+      0.01,
+      0.02
+     ],
+     "temp_f": [
+      32,
+      33,
+      32,
+      32,
+      33,
+      34,
+      34,
+      34,
+      34,
+      34,
+      33,
+      34
+     ],
+     "gust_mph": [
+      4.0,
+      5.0,
+      5.0,
+      7.0,
+      9.0,
+      10.0,
+      11.0,
+      11.0,
+      12.0,
+      12.0,
+      11.0,
+      12.0
+     ],
+     "cloud_pct": [
+      90.0,
+      92.0,
+      86.0,
+      82.0,
+      80.0,
+      83.0,
+      82.0,
+      81.0,
+      86.0,
+      84.0,
+      84.0,
+      86.0
+     ],
+     "vis_mi": [
+      null,
+      1.0,
+      null,
+      null,
+      0.5,
+      null,
+      null,
+      0.6,
+      null,
+      null,
+      0.5,
+      null
+     ],
+     "snow_level_ft": [
+      5722.0,
+      5407.0,
+      5433.0,
+      5433.0,
+      5223.0,
+      5197.0,
+      5039.0,
+      4934.0,
+      4987.0,
+      5144.0,
+      5144.0,
+      5013.0
+     ],
+     "blocks": [
+      {
+       "end_lh": 10,
+       "liquid_in": 0.04
+      },
+      {
+       "end_lh": 16,
+       "liquid_in": 0.06
+      }
+     ]
+    }
+   },
+   {
+    "date": "2026-12-01",
+    "hours_sampled": [
+     62,
+     65,
+     68,
+     71
+    ],
+    "snow_method": "scaled-sum of 6 h percentile",
+    "snow_p25_in": 0.0,
+    "snow_p50_in": 0.0,
+    "snow_p75_in": 0.0,
+    "snow_det_in": 0.2,
+    "liquid_in": 0.02,
+    "snow_ratio": 7.6,
+    "snow_level_ft": 3641.7,
+    "gust_mph": 30.4,
+    "cloud_pct": 45.2,
+    "vis_mi": 5.5,
+    "temp_f": 34.0,
+    "hourly": {
+     "lh": [
+      7,
+      10,
+      13,
+      16
+     ],
+     "block": [
+      3,
+      3,
+      3,
+      3
+     ],
+     "precip_in": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "temp_f": [
+      34,
+      34,
+      35,
+      32
+     ],
+     "gust_mph": [
+      30.0,
+      28.0,
+      22.0,
+      17.0
+     ],
+     "cloud_pct": [
+      64.0,
+      49.0,
+      37.0,
+      31.0
+     ],
+     "vis_mi": [
+      2.3,
+      4.9,
+      4.8,
+      10.1
+     ],
+     "snow_level_ft": [
+      3832.0,
+      3675.0,
+      3648.0,
+      3412.0
+     ],
+     "blocks": [
+      {
+       "end_lh": 10,
+       "liquid_in": 0.0
+      },
+      {
+       "end_lh": 16,
+       "liquid_in": 0.0
+      }
+     ]
+    }
+   },
+   {
+    "date": "2026-12-02",
+    "hours_sampled": [
+     86,
+     89,
+     92,
+     95
+    ],
+    "snow_method": "scaled-sum of 6 h percentile",
+    "snow_p25_in": 0.0,
+    "snow_p50_in": 0.0,
+    "snow_p75_in": 0.0,
+    "snow_det_in": 0.0,
+    "liquid_in": 0.0,
+    "snow_ratio": 7.6,
+    "snow_level_ft": 2611.5,
+    "gust_mph": 6.0,
+    "cloud_pct": 55.5,
+    "vis_mi": null,
+    "temp_f": 31.0,
+    "hourly": {
+     "lh": [
+      7,
+      10,
+      13,
+      16
+     ],
+     "block": [
+      3,
+      3,
+      3,
+      3
+     ],
+     "precip_in": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "temp_f": [
+      27,
+      31,
+      33,
+      31
+     ],
+     "gust_mph": [
+      6.0,
+      4.0,
+      6.0,
+      6.0
+     ],
+     "cloud_pct": [
+      42.0,
+      51.0,
+      57.0,
+      72.0
+     ],
+     "vis_mi": [
+      null,
+      null,
+      null,
+      null
+     ],
+     "snow_level_ft": [
+      1995.0,
+      2415.0,
+      2940.0,
+      3097.0
+     ],
+     "blocks": [
+      {
+       "end_lh": 10,
+       "liquid_in": 0.0
+      },
+      {
+       "end_lh": 16,
+       "liquid_in": 0.0
+      }
+     ]
+    }
+   },
+   {
+    "date": "2026-12-03",
+    "hours_sampled": [
+     110,
+     113,
+     116,
+     119
+    ],
+    "snow_method": "scaled-sum of 6 h percentile",
+    "snow_p25_in": 0.0,
+    "snow_p50_in": 0.0,
+    "snow_p75_in": 0.0,
+    "snow_det_in": 0.4,
+    "liquid_in": 0.0,
+    "snow_ratio": 7.4,
+    "snow_level_ft": 3399.0,
+    "gust_mph": 5.6,
+    "cloud_pct": 67.2,
+    "vis_mi": null,
+    "temp_f": 32.0,
+    "hourly": {
+     "lh": [
+      7,
+      10,
+      13,
+      16
+     ],
+     "block": [
+      3,
+      3,
+      3,
+      3
+     ],
+     "precip_in": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "temp_f": [
+      31,
+      32,
+      34,
+      32
+     ],
+     "gust_mph": [
+      3.0,
+      5.0,
+      5.0,
+      6.0
+     ],
+     "cloud_pct": [
+      82.0,
+      73.0,
+      59.0,
+      55.0
+     ],
+     "vis_mi": [
+      null,
+      null,
+      null,
+      null
+     ],
+     "snow_level_ft": [
+      2887.0,
+      3281.0,
+      3675.0,
+      3753.0
+     ],
+     "blocks": [
+      {
+       "end_lh": 10,
+       "liquid_in": 0.0
+      },
+      {
+       "end_lh": 16,
+       "liquid_in": 0.0
+      }
+     ]
+    }
+   }
+  ],
+  "whistler": [
+   {
+    "date": "2026-11-30",
+    "hours_sampled": [
+     39,
+     42,
+     45
+    ],
+    "snow_method": "scaled-sum of 6 h percentile",
+    "snow_p25_in": 0.0,
+    "snow_p50_in": 0.0,
+    "snow_p75_in": 0.0,
+    "snow_det_in": 0.1,
+    "liquid_in": 0.02,
+    "snow_ratio": 3.2,
+    "snow_level_ft": 4120.7,
+    "gust_mph": 13.4,
+    "cloud_pct": 82.7,
+    "vis_mi": null,
+    "temp_f": 38.0,
+    "hourly": {
+     "lh": [
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17
+     ],
+     "block": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+     ],
+     "precip_in": [
+      0.01,
+      0.0,
+      0.01,
+      0.01,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.01,
+      0.0,
+      0.01
+     ],
+     "temp_f": [
+      36,
+      35,
+      35,
+      36,
+      37,
+      39,
+      40,
+      40,
+      40,
+      40,
+      40,
+      39
+     ],
+     "gust_mph": [
+      12.0,
+      13.0,
+      13.0,
+      13.0,
+      13.0,
+      11.0,
+      11.0,
+      10.0,
+      9.0,
+      9.0,
+      8.0,
+      8.0
+     ],
+     "cloud_pct": [
+      92.0,
+      89.0,
+      82.0,
+      79.0,
+      81.0,
+      78.0,
+      80.0,
+      81.0,
+      88.0,
+      90.0,
+      82.0,
+      89.0
+     ],
+     "vis_mi": [
+      null,
+      10.1,
+      null,
+      null,
+      10.1,
+      null,
+      null,
+      10.1,
+      null,
+      null,
+      4.1,
+      null
+     ],
+     "snow_level_ft": [
+      4016.0,
+      3990.0,
+      3963.0,
+      3990.0,
+      4121.0,
+      3937.0,
+      4094.0,
+      4383.0,
+      4462.0,
+      4646.0,
+      4541.0,
+      4409.0
+     ],
+     "blocks": [
+      {
+       "end_lh": 10,
+       "liquid_in": 0.01
+      },
+      {
+       "end_lh": 16,
+       "liquid_in": 0.01
+      }
+     ]
+    }
+   },
+   {
+    "date": "2026-12-01",
+    "hours_sampled": [
+     62,
+     65,
+     68,
+     71
+    ],
+    "snow_method": "scaled-sum of 6 h percentile",
+    "snow_p25_in": 0.0,
+    "snow_p50_in": 0.0,
+    "snow_p75_in": 0.0,
+    "snow_det_in": 0.0,
+    "liquid_in": 0.07,
+    "snow_ratio": 6.2,
+    "snow_level_ft": 3687.7,
+    "gust_mph": 14.1,
+    "cloud_pct": 84.2,
+    "vis_mi": 10.1,
+    "temp_f": 38.0,
+    "hourly": {
+     "lh": [
+      7,
+      10,
+      13,
+      16
+     ],
+     "block": [
+      3,
+      3,
+      3,
+      3
+     ],
+     "precip_in": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "temp_f": [
+      37,
+      39,
+      39,
+      38
+     ],
+     "gust_mph": [
+      10.0,
+      11.0,
+      14.0,
+      12.0
+     ],
+     "cloud_pct": [
+      90.0,
+      84.0,
+      82.0,
+      81.0
+     ],
+     "vis_mi": [
+      10.1,
+      10.1,
+      10.1,
+      10.1
+     ],
+     "snow_level_ft": [
+      3753.0,
+      3885.0,
+      3753.0,
+      3360.0
+     ],
+     "blocks": [
+      {
+       "end_lh": 10,
+       "liquid_in": 0.01
+      },
+      {
+       "end_lh": 16,
+       "liquid_in": 0.0
+      }
+     ]
+    }
+   },
+   {
+    "date": "2026-12-02",
+    "hours_sampled": [
+     86,
+     89,
+     92,
+     95
+    ],
+    "snow_method": "scaled-sum of 6 h percentile",
+    "snow_p25_in": 0.0,
+    "snow_p50_in": 0.0,
+    "snow_p75_in": 0.0,
+    "snow_det_in": 0.0,
+    "liquid_in": 0.05,
+    "snow_ratio": 9.7,
+    "snow_level_ft": 2611.5,
+    "gust_mph": 12.8,
+    "cloud_pct": 82.8,
+    "vis_mi": null,
+    "temp_f": 35.0,
+    "hourly": {
+     "lh": [
+      7,
+      10,
+      13,
+      16
+     ],
+     "block": [
+      3,
+      3,
+      3,
+      3
+     ],
+     "precip_in": [
+      0.0,
+      0.0,
+      0.01,
+      0.02
+     ],
+     "temp_f": [
+      32,
+      34,
+      37,
+      37
+     ],
+     "gust_mph": [
+      8.0,
+      11.0,
+      13.0,
+      12.0
+     ],
+     "cloud_pct": [
+      85.0,
+      73.0,
+      83.0,
+      90.0
+     ],
+     "vis_mi": [
+      null,
+      null,
+      null,
+      null
+     ],
+     "snow_level_ft": [
+      2152.0,
+      2362.0,
+      2835.0,
+      3097.0
+     ],
+     "blocks": [
+      {
+       "end_lh": 10,
+       "liquid_in": 0.0
+      },
+      {
+       "end_lh": 16,
+       "liquid_in": 0.05
+      }
+     ]
+    }
+   },
+   {
+    "date": "2026-12-03",
+    "hours_sampled": [
+     110,
+     113,
+     116,
+     119
+    ],
+    "snow_method": "scaled-sum of 6 h percentile",
+    "snow_p25_in": 0.0,
+    "snow_p50_in": 0.0,
+    "snow_p75_in": 0.0,
+    "snow_det_in": 0.2,
+    "liquid_in": 0.29,
+    "snow_ratio": 7.6,
+    "snow_level_ft": 3641.7,
+    "gust_mph": 7.2,
+    "cloud_pct": 66.0,
+    "vis_mi": null,
+    "temp_f": 38.0,
+    "hourly": {
+     "lh": [
+      7,
+      10,
+      13,
+      16
+     ],
+     "block": [
+      3,
+      3,
+      3,
+      3
+     ],
+     "precip_in": [
+      0.01,
+      0.01,
+      0.0,
+      0.0
+     ],
+     "temp_f": [
+      35,
+      37,
+      40,
+      38
+     ],
+     "gust_mph": [
+      7.0,
+      6.0,
+      4.0,
+      6.0
+     ],
+     "cloud_pct": [
+      86.0,
+      65.0,
+      61.0,
+      52.0
+     ],
+     "vis_mi": [
+      null,
+      null,
+      null,
+      null
+     ],
+     "snow_level_ft": [
+      3543.0,
+      3543.0,
+      3701.0,
+      3780.0
+     ],
+     "blocks": [
+      {
+       "end_lh": 10,
+       "liquid_in": 0.07
+      },
+      {
+       "end_lh": 16,
+       "liquid_in": 0.01
+      }
+     ]
+    }
+   }
+  ],
+  "hood_timberline": [
+   {
+    "date": "2026-11-30",
+    "hours_sampled": [
+     39,
+     42,
+     45
+    ],
+    "snow_method": "scaled-sum of 6 h percentile",
+    "snow_p25_in": 2.7,
+    "snow_p50_in": 3.6,
+    "snow_p75_in": 4.6,
+    "snow_det_in": 3.6,
+    "liquid_in": 1.19,
+    "snow_ratio": 7.3,
+    "snow_level_ft": 6010.5,
+    "gust_mph": 42.3,
+    "cloud_pct": 88.7,
+    "vis_mi": null,
+    "temp_f": 32.0,
+    "hourly": {
+     "lh": [
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17
+     ],
+     "block": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+     ],
+     "precip_in": [
+      0.09,
+      0.08,
+      0.08,
+      0.05,
+      0.04,
+      0.05,
+      0.08,
+      0.11,
+      0.07,
+      0.03,
+      0.04,
+      0.05
+     ],
+     "temp_f": [
+      36,
+      36,
+      34,
+      32,
+      31,
+      32,
+      32,
+      31,
+      31,
+      31,
+      31,
+      32
+     ],
+     "gust_mph": [
+      33.0,
+      34.0,
+      34.0,
+      35.0,
+      36.0,
+      38.0,
+      40.0,
+      42.0,
+      42.0,
+      43.0,
+      43.0,
+      46.0
+     ],
+     "cloud_pct": [
+      93.0,
+      95.0,
+      90.0,
+      89.0,
+      92.0,
+      89.0,
+      89.0,
+      86.0,
+      87.0,
+      88.0,
+      88.0,
+      95.0
+     ],
+     "vis_mi": [
+      null,
+      7.1,
+      null,
+      null,
+      3.7,
+      null,
+      null,
+      3.3,
+      null,
+      null,
+      3.3,
+      null
+     ],
+     "snow_level_ft": [
+      5879.0,
+      5958.0,
+      6168.0,
+      6194.0,
+      6037.0,
+      6037.0,
+      6089.0,
+      5984.0,
+      5827.0,
+      5774.0,
+      5538.0,
+      5276.0
+     ],
+     "blocks": [
+      {
+       "end_lh": 10,
+       "liquid_in": 0.35
+      },
+      {
+       "end_lh": 16,
+       "liquid_in": 0.45
+      }
+     ]
+    }
+   },
+   {
+    "date": "2026-12-01",
+    "hours_sampled": [
+     62,
+     65,
+     68,
+     71
+    ],
+    "snow_method": "scaled-sum of 6 h percentile",
+    "snow_p25_in": 2.1,
+    "snow_p50_in": 3.7,
+    "snow_p75_in": 5.6,
+    "snow_det_in": 3.9,
+    "liquid_in": 0.46,
+    "snow_ratio": 11.6,
+    "snow_level_ft": 3851.7,
+    "gust_mph": 34.7,
+    "cloud_pct": 80.8,
+    "vis_mi": 10.1,
+    "temp_f": 27.0,
+    "hourly": {
+     "lh": [
+      7,
+      10,
+      13,
+      16
+     ],
+     "block": [
+      3,
+      3,
+      3,
+      3
+     ],
+     "precip_in": [
+      0.01,
+      0.01,
+      0.0,
+      0.0
+     ],
+     "temp_f": [
+      31,
+      27,
+      26,
+      25
+     ],
+     "gust_mph": [
+      35.0,
+      26.0,
+      25.0,
+      19.0
+     ],
+     "cloud_pct": [
+      87.0,
+      85.0,
+      76.0,
+      75.0
+     ],
+     "vis_mi": [
+      10.1,
+      10.1,
+      10.1,
+      10.1
+     ],
+     "snow_level_ft": [
+      3911.0,
+      4147.0,
+      4068.0,
+      3281.0
+     ],
+     "blocks": [
+      {
+       "end_lh": 10,
+       "liquid_in": 0.05
+      },
+      {
+       "end_lh": 16,
+       "liquid_in": 0.01
+      }
+     ]
+    }
+   },
+   {
+    "date": "2026-12-02",
+    "hours_sampled": [
+     86,
+     89,
+     92,
+     95
+    ],
+    "snow_method": "scaled-sum of 6 h percentile",
+    "snow_p25_in": 0.0,
+    "snow_p50_in": 0.0,
+    "snow_p75_in": 0.0,
+    "snow_det_in": 0.0,
+    "liquid_in": 0.0,
+    "snow_ratio": 6.0,
+    "snow_level_ft": 3274.3,
+    "gust_mph": 8.1,
+    "cloud_pct": 61.0,
+    "vis_mi": null,
+    "temp_f": 26.0,
+    "hourly": {
+     "lh": [
+      7,
+      10,
+      13,
+      16
+     ],
+     "block": [
+      3,
+      3,
+      3,
+      3
+     ],
+     "precip_in": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "temp_f": [
+      23,
+      27,
+      30,
+      27
+     ],
+     "gust_mph": [
+      8.0,
+      5.0,
+      5.0,
+      5.0
+     ],
+     "cloud_pct": [
+      53.0,
+      58.0,
+      60.0,
+      73.0
+     ],
+     "vis_mi": [
+      null,
+      null,
+      null,
+      null
+     ],
+     "snow_level_ft": [
+      2808.0,
+      2913.0,
+      3622.0,
+      3753.0
+     ],
+     "blocks": [
+      {
+       "end_lh": 10,
+       "liquid_in": 0.0
+      },
+      {
+       "end_lh": 16,
+       "liquid_in": 0.0
+      }
+     ]
+    }
+   },
+   {
+    "date": "2026-12-03",
+    "hours_sampled": [
+     110,
+     113,
+     116,
+     119
+    ],
+    "snow_method": "scaled-sum of 6 h percentile",
+    "snow_p25_in": 0.0,
+    "snow_p50_in": 0.0,
+    "snow_p75_in": 0.6,
+    "snow_det_in": 0.9,
+    "liquid_in": 0.01,
+    "snow_ratio": 8.2,
+    "snow_level_ft": 4232.3,
+    "gust_mph": 10.3,
+    "cloud_pct": 83.8,
+    "vis_mi": null,
+    "temp_f": 29.0,
+    "hourly": {
+     "lh": [
+      7,
+      10,
+      13,
+      16
+     ],
+     "block": [
+      3,
+      3,
+      3,
+      3
+     ],
+     "precip_in": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "temp_f": [
+      30,
+      29,
+      29,
+      28
+     ],
+     "gust_mph": [
+      10.0,
+      9.0,
+      9.0,
+      9.0
+     ],
+     "cloud_pct": [
+      89.0,
+      87.0,
+      79.0,
+      80.0
+     ],
+     "vis_mi": [
+      null,
+      null,
+      null,
+      null
+     ],
+     "snow_level_ft": [
+      4121.0,
+      4173.0,
+      4278.0,
+      4357.0
+     ],
+     "blocks": [
+      {
+       "end_lh": 10,
+       "liquid_in": 0.0
+      },
+      {
+       "end_lh": 16,
+       "liquid_in": 0.01
+      }
+     ]
+    }
+   }
+  ],
+  "hood_meadows": [
+   {
+    "date": "2026-11-30",
+    "hours_sampled": [
+     39,
+     42,
+     45
+    ],
+    "snow_method": "scaled-sum of 6 h percentile",
+    "snow_p25_in": 0.0,
+    "snow_p50_in": 0.0,
+    "snow_p75_in": 0.1,
+    "snow_det_in": 0.3,
+    "liquid_in": 1.23,
+    "snow_ratio": 5.4,
+    "snow_level_ft": 5923.0,
+    "gust_mph": 40.5,
+    "cloud_pct": 85.0,
+    "vis_mi": null,
+    "temp_f": 35.0,
+    "hourly": {
+     "lh": [
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17
+     ],
+     "block": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+     ],
+     "precip_in": [
+      0.1,
+      0.09,
+      0.09,
+      0.07,
+      0.05,
+      0.06,
+      0.07,
+      0.07,
+      0.07,
+      0.03,
+      0.03,
+      0.08
+     ],
+     "temp_f": [
+      37,
+      37,
+      36,
+      35,
+      35,
+      35,
+      36,
+      35,
+      35,
+      35,
+      35,
+      36
+     ],
+     "gust_mph": [
+      23.0,
+      24.0,
+      26.0,
+      27.0,
+      29.0,
+      34.0,
+      36.0,
+      39.0,
+      40.0,
+      41.0,
+      42.0,
+      45.0
+     ],
+     "cloud_pct": [
+      93.0,
+      95.0,
+      86.0,
+      87.0,
+      88.0,
+      85.0,
+      83.0,
+      85.0,
+      84.0,
+      85.0,
+      82.0,
+      93.0
+     ],
+     "vis_mi": [
+      null,
+      6.8,
+      null,
+      null,
+      4.3,
+      null,
+      null,
+      3.3,
+      null,
+      null,
+      4.1,
+      null
+     ],
+     "snow_level_ft": [
+      5774.0,
+      5853.0,
+      5984.0,
+      6142.0,
+      5958.0,
+      5932.0,
+      6063.0,
+      5984.0,
+      5853.0,
+      5748.0,
+      5512.0,
+      5276.0
+     ],
+     "blocks": [
+      {
+       "end_lh": 10,
+       "liquid_in": 0.36
+      },
+      {
+       "end_lh": 16,
+       "liquid_in": 0.41
+      }
+     ]
+    }
+   },
+   {
+    "date": "2026-12-01",
+    "hours_sampled": [
+     62,
+     65,
+     68,
+     71
+    ],
+    "snow_method": "scaled-sum of 6 h percentile",
+    "snow_p25_in": 1.0,
+    "snow_p50_in": 1.8,
+    "snow_p75_in": 2.0,
+    "snow_det_in": 1.6,
+    "liquid_in": 0.41,
+    "snow_ratio": 10.1,
+    "snow_level_ft": 3858.3,
+    "gust_mph": 31.1,
+    "cloud_pct": 76.5,
+    "vis_mi": 10.1,
+    "temp_f": 31.0,
+    "hourly": {
+     "lh": [
+      7,
+      10,
+      13,
+      16
+     ],
+     "block": [
+      3,
+      3,
+      3,
+      3
+     ],
+     "precip_in": [
+      0.01,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "temp_f": [
+      33,
+      31,
+      31,
+      30
+     ],
+     "gust_mph": [
+      31.0,
+      22.0,
+      23.0,
+      16.0
+     ],
+     "cloud_pct": [
+      86.0,
+      78.0,
+      75.0,
+      67.0
+     ],
+     "vis_mi": [
+      10.1,
+      10.1,
+      10.1,
+      10.1
+     ],
+     "snow_level_ft": [
+      3885.0,
+      4173.0,
+      4068.0,
+      3307.0
+     ],
+     "blocks": [
+      {
+       "end_lh": 10,
+       "liquid_in": 0.03
+      },
+      {
+       "end_lh": 16,
+       "liquid_in": 0.01
+      }
+     ]
+    }
+   },
+   {
+    "date": "2026-12-02",
+    "hours_sampled": [
+     86,
+     89,
+     92,
+     95
+    ],
+    "snow_method": "scaled-sum of 6 h percentile",
+    "snow_p25_in": 0.0,
+    "snow_p50_in": 0.0,
+    "snow_p75_in": 0.0,
+    "snow_det_in": 0.0,
+    "liquid_in": 0.0,
+    "snow_ratio": 5.2,
+    "snow_level_ft": 3261.2,
+    "gust_mph": 3.8,
+    "cloud_pct": 57.5,
+    "vis_mi": null,
+    "temp_f": 30.0,
+    "hourly": {
+     "lh": [
+      7,
+      10,
+      13,
+      16
+     ],
+     "block": [
+      3,
+      3,
+      3,
+      3
+     ],
+     "precip_in": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "temp_f": [
+      25,
+      31,
+      35,
+      31
+     ],
+     "gust_mph": [
+      4.0,
+      2.0,
+      3.0,
+      3.0
+     ],
+     "cloud_pct": [
+      48.0,
+      51.0,
+      61.0,
+      70.0
+     ],
+     "vis_mi": [
+      null,
+      null,
+      null,
+      null
+     ],
+     "snow_level_ft": [
+      2756.0,
+      2887.0,
+      3622.0,
+      3780.0
+     ],
+     "blocks": [
+      {
+       "end_lh": 10,
+       "liquid_in": 0.0
+      },
+      {
+       "end_lh": 16,
+       "liquid_in": 0.0
+      }
+     ]
+    }
+   },
+   {
+    "date": "2026-12-03",
+    "hours_sampled": [
+     110,
+     113,
+     116,
+     119
+    ],
+    "snow_method": "scaled-sum of 6 h percentile",
+    "snow_p25_in": 0.0,
+    "snow_p50_in": 0.0,
+    "snow_p75_in": 0.2,
+    "snow_det_in": 0.5,
+    "liquid_in": 0.01,
+    "snow_ratio": 6.6,
+    "snow_level_ft": 4238.8,
+    "gust_mph": 5.8,
+    "cloud_pct": 81.0,
+    "vis_mi": null,
+    "temp_f": 33.0,
+    "hourly": {
+     "lh": [
+      7,
+      10,
+      13,
+      16
+     ],
+     "block": [
+      3,
+      3,
+      3,
+      3
+     ],
+     "precip_in": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "temp_f": [
+      32,
+      34,
+      34,
+      32
+     ],
+     "gust_mph": [
+      6.0,
+      5.0,
+      5.0,
+      5.0
+     ],
+     "cloud_pct": [
+      89.0,
+      83.0,
+      78.0,
+      74.0
+     ],
+     "vis_mi": [
+      null,
+      null,
+      null,
+      null
+     ],
+     "snow_level_ft": [
+      4068.0,
+      4226.0,
+      4304.0,
+      4357.0
+     ],
+     "blocks": [
+      {
+       "end_lh": 10,
+       "liquid_in": 0.0
+      },
+      {
+       "end_lh": 16,
+       "liquid_in": 0.01
+      }
+     ]
+    }
+   }
+  ],
+  "hood_skibowl": [
+   {
+    "date": "2026-11-30",
+    "hours_sampled": [
+     39,
+     42,
+     45
+    ],
+    "snow_method": "scaled-sum of 6 h percentile",
+    "snow_p25_in": 0.0,
+    "snow_p50_in": 0.0,
+    "snow_p75_in": 0.0,
+    "snow_det_in": 0.0,
+    "liquid_in": 1.09,
+    "snow_ratio": 3.0,
+    "snow_level_ft": 6028.0,
+    "gust_mph": 25.3,
+    "cloud_pct": 89.0,
+    "vis_mi": null,
+    "temp_f": 41.0,
+    "hourly": {
+     "lh": [
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17
+     ],
+     "block": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+     ],
+     "precip_in": [
+      0.05,
+      0.05,
+      0.05,
+      0.05,
+      0.04,
+      0.04,
+      0.06,
+      0.07,
+      0.05,
+      0.03,
+      0.03,
+      0.03
+     ],
+     "temp_f": [
+      40,
+      40,
+      40,
+      40,
+      40,
+      41,
+      41,
+      41,
+      41,
+      41,
+      40,
+      40
+     ],
+     "gust_mph": [
+      19.0,
+      21.0,
+      21.0,
+      21.0,
+      21.0,
+      24.0,
+      25.0,
+      25.0,
+      25.0,
+      23.0,
+      22.0,
+      22.0
+     ],
+     "cloud_pct": [
+      93.0,
+      96.0,
+      88.0,
+      91.0,
+      92.0,
+      91.0,
+      86.0,
+      87.0,
+      88.0,
+      89.0,
+      90.0,
+      95.0
+     ],
+     "vis_mi": [
+      null,
+      6.8,
+      null,
+      null,
+      3.8,
+      null,
+      null,
+      3.4,
+      null,
+      null,
+      3.9,
+      null
+     ],
+     "snow_level_ft": [
+      5932.0,
+      5932.0,
+      6273.0,
+      6168.0,
+      6010.0,
+      5984.0,
+      6037.0,
+      5958.0,
+      5827.0,
+      5722.0,
+      5512.0,
+      5276.0
+     ],
+     "blocks": [
+      {
+       "end_lh": 10,
+       "liquid_in": 0.31
+      },
+      {
+       "end_lh": 16,
+       "liquid_in": 0.39
+      }
+     ]
+    }
+   },
+   {
+    "date": "2026-12-01",
+    "hours_sampled": [
+     62,
+     65,
+     68,
+     71
+    ],
+    "snow_method": "scaled-sum of 6 h percentile",
+    "snow_p25_in": 0.1,
+    "snow_p50_in": 0.2,
+    "snow_p75_in": 0.5,
+    "snow_det_in": 0.3,
+    "liquid_in": 0.4,
+    "snow_ratio": 8.3,
+    "snow_level_ft": 3858.3,
+    "gust_mph": 18.3,
+    "cloud_pct": 83.2,
+    "vis_mi": 10.1,
+    "temp_f": 36.0,
+    "hourly": {
+     "lh": [
+      7,
+      10,
+      13,
+      16
+     ],
+     "block": [
+      3,
+      3,
+      3,
+      3
+     ],
+     "precip_in": [
+      0.01,
+      0.01,
+      0.0,
+      0.0
+     ],
+     "temp_f": [
+      36,
+      36,
+      36,
+      35
+     ],
+     "gust_mph": [
+      18.0,
+      14.0,
+      13.0,
+      9.0
+     ],
+     "cloud_pct": [
+      89.0,
+      87.0,
+      78.0,
+      79.0
+     ],
+     "vis_mi": [
+      10.1,
+      10.1,
+      10.1,
+      10.1
+     ],
+     "snow_level_ft": [
+      3937.0,
+      4121.0,
+      3990.0,
+      3386.0
+     ],
+     "blocks": [
+      {
+       "end_lh": 10,
+       "liquid_in": 0.06
+      },
+      {
+       "end_lh": 16,
+       "liquid_in": 0.01
+      }
+     ]
+    }
+   },
+   {
+    "date": "2026-12-02",
+    "hours_sampled": [
+     86,
+     89,
+     92,
+     95
+    ],
+    "snow_method": "scaled-sum of 6 h percentile",
+    "snow_p25_in": 0.0,
+    "snow_p50_in": 0.0,
+    "snow_p75_in": 0.0,
+    "snow_det_in": 0.0,
+    "liquid_in": 0.01,
+    "snow_ratio": 4.4,
+    "snow_level_ft": 3274.3,
+    "gust_mph": 4.0,
+    "cloud_pct": 63.0,
+    "vis_mi": null,
+    "temp_f": 35.0,
+    "hourly": {
+     "lh": [
+      7,
+      10,
+      13,
+      16
+     ],
+     "block": [
+      3,
+      3,
+      3,
+      3
+     ],
+     "precip_in": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "temp_f": [
+      30,
+      35,
+      39,
+      36
+     ],
+     "gust_mph": [
+      4.0,
+      2.0,
+      2.0,
+      2.0
+     ],
+     "cloud_pct": [
+      60.0,
+      59.0,
+      59.0,
+      74.0
+     ],
+     "vis_mi": [
+      null,
+      null,
+      null,
+      null
+     ],
+     "snow_level_ft": [
+      2835.0,
+      2913.0,
+      3596.0,
+      3753.0
+     ],
+     "blocks": [
+      {
+       "end_lh": 10,
+       "liquid_in": 0.0
+      },
+      {
+       "end_lh": 16,
+       "liquid_in": 0.0
+      }
+     ]
+    }
+   },
+   {
+    "date": "2026-12-03",
+    "hours_sampled": [
+     110,
+     113,
+     116,
+     119
+    ],
+    "snow_method": "scaled-sum of 6 h percentile",
+    "snow_p25_in": 0.0,
+    "snow_p50_in": 0.0,
+    "snow_p75_in": 0.0,
+    "snow_det_in": 0.2,
+    "liquid_in": 0.01,
+    "snow_ratio": 4.9,
+    "snow_level_ft": 4238.8,
+    "gust_mph": 4.9,
+    "cloud_pct": 85.5,
+    "vis_mi": null,
+    "temp_f": 37.0,
+    "hourly": {
+     "lh": [
+      7,
+      10,
+      13,
+      16
+     ],
+     "block": [
+      3,
+      3,
+      3,
+      3
+     ],
+     "precip_in": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "temp_f": [
+      36,
+      37,
+      38,
+      37
+     ],
+     "gust_mph": [
+      5.0,
+      4.0,
+      3.0,
+      3.0
+     ],
+     "cloud_pct": [
+      90.0,
+      88.0,
+      81.0,
+      83.0
+     ],
+     "vis_mi": [
+      null,
+      null,
+      null,
+      null
+     ],
+     "snow_level_ft": [
+      4147.0,
+      4173.0,
+      4252.0,
+      4383.0
+     ],
+     "blocks": [
+      {
+       "end_lh": 10,
+       "liquid_in": 0.0
+      },
+      {
+       "end_lh": 16,
+       "liquid_in": 0.01
+      }
+     ]
+    }
+   }
+  ],
+  "north_bend": [
+   {
+    "date": "2026-11-30",
+    "hours_sampled": [
+     39,
+     42,
+     45
+    ],
+    "snow_method": "scaled-sum of 6 h percentile",
+    "snow_p25_in": 0.0,
+    "snow_p50_in": 0.0,
+    "snow_p75_in": 0.0,
+    "snow_det_in": 0.0,
+    "liquid_in": 0.8,
+    "snow_ratio": 0.6,
+    "snow_level_ft": 6054.2,
+    "gust_mph": 28.4,
+    "cloud_pct": 89.0,
+    "vis_mi": null,
+    "temp_f": 40.0,
+    "hourly": {
+     "lh": [
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17
+     ],
+     "block": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+     ],
+     "precip_in": [
+      0.0,
+      0.0,
+      0.01,
+      0.04,
+      0.03,
+      0.09,
+      0.08,
+      0.02,
+      0.03,
+      0.04,
+      0.06,
+      0.07
+     ],
+     "temp_f": [
+      41,
+      41,
+      41,
+      40,
+      41,
+      41,
+      40,
+      40,
+      40,
+      40,
+      40,
+      41
+     ],
+     "gust_mph": [
+      24.0,
+      24.0,
+      27.0,
+      28.0,
+      29.0,
+      28.0,
+      25.0,
+      22.0,
+      21.0,
+      20.0,
+      19.0,
+      21.0
+     ],
+     "cloud_pct": [
+      85.0,
+      89.0,
+      84.0,
+      85.0,
+      92.0,
+      91.0,
+      91.0,
+      92.0,
+      92.0,
+      90.0,
+      89.0,
+      91.0
+     ],
+     "vis_mi": [
+      null,
+      4.5,
+      null,
+      null,
+      2.9,
+      null,
+      null,
+      3.3,
+      null,
+      null,
+      1.5,
+      null
+     ],
+     "snow_level_ft": [
+      6378.0,
+      6352.0,
+      6194.0,
+      6115.0,
+      6037.0,
+      6115.0,
+      6037.0,
+      5958.0,
+      5853.0,
+      5774.0,
+      5564.0,
+      5617.0
+     ],
+     "blocks": [
+      {
+       "end_lh": 10,
+       "liquid_in": 0.15
+      },
+      {
+       "end_lh": 16,
+       "liquid_in": 0.46
+      }
+     ]
+    }
+   },
+   {
+    "date": "2026-12-01",
+    "hours_sampled": [
+     62,
+     65,
+     68,
+     71
+    ],
+    "snow_method": "scaled-sum of 6 h percentile",
+    "snow_p25_in": 0.0,
+    "snow_p50_in": 0.0,
+    "snow_p75_in": 0.0,
+    "snow_det_in": 0.0,
+    "liquid_in": 0.75,
+    "snow_ratio": 6.0,
+    "snow_level_ft": 3477.7,
+    "gust_mph": 17.9,
+    "cloud_pct": 87.2,
+    "vis_mi": 4.4,
+    "temp_f": 38.0,
+    "hourly": {
+     "lh": [
+      7,
+      10,
+      13,
+      16
+     ],
+     "block": [
+      3,
+      3,
+      3,
+      3
+     ],
+     "precip_in": [
+      0.01,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "temp_f": [
+      39,
+      38,
+      38,
+      37
+     ],
+     "gust_mph": [
+      16.0,
+      18.0,
+      15.0,
+      9.0
+     ],
+     "cloud_pct": [
+      87.0,
+      89.0,
+      88.0,
+      85.0
+     ],
+     "vis_mi": [
+      4.5,
+      4.5,
+      4.4,
+      4.1
+     ],
+     "snow_level_ft": [
+      3780.0,
+      3570.0,
+      3412.0,
+      3150.0
+     ],
+     "blocks": [
+      {
+       "end_lh": 10,
+       "liquid_in": 0.04
+      },
+      {
+       "end_lh": 16,
+       "liquid_in": 0.01
+      }
+     ]
+    }
+   },
+   {
+    "date": "2026-12-02",
+    "hours_sampled": [
+     86,
+     89,
+     92,
+     95
+    ],
+    "snow_method": "scaled-sum of 6 h percentile",
+    "snow_p25_in": 0.0,
+    "snow_p50_in": 0.0,
+    "snow_p75_in": 0.0,
+    "snow_det_in": 0.0,
+    "liquid_in": 0.01,
+    "snow_ratio": 4.9,
+    "snow_level_ft": 3018.4,
+    "gust_mph": 5.8,
+    "cloud_pct": 77.8,
+    "vis_mi": null,
+    "temp_f": 37.0,
+    "hourly": {
+     "lh": [
+      7,
+      10,
+      13,
+      16
+     ],
+     "block": [
+      3,
+      3,
+      3,
+      3
+     ],
+     "precip_in": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "temp_f": [
+      33,
+      36,
+      39,
+      37
+     ],
+     "gust_mph": [
+      6.0,
+      5.0,
+      2.0,
+      2.0
+     ],
+     "cloud_pct": [
+      72.0,
+      77.0,
+      78.0,
+      84.0
+     ],
+     "vis_mi": [
+      null,
+      null,
+      null,
+      null
+     ],
+     "snow_level_ft": [
+      2625.0,
+      2756.0,
+      3176.0,
+      3517.0
+     ],
+     "blocks": [
+      {
+       "end_lh": 10,
+       "liquid_in": 0.0
+      },
+      {
+       "end_lh": 16,
+       "liquid_in": 0.0
+      }
+     ]
+    }
+   },
+   {
+    "date": "2026-12-03",
+    "hours_sampled": [
+     110,
+     113,
+     116,
+     119
+    ],
+    "snow_method": "scaled-sum of 6 h percentile",
+    "snow_p25_in": 0.0,
+    "snow_p50_in": 0.0,
+    "snow_p75_in": 0.0,
+    "snow_det_in": 0.0,
+    "liquid_in": 0.05,
+    "snow_ratio": 4.0,
+    "snow_level_ft": 4337.3,
+    "gust_mph": 8.9,
+    "cloud_pct": 87.2,
+    "vis_mi": null,
+    "temp_f": 39.0,
+    "hourly": {
+     "lh": [
+      7,
+      10,
+      13,
+      16
+     ],
+     "block": [
+      3,
+      3,
+      3,
+      3
+     ],
+     "precip_in": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "temp_f": [
+      38,
+      38,
+      39,
+      39
+     ],
+     "gust_mph": [
+      9.0,
+      6.0,
+      3.0,
+      2.0
+     ],
+     "cloud_pct": [
+      89.0,
+      92.0,
+      87.0,
+      81.0
+     ],
+     "vis_mi": [
+      null,
+      null,
+      null,
+      null
+     ],
+     "snow_level_ft": [
+      4409.0,
+      4436.0,
+      4304.0,
+      4199.0
+     ],
+     "blocks": [
+      {
+       "end_lh": 10,
+       "liquid_in": 0.02
+      },
+      {
+       "end_lh": 16,
+       "liquid_in": 0.01
+      }
+     ]
+    }
+   }
+  ],
+  "tiger_mountain": [
+   {
+    "date": "2026-11-30",
+    "hours_sampled": [
+     39,
+     42,
+     45
+    ],
+    "snow_method": "scaled-sum of 6 h percentile",
+    "snow_p25_in": 0.0,
+    "snow_p50_in": 0.0,
+    "snow_p75_in": 0.0,
+    "snow_det_in": 0.0,
+    "liquid_in": 0.66,
+    "snow_ratio": 0.0,
+    "snow_level_ft": 6194.2,
+    "gust_mph": 26.6,
+    "cloud_pct": 88.3,
+    "vis_mi": null,
+    "temp_f": 46.0,
+    "hourly": {
+     "lh": [
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17
+     ],
+     "block": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+     ],
+     "precip_in": [
+      0.0,
+      0.0,
+      0.01,
+      0.04,
+      0.02,
+      0.09,
+      0.06,
+      0.01,
+      0.03,
+      0.03,
+      0.05,
+      0.02
+     ],
+     "temp_f": [
+      46,
+      46,
+      46,
+      45,
+      45,
+      46,
+      46,
+      46,
+      46,
+      45,
+      45,
+      46
+     ],
+     "gust_mph": [
+      20.0,
+      21.0,
+      23.0,
+      25.0,
+      26.0,
+      27.0,
+      26.0,
+      24.0,
+      25.0,
+      24.0,
+      22.0,
+      26.0
+     ],
+     "cloud_pct": [
+      88.0,
+      88.0,
+      85.0,
+      85.0,
+      92.0,
+      89.0,
+      90.0,
+      91.0,
+      91.0,
+      91.0,
+      85.0,
+      89.0
+     ],
+     "vis_mi": [
+      null,
+      8.2,
+      null,
+      null,
+      5.5,
+      null,
+      null,
+      6.0,
+      null,
+      null,
+      2.7,
+      null
+     ],
+     "snow_level_ft": [
+      6509.0,
+      6483.0,
+      6247.0,
+      6273.0,
+      6142.0,
+      6273.0,
+      6142.0,
+      6115.0,
+      6063.0,
+      5853.0,
+      5827.0,
+      5853.0
+     ],
+     "blocks": [
+      {
+       "end_lh": 10,
+       "liquid_in": 0.15
+      },
+      {
+       "end_lh": 16,
+       "liquid_in": 0.39
+      }
+     ]
+    }
+   },
+   {
+    "date": "2026-12-01",
+    "hours_sampled": [
+     62,
+     65,
+     68,
+     71
+    ],
+    "snow_method": "scaled-sum of 6 h percentile",
+    "snow_p25_in": 0.0,
+    "snow_p50_in": 0.0,
+    "snow_p75_in": 0.0,
+    "snow_det_in": 0.0,
+    "liquid_in": 0.5,
+    "snow_ratio": 4.4,
+    "snow_level_ft": 3477.7,
+    "gust_mph": 22.8,
+    "cloud_pct": 83.5,
+    "vis_mi": 8.4,
+    "temp_f": 44.0,
+    "hourly": {
+     "lh": [
+      7,
+      10,
+      13,
+      16
+     ],
+     "block": [
+      3,
+      3,
+      3,
+      3
+     ],
+     "precip_in": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "temp_f": [
+      45,
+      43,
+      45,
+      43
+     ],
+     "gust_mph": [
+      23.0,
+      21.0,
+      15.0,
+      8.0
+     ],
+     "cloud_pct": [
+      83.0,
+      86.0,
+      84.0,
+      81.0
+     ],
+     "vis_mi": [
+      8.5,
+      8.5,
+      8.3,
+      8.2
+     ],
+     "snow_level_ft": [
+      3701.0,
+      3465.0,
+      3386.0,
+      3360.0
+     ],
+     "blocks": [
+      {
+       "end_lh": 10,
+       "liquid_in": 0.01
+      },
+      {
+       "end_lh": 16,
+       "liquid_in": 0.01
+      }
+     ]
+    }
+   },
+   {
+    "date": "2026-12-02",
+    "hours_sampled": [
+     86,
+     89,
+     92,
+     95
+    ],
+    "snow_method": "scaled-sum of 6 h percentile",
+    "snow_p25_in": 0.0,
+    "snow_p50_in": 0.0,
+    "snow_p75_in": 0.0,
+    "snow_det_in": 0.0,
+    "liquid_in": 0.0,
+    "snow_ratio": 4.0,
+    "snow_level_ft": 3024.9,
+    "gust_mph": 6.3,
+    "cloud_pct": 77.0,
+    "vis_mi": null,
+    "temp_f": 41.0,
+    "hourly": {
+     "lh": [
+      7,
+      10,
+      13,
+      16
+     ],
+     "block": [
+      3,
+      3,
+      3,
+      3
+     ],
+     "precip_in": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "temp_f": [
+      38,
+      41,
+      45,
+      42
+     ],
+     "gust_mph": [
+      6.0,
+      5.0,
+      3.0,
+      2.0
+     ],
+     "cloud_pct": [
+      69.0,
+      78.0,
+      79.0,
+      82.0
+     ],
+     "vis_mi": [
+      null,
+      null,
+      null,
+      null
+     ],
+     "snow_level_ft": [
+      2756.0,
+      2730.0,
+      3045.0,
+      3570.0
+     ],
+     "blocks": [
+      {
+       "end_lh": 10,
+       "liquid_in": 0.0
+      },
+      {
+       "end_lh": 16,
+       "liquid_in": 0.0
+      }
+     ]
+    }
+   },
+   {
+    "date": "2026-12-03",
+    "hours_sampled": [
+     110,
+     113,
+     116,
+     119
+    ],
+    "snow_method": "scaled-sum of 6 h percentile",
+    "snow_p25_in": 0.0,
+    "snow_p50_in": 0.0,
+    "snow_p75_in": 0.0,
+    "snow_det_in": 0.0,
+    "liquid_in": 0.02,
+    "snow_ratio": 3.3,
+    "snow_level_ft": 4357.0,
+    "gust_mph": 8.1,
+    "cloud_pct": 85.0,
+    "vis_mi": null,
+    "temp_f": 43.0,
+    "hourly": {
+     "lh": [
+      7,
+      10,
+      13,
+      16
+     ],
+     "block": [
+      3,
+      3,
+      3,
+      3
+     ],
+     "precip_in": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ],
+     "temp_f": [
+      43,
+      42,
+      44,
+      43
+     ],
+     "gust_mph": [
+      8.0,
+      5.0,
+      3.0,
+      2.0
+     ],
+     "cloud_pct": [
+      87.0,
+      92.0,
+      85.0,
+      76.0
+     ],
+     "vis_mi": [
+      null,
+      null,
+      null,
+      null
+     ],
+     "snow_level_ft": [
+      4488.0,
+      4488.0,
+      4304.0,
+      4147.0
+     ],
+     "blocks": [
+      {
+       "end_lh": 10,
+       "liquid_in": 0.01
+      },
+      {
+       "end_lh": 16,
+       "liquid_in": 0.01
+      }
+     ]
+    }
+   }
+  ]
+ }
+}
