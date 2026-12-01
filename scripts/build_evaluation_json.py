@@ -14,7 +14,7 @@ has any weekends. Test weekends from before a season's first real forecast go in
 
 Record fields (inches), per weekend and area:
   obs       [low, mid, high]   observed snowfall estimate over the NBM window (Friday 12Z to Monday 12Z)
-  obs_ours  [low, mid, high]   the same over the author's own period (4 pm Thursday to 4 am Monday); only
+  obs_ours  [low, mid, high]   the same over the author's own period (4 am Friday to 4 am Monday); only
                                present when it differs, i.e. when the author's forecast was saved
   nbm       [p25, p50, p75]
   ours      [low, high] or null

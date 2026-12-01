@@ -18,7 +18,7 @@ ranges are scored too:
       areas:
         Mt. Baker: {total: [1, 6]}        # inches, low and high; day1, day2, day3 are allowed too
 
-Your weekend total is scored against what fell over YOUR forecast period, 4 pm Thursday to 4 am Monday
+Your weekend total is scored against what fell over YOUR forecast period, 4 am Friday to 4 am Monday
 (local time), not the NBM window (Friday 12Z to Monday 12Z), so Thursday-evening snow counts for you.
 
 What is scored, per area and window
@@ -137,9 +137,9 @@ def local_to_utc(d, hour):
 
 
 def our_period(first_day):
-    """Your forecast period: 4 pm Thursday (the day before the first day) to 4 am the Monday after."""
+    """Your forecast period: 4 am on the first day (Friday) to 4 am the Monday after."""
     first = date.fromisoformat(first_day)
-    return local_to_utc(first - timedelta(days=1), 16), local_to_utc(first + timedelta(days=3), 4)
+    return local_to_utc(first, 4), local_to_utc(first + timedelta(days=3), 4)
 
 
 # ---------------------------------------------------------------- scoring helpers
@@ -317,7 +317,7 @@ def score_snapshot(snap, snap_name, ours_all=None, verbose=True, snow_level=None
             "Observed snowfall is an estimate from SNOTEL snow water equivalent and snow depth; see scripts/snotel_obs.py.",
             "SNOTEL stations sit at their own elevation, not the 5000 ft forecast elevation (elevations are recorded per area).",
             f"A hit allows slack on each side of the range: {SLACK_IN} in or {int(SLACK_FRAC * 100)}% of the observed amount, whichever is larger.",
-            "The author's weekend total is scored against the author's own period (4 pm Thursday to 4 am Monday), not the NBM window.",
+            "The author's weekend total is scored against the author's own period (4 am Friday to 4 am Monday), not the NBM window.",
             "HRRR and HRDPS cover 48 hours, so they are scored on the windows inside that (normally Friday). HRDPS snowfall assumes a 10:1 ratio.",
             "CoCoRaHS reports are a cross-check from volunteer stations within 25 km, mostly lowland; they are not part of the score.",
             "The six 12 h periods (fri_day ... sun_night; day is 12Z-0Z, night 0Z-12Z) are scored for the NBM only; its values are scaled sums of two 6 h windows (approximate).",
