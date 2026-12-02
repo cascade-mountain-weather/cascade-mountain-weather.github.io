@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cascade-mountain-weather-v46';
+const CACHE_NAME = 'cascade-mountain-weather-v54';
 const ASSETS_TO_CACHE = [
   '/',
   '/index.html',
