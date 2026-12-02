@@ -7,6 +7,7 @@
 <script type="application/json" id="sl-areas">[{% for a in site.data.area_pages.areas %}{"slug": {{ a.slug | jsonify }}, "name": {{ a.name | jsonify }}, "stations": {{ a.stations | jsonify }}}{% unless forloop.last %},{% endunless %}{% endfor %}]</script>
 <section id="snow-leaders" class="sl" aria-label="Areas leading in snowfall, precipitation and cold"
          data-src="{{ '/assets/data/live_conditions.json' | relative_url }}" data-base="{{ site.baseurl }}" hidden>
+    <h2 class="sl-title">Condition Rankings <small>top 5 areas</small></h2>
     <div class="sl-rows"></div>
 </section>
 <script src="{{ '/assets/snow-leaders.js' | relative_url }}" defer></script>
