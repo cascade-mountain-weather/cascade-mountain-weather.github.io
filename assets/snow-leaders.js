@@ -1,24 +1,23 @@
 // Homepage leaderboard: three stacked rows, each naming the five areas that lead in snowfall, precipitation and cold. Top three are bold, fourth and fifth smaller.
-// Data: assets/data/live_conditions.json (hourly). Area value = median of that area's trusted stations, so one odd sensor or a low
-// elevation base station does not decide the ranking. Snowfall is depth now minus depth 24 h ago (end minus start), floored at 0.
+// Data: assets/data/live_conditions.json (hourly). Each area is represented by its best single station. Snowfall is depth now minus depth 24 h ago
+// (end minus start), floored at 0.
 (function () {
     const el = document.getElementById('snow-leaders');
     if (!el) return;
     const base = el.dataset.base || '';
     const MAX_SNOW_IN = 60;   // a 24 h depth rise above this is a sensor error, not snow
     const has = v => v !== null && v !== undefined;
-    const median = a => { const s = a.slice().sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
 
     const RANKINGS = [
-        { id: 'snow', label: 'Snowfall', sub: 'last 24 h', digits: 0, unit: 'in', min: 0.5,
+        { id: 'snow', label: 'Snowfall', sub: 'last 24 h', digits: 0, unit: 'in', min: 0.5, needsTrust: true,
           pick: s => (!has(s.depth_change_24h_in) || s.depth_change_24h_in > MAX_SNOW_IN) ? null : Math.max(0, s.depth_change_24h_in),
-          note: 'Snowfall: change in snow depth over 24 hours (now minus 24 hours ago, so settling does not inflate it), median of each area’s stations. Melt and settling can hide some new snow.' },
-        { id: 'precip', label: 'Precip<span class="sl-long">itation</span>', sub: 'last 24 h', digits: 2, unit: 'in', min: 0.05,
+          note: 'Snowfall: change in snow depth over 24 hours (now minus 24 hours ago, so settling does not inflate it), the station with the most in each area. Melt and settling can hide some new snow.' },
+        { id: 'precip', label: 'Precip', sub: 'last 24 h', digits: 2, unit: 'in', min: 0.05,
           pick: s => has(s.precip_24h_in) ? s.precip_24h_in : null,
-          note: 'Precipitation: liquid water over 24 hours (rain or snow), median of each area’s stations.' },
+          note: 'Precipitation: liquid water over 24 hours (rain or snow), the station with the most in each area.' },
         { id: 'cold', label: 'Coldest', sub: 'right now', digits: 0, unit: '°F', asc: true,
           pick: s => has(s.temp_f) ? s.temp_f : null,
-          note: 'Coldest: the latest air temperature, median of each area’s stations. Areas with higher stations run colder.' },
+          note: 'Coldest: the latest air temperature at the coldest station in each area.' },
     ];
 
     // The ranked areas are the nine "Areas We Cover" (from _data/area_pages.yml); each pools the stations of its live-conditions areas
@@ -26,14 +25,22 @@
     let covered = [];
     try { covered = JSON.parse(document.getElementById('sl-areas').textContent); } catch (e) { /* no areas: nothing to rank */ }
 
+    // Each area is represented by its single best station for the ranking (most snow, most precipitation, coldest), and the pill names that station.
+    // Only snowfall skips stations whose data is flagged, because the flags are about snow depth sensors; temperature and precipitation are used as reported.
     function rank(data, r) {
         const out = [];
         covered.forEach(c => {
             const stations = data.areas.filter(a => c.stations.indexOf(a.id) >= 0).reduce((acc, a) => acc.concat(a.stations), []);
-            const v = stations.filter(s => s.trust && s.trust.ok).map(r.pick).filter(x => x !== null);
-            if (!v.length) return;
-            const val = median(v);
-            if (!has(r.min) || val >= r.min) out.push({ area: { name: c.name, slug: c.slug }, val });
+            let best = null;
+            stations.forEach(s => {
+                if (r.needsTrust && !(s.trust && s.trust.ok)) return;
+                const v = r.pick(s);
+                if (v === null) return;
+                if (!best || (r.asc ? v < best.v : v > best.v)) best = { s, v };
+            });
+            if (!best || (has(r.min) && best.v < r.min)) return;
+            const dupe = stations.filter(x => x.label === best.s.label).length > 1;   // two stations with one name (NWAC and SNOTEL Paradise)
+            out.push({ area: { name: c.name, slug: c.slug }, val: best.v, site: best.s.label + (dupe ? ` (${best.s.network})` : '') });
         });
         return out.sort((x, y) => r.asc ? x.val - y.val : y.val - x.val).slice(0, 5);
     }
@@ -41,8 +48,8 @@
     function item(e, i, r) {
         const href = `${base}/tools/${e.area.slug}.html`;
         const val = e.val.toFixed(r.digits).replace('-', '−');
-        return `<a class="sl-item${i < 3 ? ' sl-item--top' : ''}${i === 0 ? ' sl-item--first' : ''}" href="${esc(href)}"><span class="sl-rank">#${i + 1}</span>` +
-            `<span class="sl-name">${esc(e.area.name)}</span><span class="sl-val">${val}<small>${r.unit}</small></span></a>`;
+        return `<a class="sl-item${i < 3 ? ' sl-item--top' : ''}${i === 0 ? ' sl-item--first' : ''}" href="${esc(href)}"><span class="sl-main"><span class="sl-rank">#${i + 1}</span>` +
+            `<span class="sl-name">${esc(e.area.name)}</span><span class="sl-val">${val}<small>${r.unit}</small></span></span><span class="sl-site">${esc(e.site)}</span></a>`;
     }
 
     fetch(el.dataset.src, { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(data => {
@@ -55,39 +62,64 @@
         el.querySelector('.sl-rows').innerHTML = rows;
         el.hidden = false;
 
-        // Rows never wrap. A row whose five pills fit just sits there; one that does not fit (always the case on a phone, and on a
-        // narrow desktop window for long names) scrolls right to left in a loop. A touch (or the pointer hovering) pauses it,
-        // and it starts again a few seconds after the touch or when something else is touched. With reduced motion it does not move
-        // and the row can be swiped by hand.
-        const SPEED_PX_S = 35, RESUME_MS = 6000;
+        // Rows never wrap. A row whose five pills fit just sits there. One that does not fit (always on a phone, and on a narrow desktop
+        // window for long names) drifts right to left in a loop by moving its scroll position, so it is also an ordinary scrollable row.
+        // Any click, touch, scroll or key press in it stops the drift and leaves it for the reader to scroll by hand; it starts drifting again
+        // after IDLE_MS with no further interaction. The mouse pointer resting on a row also holds it. With reduced motion it never drifts.
+        const SPEED_PX_S = 35, IDLE_MS = 8000;
         const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-        const rowEls = Array.from(el.querySelectorAll('.sl-items'));
-        const plain = rowEls.map(r => r.innerHTML);
-        let paused = null, resumeTimer = null;
-        function resume() { clearTimeout(resumeTimer); if (paused) { paused.classList.remove('sl-paused'); paused = null; } }
+        const canHover = matchMedia('(hover: hover)').matches;
+        const rowStates = Array.from(el.querySelectorAll('.sl-items')).map(box => ({ box, plain: box.innerHTML, active: false, stopped: false, hover: false, pos: 0, setW: 0, last: 0, idle: null }));
+        function stopRow(st) {
+            st.stopped = true; st.box.classList.add('sl-stopped');
+            clearTimeout(st.idle);
+            st.idle = setTimeout(() => { st.stopped = false; st.box.classList.remove('sl-stopped'); st.pos = st.box.scrollLeft; }, IDLE_MS);
+        }
         function layout() {
-            resume();
-            rowEls.forEach((box, i) => {
-                box.classList.remove('sl-scrolling');
-                box.innerHTML = plain[i];
+            rowStates.forEach(st => {
+                const box = st.box;
+                clearTimeout(st.idle); st.stopped = false; st.active = false;
+                box.classList.remove('sl-auto', 'sl-stopped', 'sl-swipe');
+                box.innerHTML = st.plain; box.scrollLeft = 0;
                 if (box.scrollWidth <= box.clientWidth + 1) return;   // fits: leave it still
                 if (reduced.matches) { box.classList.add('sl-swipe'); return; }
-                const set = `<span class="sl-set">${plain[i]}</span>`;
+                const set = `<span class="sl-set">${st.plain}</span>`;
                 box.innerHTML = `<span class="sl-marq">${set}${set.replace('class="sl-set"', 'class="sl-set" aria-hidden="true"')}</span>`;
                 box.querySelectorAll('.sl-set[aria-hidden] a').forEach(a => { a.tabIndex = -1; });
-                const marq = box.firstElementChild;
-                marq.style.setProperty('--sl-dur', Math.max(12, marq.firstElementChild.getBoundingClientRect().width / SPEED_PX_S).toFixed(1) + 's');
-                box.classList.add('sl-scrolling');
+                st.setW = box.querySelector('.sl-set').getBoundingClientRect().width;
+                st.pos = 0; st.last = 0; st.active = true;
+                box.classList.add('sl-auto');
             });
         }
-        rowEls.forEach(box => {
-            box.addEventListener('pointerdown', () => { resume(); if (box.classList.contains('sl-scrolling')) { paused = box; box.classList.add('sl-paused'); resumeTimer = setTimeout(resume, RESUME_MS); } });
-            box.addEventListener('focusin', () => { resume(); if (box.classList.contains('sl-scrolling')) { paused = box; box.classList.add('sl-paused'); } });
-            box.addEventListener('focusout', resume);
+        rowStates.forEach(st => {
+            const box = st.box;
+            ['pointerdown', 'wheel', 'touchstart', 'keydown'].forEach(ev => box.addEventListener(ev, () => { if (st.active) stopRow(st); }, { passive: true }));
+            box.addEventListener('focusin', () => { if (st.active) stopRow(st); });
+            box.addEventListener('scroll', () => {
+                if (!st.active) return;
+                if (Math.abs(box.scrollLeft - st.last) > 1.5) {   // moved by the reader, not by the drift
+                    stopRow(st);
+                    if (box.scrollLeft >= st.setW) box.scrollLeft -= st.setW;   // keep the loop seamless when scrolling by hand
+                    st.pos = st.last = box.scrollLeft;
+                }
+            }, { passive: true });
+            if (canHover) { box.addEventListener('mouseenter', () => { st.hover = true; }); box.addEventListener('mouseleave', () => { st.hover = false; st.pos = box.scrollLeft; }); }
         });
-        document.addEventListener('pointerdown', e => { if (paused && !paused.contains(e.target)) resume(); });
+        let lastTs = null;
+        function tick(ts) {
+            const dt = lastTs === null ? 0 : Math.min(0.1, (ts - lastTs) / 1000);
+            lastTs = ts;
+            if (!document.hidden) rowStates.forEach(st => {
+                if (!st.active || st.stopped || st.hover) return;
+                st.pos += SPEED_PX_S * dt;
+                if (st.pos >= st.setW) st.pos -= st.setW;
+                st.box.scrollLeft = st.pos; st.last = st.box.scrollLeft;
+            });
+            requestAnimationFrame(tick);
+        }
         let rt = null;
         window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(layout, 200); });
         layout();
+        requestAnimationFrame(tick);
     }).catch(err => console.error('Snowfall leaders failed:', err));
 })();

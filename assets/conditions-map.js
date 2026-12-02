@@ -10,14 +10,17 @@
     const DASH = '–';
     const STALE_DATA_HOURS = 6;
 
+    // Two uses: the map (#conditions-map), or just the live-conditions card for one forecast area (#area-conditions, on the area pages).
     const mapEl = document.getElementById('conditions-map');
-    if (!mapEl) return;
+    const cardEl = document.getElementById('area-conditions');
+    if (!mapEl && !cardEl) return;
+    const srcEl = mapEl || cardEl;
     const statusEl = document.getElementById('conditions-status');
     const allEl = document.getElementById('conditions-all');
-    const dataUrl = mapEl.dataset.src;
-    const basinsUrl = mapEl.dataset.basins;
-    const zonesUrl = mapEl.dataset.zones;
-    const base = mapEl.dataset.base || '';
+    const dataUrl = srcEl.dataset.src;
+    const basinsUrl = mapEl && mapEl.dataset.basins;
+    const zonesUrl = mapEl && mapEl.dataset.zones;
+    const base = srcEl.dataset.base || '';
 
     function setStatus(text, isWarning) {
         if (!statusEl) return;
@@ -25,7 +28,7 @@
         statusEl.classList.toggle('cmap-status--warn', !!isWarning);
     }
 
-    if (typeof L === 'undefined') {
+    if (mapEl && typeof L === 'undefined') {
         setStatus('The map could not load. The full station list is on the live conditions page.', true);
         return;
     }
@@ -341,11 +344,63 @@
         return polys.some(p => inRing(lon, lat, p[0]) && !p.slice(1).some(h => inRing(lon, lat, h)));
     }
 
+    // ---- station plot (NWS style) -------------------------------------------
+    // Wind barbs are drawn in knots: the staff points toward where the wind comes from, a half feather is 5 kt, a full feather 10 kt, a flag 50 kt.
+    // Feathers sit on the right-hand side looking out along the staff, as on NWS maps. Under about 2 kt the wind is calm: a ring, no staff.
+    const KT_PER_MPH = 0.868976;
+    const PLOT_W = 100, PLOT_H = 66, PLOT_CX = 50, PLOT_CY = 33;
+    const isNum = v => typeof v === 'number' && isFinite(v);
+    function barbPath(dirDeg, mph) {
+        const kt = mph * KT_PER_MPH;
+        if (kt < 2.5) return `<circle cx="${PLOT_CX}" cy="${PLOT_CY}" r="6" fill="none" class="cmap-barb"/>`;
+        const rad = dirDeg * Math.PI / 180, ux = Math.sin(rad), uy = -Math.cos(rad);   // unit vector toward where the wind comes from (screen: y down)
+        const rx = -uy, ry = ux;                                                      // looking out along the staff, to the right
+        const at = (d, k) => [PLOT_CX + ux * d + (k || 0) * rx, PLOT_CY + uy * d + (k || 0) * ry];
+        const L = 19, STEP = 3.3, FEATHER = 6.5;
+        let n = Math.round(kt / 5) * 5, d = L, path = `M${PLOT_CX},${PLOT_CY} L${at(L).map(v => v.toFixed(1)).join(',')}`;
+        const flags = Math.floor(n / 50); n %= 50;
+        const fulls = Math.floor(n / 10), half = n % 10 >= 5;
+        for (let i = 0; i < flags; i++) { const a = at(d), b = at(d - 4.5), tip = at(d - 2.2, FEATHER); path += ` M${a.map(v => v.toFixed(1))} L${tip.map(v => v.toFixed(1))} L${b.map(v => v.toFixed(1))}`; d -= 5.5; }
+        if (flags && (fulls || half)) d -= 1;
+        for (let i = 0; i < fulls; i++) { const a = at(d), b = at(d + 1.5, FEATHER); path += ` M${a.map(v => v.toFixed(1))} L${b.map(v => v.toFixed(1))}`; d -= STEP; }
+        if (half) { if (!flags && !fulls) d -= STEP; const a = at(d), b = at(d + 0.8, FEATHER / 2); path += ` M${a.map(v => v.toFixed(1))} L${b.map(v => v.toFixed(1))}`; }
+        return `<path d="${path}" fill="none" class="cmap-barb cmap-barb--halo"/><path d="${path}" fill="none" class="cmap-barb"/>`;
+    }
+    // Dot, wind barb (when the station reports direction), temperature up and to the left and the gust in red down and to the right.
+    function plotIcon(s) {
+        const ok = s.trust.ok ? '' : ' cmap-plot-dot--flag';
+        const dot = s.network !== 'SNOTEL'
+            ? `<rect x="${PLOT_CX - 3}" y="${PLOT_CY - 3}" width="6" height="6" transform="rotate(45 ${PLOT_CX} ${PLOT_CY})" class="cmap-plot-dot${ok}"/>`
+            : `<circle cx="${PLOT_CX}" cy="${PLOT_CY}" r="3.6" class="cmap-plot-dot${ok}"/>`;
+        let svg = '';
+        if (isNum(s.wind_dir_deg) && isNum(s.wind_mph)) svg += barbPath(s.wind_dir_deg, s.wind_mph);
+        svg += `<circle cx="${PLOT_CX}" cy="${PLOT_CY}" r="5.2" class="cmap-plot-hit"/>` + dot;
+        if (isNum(s.temp_f)) svg += `<text x="${PLOT_CX - 5}" y="${PLOT_CY - 5}" text-anchor="end" class="cmap-plot-t">${Math.round(s.temp_f)}&deg;</text>`;
+        if (isNum(s.gust_mph) && s.gust_mph >= 1) svg += `<text x="${PLOT_CX + 5}" y="${PLOT_CY + 12}" text-anchor="start" class="cmap-plot-g">g${Math.round(s.gust_mph)}</text>`;
+        return L.divIcon({
+            className: 'cmap-pin cmap-plot',
+            html: `<svg width="${PLOT_W}" height="${PLOT_H}" viewBox="0 0 ${PLOT_W} ${PLOT_H}" aria-hidden="true" focusable="false">${svg}</svg>`,
+            iconSize: [PLOT_W, PLOT_H], iconAnchor: [PLOT_CX, PLOT_CY],
+        });
+    }
+
     function build(data, basins, zones) {
+        // Test mode: add ?barbtest to the page address to give every station made-up wind (cycling direction, speed and gust)
+        // so the barbs can be checked before the collector has saved real wind direction. Nothing is saved; reload without it for real data.
+        if (/[?&]barbtest\b/.test(location.search)) {
+            const speeds = [0, 4, 8, 13, 18, 25, 33, 45, 58, 70];
+            let i = 0;
+            data.areas.forEach(a => a.stations.forEach(s => {
+                s.wind_dir_deg = (i * 37) % 360; s.wind_mph = speeds[i % speeds.length];
+                s.gust_mph = s.wind_mph ? s.wind_mph + 9 : null;
+                i++;
+            }));
+        }
         const map = L.map(mapEl, {
-            scrollWheelZoom: false,
+            scrollWheelZoom: true,   // the wheel (mouse or trackpad) zooms the map; touch screens have no wheel, so a swipe still scrolls the page
             dragging: true,   // one finger moves the map on phones too; the map is capped in height so there is page above and below it to scroll with
             maxZoom: 12,
+            zoomSnap: 0.25,   // lets the opening view fit the region closely instead of rounding to a whole zoom level
         }).setView([47.4, -121.6], 7); // Leaflet needs a view before vector layers are added; refit below
         L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}', {
             attribution: 'Tiles &copy; Esri',
@@ -383,6 +438,8 @@
             });
         }
 
+        // Clicking a zone opens the area listed here first (its tab, and the station it shows by default: Blewett Pass, Alpental Mid-Mountain).
+        const ZONE_LEAD = { 'East Slopes Central': 'blewett-pass', 'Snoqualmie Pass': 'alpental' };
         const openAt = (latlng, areas, preferred, zone) => {
             const ordered = preferred ? [preferred, ...areas.filter(a => a !== preferred)] : areas;
             // Cap the popup at about half the map so there is always map left to drag or tap to close;
@@ -401,34 +458,49 @@
             style: () => base,
             onEachFeature: (f, lyr) => {
                 const areas = areasByKey.get(keyOf(f)), zone = zones ? keyOf(f) : null;
-                lyr.bindTooltip(zones ? `${esc(nameOf(f))} NWAC forecast zone (boundary only, not a forecast)` : nameOf(f), { sticky: true, direction: 'top', className: 'cmap-basin-tip' });
+                lyr.bindTooltip(zones ? `${esc(nameOf(f))}` : nameOf(f), { sticky: true, direction: 'top', className: 'cmap-basin-tip' });
                 lyr.on('mouseover', () => { lyr.setStyle({ weight: 3, fillOpacity: 0.35 }); });
                 lyr.on('mouseout', () => lyr.setStyle(base));
-                lyr.on('click', e => { openAt(e.latlng, areas, null, zone); });
+                lyr.on('click', e => { openAt(e.latlng, areas, areas.find(a => a.id === ZONE_LEAD[zone]) || null, zone); });
             },
         }).addTo(map);
         const zoneNoteEl = document.getElementById('cmap-zone-note');
         if (zoneNoteEl) zoneNoteEl.hidden = !zones;
 
-        // Station dots go on top of the basins; clicking one opens its own area first.
+        // Station plots go on top of the basins, in the style of the NWS observation map: a dot at the station, the temperature up and to the left,
+        // the gust in red down and to the right, and a wind barb pointing the way the wind comes from (a station that does not report wind direction gets just the dot).
+        // Stations are thinned so plots do not overlap: each area's main station is placed first, then the rest from highest to lowest, and a
+        // station is shown only if its plot would not land on one already shown. Zooming in makes room for more. Clicking a plot opens its own area first.
+        const reps = new Set(data.areas.map(defaultStation).filter(Boolean));
+        const pins = [];
         data.areas.forEach(area => area.stations.forEach(s => {
-            // SNOTEL stations are circles, NWAC and other (RAWS) stations are diamonds; grey means questionable or no recent data
-            const shape = s.network !== 'SNOTEL' ? 'diamond' : 'circle';
-            const dot = L.marker([s.lat, s.lon], {
-                icon: L.divIcon({
-                    className: 'cmap-pin',
-                    html: `<span class="cmap-pin-${shape}${s.trust.ok ? '' : ' cmap-pin--flag'}"></span>`,
-                    iconSize: [18, 18], iconAnchor: [9, 9],
-                }),
-                bubblingMouseEvents: false, keyboard: false,
-            }).addTo(map);
-            dot.bindTooltip(`${esc(s.label)}${s.elev_ft ? ` (${s.elev_ft.toLocaleString()}')` : ''}`, { direction: 'top', offset: [0, -8] });
-            dot.on('click', () => { const z = zoneOfArea.get(area); openAt(L.latLng(s.lat, s.lon), zones ? areasByKey.get(z) : areasByKey.get(area.basin), area, zones ? z : null); });
+            const mk = L.marker([s.lat, s.lon], { icon: plotIcon(s), bubblingMouseEvents: false, keyboard: false });
+            mk.on('click', () => { const z = zoneOfArea.get(area); openAt(L.latLng(s.lat, s.lon), zones ? areasByKey.get(z) : areasByKey.get(area.basin), area, zones ? z : null); });
+            pins.push({ s, mk, tip: `${esc(s.label)}${s.elev_ft ? ` (${s.elev_ft.toLocaleString()}')` : ''}` });
         }));
+        pins.sort((x, y) => (reps.has(y.s) - reps.has(x.s)) || ((y.s.elev_ft || 0) - (x.s.elev_ft || 0)));
+        function showPlots() {
+            const z = map.getZoom(), taken = [];
+            const NAME_ZOOM = 9;   // station names on hover only once zoomed in; zoomed out the hover is left to the zones underneath
+            const BOX_W = z < 8 ? 26 : 44, BOX_H = z < 8 ? 14 : 26;   // screen space one plot claims, in pixels; small when zoomed out so each area keeps its station
+            pins.forEach(p => {
+                const pt = map.project([p.s.lat, p.s.lon], z);
+                const clash = taken.some(q => Math.abs(q.x - pt.x) < BOX_W && Math.abs(q.y - pt.y) < BOX_H);
+                if (clash) { if (map.hasLayer(p.mk)) map.removeLayer(p.mk); return; }
+                taken.push(pt);
+                if (!map.hasLayer(p.mk)) p.mk.addTo(map);
+                if (z >= NAME_ZOOM && !p.mk.getTooltip()) p.mk.bindTooltip(p.tip, { direction: 'top', offset: [0, -10] });
+                else if (z < NAME_ZOOM && p.mk.getTooltip()) p.mk.unbindTooltip();
+            });
+        }
+        map.on('zoomend', showPlots);
 
         addEastFlow(map, data.east_flow);
 
-        map.fitBounds(layer.getBounds(), { padding: [12, 12] });
+        // Opening view: the width of the shaded zones, north to just past the Canadian border and south to just below Mt. Hood.
+        const lb = layer.getBounds();
+        map.fitBounds(L.latLngBounds([45.15, lb.getWest()], [49.2, lb.getEast()]), { padding: [8, 8] });
+        showPlots();
     }
 
     // ---- east-flow watch ----------------------------------------------------
@@ -500,22 +572,40 @@
 
     const getJson = url => fetch(url, { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
 
+    function announce(data) {
+        const generated = new Date(data.generated_utc);
+        hourlyEndMs = data.hourly_end_utc ? Date.parse(data.hourly_end_utc) : null;
+        const ageH = (Date.now() - generated.getTime()) / 3.6e6;
+        setStatus(
+            `Conditions as of ${pacific.format(generated)}. Updates about every hour. ` +
+            'NWAC stations via Synoptic, SNOTEL via NRCS.' +
+            (ageH > STALE_DATA_HOURS ? ' This data is more than 6 hours old, so it may be out of date.' : ''),
+            ageH > STALE_DATA_HOURS);
+    }
+    const failed = err => {
+        console.error('Live conditions failed:', err && err.stack ? err.stack : err);
+        setStatus('Live conditions are temporarily unavailable. Please try again shortly.', true);
+    };
+
+    if (!mapEl) {
+        // Area page: the same card the map popup shows, for this area's stations (several areas get tabs, as in the popup).
+        getJson(dataUrl).then(data => {
+            announce(data);
+            const ids = (cardEl.dataset.areas || '').split(',').filter(Boolean);
+            const areas = ids.map(id => data.areas.find(a => a.id === id)).filter(Boolean);
+            if (!areas.length) { cardEl.closest('section') && (cardEl.closest('section').hidden = true); return; }
+            cardEl.innerHTML = popupContent(areas, null);
+            cardEl.querySelectorAll('.cmap-more').forEach(el => el.remove());   // it would link to this page
+        }).catch(failed);
+        return;
+    }
+
     // NWAC zone outlines are preferred; the watershed outlines are the fallback if that file is not there
     Promise.all([getJson(dataUrl), getJson(basinsUrl), zonesUrl ? getJson(zonesUrl).catch(() => null) : null])
         .then(([data, basins, zones]) => {
-            const generated = new Date(data.generated_utc);
-            hourlyEndMs = data.hourly_end_utc ? Date.parse(data.hourly_end_utc) : null;
-            const ageH = (Date.now() - generated.getTime()) / 3.6e6;
-            setStatus(
-                `Conditions as of ${pacific.format(generated)}. Updates about every hour. ` +
-                'NWAC stations via Synoptic, SNOTEL via NRCS. An en dash means that station does not report the value.' +
-                (ageH > STALE_DATA_HOURS ? ' This data is more than 6 hours old, so it may be out of date.' : ''),
-                ageH > STALE_DATA_HOURS);
+            announce(data);
             build(data, basins, zones);
             renderAll(data);
         })
-        .catch(err => {
-            console.error('Live conditions map failed:', err && err.stack ? err.stack : err);
-            setStatus('Live conditions are temporarily unavailable. Please try again shortly.', true);
-        });
+        .catch(failed);
 }());

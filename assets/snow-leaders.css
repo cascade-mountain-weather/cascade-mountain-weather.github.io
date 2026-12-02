@@ -5,21 +5,19 @@
 .sl-title small { font-size: .7rem; font-weight: 600; color: #64748b; margin-left: .35rem; }
 .sl-row { display: flex; align-items: stretch; }
 .sl-row + .sl-row { border-top: 1px solid #e2e8f0; }
-.sl-label { flex: 0 0 8.6rem; min-width: 0; width: 8.6rem; overflow: hidden; box-sizing: border-box; white-space: nowrap; display: flex; flex-direction: column; justify-content: center; padding: .3rem .75rem; background: #1e3c72; color: #fff; font-size: .78rem; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; line-height: 1.1; }
+.sl-label { flex: 0 0 6.4rem; min-width: 0; width: 6.4rem; overflow: hidden; box-sizing: border-box; white-space: nowrap; display: flex; flex-direction: column; justify-content: center; padding: .3rem .75rem; background: #1e3c72; color: #fff; font-size: .78rem; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; line-height: 1.1; }
 .sl-row + .sl-row .sl-label { border-top: 1px solid #fff3; }
 .sl-label small { font-size: .6rem; font-weight: 600; letter-spacing: .04em; opacity: .8; }
-.sl-items { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; flex-wrap: nowrap; gap: .4rem; padding: .3rem .75rem; overflow: hidden; }
+.sl-items { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; flex-wrap: nowrap; gap: .4rem; padding: .3rem .75rem; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
 .sl-item { flex: 0 0 auto; }
 .sl-marq { display: flex; align-items: center; width: max-content; }
 .sl-set { display: flex; align-items: center; gap: .4rem; padding-right: .4rem; flex: 0 0 auto; }
-.sl-scrolling { padding-left: 0; padding-right: 0; -webkit-mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent); mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent); }
-.sl-scrolling .sl-marq { animation: sl-scroll var(--sl-dur, 30s) linear infinite; }
-.sl-scrolling.sl-paused .sl-marq { animation-play-state: paused; }
-@media (hover: hover) { .sl-scrolling:hover .sl-marq { animation-play-state: paused; } }
-.sl-swipe { overflow-x: auto; scrollbar-width: none; }
-@keyframes sl-scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
-.sl-item { display: inline-flex; align-items: baseline; gap: .3rem; text-decoration: none; color: inherit; border-radius: 999px; border: 1px solid #dbe4f0; background: #fff; padding: 0 .5rem; white-space: nowrap; }
+.sl-auto { padding-left: 0; padding-right: 0; -webkit-mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent); mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent); }
+.sl-stopped { scrollbar-width: thin; }   /* once stopped, a mouse user gets a thin scrollbar */
+.sl-item { display: inline-flex; flex-direction: column; align-items: flex-start; text-decoration: none; color: inherit; border-radius: 14px; border: 1px solid #dbe4f0; background: #fff; padding: 0 .5rem; white-space: nowrap; }
 .sl-item:hover, .sl-item:focus-visible { border-color: #1e3c72; }
+.sl-main { display: inline-flex; align-items: baseline; gap: .3rem; }
+.sl-site { font-size: .58rem; line-height: 1.1; color: #64748b; padding-left: 1.05rem; }
 .sl-rank { font-size: .7rem; font-weight: 700; color: #64748b; }
 .sl-name { font-weight: 600; font-size: .75rem; }
 .sl-val { color: #1e3c72; font-weight: 700; font-size: .78rem; }
@@ -31,7 +29,6 @@
 .sl-empty { font-size: .8rem; color: #475569; }
 /* Phones: narrower label; the rows scroll on their own when the pills do not fit. */
 @media (max-width: 560px) {
-    .sl-long { display: none; }   /* "Precip" on phones so all three labels fit the same width */
     .sl-label { flex-basis: 5.6rem; width: 5.6rem; padding: .25rem .5rem; font-size: .65rem; }
     .sl-label small { font-size: .55rem; }
     .sl-items { padding: .25rem .5rem; }

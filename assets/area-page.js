@@ -39,3 +39,23 @@
   }
   if (document.readyState === 'complete') start(); else window.addEventListener('load', start);
 })();
+
+
+// Contents links at the top of the page open the section they point to if it has been collapsed.
+(function () {
+  function openTarget() {
+    var el = location.hash.length > 1 && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    if (!el) return;
+    var d = el.matches('details') ? el : (el.closest('details') || el.querySelector('details.area-sec'));
+    if (d) d.open = true;
+  }
+  window.addEventListener('hashchange', openTarget);
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('.area-toc a');
+    if (!a) return;
+    var el = document.getElementById(a.getAttribute('href').slice(1));
+    var d = el && (el.matches('details') ? el : el.querySelector('details.area-sec'));
+    if (d) d.open = true;
+  });
+  openTarget();
+})();

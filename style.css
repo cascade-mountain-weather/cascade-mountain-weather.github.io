@@ -427,6 +427,13 @@ h3 {
     padding: 0.5rem 1rem; /* minimal padding override */
 }
 
+/* Intro text at the top of a page: kept small so the tool or chart below it starts higher */
+main > .hero > p {
+    font-size: 0.88rem;
+    line-height: 1.5;
+    color: #475569;
+}
+
 .hero figure {
     display: flex;
     flex-direction: column;
@@ -652,7 +659,7 @@ h3 {
     }
 
     .home-split h2 {
-        font-size: 1.6rem;
+        font-size: 1.35rem;
     }
 
     .home-map-desc {
@@ -1750,3 +1757,13 @@ nav a,
     :root { --nav-pad: clamp(0.55rem, calc(7.14vw - 68px), 1.5rem); }
     #primary-nav > li > a { padding-left: var(--nav-pad); padding-right: var(--nav-pad); }
 }
+
+/* Homepage: text a notch smaller everywhere except the Condition Rankings. :where() keeps these rules weak, so any element that
+   has its own size (tables, chart labels, the rankings) is untouched; only plain headings, paragraphs and form text shrink. */
+:where(.home-main > :not(#snow-leaders)) h2 { font-size: 1.5rem; margin-bottom: 1rem; }
+:where(.home-main > :not(#snow-leaders)) h3 { font-size: 1.1rem; margin-bottom: 0.6rem; }
+:where(.home-main > :not(#snow-leaders)) :is(p, li, label, input, textarea, button, summary) { font-size: 0.9rem; }
+.home-main .post-summary { font-size: 0.9rem; }
+.home-main .post-date { font-size: 0.8rem; }
+.home-main .read-more { font-size: 0.88rem; }
+.home-main .normals-desc { font-size: 0.85rem; }

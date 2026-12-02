@@ -65,8 +65,13 @@
 
 - id: jet
   label: "Jet stream"
-  patterns: ['\bjet stream\b', '\bjet\b(?= (?:streak|core|max))']
-  text: "A narrow river of very fast wind high in the atmosphere that steers storm systems. When it points straight at Washington, storms arrive in a steady stream."
+  patterns: ['\bjet stream\b']
+  text: "A narrow region of very fast wind high in the atmosphere (aroun 10,000 m) that steers storm systems. Its magnitude and direction can influence the trajectory and intensity of storms. A jet streak is a small area of especially strong wind within the jet stream, and it can enhance rising air and precipitation where it is located."
+
+- id: jetstreak
+  label: "Jet streak"
+  patterns: ['\bjet streak\b', '\bjet\b(?= (?:streak|core|max))']
+  text: "A small area of especially strong wind within the jet stream. Rising air and precipitation are often enhanced in the left exit region of a jet streak."  
 
 - id: ivt
   label: "Integrated vapor transport (IVT)"
@@ -91,7 +96,7 @@
 - id: dgz
   label: "Dendritic growth zone"
   patterns: ['\bdendritic growth zone\b', '\bDGZ\b']
-  text: "The layer of the atmosphere between about -12 C and -18 C, where ice crystals grow into large, branching flakes that stack up fluffy. The deeper and wetter that layer, the higher the chance of light, low-density powder."
+  text: "The layer of the atmosphere between about -12 C and -18 C, where ice crystals grow into large, branching flakes. The deeper and wetter that layer, the higher the chance of light, low-density powder."
 
 - id: slr
   label: "Snow-to-liquid ratio"
@@ -101,7 +106,7 @@
 - id: ensemble
   label: "Ensemble"
   patterns: ['\bensembles?\b']
-  text: "A set of many forecasts of the same event, each started from slightly different conditions. If the members agree, confidence is higher; if they fan out, the forecast is uncertain. The spread among them is a measure of that uncertainty."
+  text: "A set of many forecasts of the same event, each started from slightly different conditions. If the members agree, confidence is higher; if they do not, the forecast is more uncertain. The spread among them is a measure of that uncertainty."
 
 - id: spaghetti
   label: "Spaghetti plot"
@@ -111,4 +116,4 @@
 - id: pscz
   label: "Puget Sound convergence zone"
   patterns: ['\bPuget Sound convergence zone\b', '\bconvergence zone\b', '\bPSCZ\b']
-  text: "A band where air flowing around the Olympic Mountains comes back together over Puget Sound. The air is forced upward, which can produce a narrow strip of heavier showers or lowland snow, often between Seattle and Everett."
+  text: "A band where air flowing around the Olympic Mountains comes back together (normally) over the central Puget Sound region. Once it collides, the air is forced upward, which can produce a narrow strip of heavier showers or lowland snow, often between Seattle and Everett."

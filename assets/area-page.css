@@ -1,9 +1,17 @@
 /* Area pages (_layouts/area.html). Card width, padding and spacing come from the shared section style in style.css. */
 .area-hero { align-items: stretch; text-align: left; padding: var(--card-pad); }
 .area-hero h1 { margin-top: 0; }
-.area-stations { font-size: 0.95rem; }
-.area-latest h2, .area-charts h2, .area-more h2 { font-size: 1.35rem; margin: 0 0 0.5rem; }
-.area-charts h2:not(:first-child) { margin-top: 1.25rem; }
+.area-sec > summary > h2 { font-size: 1.25rem; line-height: 1.3; margin: 0; border-bottom: 0; padding: 0; }   /* one size for every section title (beats .mg-card h2 and the phone h2 rule) */
+#area-conditions .cmap-title { display: none; }   /* the page and the tabs already name the area */
+.area-sec > summary { display: flex; align-items: center; justify-content: flex-start; gap: 0.4rem; cursor: pointer; list-style: none; padding: 0.15rem 0; }
+.area-sec > summary::-webkit-details-marker { display: none; }
+/* chevron drawn with borders: points down when open, right when closed */
+.area-sec > summary::after { content: ''; width: 0.5rem; height: 0.5rem; border-right: 2px solid #2a5298; border-bottom: 2px solid #2a5298; transform: translateY(-0.12rem) rotate(45deg); transition: transform 0.15s; flex: none; }
+.area-sec:not([open]) > summary::after { transform: rotate(-45deg); }
+.area-sec[open] > summary { margin-bottom: 0.6rem; border-bottom: 2px solid #dbe4f3; padding-bottom: 0.4rem; }
+.area-charts .area-sec + .area-sec { margin-top: 0.9rem; }
+#area-conditions .cmap-hourly { text-align: center; }
+#area-conditions .cmap-hourly svg { margin: 0 auto; }
 .area-source { font-size: 0.9rem; color: #475569; margin-top: 0; }
 .area-fig { margin: 0 0 1rem; }
 .area-fig img { width: 100%; height: auto; display: block; border: 1px solid #e2e8f0; border-radius: var(--radius); background: #fff; }
@@ -12,3 +20,5 @@
 .area-howto { font-size: 0.9rem; color: #475569; }
 .area-more ul { padding-left: 1.2rem; }
 .area-all { font-size: 0.9rem; color: #475569; }
+.area-toc { font-size: 0.88rem; line-height: 1.5; color: #475569; margin: 0.2rem 0 0; padding-left: 1.2rem; }
+.area-live, .area-sec, #meteogram { scroll-margin-top: 0.5rem; }

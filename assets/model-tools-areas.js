@@ -405,6 +405,21 @@
                 source: 'CW3E West-WRF forecasts', sourceUrl: 'https://cw3e.ucsd.edu/',
             },
         },
+        uw_fzl: {
+            page: 'level', region: true, compare: true, label: 'UW WRF freezing level (4 km)',
+            title: () => 'UW WRF 4 km freezing level over Washington',
+            // /wrfrt/data/{YYYYMMDDHH}/images_d3/fzlc.{FF}.0000.gif (no wa_ prefix), runs at 00Z and 12Z, hourly to 120 h; every third hour is shown
+            build: () => ({
+                hours: range(0, 120, 3), probeHour: 0, runs: uwRuns(4), runExact: true,
+                urlFor: (r, h) => `${UW}/wrfrt/data/${ymdh(r)}/images_d3/fzlc.${pad(h, 2)}.0000.gif`,
+                fallbackUrl: UW + '/wrfrt/',
+            }),
+            info: {
+                what: 'The forecast freezing level, the height where the air temperature is 32&deg;F, across Washington from the University of Washington WRF model at 4 km grid spacing, out to 5 days.',
+                how: 'Step through time and compare the freezing level with the elevation of the pass or ski area you care about: where it sits well above you, precipitation falls as rain, and where it drops below you, it turns to snow. The snow level is usually lower than the freezing level, so see the snow level tools above. Try Side by side with the West-WRF freezing level.',
+                source: 'University of Washington Atmospheric Sciences WRF', sourceUrl: UW + '/wrfrt/',
+            },
+        },
         hrrr_ptype: {
             cat: 'precip', region: true, label: 'HRRR precipitation type',
             title: () => 'HRRR precipitation type',

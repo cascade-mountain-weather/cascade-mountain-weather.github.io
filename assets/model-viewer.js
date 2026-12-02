@@ -173,6 +173,7 @@
         const infoBody = $('.mv-info-body'), guideBody = $('.mv-timeguide-body');
 
         let view = null, run = null, idx = 0, timer = null, token = 0;
+        const openGroups = new Set();   // names of dropdown option groups the reader has opened
         const missing = new Set();
         const speeds = [1000, 500, 250];
         let speedI = 0;
@@ -198,14 +199,31 @@
                     sel.addEventListener('change', () => { state[s.key] = sel.value; changed(); });
                     chips.appendChild(sel);
                 } else {
-                    let lastGroup = null;
+                    let lastGroup = null, dropBox = null;
                     opts.forEach(o => {
-                        if (o.group && o.group !== lastGroup) {      // an option can carry a group name: shown as a small heading above its chips
-                            lastGroup = o.group;
-                            const h = document.createElement('span');
-                            h.className = 'mv-sub';
-                            h.textContent = o.group;
-                            chips.appendChild(h);
+                        if (o.group && o.group !== lastGroup) {
+                            lastGroup = o.group; dropBox = null;
+                            if (o.drop) {
+                                // a group marked `drop` is a collapsible dropdown: a summary line with the group name (and an optional note), the chips inside.
+                                // It starts open when it holds the current choice or when the reader opened it earlier.
+                                const d = document.createElement('details');
+                                d.className = 'mv-drop';
+                                d.open = openGroups.has(o.group) || opts.some(x => x.group === o.group && x.value === state[s.key]);
+                                const sm = document.createElement('summary');
+                                sm.innerHTML = `${esc(o.group)}${o.groupNote ? ` <small>${esc(o.groupNote)}</small>` : ''}`;
+                                d.appendChild(sm);
+                                dropBox = document.createElement('div');
+                                dropBox.className = 'mv-drop-chips';
+                                d.appendChild(dropBox);
+                                const name = o.group;
+                                d.addEventListener('toggle', () => { if (d.open) openGroups.add(name); else openGroups.delete(name); });
+                                chips.appendChild(d);
+                            } else {          // an option can carry a group name: shown as a small heading above its chips
+                                const h = document.createElement('span');
+                                h.className = 'mv-sub';
+                                h.textContent = o.group;
+                                chips.appendChild(h);
+                            }
                         }
                         const b = document.createElement('button');
                         b.type = 'button';
@@ -214,7 +232,7 @@
                         b.setAttribute('role', 'radio');
                         b.setAttribute('aria-checked', o.value === state[s.key] ? 'true' : 'false');
                         b.addEventListener('click', () => { state[s.key] = o.value; changed(); });
-                        chips.appendChild(b);
+                        (o.group && o.drop && dropBox ? dropBox : chips).appendChild(b);
                     });
                 }
                 g.appendChild(chips);

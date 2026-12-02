@@ -7,6 +7,22 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" integrity="sha384-c6Rcwz4e4CITMbu/NBmnNS8yN2sC3cUElMEMfP3vqqKFp7GOYaaBBCqmaWBjmkjb" crossorigin="anonymous">
 <link rel="stylesheet" href="{{ '/assets/conditions-map.css' | relative_url }}">
 
+<details class="cmap-key">
+    <summary>How to read a station</summary>
+    <div class="cmap-key-body">
+        <figure><svg class="cmap-key-svg" viewBox="0 0 330 150" role="img" aria-label="Example station plot: temperature up and left of the dot, gust in red down and right, wind barb pointing toward where the wind comes from">
+<path d="M190,70 L155.1,104.9 M155.1,104.9 L140.4,95.7 M161.1,98.9 L146.4,89.7 M167.2,92.8 L159.8,88.3" fill="none" class="kb"/><circle cx="190" cy="70" r="9.4" class="kd"/>
+<text x="177" y="57" text-anchor="end" class="kt">28&deg;</text>
+<text x="203" y="93" text-anchor="start" class="kg">g32</text>
+<text x="177" y="33" text-anchor="end" class="kn">temperature</text>
+<text x="203" y="109" text-anchor="start" class="kn kn--g">gust (mph)</text>
+<text x="204" y="74" text-anchor="start" class="kn">station</text>
+<text x="40" y="146" text-anchor="start" class="kn">wind barb</text></svg><figcaption>A <strong>greyed</strong> symbol means questionable or old data. Stations that do not report wind direction show just the symbol and temperature.</figcaption></figure>
+        <figure><svg class="cmap-key-svg" viewBox="0 0 330 120" role="img" aria-label="Wind barb speeds: calm ring, half feather 5 knots, full feather 10, feather and a half 15, two and a half feathers 25, flag 50 knots"><circle cx="60" cy="34" r="9.0" fill="none" class="kb"/><circle cx="60" cy="34" r="5.4" class="kd"/><text x="46" y="56" text-anchor="middle" class="kc">Calm</text><path d="M165,34 L136.5,34.0 M141.4,34.0 L140.2,29.1" fill="none" class="kb"/><circle cx="165" cy="34" r="5.4" class="kd"/><text x="151" y="56" text-anchor="middle" class="kc">5 kt</text><path d="M270,34 L241.5,34.0 M241.5,34.0 L239.2,24.3" fill="none" class="kb"/><circle cx="270" cy="34" r="5.4" class="kd"/><text x="256" y="56" text-anchor="middle" class="kc">10 kt</text><path d="M60,92 L31.5,92.0 M31.5,92.0 L29.2,82.2 M36.5,92.0 L35.2,87.1" fill="none" class="kb"/><circle cx="60" cy="92" r="5.4" class="kd"/><text x="46" y="114" text-anchor="middle" class="kc">15 kt</text><path d="M165,92 L136.5,92.0 M136.5,92.0 L134.2,82.2 M141.4,92.0 L139.2,82.2 M146.4,92.0 L145.2,87.1" fill="none" class="kb"/><circle cx="165" cy="92" r="5.4" class="kd"/><text x="151" y="114" text-anchor="middle" class="kc">25 kt</text><path d="M270,92 L241.5,92.0 M241.5,92.0 L244.8,82.2 L248.2,92.0" fill="none" class="kb"/><circle cx="270" cy="92" r="5.4" class="kd"/><text x="256" y="114" text-anchor="middle" class="kc">50 kt</text></svg><figcaption>To read these wind barbs, think of an arrow: the wind directs the barb towards the station (here, blowing west to east). Feathers indicate speed in knots: half 5, full 10, flag 50. A ring is calm.</figcaption></figure>
+    </div>
+    <p class="cmap-plotkey">Zoom in to see more stations. Click a station for details.</p>
+</details>
+
 <div id="conditions-map" class="cmap{% if include.tall %} cmap--tall{% endif %}"
      role="region" aria-label="Map of Washington Cascades forecast areas with live station conditions"
      data-src="{{ '/assets/data/live_conditions.json' | relative_url }}"

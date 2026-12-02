@@ -137,6 +137,20 @@ def dew_point_f(temp_f, rh):
     return round((b * g / (a - g)) * 9 / 5 + 32, 1)
 
 
+def wet_bulb_f(temp_f, rh):
+    """Wet-bulb temperature (deg F) from air temperature (deg F) and relative humidity (%), Stull (2011). Good for RH 5 to 99% and -20 to 50 C;
+    outside that range (or with no humidity) it returns None rather than a wrong number."""
+    if temp_f is None or rh is None or not (5 <= rh <= 100):
+        return None
+    t = (temp_f - 32) * 5 / 9
+    if not (-20 <= t <= 50):
+        return None
+    rh = min(rh, 99.0)
+    tw = (t * math.atan(0.151977 * (rh + 8.313659) ** 0.5) + math.atan(t + rh) - math.atan(rh - 1.676331)
+          + 0.00391838 * rh ** 1.5 * math.atan(0.023101 * rh) - 4.686035)
+    return tw * 9 / 5 + 32
+
+
 def r(x, n=1):
     return None if x is None else round(x, n)
 
@@ -180,6 +194,7 @@ def fetch_synoptic(stids):
             'dew': var('dew_point_temperature'),
             'wind': var('wind_speed'),
             'gust': var('wind_gust'),
+            'wdir': var('wind_direction'),
             'depth': var('snow_depth'),
             'swe': [],
             'precip_hourly': var('precip_accum_one_hour'),
@@ -276,7 +291,7 @@ def fetch_awdb(triplets):
     end = (now + timedelta(days=1)).strftime('%Y-%m-%d')
     resp = requests.get(f'{AWDB_URL}/data', params={
         'stationTriplets': ','.join(triplets),
-        'elements': 'SNWD,WTEQ,PREC,TOBS,RHUM,WSPDV,WSPDX',
+        'elements': 'SNWD,WTEQ,PREC,TOBS,RHUM,WSPDV,WSPDX,WDIRV',
         'duration': 'HOURLY',
         'beginDate': begin,
         'endDate': end,
@@ -307,6 +322,7 @@ def fetch_awdb(triplets):
             'dew': [],
             'wind': series.get('WSPDV', []),
             'gust': series.get('WSPDX', []),
+            'wdir': series.get('WDIRV', []),
             'depth': series.get('SNWD', []),
             'swe': series.get('WTEQ', []),
             'precip_hourly': [],
@@ -325,6 +341,7 @@ def summarize(cfg, raw):
         dew = dew_point_f(temp, rh)
     _, wind = last_value(raw['wind'])
     _, gust = last_value(raw['gust'])
+    _, wdir = last_value(raw.get('wdir', []))   # degrees the wind blows FROM; not every station reports it
     d_t, depth = last_value(raw['depth'])
     s_t, swe = last_value(raw['swe'])
     newest = max([t for t in (obs_t, d_t, s_t) if t], default=None)
@@ -356,6 +373,8 @@ def summarize(cfg, raw):
         'dewpoint_f': r(dew),
         'wind_mph': r(wind),
         'gust_mph': r(gust),
+        'wind_dir_deg': r(wdir, 0),
+        'wetbulb_f': r(wet_bulb_f(temp, rh)),
         'snow_depth_in': r(depth),
         'swe_in': r(swe, 1) if swe is not None else None,
         'precip_6h_in': r(p6, 2),

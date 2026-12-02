@@ -104,6 +104,29 @@
         info: Object.assign({ what, how }, SRC_UW),
     });
 
+    // GFS maps from Alicia Bentley's real-time site (University at Albany): /images/northamer/{prod}/{prod}_{frame}.png. The file name carries a frame
+    // number, not a run: frame 57 is the analysis (hour 0) of the newest run, each frame is 6 h, and frames run to 89 (hour 192). A run's maps appear about
+    // 5 h after its run time (the 12Z set was last modified at about 16:35Z), so the run assumed here is the newest 6-hourly one at least ALB_DELAY_H old.
+    const ALB = 'https://www.atmos.albany.edu/student/abentley/realtime/images/northamer';
+    const ALB_HOME = 'https://www.atmos.albany.edu/student/abentley/realtime/';
+    const ALB_DELAY_H = 5, ALB_ANALYSIS_FRAME = 57;
+    const SRC_ALB = { source: 'Alicia M. Bentley, University at Albany real-time GFS maps', sourceUrl: ALB_HOME };
+    function albView(prod) {
+        const step = 6 * 3600e3, run = new Date(Math.floor((Date.now() - ALB_DELAY_H * 3600e3) / step) * step);
+        return {
+            hours: range(0, 192, 6), probeHour: 0, runs: [run], runExact: true,
+            urlFor: (r, h) => `${ALB}/${prod}/${prod}_${ALB_ANALYSIS_FRAME + h / 6}.png?run=${ymdh(r)}`,
+            fallbackUrl: ALB_HOME,
+        };
+    }
+    const ALB_NOTE = ' The map file names do not carry the run time, so the times shown assume the newest GFS run; for a few hours after a new run, a map may still be from the previous one.';
+    const albProduct = (prod, label, title, what, how) => ({
+        label, models: ['gfs'], noCompare: true,
+        title: () => title,
+        build: () => albView(prod),
+        info: Object.assign({ what: what + ALB_NOTE, how }, SRC_ALB),
+    });
+
     // Point for the ensemble AR plume (off the Washington coast) and how far out it looks: F240 is the 10-day version
     const PLUME = { point: '47.0N_124.0W', hours: 240 };
 
@@ -124,10 +147,12 @@
     // The product list is grouped by the main field each product shows, in this order; the chips carry the group names.
     const GROUPS = [
         ['Synoptic overview (University of Utah)', ['utah']],
-        ['Upper level products', ['z500', 'trop']],
-        ['Mid and surface level products', ['temp850', 'mslp', 'uw_wind', 'uw_gust', 'uw_gustmax', 'sst']],
-        ['Moisture and atmospheric rivers', ['ivt', 'arlt', 'plume']],
+        ['Upper level products', ['z500', 'trop', 'z500anom', 'vort500']],
+        ['Mid and surface level products', ['temp850', 't850anom', 'mslp', 'mslp_jet', 'uw_wind', 'uw_gust', 'uw_gustmax', 'sst']],
+        ['Moisture and atmospheric rivers', ['ivt', 'hgt700', 'arlt', 'plume']],
     ];
+    // Groups shown as dropdowns (collapsed unless they hold the current product); the note follows the name in the summary line
+    const DROPS = { 'Upper level products': '(heights, vorticity, tropopause)', 'Mid and surface level products': '(temps, winds, sfc. pres.)', 'Moisture and atmospheric rivers': '(IVT, precipitable water, AR outlooks)' };
     const groupOf = k => { const g = GROUPS.find(x => x[1].includes(k)); return g ? g[0] : 'Other'; };
     function organize() {
         const ordered = [];
@@ -230,6 +255,21 @@
         uw_gustmax: uwWindProduct('wgmax', 'maximum accumulated wind gust', 'UW WRF maximum accumulated wind gust',
             'The strongest 10 m wind gust the model produces at each point from the start of the run through the forecast hour you pick, shaded in knots (1 knot = 1.15 mph), from the University of Washington WRF.',
             'Accumulated maximum gusts are useful for seeing when and where the strongest gusts will be. If values no longer increase, the maximum gust at that point has passed.'),
+        z500anom: albProduct('500g_anom', '500 mb height anomaly', 'GFS 500 mb height anomaly',
+            'How far the GFS 500 mb height (about 18,000 ft) is from the long-term average for the date. Positive anomalies are ridges stronger than normal, negative anomalies are troughs deeper than normal. Read the color bar for the units.',
+            'Look for the big anomaly centers, especially off the coast and over the Gulf of Alaska, and follow how they move. A strong negative anomaly heading for Washington means a deeper trough and usually cooler, stormier weather; a strong positive anomaly means a ridge and drier weather. The Gulf of Alaska pattern a week out is a good hint at the storm track.'),
+        vort500: albProduct('rel_vort', '500 mb vorticity', 'GFS 500 mb relative vorticity',
+            'The spin of the air at 500 mb (about 18,000 ft) in the GFS. Positive relative vorticity is counterclockwise (cyclonic) spin, found in troughs and small waves in the flow; negative is clockwise spin, found in ridges.',
+            'Follow the local maxima of vorticity as they travel toward Washington: each one is a disturbance that can trigger a burst of precipitation. Compare with the 500 mb height maps to see whether a feature is a big trough or a small, fast shortwave.'),
+        t850anom: albProduct('850t_anom', '850 mb temperature anomaly', 'GFS 850 mb temperature anomaly',
+            'How much warmer or colder than the long-term average the GFS has the air at 850 mb (about 5,000 ft) for the date. Read the color bar for the units.',
+            'Large cold anomalies over Washington point to cold storms, low snow levels and lighter snow; warm anomalies point to high snow levels and rain on the mountains. Compare with the 850 mb temperature maps for the actual temperatures, since a large anomaly can still be near freezing in the cold season.'),
+        hgt700: albProduct('700wind_pw', '700 mb heights, winds, moisture', 'GFS 700 mb heights, winds and precipitable water',
+            'The 700 mb height (about 10,000 ft) and wind, with the precipitable water (the total water vapor in the air column) shaded, from the GFS.',
+            'Strong winds at 700 mb blowing across the Cascades with a lot of precipitable water mean moisture is being lifted up the mountains, the setup for heavy precipitation. Light winds or low precipitable water mean less. Watch for the moist plume arriving and the wind direction: westerly or southwesterly winds favor the west slopes.'),
+        mslp_jet: albProduct('mslp_jet', 'Surface pressure, jet, thickness', 'GFS mean sea level pressure, 250 mb winds and 1000-500 mb thickness',
+            'The GFS mean sea level pressure (lows and highs at the surface), the wind speed at 250 mb (the jet stream, about 34,000 ft), and the 1000 to 500 mb thickness, which is how deep the layer of air between those levels is.',
+            'Thickness is a measure of the average temperature of the lower atmosphere: low thickness means cold air, high thickness means warm air. Surface lows tucked under the jet core are the strongest storms. Use it to see where the cold air and the storm centers are, and whether the jet is pointing at Washington.'),
         arlt: {
             noCompare: true,
             label: 'AR landfall probability',
@@ -289,7 +329,7 @@
     const modelsOf = st => PRODUCTS[st.product].models;
     const mount = () => CMWViewer.mount(document.getElementById('viewer'), {
         selectors: [
-            { key: 'product', label: 'Product', options: Object.keys(PRODUCTS).map(k => ({ value: k, label: PRODUCTS[k].label, group: groupOf(k) })) },
+            { key: 'product', label: 'Product', options: Object.keys(PRODUCTS).map(k => ({ value: k, label: PRODUCTS[k].label, group: groupOf(k), drop: groupOf(k) in DROPS, groupNote: DROPS[groupOf(k)] })) },
             { key: 'model', label: 'Model', options: st => modelsOf(st).map(m => ({ value: m, label: modelName(m) })) },
             { key: 'layout', label: 'Layout (testing)', options: st => canCompare(st) ? [{ value: 'single', label: 'One map' }, { value: 'compare', label: 'Side by side' }] : [{ value: 'single', label: '-' }] },
             { key: 'vs', label: 'Compare with', options: st => st.layout === 'compare' && canCompare(st) ? partners(modelsOf(st), modelsOf(st).includes(st.model) ? st.model : modelsOf(st)[0]).map(m => ({ value: m, label: modelName(m) })) : [{ value: '-', label: '-' }] },

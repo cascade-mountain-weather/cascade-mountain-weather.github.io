@@ -9,6 +9,10 @@
 /* group heading inside a chip row (the product list): takes a full line, with extra space above all but the first */
 .mv-sub { flex: 0 0 100%; font-size: 0.78rem; font-weight: 700; color: #1e3c72; margin: 0.35rem 0 -0.1rem; padding-bottom: 0.15rem; border-bottom: 1px solid #e2e8f0; }
 .mv-sub:first-child { margin-top: 0; }
+.mv-drop { flex: 0 0 100%; margin-top: 0.35rem; border-top: 1px solid #e2e8f0; }
+.mv-drop > summary { cursor: pointer; padding: 0.35rem 0; font-size: 0.78rem; font-weight: 700; color: #1e3c72; list-style-position: inside; }
+.mv-drop > summary small { font-weight: 500; color: #64748b; margin-left: 0.25rem; }
+.mv-drop-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; padding: 0.1rem 0 0.35rem; }
 .mv-chip {
     flex: 0 1 auto; min-height: 40px; padding: 0 0.9rem; border-radius: 999px;
     border: 1px solid #cbd5e1; background: #fff; color: #1e3c72;

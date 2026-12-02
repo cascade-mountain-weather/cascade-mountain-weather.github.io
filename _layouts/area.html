@@ -3,6 +3,7 @@
 <head>
 {% include head.html %}
 <link rel="stylesheet" href="{{ '/assets/area-page.css' | relative_url }}">
+<link rel="stylesheet" href="{{ '/assets/conditions-map.css' | relative_url }}">
 </head>
 <body>
 {% include header.html %}
@@ -12,18 +13,21 @@
 <main>
 <section class="hero area-hero">
     <h1 class="PlotTitle">{{ ap.name }} Weather &amp; Snow Forecast</h1>
-    <p>{{ ap.where }} This page puts the model forecasts for {{ ap.name }} in one place: snowfall and precipitation from four models, cloud cover, and an hour-by-hour point forecast.
-        The forecast data updates every few hours; each chart says which model runs it shows.</p>
-    {% assign stn_names = "" | split: "" %}
-    {% for aid in ap.stations %}{% assign ar = site.data.areas.areas | where: "id", aid | first %}{% for st in ar.stations %}{% capture lbl %}{{ st.label }} ({{ st.network }}){% endcapture %}{% assign stn_names = stn_names | push: lbl %}{% endfor %}{% endfor %}
-    {% if stn_names.size > 0 %}<p class="area-stations"><strong>Observations nearby:</strong> {{ stn_names | join: ", " }}. See them live on the <a href="{{ '/tools/conditions-map.html' | relative_url }}">live conditions map</a>.</p>{% endif %}
+    <p>{{ ap.where }} Check the following products (updated every few hours):</p>
+    <ul class="area-toc">
+        <li><a href="#area-live">Live conditions</a></li>
+        <li><a href="#meteogram">Hour-by-hour point forecast</a></li>
+        <li><a href="#area-snow">Compare the snowfall and precipitation forecasts from four models</a></li>
+        <li><a href="#area-cloud">Cloud cover forecast</a></li>
+    </ul>
 </section>
 
 {% assign note_post = nil %}
 {% for p in site.posts %}{% if p.area_notes[ap.slug] %}{% assign note_post = p %}{% break %}{% endif %}{% endfor %}
 {% assign latest = site.posts.first %}
 <section class="area-latest">
-    <h2>Latest forecast</h2>
+    <details class="area-sec" open>
+    <summary><h2>Latest forecast</h2></summary>
     {% if note_post %}
     <p>{{ note_post.area_notes[ap.slug] }}</p>
     <p class="area-source">From the <a href="{{ note_post.url | relative_url }}">{{ note_post.date | date: "%B %-d, %Y" }} weekend forecast</a>{% if note_post != latest %}. The newest forecast is <a href="{{ latest.url | relative_url }}">here</a>{% endif %}.</p>
@@ -31,23 +35,39 @@
     <p>{{ latest.summary | default: latest.description }}</p>
     <p class="area-source">From the regional <a href="{{ latest.url | relative_url }}">{{ latest.date | date: "%B %-d, %Y" }} weekend forecast</a>, which covers all our forecast areas.</p>
     {% endif %}
+    </details>
 </section>
 
+<section class="area-live" id="area-live">
+    <details class="area-sec" open>
+    <summary><h2>Live conditions</h2></summary>
+    <p id="conditions-status" class="cmap-status" role="status">Loading live conditions...</p>
+    <div id="area-conditions" data-areas="{{ ap.stations | join: ',' }}" data-src="{{ '/assets/data/live_conditions.json' | relative_url }}" data-base="{{ site.baseurl }}"></div>
+    </details>
+</section>
+
+{% include meteogram.html site=ap.site name=ap.name collapse=true %}
+
 <section class="area-charts" id="area-charts" data-site="{{ ap.site }}" data-plume-src="{{ '/assets/data/plume_live.json' | relative_url }}" data-nbm-src="{{ '/assets/data/nbm_plumes.json' | relative_url }}">
-    <h2>Snowfall forecast</h2>
+    <details class="area-sec" id="area-snow" open>
+    <summary><h2>Snowfall forecast</h2></summary>
     <figure class="area-fig" data-chart="snow"><div class="area-loading">Loading the snowfall plume&hellip;</div></figure>
-    <h2>Precipitation forecast</h2>
+    </details>
+    <details class="area-sec" id="area-precip" open>
+    <summary><h2>Precipitation forecast</h2></summary>
     <figure class="area-fig" data-chart="precip"><div class="area-loading">Loading the precipitation plume&hellip;</div></figure>
     <p class="area-howto">Bars are the National Blend of Models median in 6-hour windows, with whiskers for the 25th to 75th percentile. Dots are single runs of HRRR, RRFS and HRDPS, and where they line up with the bars the models agree. HRDPS snowfall assumes a 10:1 snow-to-liquid ratio, and every value is the model grid cell nearest the area, not corrected for elevation.</p>
-    <h2>Cloud cover</h2>
+    </details>
+    <details class="area-sec" id="area-cloud" open>
+    <summary><h2>Cloud cover</h2></summary>
     <figure class="area-fig" data-chart="cloud"><div class="area-loading">Loading cloud cover&hellip;</div></figure>
+    </details>
     <noscript><p>The charts need JavaScript. The <a href="{{ '/tools/model-tools-precipitation.html' | relative_url }}#area={{ ap.tool }}">precipitation tools</a> show the same models.</p></noscript>
 </section>
 
-{% include meteogram.html site=ap.site name=ap.name %}
-
 <section class="area-more">
-    <h2>More for {{ ap.name }}</h2>
+    <details class="area-sec" open>
+    <summary><h2>More for {{ ap.name }}</h2></summary>
     <ul>
         <li><a href="{{ '/tools/model-tools-precipitation.html' | relative_url }}#area={{ ap.tool }}">Precipitation and snow models</a>: West-WRF (<a href="https://cw3e.ucsd.edu/" target="_blank" rel="noopener noreferrer">CW3E</a>) and <a href="https://weather.utah.edu/" target="_blank" rel="noopener noreferrer">Utah</a> ensembles, RRFS, and maps</li>
         <li><a href="{{ '/tools/model-tools-freezing-level.html' | relative_url }}#area={{ ap.tool }}">Freezing and snow level</a></li>
@@ -55,6 +75,7 @@
         <li><a href="{{ '/in-house/ski-model.html' | relative_url }}">{{ site.ski_model_name }}</a></li>
     </ul>
     <p class="area-all">Other areas: {% for o in site.data.area_pages.areas %}{% unless o.slug == ap.slug %}<a href="{{ '/tools/' | append: o.slug | append: '.html' | relative_url }}">{{ o.name }}</a>{% unless forloop.last %}, {% endunless %}{% endunless %}{% endfor %}</p>
+    </details>
 </section>
 </main>
 
@@ -83,5 +104,6 @@
 <script src="{{ '/assets/post-plume-map.js' | relative_url }}" defer></script>
 <script src="{{ '/assets/nbm-cloud-chart.js' | relative_url }}" defer></script>
 <script src="{{ '/assets/area-page.js' | relative_url }}" defer></script>
+<script src="{{ '/assets/conditions-map.js' | relative_url }}" defer></script>
 </body>
 </html>

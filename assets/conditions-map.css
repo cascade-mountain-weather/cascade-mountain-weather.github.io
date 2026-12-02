@@ -320,3 +320,38 @@ h3.cmap-title { font-size: 1.15rem; margin-bottom: 0.5rem; }
 .cmap-hourly { margin: 0.45rem 0 0; }
 .cmap-hourly svg { display: block; width: 100%; height: auto; }
 .cmap-hourly .cmap-from { margin-top: 0.2rem; }
+
+/* Station plots (NWS style): temperature, gust in red and a wind barb around a dot. Text gets a white halo so it reads over the topo map. */
+.cmap-plot { background: none; border: 0; }
+.cmap-plot svg { overflow: visible; display: block; }
+.cmap-plot text { font-family: Arial, Helvetica, sans-serif; paint-order: stroke; stroke: #fff; stroke-width: 2px; stroke-linejoin: round; }
+.cmap-plot-t { font-size: 9px; font-weight: 800; fill: #111; }
+.cmap-plot-g { font-size: 8px; font-weight: 800; fill: #d11a1a; }
+.cmap-plot-dot { fill: #1e3c72; stroke: #fff; stroke-width: 1.2; }
+.cmap-plot-dot--flag { fill: #9ca3af; }
+.cmap-plot:hover .cmap-plot-dot { fill: #2a5298; }
+.cmap-barb { stroke: #111; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+.cmap-barb--halo { stroke: #fff; stroke-width: 3.2; }
+.cmap-plotkey { margin: 0.3rem 0 0; font-size: 0.78rem; color: #475569; }
+.cmap-key { margin: 0.3rem 0 0.5rem; font-size: 0.78rem; color: #334155; }
+.cmap-key > summary { cursor: pointer; font-weight: 700; color: #1e3c72; }
+.cmap-key-body { display: flex; flex-wrap: wrap; gap: 0.8rem 1.4rem; margin-top: 0.5rem; }
+.cmap-key-body figure { flex: 1 1 200px; max-width: 250px; margin: 0; }
+.cmap-key-svg { width: 100%; height: auto; display: block; background: #f1f5f9; border-radius: 8px; }
+.cmap-key-body figcaption { margin-top: 0.3rem; font-size: 0.72rem; line-height: 1.35; color: #475569; }
+.cmap-key-svg .kb { stroke: #111; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; fill: none; }
+.cmap-key-svg .kd { fill: #1e3c72; stroke: #fff; stroke-width: 1.5; }
+.cmap-key-svg .kt { font: 800 18px Arial, sans-serif; fill: #111; }
+.cmap-key-svg .kc { font: 700 11px Arial, sans-serif; fill: #334155; }
+.cmap-key-svg .kg { font: 800 18px Arial, sans-serif; fill: #d11a1a; }
+.cmap-key-svg .kn { font: 700 11px Arial, sans-serif; fill: #1e3c72; }
+.cmap-key-svg .kn--g { fill: #d11a1a; }
+.cmap-key-svg .kd { }
+
+/* On an area page the card spans the whole column; keep the 24 h chart about the size it has in the map popup */
+#area-conditions .cmap-hourly svg { max-width: 400px; }
+
+/* The plot's box (barb, temperature, gust) is wide and used to sit over the zone outlines, hiding their hover and clicks.
+   Only the dot, with a slightly larger invisible ring, takes the pointer now; the rest lets it through to the map. */
+.leaflet-marker-icon.cmap-plot, .leaflet-marker-icon.cmap-plot svg { pointer-events: none !important; }   /* beats Leaflet's .leaflet-interactive rule */
+.leaflet-marker-icon.cmap-plot .cmap-plot-hit { fill: transparent; stroke: none; pointer-events: all !important; cursor: pointer; }
