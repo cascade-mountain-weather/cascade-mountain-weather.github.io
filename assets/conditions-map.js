@@ -148,6 +148,46 @@
         </div>`;
     }
 
+    // Stations that report snow depth but no SWE get a "Snowfall 24h" tile in the SWE spot: the depth now minus the depth 24 h ago
+    // (end minus start, so settling followed by new snow is not counted twice). A drop in depth shows as 0, not negative snowfall.
+    // Secondary check: if a snow pillow (a station with SWE) is very close and at a similar elevation, its depth change and its
+    // SWE change at 10:1 are compared with the station's number. Any that land within 20% of it (of the larger of the two) widen the tile to a range.
+    const PILLOW_KM = 3, PILLOW_FT = 600, AGREE_FRAC = 0.2, CHECK_RATIO = 10;
+    const hasNum = v => v !== null && v !== undefined;
+    function kmBetween(a, b) {
+        const rad = Math.PI / 180, dLat = (b.lat - a.lat) * rad, dLon = (b.lon - a.lon) * rad;
+        const q = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(dLon / 2) ** 2;
+        return 12742 * Math.asin(Math.sqrt(q));
+    }
+    function nearestPillow(h) {
+        let best = null;
+        areaById.forEach(area => area.stations.forEach(p => {
+            if (p === h || !hasNum(p.swe_in) || !p.trust.ok || !hasNum(p.lat) || !hasNum(h.lat)) return;
+            if (hasNum(p.elev_ft) && hasNum(h.elev_ft) && Math.abs(p.elev_ft - h.elev_ft) > PILLOW_FT) return;
+            const k = kmBetween(h, p);
+            if (k <= PILLOW_KM && (!best || k < best.k)) best = { p, k };
+        }));
+        return best;
+    }
+    function snowfallOrSwe(h) {
+        const d = h.depth_change_24h_in;
+        if (hasNum(h.swe_in) || !hasNum(d)) return tile('SWE', num(h.swe_in, 1, ' in'));
+        const own = Math.max(0, d);
+        let est = [own], note = 'Snow depth now minus snow depth 24 hours ago. Settling or melt can hide some new snow, so this is a minimum.';
+        const near = nearestPillow(h);
+        if (near) {
+            const p = near.p, checks = [];
+            if (hasNum(p.depth_change_24h_in)) checks.push(['depth change', Math.max(0, p.depth_change_24h_in)]);
+            if (hasNum(p.swe_change_24h_in)) checks.push([`SWE change at ${CHECK_RATIO}:1`, Math.max(0, p.swe_change_24h_in) * CHECK_RATIO]);
+            const agree = checks.filter(c => Math.abs(c[1] - own) <= AGREE_FRAC * Math.max(c[1], own));
+            est = est.concat(agree.map(c => c[1]));
+            note += ` Checked against ${p.label} (${p.network}, ${near.k.toFixed(1)} km away, ${checks.map(c => `${c[0]} ${c[1].toFixed(0)} in`).join(', ')}): ` +
+                (agree.length ? `within ${AGREE_FRAC * 100}%, so the range is shown.` : `more than ${AGREE_FRAC * 100}% apart, so only this station's number is shown.`);
+        }
+        const lo = Math.round(Math.min(...est)), hi = Math.round(Math.max(...est));
+        return tile('Snowfall 24h', lo === hi ? `${lo} in` : `${lo}–${hi} in`, { title: note });
+    }
+
     function headlineHtml(area, h) {
         const pills = area.stations.length > 1
             ? `<div class="cmap-picks" role="group" aria-label="Choose a station">${area.stations.map((s, i) =>
@@ -162,7 +202,7 @@
         const humid = (hasDew && h.temp_f !== null && h.temp_f !== undefined && h.temp_f - h.dewpoint_f <= 3) || (hasRh && h.rh >= 95);
         return `${pills}
             <div class="cmap-tiles${h.trust.ok ? '' : ' cmap-tiles--flag'}">${tile('Temp', num(h.temp_f, 0, '°F'))}${tile('24h hi / lo', hiLo(h), { title: 'Highest and lowest temperature in the last 24 hours (rolling, not the calendar day)' })}${tile('Dew pt (RH)', dewText, humid ? { cls: 'cmap-tile--humid', title: 'Near saturation: the temperature is within 3°F of the dew point, or RH is 95% or more. Fog or low cloud is possible.' } : {})}${tile('Wind', wind)}
-                ${tile('Snow depth', num(h.snow_depth_in, 0, ' in'))}${tile('SWE', num(h.swe_in, 1, ' in'))}
+                ${tile('Snow depth', num(h.snow_depth_in, 0, ' in'))}${snowfallOrSwe(h)}
                 ${tile('Precip 24h', num(h.precip_24h_in, 2, ' in'))}</div>
             ${hourlyChart(h)}
             <p class="cmap-from">${esc(h.label)}${h.elev_ft ? ` &middot; ${h.elev_ft.toLocaleString()}'` : ''} &middot; ${esc(h.network)} &middot; ${esc(obs)}</p>
