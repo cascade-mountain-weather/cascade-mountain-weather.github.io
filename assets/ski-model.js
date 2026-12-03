@@ -38,6 +38,9 @@
     const WET = { ok: 'Fine with wet', prefer: 'Prefer dry', dry: 'Keep me dry' };
     const WET_LIMIT = 0.1;          // inches of liquid that gets you wet: the "Keep me dry" cutoff
     let LIVE = null;      // assets/data/pass_now.json: closures and restrictions right now (scripts/pass_log.py)
+    let AVALANCHE = null; // assets/data/avalanche_now.json: NWAC danger ratings (scripts/avalanche_now.py)
+    const AVY_MAX_AGE_H = 12;      // a rating fetched longer ago than this is not used, even if the forecast has not expired
+    const NWAC = 'https://nwac.us/avalanche-forecast/';
     const S = { mode: 'resort', day: 0, origin: 'seattle_c', traffic: false, leave: '07:00', wet: 'prefer', maxDrive: 4, minElev: 3500, w: Object.fromEntries(CRIT.map(c => [c.id, c.w])) };
 
     // Liquid (in) that reaches you as rain or wet snow during the ski window. Rain share: 50% when the snow level is at the middle of
@@ -160,6 +163,44 @@
         return 1 - clamp((t < lo ? lo - t : t > hi ? t - hi : 0) / 20);
     }
 
+    // The NWAC rating for one zone and date: the highest of its elevation bands. Fails closed: danger is -1, with the reason, unless
+    // the forecast is unexpired, was fetched recently and covers that date. `future` marks a date past what a working feed covers:
+    // backcountry mode keeps those areas, with a caveat. Checked against the clock on every render.
+    function avalanche(name, date, now) {
+        const z = AVALANCHE && AVALANCHE.zones && AVALANCHE.zones[name];
+        const none = why => ({ danger: -1, why, url: z && /^https:\/\/(www\.)?nwac\.us\//.test(z.url) ? z.url : NWAC });
+        const stale = 'Avalanche forecast unavailable or out of date';
+        if (!z || !(now - Date.parse(z.fetched_utc) <= AVY_MAX_AGE_H * 3600e3)) return none(stale);
+        const current = Object.entries(z.days).filter(([, e]) => Date.parse(e.expires_utc) > now);
+        if (!current.length) return none(stale);
+        const e = (current.find(([day]) => day === date) || [])[1];
+        if (!e) return current.every(([day]) => day < date) ? Object.assign(none('No avalanche forecast released for this day yet'), { future: true }) : none('No avalanche forecast for that day');
+        if (!(e.danger >= 1 && e.danger <= 5)) return none('NWAC gives no danger rating here right now');
+        return Object.assign({}, e, { url: none('').url, name });
+    }
+
+    // A zone's day with the avalanche rating filled in. The NPS holds the Paradise gate at High or Extreme danger.
+    function withAvalanche(z, d) {
+        if (!z.nwac_zone) return d;
+        const avy = avalanche(z.nwac_zone, d.date, Date.now());
+        const out = Object.assign({}, d, { avy, avy_danger: avy.danger });
+        if (z.road_risk && z.road_risk.model === 'nps_gate' && avy.danger >= 4) { out.gate_hold = true; out.road_risk = 0.9; }
+        return out;
+    }
+
+    function avalancheLine(a) {
+        const link = `<a href="${esc(a.url)}" target="_blank" rel="noopener noreferrer">Read the NWAC forecast</a>`;
+        if (a.future) return `<p class="sk-note"><strong>${esc(a.why)}.</strong> This area has not been screened for avalanche danger; check the forecast once it is out. ${link}.</p>`;
+        if (a.danger < 0) return `<p class="sk-note">${esc(a.why)}. ${link}.</p>`;
+        const bands = [['upper', 'above treeline'], ['middle', 'near treeline'], ['lower', 'below treeline']]
+            .filter(([k]) => AVY[a[k]]).map(([k, label]) => `${label} ${AVY[a[k]]}`).join(', ');
+        const issued = new Date(a.issued_utc).toLocaleString('en-US', { timeZone: 'America/Los_Angeles', weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+        return `<p class="sk-note">NWAC ${esc(a.name)}${a.outlook ? ' (next-day outlook)' : ''}: ${bands || AVY[a.danger]}${a.raised_by_map ? `; NWAC&rsquo;s zone map shows ${AVY[a.danger]}` : ''}. Issued ${esc(issued)} Pacific. ${link}.</p>`;
+    }
+
+    // The local hour at 12Z on a date, when the "overnight" snow total ends: 4 AM in winter, 5 AM in daylight time.
+    const priorEnd = date => new Date(date + 'T12:00:00Z').toLocaleString('en-US', { timeZone: 'America/Los_Angeles', hour: 'numeric' });
+
     function score(z, d, S) {
         const why = [];
         const timed = S.traffic ? timedDrive(((z.drive_by_time || {})[S.origin] || {}), S.leave) : null;     // typical drive at your leave time, only when "Estimate traffic" is on
@@ -173,7 +214,7 @@
         if (S.mode !== 'nordic' && !low && vert < 600) why.push('Almost no terrain above your minimum elevation');
         if (S.mode === 'backcountry') {
             if (!z.nwac_zone) why.push('No NWAC avalanche forecast covers this area');
-            else if (d.avy_danger == null || d.avy_danger < 0) why.push('No avalanche forecast right now');
+            else if ((d.avy_danger == null || d.avy_danger < 0) && !(d.avy && d.avy.future)) why.push(d.avy ? d.avy.why : 'No avalanche forecast right now');
             else if (d.avy_danger >= 4) why.push(`Avalanche danger ${AVY[d.avy_danger]}`);
         }
         if (d.gate_hold) why.push('The Longmire gate is likely held: avalanche danger High or above closes the Paradise road (NPS winter road rules)');
@@ -281,7 +322,7 @@
         if (WET[hp.get('wet')]) S.wet = hp.get('wet');
         if (hp.get('drive') > 0) S.maxDrive = +hp.get('drive');
         function render() {
-            const rows = data.zones.map(z => score(z, z.days[S.day], S));
+            const rows = data.zones.map(z => score(z, data.mock ? z.days[S.day] : withAvalanche(z, z.days[S.day]), S));
             const ok = rows.filter(r => !r.why.length).sort((a, b) => b.total - a.total);
             const out = rows.filter(r => r.why.length);
             const modeCrit = CRIT.filter(c => !c.modes || c.modes.includes(S.mode));
@@ -295,18 +336,19 @@
                     <p class="sk-why">Leads on ${top.join(' and ')}.</p>
                     ${r.win ? `<p class="sk-window"><span class="sk-wlabel">When to go</span> <strong>${hh(r.win.start)} &ndash; ${hh(r.win.end)}</strong><small>because conditions are <span class="sk-trend sk-trend-${r.win.trend}">${r.win.trend === 'deteriorating' ? '&#8600; ' : r.win.trend === 'improving' ? '&#8599; ' : '&rarr; '}${r.win.trend}</span>${r.win.trend === 'stable' ? ': ' : ', '}${esc(r.win.why)}</small>${r.win.corn ? `<small class="sk-corn"><strong>Corn clock:</strong> sunny and ${r.win.corn.allDay ? 'above freezing all day' : 'thawing through freezing around ' + hh(r.win.corn.thaw)}. If it froze overnight, the surface softens ${hh(r.win.corn.thaw + 1)}&ndash;${hh(r.win.corn.thaw + 3)}: east and southeast slopes first, south around midday, west in the afternoon${r.win.corn.mush != null ? '; by ' + hh(r.win.corn.mush) + ' it is likely mush, so be off steep sunny slopes' : ''}. Timing shifts with elevation and a cloudy or windy night (no refreeze, no corn).</small>` : ''}${r.win.fuzzy ? '<small class="sk-fuzzy">Timing is approximate: more than 48 hours out, the forecast only gives rain in 6-hour blocks, so the window could shift by a few hours.</small>' : ''}</p>` : ''}
                     <ul class="sk-facts">
-                        ${LOW.includes(S.mode) ? `<li><strong>${d.temp_f == null ? '?' : d.temp_f + ' F'}</strong></li>` : ''}<li><strong>${d.new_snow_in == null ? '?' : d.new_snow_in.toFixed(1)} in</strong> new snow${d.new_snow_lo_in != null && d.new_snow_hi_in != null ? ` (${d.new_snow_lo_in.toFixed(1)}&ndash;${d.new_snow_hi_in.toFixed(1)})` : ''}</li><li>snow level <strong>${d.snow_level_ft == null ? '?' : d.snow_level_ft.toLocaleString() + ' ft'}</strong></li>
+                        ${LOW.includes(S.mode) ? `<li><strong>${d.temp_f == null ? '?' : d.temp_f + ' F'}</strong></li>` : ''}<li><strong>${d.new_snow_in == null ? '?' : d.new_snow_in.toFixed(1)} in</strong> new snow${d.new_snow_lo_in != null && d.new_snow_hi_in != null ? ` (${d.new_snow_lo_in.toFixed(1)}&ndash;${d.new_snow_hi_in.toFixed(1)})` : ''}${d.prior_snow_in != null ? ', 24 h to 4 PM' : ''}</li>${d.prior_snow_in != null && !LOW.includes(S.mode) ? `<li><strong>${d.prior_snow_in.toFixed(1)} in</strong>${d.prior_snow_lo_in != null && d.prior_snow_hi_in != null ? ` (${d.prior_snow_lo_in.toFixed(1)}&ndash;${d.prior_snow_hi_in.toFixed(1)})` : ''} in the 24 h to ${priorEnd(d.date)}</li>` : ''}<li>snow level <strong>${d.snow_level_ft == null ? '?' : d.snow_level_ft.toLocaleString() + ' ft'}</strong></li>
                         <li>gusts <strong>${d.gust_mph == null ? '?' : d.gust_mph + ' mph'}</strong></li>${LOW.includes(S.mode) ? (d.liquid_in != null ? `<li>precip, past 24 h <strong>${d.liquid_in.toFixed(2)} in</strong></li>` : '') : (r.wet != null ? `<li>wet <strong>${r.wet.toFixed(2)} in</strong></li>` : '')}<li><strong>${r.drive == null ? '?' : r.drive.toFixed(1)} h</strong> drive</li>${d.delay_risk != null ? `<li>pass delay chance <strong>${Math.round(d.delay_risk * 100)}%</strong></li>` : ''}
                         ${LOW.includes(S.mode) ? '' : `<li>about <strong>${Math.round(r.vert).toLocaleString()} ft</strong> of vert</li>`}
-                        ${r.z.nwac_zone && !LOW.includes(S.mode) ? `<li>avalanche <strong>${esc(AVY[d.avy_danger] || 'n/a')}</strong></li>` : ''}
+                        ${r.z.nwac_zone && !LOW.includes(S.mode) ? `<li>avalanche <strong>${esc(AVY[d.avy_danger] || (d.avy && d.avy.future ? 'not released' : 'n/a'))}</strong></li>` : ''}
                     </ul>
                     <div class="sk-bars" aria-label="score breakdown">${r.parts.map(p => `<div class="sk-bar" title="${esc(p.label)}: ${Math.round(p.s * 100)}% (weight ${p.w})"><span style="height:${Math.round(p.s * 100)}%"></span><em>${esc(SHORT[p.id] || p.label.split(' ')[0])}</em></div>`).join('')}</div>
+                    ${d.avy && !LOW.includes(S.mode) ? avalancheLine(d.avy) : ''}
                     ${r.notes.map(n => `<p class="sk-note">${esc(n)}</p>`).join('')}
                 </article>`;
             };
             el.innerHTML = `
             ${data.mock ? '<div class="sk-banner" role="note"><strong>Sample data.</strong> This is a first draft: the numbers below are made up to test the scoring and layout. They are not a forecast and not for planning a trip.</div>'
-                : `<div class="sk-banner" role="note"><strong>Beta test.</strong> Snow, snow level, wind, cloud and visibility are the National Blend of Models forecast${data.forecast ? ' (' + cycleLabel(data.forecast.cycle_utc) + ')' : ''} at one point near each area, not corrected for elevation. Avalanche forecasts begin in late November, so backcountry mode has nothing to check yet. Drive times are estimates using Google Maps Routes API.</div>`}
+                : `<div class="sk-banner" role="note"><strong>Beta test.</strong> Snow, snow level, wind, cloud and visibility are the National Blend of Models forecast${data.forecast ? ' (' + cycleLabel(data.forecast.cycle_utc) + ')' : ''} at one point near each area, not corrected for elevation. Avalanche danger is the Northwest Avalanche Center&rsquo;s rating, which covers only the next day or two; later days are listed without an avalanche screen and say so. Drive times are estimates using Google Maps Routes API.</div>`}
             <div class="sk-ctrl">
                 <div class="sk-group"><span class="sk-label">Mode</span>${chips(Object.entries(MODES), S.mode, 'mode')}</div>
                 <div class="sk-group"><span class="sk-label">Getting wet</span>${chips(Object.entries(WET), S.wet, 'wet')}</div>
@@ -323,7 +365,7 @@
             ${ok.length ? `<h2 class="sk-h">Areas that fit your criteria for ${esc(dayLabel(data.zones[0].days[S.day].date))}</h2><div class="sk-list">${ok.map(card).join('')}</div>`
                 : `<div class="sk-null"><strong>Nothing fits your criteria today.</strong> Every area was ruled out; the reasons are listed below. ${LOW.includes(S.mode) ? '<br>Stay in town. ' + TOWN_DAY : 'Loosen the drive limit or minimum elevation, or try another day. Not enough snow to ski? Try <button type="button" class="sk-link" data-k="mode" data-v="hike">Hike / run</button> or <button type="button" class="sk-link" data-k="mode" data-v="bike">Bike</button>.'}</div>`}
             ${ok.length && LOW.includes(S.mode) && ok[0].total < STAY_IN_TOWN ? `<div class="sk-null"><strong>Nothing looks great.</strong> The best option scores under ${STAY_IN_TOWN}, so staying in town may be the better day. ${TOWN_DAY}</div>` : ''}
-            ${out.length ? `<details class="sk-out" ${ok.length ? '' : 'open'}><summary>Ruled out (${out.length})</summary><ul>${out.map(r => `<li><strong>${esc(r.z.name)}</strong>: ${r.why.map(esc).join('; ')}</li>`).join('')}</ul></details>` : ''}
+            ${out.length ? `<details class="sk-out" ${ok.length ? '' : 'open'}><summary>Ruled out (${out.length})</summary><ul>${out.map(r => `<li><strong>${esc(r.z.name)}</strong>: ${r.why.map(esc).join('; ')}${S.mode === 'backcountry' && r.d.avy ? ` (<a href="${esc(r.d.avy.url)}" target="_blank" rel="noopener noreferrer">NWAC forecast</a>)` : ''}</li>`).join('')}</ul></details>` : ''}
             <p class="sk-small"><strong>This is by no means a recommendation.</strong> It lists general regions that fit the criteria you set. &ldquo;Fits your criteria&rdquo; is not &ldquo;safe&rdquo;. Specific planning (route planning, the <a href="https://nwac.us" target="_blank" rel="noopener noreferrer">NWAC avalanche forecast</a>, your own assessment and the right gear) is essential for safe travel in the winter backcountry.</p>`;
             el.querySelectorAll('.sk-chip, .sk-link').forEach(b => b.addEventListener('click', () => { S[b.dataset.k] = b.dataset.k === 'day' ? +b.dataset.v : b.dataset.v; render(); }));
             if (el.querySelector('#sk-traffic')) el.querySelector('#sk-traffic').addEventListener('change', e => { S.traffic = e.target.checked; render(); });
@@ -334,11 +376,13 @@
             el.querySelectorAll('[data-w]').forEach(i => i.addEventListener('input', e => { S.w[i.dataset.w] = +e.target.value; render(); el.querySelector('.sk-weights').open = true; }));
         }
         render();
+        document.addEventListener('visibilitychange', () => { if (!document.hidden) render(); });      // a tab left open must not keep an expired rating
     }
 
     const el = document.getElementById('ski-app');
     if (!el) return;
-    fetch(BASE + 'data/pass_now.json', { cache: 'no-cache' }).then(r => (r.ok ? r.json() : null)).catch(() => null).then(j => { LIVE = j; })
+    const optional = file => fetch(BASE + 'data/' + file, { cache: 'no-cache' }).then(r => (r.ok ? r.json() : null)).catch(() => null);
+    Promise.all([optional('pass_now.json'), optional('avalanche_now.json')]).then(([p, a]) => { LIVE = p; AVALANCHE = a; })
         .then(() => fetch(BASE + 'data/ski_features.json', { cache: 'no-cache' }))
         .then(r => (r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status))))
         .then(d => mount(el, d))

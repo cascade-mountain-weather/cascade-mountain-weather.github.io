@@ -4,7 +4,7 @@ name: Update Ski Tool Forecast
 #   ski_nbm.py      -> data/ski/nbm_extract.json         NBM at every zone's forecast point, next three ski days
 #   ski_features.py -> assets/data/ski_features.json     merged with snow depths (live_conditions.json), road risk and drive times
 # Each run also saves the extract under data/ski/archive/ (one file per NBM cycle) so the tool can be scored against what happened.
-# Avalanche danger is not connected yet (NWAC forecasts start in late November), so features carry avy_danger = -1.
+# Features carry avy_danger = -1; the page fills in NWAC ratings from avalanche_now.json (avalanche.yml).
 
 on:
   schedule:

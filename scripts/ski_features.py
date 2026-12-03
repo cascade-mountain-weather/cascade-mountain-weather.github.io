@@ -96,7 +96,8 @@ def real_days(zid, extract):
             "date": e["date"], "new_snow_in": snow, "new_snow_lo_in": e["snow_p25_in"], "new_snow_hi_in": e["snow_p75_in"], "liquid_in": e["liquid_in"],
             "snow_level_ft": None if e["snow_level_ft"] is None else int(round(e["snow_level_ft"])), "snow_ratio": ratio, "gust_mph": None if e["gust_mph"] is None else int(round(e["gust_mph"])),
             "cloud_pct": None if e["cloud_pct"] is None else int(round(e["cloud_pct"])), "vis_mi": e["vis_mi"], "temp_f": e["temp_f"],
-            "avy_danger": -1,                                   # NWAC forecasts start in late November: -1 means no forecast, never "low"
+            "prior_snow_in": e.get("prior_snow_p50_in"), "prior_snow_lo_in": e.get("prior_snow_p25_in"), "prior_snow_hi_in": e.get("prior_snow_p75_in"),
+            "avy_danger": -1,                                   # filled in by the page from avalanche_now.json; -1 means no forecast, never "low"
             "swe_in": swe,
             "hourly": e.get("hourly"),                         # per-hour series for the page's timing recommender (None in an older extract)
         })

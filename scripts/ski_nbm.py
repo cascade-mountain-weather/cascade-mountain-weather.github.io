@@ -9,6 +9,8 @@ For each local day D at each zone's forecast point (the nearest 2.5 km NBM grid 
   new snow        24 h ending at 00Z after the ski day (about 4-5 pm local): four 6 h NBM windows combined with the fitted scaled sum
                   (nbm_snapshot.scaled_sum), median with 25th and 75th percentile, plus the sum of the deterministic values
   liquid          the NBM deterministic 6 h liquid precipitation over the same windows
+  prior snow      the same snowfall estimate over the 24 h ending 12Z on the ski day (about 4 am local). Windows that began before
+                  this cycle (the first day) come from the newest long cycle at or before their start
   snow ratio      SNOWLR 50th percentile, at the forecast hour nearest the middle of the ski day (snow-to-liquid ratio, the powder proxy)
   snow level      mean SNOWLVL 50th percentile over the ski window (07:00-16:00 local), feet MSL
   gust            maximum 10 m gust, mph;  cloud, visibility, temperature: means over the ski window (cloud %, miles, F)
@@ -64,6 +66,28 @@ def local_day(d):
     return pd.Timestamp(s), pd.Timestamp(e), snow_end - pd.Timedelta(hours=24), snow_end
 
 
+def cycle_for(cycle, start):
+    """The extract's cycle if it covers a window starting at `start`, else the newest long cycle at or before that start."""
+    if start >= cycle:
+        return cycle
+    c = start.floor("h")
+    while c.hour not in nbm.LONG_CYCLES:
+        c -= pd.Timedelta(hours=1)
+    return c
+
+
+def snow_6h(cache, cycle, start, grid, n):
+    """nbm.snowfall_window for the 6 h from `start`, fetched once; {"method": None} if it cannot be read."""
+    if start not in cache:
+        end = start + pd.Timedelta(hours=6)
+        try:
+            cache[start] = nbm.snowfall_window(cycle_for(cycle, start), start, end, grid, n)
+        except Exception as exc:
+            print(f"    snow window ending {end:%d %HZ} failed: {str(exc)[:80]}", file=sys.stderr)
+            cache[start] = {"method": None}
+    return cache[start]
+
+
 def field(cycle, f, grid, search):
     return nbm.fetch(nbm.herbie_for(cycle, f), grid, search)
 
@@ -101,20 +125,20 @@ def main():
     n = len(sites)
     t0 = time.time()
     res = {z["id"]: [] for z in zones}
+    snow_cache = {}      # 6 h snowfall windows by start time: neighbouring days share them
     for d, (ws, we, ss, se) in zip(days, wins):
         print(f"{d}: ski window {ws:%d %HZ}-{we:%d %HZ}, snow window {ss:%d %HZ}-{se:%d %HZ}  ({time.time() - t0:.0f}s)")
         # snow and liquid: four 6 h windows
         parts, qpf = [], []
         for k in range(4):
             s6, e6 = ss + pd.Timedelta(hours=6 * k), ss + pd.Timedelta(hours=6 * (k + 1))
-            try:
-                parts.append(nbm.snowfall_window(cycle, s6, e6, grid, n))
-            except Exception as exc:
-                print(f"    snow window ending {e6:%d %HZ} failed: {str(exc)[:80]}", file=sys.stderr)
-                parts.append({"method": None})
+            parts.append(snow_6h(snow_cache, cycle, s6, grid, n))
             q = pl.liquid_window(cycle, s6, e6, grid)
             qpf.append(q)
         sn = nbm.scaled_sum(parts)
+        # overnight: the 24 h ending 12Z on the ski day
+        ps = pd.Timestamp(d) - pd.Timedelta(hours=12)
+        prior = nbm.scaled_sum([snow_6h(snow_cache, cycle, ps + pd.Timedelta(hours=6 * k), grid, n) for k in range(4)])
         liquid = None if any(q is None for q in qpf) else sum(qpf)
         # point fields over the ski window
         hrs = real_hours(cycle, ws, we)
@@ -163,6 +187,8 @@ def main():
                 "snow_p75_in": nbm.r(sn["p75"][i], 1) if sn.get("method") else None,
                 "snow_det_in": nbm.r(sn["deterministic"][i], 1) if sn.get("method") and "deterministic" in sn else None,
                 "liquid_in": nbm.r(liquid[i], 2) if liquid is not None else None,
+                **{f"prior_snow_{p}_in": nbm.r(prior[p][i], 1) if prior.get("method") else None for p in ("p25", "p50", "p75")},
+                "prior_snow_from_cycle_utc": f"{cycle_for(cycle, ps):%Y-%m-%dT%H:%MZ}",
                 "snow_ratio": nbm.r(ratio[i], 1) if not np.isnan(ratio[i]) else None,
                 "snow_level_ft": g(stack("snowlvl"), np.nanmean) if series["snowlvl"] else None,
                 "gust_mph": g(stack("gust"), np.nanmax) if series["gust"] else None,
@@ -176,6 +202,7 @@ def main():
            "windows_utc": [{"date": str(d), "ski": [f"{w[0]:%Y-%m-%dT%H:%MZ}", f"{w[1]:%Y-%m-%dT%H:%MZ}"], "snow": [f"{w[2]:%Y-%m-%dT%H:%MZ}", f"{w[3]:%Y-%m-%dT%H:%MZ}"]} for d, w in zip(days, wins)],
            "notes": ["Nearest grid point to each zone's forecast point; temperature, snowfall and wind are not corrected for the elevation of the point.",
                      "Snowfall is the median of the NBM (with 25th and 75th percentiles) over the 24 hours ending 00Z after the ski day, from four 6 h windows combined with the fitted scaled sum.",
+                     "Prior snow is the same estimate over the 24 hours ending 12Z on the ski day; windows before this cycle come from an earlier long cycle.",
                      "Snow level, gust, cloud, visibility and temperature are over 07:00 to 16:00 local time (Pacific)."],
            "zones": res}
     OUT.write_text(json.dumps(out, indent=1), encoding="utf-8")

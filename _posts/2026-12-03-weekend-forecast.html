@@ -1,22 +1,12 @@
 ---
 published: false   # draft: delete this line once every [UPDATE placeholder is filled in
-title: "[UPDATE: Weekend Title, e.g. Storm Cycle Incoming]"
-# Optional: the title search engines show (the browser tab and Google result). Leave it out and the site builds
-# "Washington Cascades Weekend Ski Forecast: <forecast_period>" for you. `title` above is only the heading on the page.
-# seo_title: "Washington Cascades Weekend Ski Forecast: Nov 13-15, 2026"
-description: "[UPDATE: Weekend forecast summary with search terms people actually type, e.g. Crystal Mountain weather, Stevens Pass snow report.]"
-keywords: "[UPDATE: comma-separated search terms]"
-tagline: "[UPDATE: homepage hero tagline, can match title]"
-summary: "[UPDATE: 1-2 sentence homepage hero summary, can match the Summary box below]"
+title: "[UPDATE: title]"
+summary: "[UPDATE: 1-2 sentences, written last]"
+description: "Washington Cascades weekend ski forecast: [UPDATE: this week's hook]. Stevens Pass snow report, Crystal Mountain weather, Mt. Baker, Snoqualmie Pass and Paradise forecast and snow levels."
+keywords: "Washington Cascades ski forecast, Stevens Pass snow report, Crystal Mountain weather, Mt. Baker forecast, Snoqualmie Pass forecast, Paradise forecast, snow level forecast"
 forecast_period: "4-6 December 2026"
-subtitle: "[UPDATE: one sentence under the headline; delete this line for none]"
-forecaster: "[UPDATE: Danny Hogan or Clinton Alden]"
-# Optional: a note for an area page's "Latest forecast" box (tools/<slug>.html). The newest post with a note for that
-# area is shown there; areas without one show this post's summary. Slugs: mt-baker, washington-pass, stevens-pass,
-# snoqualmie-pass, blewett-pass, crystal-mountain, paradise, white-pass, hurricane-ridge. Delete this block if unused.
-# area_notes:
-#   stevens-pass: "[UPDATE: a sentence or two about Stevens Pass]"
-thumbnail: "[UPDATE: assets/images/20261203_fx/main.jpg; delete the 3 thumbnail lines for none]"
+forecaster: "Danny Hogan"
+thumbnail: "assets/images/20261203_fx/[UPDATE: file; delete the 3 thumbnail lines for none]"
 thumbnail_alt: "[UPDATE: short description of the image]"
 thumbnail_caption: "[UPDATE: caption under the thumbnail]"
 ---
@@ -24,7 +14,7 @@ thumbnail_caption: "[UPDATE: caption under the thumbnail]"
 <section class="summary" id="summary">
     <h2>🎯 The Short Version</h2>
     <div class="highlight-box">
-        <p>[UPDATE: sentence 1, the big picture for the weekend.] [UPDATE: sentence 2, where to go or what to watch.]</p>
+        <p>{{ page.summary }}</p>
     </div>
 </section>
 
@@ -38,14 +28,15 @@ thumbnail_caption: "[UPDATE: caption under the thumbnail]"
         </div>
         <ol>
         <li><a href="#recap">Past week recap</a></li>
-        <li><a href="#synoptic">Synoptic (large-scale) overview</a></li>
-        <li><a href="#local">Local overview</a></li>
-        <li><a href="#snow-table">Snow forecast (map, plumes, table)</a></li>
-        <li><a href="#winners">Weekend winners (and losers)</a></li>
+        <li><a href="#obs">Right now: satellite, soundings, observations</a></li>
+        <li><a href="#synoptic">Synoptic overview</a></li>
+        <li><a href="#local">Local forecast</a></li>
+        <li><a href="#snow-table">Snow totals</a></li>
+        <li><a href="#winners">Where to go</a></li>
         <li><a href="#mid-range">Mid-range</a></li>
         <li><a href="#long-term">Long-term outlook</a></li>
         <li><a href="#safety">Safety &amp; travel</a></li>
-    </ol>
+        </ol>
     </div>
 </details>
 
@@ -55,201 +46,154 @@ thumbnail_caption: "[UPDATE: caption under the thumbnail]"
     <div class="post-section-body">
         <div class="post-cols">
             <div class="post-text">
-            <p>[UPDATE: what actually happened since last Thursday's post: storms, snow totals, temperatures, anything notable.]</p>
-            <ul>
-                <li><strong>Observed snowfall (SNOTEL / NWAC):</strong> [UPDATE: by area, or "see table"]</li>
-                <li><strong>Peak wind / freezing level:</strong> [UPDATE]</li>
-                <li><strong>How last week's forecast did:</strong> [UPDATE: one honest line; full scoring is on the <a href="../evaluation.html">evaluation page</a>]</li>
-            </ul>
+            <p>[UPDATE: about 4 sentences: what fell and where, anything notable, and one honest line on how last week's forecast did.]</p>
             </div>
             <figure class="figure-slot">
-                <div class="figure-placeholder"><p><em>📊 [UPDATE: add recap figure, e.g. observed snow depth change or live-conditions map]</em></p></div>
-                <figcaption>[UPDATE: caption]</figcaption>
+                <div class="figure-placeholder"><p><em>📊 [UPDATE: weekly precipitation, SNOTEL or a photo, or delete this figure]</em></p></div>
+                <figcaption>[UPDATE: model, init, valid time (Pacific). What to notice.]</figcaption>
             </figure>
         </div>
 
-        <p class="section-tools"><span>🧰 Related tools:</span> <a href="../tools/conditions-map.html">Live conditions map</a><a href="../tools/satellite-loop.html">Satellite loop</a><a href="../evaluation.html">Forecast evaluation</a></p>
+        <p class="section-tools"><span>🧰 Related tools:</span> <a href="../tools/conditions-map.html">Live conditions map</a><a href="../evaluation.html">Forecast evaluation</a></p>
         <p class="to-top"><a href="#contents">↑ Back to contents</a></p>
     </div>
 </details>
 
-<!-- ============================ 2. SYNOPTIC ============================ -->
+<!-- ============================ 2. OBS ============================ -->
+<details class="post-section" id="obs" open>
+    <summary><h2>2. Right Now: Satellite, Soundings and Observations</h2></summary>
+    <div class="post-section-body">
+        <div class="post-cols">
+            <div class="post-text">
+            <p>[UPDATE: about 3 sentences: what satellite shows offshore, what the soundings say (freezing level, moisture, wind), and what stations are reporting.]</p>
+            </div>
+            <figure class="figure-slot">
+                <div class="figure-placeholder"><p><em>🛰️ [UPDATE: satellite, skew-T or station observations, or delete this figure]</em></p></div>
+                <figcaption>[UPDATE: model, init, valid time (Pacific). What to notice.]</figcaption>
+            </figure>
+        </div>
+
+        <p class="section-tools"><span>🧰 Related tools:</span> <a href="../tools/satellite-loop.html">Satellite loop</a><a href="../tools/radiosonde.html">Skew-T / soundings</a><a href="../tools/conditions-map.html">Live conditions map</a></p>
+        <p class="to-top"><a href="#contents">↑ Back to contents</a></p>
+    </div>
+</details>
+
+<!-- ============================ 3. SYNOPTIC ============================ -->
 <details class="post-section" id="synoptic" open>
-    <summary><h2>2. Synoptic (Large-Scale) Overview</h2></summary>
+    <summary><h2>3. Synoptic (Large-Scale) Overview</h2></summary>
     <div class="post-section-body">
         <div class="post-cols">
             <div class="post-text">
-            <p>[UPDATE: the big picture over the North Pacific and western North America: jet position, troughs/ridges, atmospheric rivers, where the storm track is aimed.]</p>
-            <ul>
-                <li><strong>Pattern:</strong> [UPDATE]</li>
-                <li><strong>Key features this weekend:</strong> [UPDATE]</li>
-                <li><strong>Model agreement:</strong> [UPDATE: high / medium / low, and why]</li>
-            </ul>
+            <p>[UPDATE: about 4 sentences: the pattern, the key feature this weekend, and how well the models agree.]</p>
             </div>
             <figure class="figure-slot">
-                <div class="figure-placeholder"><p><em>🌀 [UPDATE: add 500 mb / jet / IVT figure]</em></p></div>
-                <figcaption>[UPDATE: caption, include model and valid time]</figcaption>
+                <div class="figure-placeholder"><p><em>🌀 [UPDATE: 500 mb, jet or IVT figure, or delete this figure]</em></p></div>
+                <figcaption>[UPDATE: model, init, valid time (Pacific). What to notice.]</figcaption>
             </figure>
         </div>
 
-        <p class="section-tools"><span>🧰 Related tools:</span> <a href="../tools/model-tools-synoptic.html">Upper Air and Surface Weather</a><a href="../tools/satellite-loop.html">Satellite loop</a><a href="../tools/radiosonde.html">Skew-T / soundings</a></p>
+        <p class="section-tools"><span>🧰 Related tools:</span> <a href="../tools/model-tools-synoptic.html">Upper Air and Surface Weather</a><a href="../tools/satellite-loop.html">Satellite loop</a></p>
         <p class="to-top"><a href="#contents">↑ Back to contents</a></p>
     </div>
 </details>
 
-<!-- ============================ 3. LOCAL ============================ -->
+<!-- ============================ 4. LOCAL ============================ -->
 <details class="post-section" id="local" open>
-    <summary><h2>3. Local Overview</h2></summary>
+    <summary><h2>4. Local Forecast</h2></summary>
     <div class="post-section-body">
         <div class="post-cols">
             <div class="post-text">
-            <p>[UPDATE: what this means for the Cascades, day by day: timing of precipitation, orographic flow, snow level, winds.]</p>
-            <ul>
-                <li><strong>Friday:</strong> [UPDATE]</li>
-                <li><strong>Saturday:</strong> [UPDATE]</li>
-                <li><strong>Sunday:</strong> [UPDATE]</li>
-            </ul>
-
-            <h3>Snow level &amp; temperatures</h3>
-            <p>[UPDATE: freezing level / snow level by day, base and summit temperatures where it matters.]</p>
-
-            <h3>Winds</h3>
-            <p>[UPDATE: ridgetop wind direction and speed, which areas are exposed, lift closure risk.]</p>
-
-            <h3>Uncertainties</h3>
-            <p>[UPDATE: the main forecast uncertainty (timing, snow level, rain/snow line, shadowing) and which way it could bust.]</p>
+            <p>[UPDATE: about 6 sentences: Friday, Saturday, Sunday; temperatures and snow level; wind and clouds if they matter; what could bust the forecast.]</p>
             </div>
             <figure class="figure-slot">
-                <div class="figure-placeholder"><p><em>🗺️ [UPDATE: add local figure, e.g. freezing level chart or precipitation map]</em></p></div>
-                <figcaption>[UPDATE: caption]</figcaption>
+                <div class="figure-placeholder"><p><em>🗺️ [UPDATE: freezing level, snow accumulation or wind, or delete this figure]</em></p></div>
+                <figcaption>[UPDATE: model, init, valid time (Pacific). What to notice.]</figcaption>
             </figure>
         </div>
 
-        <p class="section-tools"><span>🧰 Related tools:</span> <a href="../tools/model-tools-precipitation.html">Precipitation</a><a href="../tools/model-tools-freezing-level.html">Freezing &amp; snow level</a><a href="../tools/model-tools-lowland-snow.html">Lowland snow</a><a href="../tools/radiosonde.html">Skew-T / soundings</a></p>
+        <p class="section-tools"><span>🧰 Related tools:</span> <a href="../tools/model-tools-precipitation.html">Precipitation</a><a href="../tools/model-tools-freezing-level.html">Freezing &amp; snow level</a><a href="../tools/model-tools-lowland-snow.html">Lowland snow</a></p>
         <p class="to-top"><a href="#contents">↑ Back to contents</a></p>
     </div>
 </details>
 
-<!-- ======================== 4. SNOW FORECAST: MAP, PLUMES, TABLE ========================
-  One interactive map does the whole section. Click a site to see its snowfall plume, its liquid
-  precipitation plume, and its snow table (HRRR, RRFS, HRDPS, NBM, "Our call"). The data is frozen:
-  1. git pull (fresh model files), then
-       python scripts/post_plume.py --start 2026-12-04 --days 3 --out assets/images/20261203_fx
-     (start = the Friday; the window runs 4 am to 4 am Pacific, here Fri 4 am to Mon 4 am).
-     For a holiday weekend use a longer window, e.g. --start <Wednesday> --days 5.
-     Models with short runs show "-" for the days they do not reach.
-  2. Fill in "Our call": edit assets/images/20261203_fx/ours.json (written once, never overwritten).
-     Per site, "periods" is one entry per 12-hour period (4a-4p, 4p-4a, for each day) and "total" is
-     the window total; both are plain text, so ranges like "2-4" work. Leave a site out to show dashes.
-     "precip" (optional) is your liquid precipitation total in inches, e.g. "1.5-2.5"; the evaluation scores it.
-     The evaluation reads this file for your call, so fill in "total" (and "precip") before Monday.
-  3. Replace 20261203_fx in the data-src below and write the how-to-read note.
-  Optional: python scripts/post_plume.py also writes plume_snow.png and plume_precip.png (all areas
-  stacked) if you want a single image for social media; scripts/post_snow_table.py prints a static
-  HTML table of all five areas.
--->
+<!-- ============================ 5. SNOW-TABLE ============================ -->
 <details class="post-section" id="snow-table" open>
-    <summary><h2>4. Snow Forecast: Map, Plumes and Table</h2></summary>
+    <summary><h2>5. Snow Totals</h2></summary>
     <div class="post-section-body">
         <div class="snow-table-warning" role="note">
             <strong>⚠️ Frozen in time.</strong> These numbers are a snapshot taken when this post was written
-            ([UPDATE: model cycle used, e.g. 12Z Thu 12 Nov]) and are <strong>not updated</strong> afterward.
+            ([UPDATE: model cycles, e.g. NBM 19Z, HRRR, RRFS and HRDPS 18Z, Thu 12 Nov]) and are <strong>not updated</strong> afterward.
             Models change every few hours. For the latest, check the
             <a href="../in-house/ski-model.html">meteograms</a> and the
             <a href="../index.html">home page</a>.
         </div>
 
+        <p>[UPDATE: one or two sentences on totals: who gets the most, and how confident you are.]</p>
         <p>Click a location on the map (or its name below it) to see that site's snowfall and liquid precipitation plumes and its snow table. Sites are colored by their weekend total.</p>
         <div class="plume-map" data-src="../assets/images/20261203_fx/plume_data.json"><noscript>The interactive map needs JavaScript. For current model output see the meteograms.</noscript></div>
 
-        <p class="snow-table-note">[UPDATE: model cycles used, e.g. NBM 07Z, HRRR 06Z, RRFS 06Z, HRDPS 06Z Thu 12 Nov. Snow is assumed where the dew point is at or below [UPDATE: threshold]; the table shows each model's own snow estimate.]</p>
-        <p class="section-tools"><span>🧰 Related tools:</span> <a href="../tools/model-tools-precipitation.html">Precipitation tools</a><a href="../tools/model-tools-freezing-level.html">Freezing &amp; snow level</a><a href="../in-house/ski-model.html">Ski model meteograms</a></p>
+        <p class="section-tools"><span>🧰 Related tools:</span> <a href="../tools/model-tools-precipitation.html">Precipitation</a><a href="../tools/model-tools-freezing-level.html">Freezing &amp; snow level</a><a href="../in-house/ski-model.html">Ski model meteograms</a></p>
         <p class="to-top"><a href="#contents">↑ Back to contents</a></p>
     </div>
 </details>
 
-<!-- ============================ 5. WINNERS ============================ -->
+<!-- ============================ 6. WINNERS ============================ -->
 <details class="post-section" id="winners" open>
-    <summary><h2>5. Weekend Winners (and Losers)</h2></summary>
+    <summary><h2>6. Where to Go</h2></summary>
     <div class="post-section-body">
-        <div class="post-cols">
-            <div class="post-text">
-            <p>
-                Where this pattern delivers more or less water than a normal storm, from the
-                <a href="../in-house/powder-stash.html">Powder Stash Predictor</a>.
-                Pattern call: <strong>[UPDATE: pattern name]</strong> ([UPDATE: confidence]).
-            </p>
+        <div class="post-text">
             <div class="winners-grid">
                 <div class="winners winners-up">
                     <h3>🏆 Winners</h3>
                     <ul>
-                        <li><strong>[UPDATE: area]</strong>: [UPDATE: +XX% vs a normal storm, why]</li>
-                        <li><strong>[UPDATE: area]</strong>: [UPDATE]</li>
+                        <li><strong>[UPDATE: area]</strong>: [UPDATE: why]</li>
                     </ul>
                 </div>
                 <div class="winners winners-down">
                     <h3>🥀 Losers</h3>
                     <ul>
-                        <li><strong>[UPDATE: area]</strong>: [UPDATE: −XX% vs a normal storm, why]</li>
-                        <li><strong>[UPDATE: area]</strong>: [UPDATE]</li>
+                        <li><strong>[UPDATE: area]</strong>: [UPDATE: why, or delete the Losers box]</li>
                     </ul>
                 </div>
             </div>
             <p><strong>Best bet this weekend:</strong> [UPDATE: area and day, one sentence why]</p>
-            </div>
-            <figure class="figure-slot">
-                <div class="figure-placeholder"><p><em>🗺️ [UPDATE: add Powder Stash zone map]</em></p></div>
-                <figcaption>[UPDATE: caption]</figcaption>
-            </figure>
         </div>
 
-        <p class="section-tools"><span>🧰 Related tools:</span> <a href="../in-house/powder-stash.html">Powder Stash Predictor</a><a href="../tools/model-tools-precipitation.html">Precipitation tools</a></p>
+        <p class="section-tools"><span>🧰 Related tools:</span> <a href="../in-house/powder-stash.html">Powder Stash Predictor</a><a href="../tools/conditions-map.html">Live conditions map</a></p>
         <p class="to-top"><a href="#contents">↑ Back to contents</a></p>
     </div>
 </details>
 
-<!-- ============================ 6. MID-RANGE ============================ -->
+<!-- ============================ 7. MID-RANGE ============================ -->
 <details class="post-section" id="mid-range" open>
-    <summary><h2>6. Mid-Range (Early Next Week)</h2></summary>
+    <summary><h2>7. Mid-Range (Mon 7 to Wed 9 Dec)</h2></summary>
     <div class="post-section-body">
         <div class="post-cols">
             <div class="post-text">
-            <p><strong>Mon Dec 7 to Wed Dec 9</strong></p>
-            <ul>
-                <li><strong>Monday:</strong> [UPDATE]</li>
-                <li><strong>Tuesday:</strong> [UPDATE]</li>
-                <li><strong>Wednesday:</strong> [UPDATE]</li>
-            </ul>
-            <p><strong>Confidence:</strong> [UPDATE: ensemble spread, what would change the call]</p>
+            <p>[UPDATE: about 4 sentences: the next system, timing, and confidence (ensemble spread, model disagreement).]</p>
             </div>
             <figure class="figure-slot">
-                <div class="figure-placeholder"><p><em>📅 [UPDATE: add ensemble / mid-range figure]</em></p></div>
-                <figcaption>[UPDATE: caption]</figcaption>
+                <div class="figure-placeholder"><p><em>📅 [UPDATE: ensemble plume, spaghetti or model comparison, or delete this figure]</em></p></div>
+                <figcaption>[UPDATE: model, init, valid time (Pacific). What to notice.]</figcaption>
             </figure>
         </div>
 
-        <p class="section-tools"><span>🧰 Related tools:</span> <a href="../tools/model-tools-synoptic.html">Upper Air and Surface Weather</a><a href="../tools/model-tools-precipitation.html">Precipitation tools</a><a href="../tools/model-tools-freezing-level.html">Freezing &amp; snow level</a></p>
+        <p class="section-tools"><span>🧰 Related tools:</span> <a href="../tools/model-tools-synoptic.html">Upper Air and Surface Weather</a><a href="../tools/model-tools-precipitation.html">Precipitation</a></p>
         <p class="to-top"><a href="#contents">↑ Back to contents</a></p>
     </div>
 </details>
 
-<!-- ============================ 7. LONG TERM ============================ -->
+<!-- ============================ 8. LONG-TERM ============================ -->
 <details class="post-section" id="long-term" open>
-    <summary><h2>7. Long-Term Outlook</h2></summary>
+    <summary><h2>8. Long-Term Outlook</h2></summary>
     <div class="post-section-body">
         <div class="post-cols">
             <div class="post-text">
-            <p>[UPDATE: weeks 2 to 4 and beyond. Reading the tea leaves: sub-seasonal regimes, MJO, ENSO, North Pacific SST, CPC outlooks.]</p>
-            <ul>
-                <li><strong>Weeks 2–3:</strong> [UPDATE]</li>
-                <li><strong>Signals to watch:</strong> [UPDATE]</li>
-                <li><strong>Season context:</strong> [UPDATE: snowpack vs normal, base depths, opening dates]</li>
-            </ul>
-            <p><em>This is low-confidence territory. Treat it as a hint about the pattern, not a forecast of any single storm.</em></p>
+            <p>[UPDATE: about 3 sentences: the one signal that matters for weeks 2 to 3.] <em>This is low-confidence territory. Treat it as a hint about the pattern, not a forecast of any single storm.</em></p>
             </div>
             <figure class="figure-slot">
-                <div class="figure-placeholder"><p><em>🔭 [UPDATE: add sub-seasonal / outlook figure]</em></p></div>
-                <figcaption>[UPDATE: caption]</figcaption>
+                <div class="figure-placeholder"><p><em>🔭 [UPDATE: CPC or anomaly map, or delete this figure]</em></p></div>
+                <figcaption>[UPDATE: model, init, valid time (Pacific). What to notice.]</figcaption>
             </figure>
         </div>
 
@@ -263,7 +207,7 @@ thumbnail_caption: "[UPDATE: caption under the thumbnail]"
     <h2>⚠️ Safety &amp; Travel</h2>
     <ul>
         <li><strong>Avalanche forecast:</strong> check <a href="https://nwac.us" target="_blank" rel="noopener noreferrer">NWAC.us</a> before any backcountry travel.</li>
-        <li><strong>Roads and passes:</strong> check <a href="https://wsdot.wa.gov/travel" target="_blank" rel="noopener noreferrer">WSDOT</a>. [UPDATE: any pass-specific concern this weekend, or delete]</li>
-        <li><strong>Next forecast:</strong> Thursday, December 10.</li>
+        <li><strong>Roads and passes:</strong> check <a href="https://wsdot.wa.gov/travel" target="_blank" rel="noopener noreferrer">WSDOT</a>.</li>
+        <li><strong>Next forecast:</strong> {{ page.date | date: "%s" | plus: 648000 | date: "%A, %-d %B %Y" }}.</li>
     </ul>
 </section>

@@ -9,7 +9,7 @@
 #   id, name          short id used in the data files, and the display name
 #   live_areas        ids in assets/data/live_conditions.json whose stations report the snow on the ground here (the base gate)
 #   modes             resort | backcountry | nordic | hike | bike: which modes can recommend this zone (hike covers hiking and trail running; hike and bike are the low-snow-day modes)
-#   nwac_zone         NWAC forecast zone (backcountry gating); null for non-US or outside NWAC
+#   nwac_zone         NWAC forecast zone, named as in assets/data/nwac_zones.geojson (backcountry gating); null for non-US or outside NWAC
 #   forecast_point    where the NBM is sampled (lat, lon); usually near the winter access point, raised to ski-terrain height
 #   winter_access     the plowed terminus: drive time is measured to it
 #   top_ft            high point of the terrain people ski (rough); vert = top_ft minus the lowest access elevation
@@ -71,7 +71,7 @@ zones:
     name: Mt. Baker / Highway 542
     modes: [resort, backcountry, hike, bike]
     live_areas: [mt-baker]
-    nwac_zone: Mt Baker
+    nwac_zone: West Slopes North
     forecast_point: {lat: 48.857, lon: -121.667}
     winter_access: {name: Mt. Baker ski area lot, lat: 48.857, lon: -121.667}
     top_ft: 5700
@@ -89,7 +89,7 @@ zones:
     name: Crystal Mountain / Chinook Pass
     modes: [resort, backcountry, hike, bike]
     live_areas: [crystal-mountain]
-    nwac_zone: Mt Rainier
+    nwac_zone: West Slopes South
     forecast_point: {lat: 46.936, lon: -121.475}
     winter_access: {name: Crystal Mountain base lot, lat: 46.936, lon: -121.475}
     top_ft: 7000
@@ -106,7 +106,7 @@ zones:
     name: Paradise (Mt. Rainier)
     modes: [backcountry, hike, bike]
     live_areas: [paradise]
-    nwac_zone: Mt Rainier
+    nwac_zone: West Slopes South
     forecast_point: {lat: 46.786, lon: -121.735}
     winter_access: {name: Paradise lot (road open to Paradise only on good days), lat: 46.786, lon: -121.735}
     top_ft: 9000
@@ -123,7 +123,7 @@ zones:
     name: White Pass
     modes: [resort, backcountry, nordic, hike, bike]
     live_areas: [white-pass]
-    nwac_zone: White Pass
+    nwac_zone: West Slopes South
     forecast_point: {lat: 46.638, lon: -121.391}
     winter_access: {name: White Pass ski area lot, lat: 46.638, lon: -121.391}
     top_ft: 6500
@@ -155,7 +155,7 @@ zones:
     name: Washington Pass / Methow
     modes: [backcountry, nordic, hike, bike]
     live_areas: [washington-pass, mazama]
-    nwac_zone: Washington Pass
+    nwac_zone: East Slopes North
     forecast_point: {lat: 48.524, lon: -120.646}
     winter_access: {name: SR 20 winter closure gate (varies with the season), lat: 48.55, lon: -120.62}
     top_ft: 7000
@@ -190,7 +190,7 @@ zones:
     name: Mt. St. Helens
     modes: [backcountry, hike, bike]
     live_areas: [mt-st-helens]
-    nwac_zone: Mt St Helens
+    nwac_zone: West Slopes South
     forecast_point: {lat: 46.200, lon: -122.190}
     winter_access: {name: Marble Mountain Sno-Park, lat: 46.160, lon: -122.200}
     elevation_override_ft: {winter_access: 2700, "ap:marble": 2700}   # sno-park is about 2700 ft (the DEM at these rough coordinates read 4112); the Swift Creek SNOTEL at about 4400 ft is the more useful reference for skiers
@@ -202,7 +202,7 @@ zones:
     drive_hours: {seattle: 2.9, tacoma: 2.4, bellingham: 4.7, olympia: 1.9, portland: 1.9}
     access_points:
       - {id: marble, name: Marble Mountain Sno-Park, type: sno_park, lat: 46.160, lon: -122.200, modes: [backcountry, hike, bike]}
-    verify: [the NWAC zone name, and the Marble Mountain Sno-Park coordinates (the DEM at these coordinates reads 4112 ft; the sno-park is nearer 2700 ft)]
+    verify: [the Marble Mountain Sno-Park coordinates (the DEM at these coordinates reads 4112 ft; the sno-park is nearer 2700 ft)]
   - id: icicle
     name: Leavenworth / Icicle Creek
     modes: [backcountry, nordic, hike, bike]

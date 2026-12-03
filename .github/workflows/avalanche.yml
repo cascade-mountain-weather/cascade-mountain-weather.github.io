@@ -1,0 +1,49 @@
+name: Update Avalanche Forecast
+
+# NWAC danger ratings for the ski tool: assets/data/avalanche_now.json (scripts/avalanche_now.py).
+# The page ignores a rating that has expired or was fetched more than 12 h ago, so if this job stops, backcountry mode
+# closes rather than showing an old forecast. A failed fetch turns the run red.
+on:
+  schedule:
+    - cron: "25 * * * *"
+    - cron: "12,42 1,2,3 * * *" # around the evening issue (6 pm Pacific)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: avalanche
+  cancel-in-progress: false
+
+jobs:
+  avalanche:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install requests pyyaml
+
+      - name: Fetch the NWAC ratings
+        run: python scripts/avalanche_now.py
+
+      - name: Commit and push
+        if: always() # a partly failed fetch still saves the zones that worked; failed zones keep their old fetch time
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+          git remote set-url origin https://x-access-token:${GITHUB_TOKEN}@github.com/${{ github.repository }}
+          git add assets/data/avalanche_now.json
+          git commit -m "Update avalanche forecast [skip ci]" || echo "No changes to commit"
+          git pull --rebase origin main
+          git push origin main
