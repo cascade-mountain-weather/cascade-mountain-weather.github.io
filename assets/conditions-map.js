@@ -476,8 +476,8 @@
 
         // Station plots go on top of the basins, in the style of the NWS observation map: a dot at the station, the temperature up and to the left,
         // the gust in red down and to the right, and a wind barb pointing the way the wind comes from (a station that does not report wind direction gets just the dot).
-        // Stations are thinned so plots do not overlap: each area's main station is placed first, then the rest from highest to lowest, and a
-        // station is shown only if its plot would not land on one already shown. Zooming in makes room for more. Clicking a plot opens its own area first.
+        // Zoomed out, stations are thinned so plots do not overlap (a station is shown only if its plot would not land on one already placed);
+        // zoomed in far enough, every station shows. Clicking a plot opens its own area first.
         const reps = new Set(data.areas.map(defaultStation).filter(Boolean));
         const pins = [];
         data.areas.forEach(area => area.stations.forEach(s => {
@@ -485,14 +485,19 @@
             mk.on('click', () => { const z = zoneOfArea.get(area); openAt(L.latLng(s.lat, s.lon), zones ? areasByKey.get(z) : areasByKey.get(area.basin), area, zones ? z : null); });
             pins.push({ s, mk, tip: `${esc(s.label)}${s.elev_ft ? ` (${s.elev_ft.toLocaleString()}')` : ''}` });
         }));
-        pins.sort((x, y) => (reps.has(y.s) - reps.has(x.s)) || ((y.s.elev_ft || 0) - (x.s.elev_ft || 0)));
+        // Who gets the space when plots would overlap: stations drawing a wind barb first, then ones reporting direction (calm), then each area's
+        // main station, then the highest. Higher priority is also drawn on top once everything is shown.
+        const rank = s => (isNum(s.wind_dir_deg) && isNum(s.wind_mph) ? (s.wind_mph * KT_PER_MPH >= 2.5 ? 3 : 2) : 0) + (reps.has(s) ? 1 : 0);
+        pins.sort((x, y) => (rank(y.s) - rank(x.s)) || ((y.s.elev_ft || 0) - (x.s.elev_ft || 0)));
+        pins.forEach((p, i) => p.mk.setZIndexOffset((pins.length - i) * 1000));
+        const SHOW_ALL_ZOOM = 10;   // from here in, nothing is thinned out
         function showPlots() {
             const z = map.getZoom(), taken = [];
             const NAME_ZOOM = 9;   // station names on hover only once zoomed in; zoomed out the hover is left to the zones underneath
             const BOX_W = z < 8 ? 26 : 44, BOX_H = z < 8 ? 14 : 26;   // screen space one plot claims, in pixels; small when zoomed out so each area keeps its station
             pins.forEach(p => {
                 const pt = map.project([p.s.lat, p.s.lon], z);
-                const clash = taken.some(q => Math.abs(q.x - pt.x) < BOX_W && Math.abs(q.y - pt.y) < BOX_H);
+                const clash = z < SHOW_ALL_ZOOM && taken.some(q => Math.abs(q.x - pt.x) < BOX_W && Math.abs(q.y - pt.y) < BOX_H);
                 if (clash) { if (map.hasLayer(p.mk)) map.removeLayer(p.mk); return; }
                 taken.push(pt);
                 if (!map.hasLayer(p.mk)) p.mk.addTo(map);
