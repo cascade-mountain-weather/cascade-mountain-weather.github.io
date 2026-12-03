@@ -201,6 +201,18 @@
     // The local hour at 12Z on a date, when the "overnight" snow total ends: 4 AM in winter, 5 AM in daylight time.
     const priorEnd = date => new Date(date + 'T12:00:00Z').toLocaleString('en-US', { timeZone: 'America/Los_Angeles', hour: 'numeric' });
 
+    // What the resort's own operating calendar (_data/resort_status.yml, embedded in the page) says for a date: {open, url, checked},
+    // or null when the resort is not listed, the date is not covered, or the calendar has not been re-checked in 14 days.
+    const CALENDAR_MAX_AGE_D = 14;
+    function resortCalendar(id, date) {
+        const el = document.getElementById('resort-status');
+        let c = null;
+        try { c = ((el && JSON.parse(el.textContent)) || {})[id]; } catch (e) { return null; }
+        if (!c || !(Date.now() - Date.parse(c.checked + 'T00:00:00Z') <= (CALENDAR_MAX_AGE_D + 1) * 86400e3)) return null;
+        const r = (c.schedule || []).find(x => x.from <= date && date <= x.to);
+        return r ? { open: r.open === true, url: c.url, checked: c.checked } : null;
+    }
+
     function score(z, d, S) {
         const why = [];
         const timed = S.traffic ? timedDrive(((z.drive_by_time || {})[S.origin] || {}), S.leave) : null;     // typical drive at your leave time, only when "Estimate traffic" is on
@@ -223,13 +235,15 @@
             if (z.base_in != null && z.base_in >= MAX_TRAIL_SNOW) why.push(`${z.base_in.toFixed(0)} in of snow on the ground at ${z.base_station}`);
             if (d.new_snow_in != null && d.new_snow_in >= MAX_TRAIL_NEW) why.push(`${d.new_snow_in.toFixed(1)} in of new snow forecast`);
         }
-        const offSeason = S.mode === 'resort' && CLOSED_MONTHS.includes(+d.date.slice(5, 7) - 1);
+        const cal = S.mode === 'resort' ? resortCalendar(z.id, d.date) : null;
+        const offSeason = S.mode === 'resort' && !cal && CLOSED_MONTHS.includes(+d.date.slice(5, 7) - 1);
         if (offSeason) why.push('Ski areas are closed for the season (lifts usually open in late November)');
-        if (z.base_in !== undefined && !offSeason && !low) {
+        if (cal && !cal.open) why.push('Closed that day on the resort’s published schedule');
+        if (z.base_in !== undefined && !offSeason && !low && !cal) {        // a resort's own calendar replaces the snow-depth guess
             if (z.base_in == null) { if (S.mode !== 'resort') why.push('No snow-depth report from this area right now'); }
             else if (z.base_in < MIN_BASE[S.mode]) why.push(`Only ${z.base_in.toFixed(0)} in of snow on the ground at ${z.base_station} (${MODES[S.mode].toLowerCase()} needs about ${MIN_BASE[S.mode]} in)`);
         }
-        const live = S.day === 0 ? liveClosed(z) : null;           // a closure reported right now only counts for today
+        const live = d.date === pacificToday() ? liveClosed(z) : null;           // a closure reported right now only counts for today (the first day listed is often tomorrow)
         if (live) why.push('Road closed right now: ' + live);
         // snow level: rain at your minimum elevation only matters when something is falling
         const raining = d.new_snow_in >= 0.5 && d.snow_level_ft != null && d.snow_level_ft > S.minElev + 1500;
@@ -258,6 +272,7 @@
         });
         const total = den ? 100 * num / den : 0;
         const notes = [];
+        if (cal && cal.open) notes.push(`Scheduled to be open (resort calendar, checked ${dayLabel(cal.checked)}), conditions permitting.` + (z.base_in != null && z.base_in < MIN_BASE.resort ? ` Early season: ${z.base_in.toFixed(0)} in of snow on the ground at ${z.base_station}, so expect limited terrain.` : '') + ' Confirm lifts and terrain with the resort.');
         if (d.avy_danger === 3) notes.push('Avalanche danger Considerable: be conservative with terrain choices.');
         if (S.mode !== 'backcountry' && d.avy_danger >= 4) notes.push(`Avalanche danger ${AVY[d.avy_danger]} in the mountains; expect slower travel and a higher chance of road control work.`);
         if (low && d.temp_f != null && d.temp_f < COMFORT[S.mode][0]) notes.push(`Cold: about ${Math.round(d.temp_f)} F at the forecast point.`);
@@ -275,13 +290,28 @@
         return { z, d, drive, vert, total, parts, why, notes, wet, win: bestWindow(z, d, S, lowest, low ? lowest + 1500 : z.top_ft) };
     }
 
+    // Today's date in Washington, as YYYY-MM-DD.
+    const pacificToday = () => new Date(Date.now()).toLocaleDateString('en-CA', { timeZone: 'America/Los_Angeles' });
+
+    // Whether a logged item means the road is closed today. The NPS files every "Paradise Road Status" alert as a park closure,
+    // "Open" ones included, and an old one can stay in its feed for weeks: for those, read the status in the title, and only
+    // count an alert dated today. (The NPS road status table only gives the season and defers to these alerts for the day.)
+    function closedToday(it) {
+        if (!it.closed) return false;
+        const status = it.source === 'nps' && /^Paradise Road Status:\s*([^.]*)/i.exec(it.text || '');
+        if (!status) return true;
+        if (/^open\b/i.test(status[1])) return false;
+        const m = /\b(\d{1,2})\/(\d{1,2})\/(\d{4})\b/.exec(it.text);
+        return !!m && `${m[3]}-${m[1].padStart(2, '0')}-${m[2].padStart(2, '0')}` === pacificToday();
+    }
+
     // A closure or restriction the log has seen on this zone's road, if the log is fresh (under 6 hours old; it is read in the morning).
     function liveClosed(z) {
         if (!LIVE || !LIVE.generated_utc || !z.road_risk) return null;
         if ((Date.now() - Date.parse(LIVE.generated_utc.replace(/Z$/, ':00Z'))) > 6 * 3600e3) return null;
         const tags = z.road_risk.tags || [];
         if (z.road_risk.model === 'nps_gate' && LIVE.paradise_gate && LIVE.paradise_gate.open === false) return (LIVE.paradise_gate.status || 'closed').slice(0, 90);
-        for (const t of tags) for (const it of (LIVE.passes[t] || [])) if (it.closed) return (it.text || 'closed').slice(0, 90);
+        for (const t of tags) for (const it of (LIVE.passes[t] || [])) if (closedToday(it)) return (it.text || 'closed').slice(0, 90);
         return null;
     }
 
@@ -334,7 +364,7 @@
                 return `<article class="sk-card${i === 0 ? ' sk-best' : ''}">
                     <div class="sk-head"><span class="sk-rank">${i + 1}</span><h3>${esc(r.z.name)}</h3><span class="sk-score">${Math.round(r.total)}<small>/100</small></span></div>
                     <p class="sk-why">Leads on ${top.join(' and ')}.</p>
-                    ${r.win ? `<p class="sk-window"><span class="sk-wlabel">When to go</span> <strong>${hh(r.win.start)} &ndash; ${hh(r.win.end)}</strong><small>because conditions are <span class="sk-trend sk-trend-${r.win.trend}">${r.win.trend === 'deteriorating' ? '&#8600; ' : r.win.trend === 'improving' ? '&#8599; ' : '&rarr; '}${r.win.trend}</span>${r.win.trend === 'stable' ? ': ' : ', '}${esc(r.win.why)}</small>${r.win.corn ? `<small class="sk-corn"><strong>Corn clock:</strong> sunny and ${r.win.corn.allDay ? 'above freezing all day' : 'thawing through freezing around ' + hh(r.win.corn.thaw)}. If it froze overnight, the surface softens ${hh(r.win.corn.thaw + 1)}&ndash;${hh(r.win.corn.thaw + 3)}: east and southeast slopes first, south around midday, west in the afternoon${r.win.corn.mush != null ? '; by ' + hh(r.win.corn.mush) + ' it is likely mush, so be off steep sunny slopes' : ''}. Timing shifts with elevation and a cloudy or windy night (no refreeze, no corn).</small>` : ''}${r.win.fuzzy ? '<small class="sk-fuzzy">Timing is approximate: more than 48 hours out, the forecast only gives rain in 6-hour blocks, so the window could shift by a few hours.</small>' : ''}</p>` : ''}
+                    ${r.win ? `<p class="sk-window"><span class="sk-wlabel">Ideal window</span> <strong>${hh(r.win.start)} &ndash; ${hh(r.win.end)}</strong><small>because conditions are <span class="sk-trend sk-trend-${r.win.trend}">${r.win.trend === 'deteriorating' ? '&#8600; ' : r.win.trend === 'improving' ? '&#8599; ' : '&rarr; '}${r.win.trend}</span>${r.win.trend === 'stable' ? ': ' : ', '}${esc(r.win.why)}</small>${r.win.corn ? `<small class="sk-corn"><strong>Corn clock:</strong> sunny and ${r.win.corn.allDay ? 'above freezing all day' : 'thawing through freezing around ' + hh(r.win.corn.thaw)}. If it froze overnight, the surface softens ${hh(r.win.corn.thaw + 1)}&ndash;${hh(r.win.corn.thaw + 3)}: east and southeast slopes first, south around midday, west in the afternoon${r.win.corn.mush != null ? '; by ' + hh(r.win.corn.mush) + ' it is likely mush, so be off steep sunny slopes' : ''}. Timing shifts with elevation and a cloudy or windy night (no refreeze, no corn).</small>` : ''}${r.win.fuzzy ? '<small class="sk-fuzzy">Timing is approximate: more than 48 hours out, the forecast only gives rain in 6-hour blocks, so the window could shift by a few hours.</small>' : ''}</p>` : ''}
                     <ul class="sk-facts">
                         ${LOW.includes(S.mode) ? `<li><strong>${d.temp_f == null ? '?' : d.temp_f + ' F'}</strong></li>` : ''}<li><strong>${d.new_snow_in == null ? '?' : d.new_snow_in.toFixed(1)} in</strong> new snow${d.new_snow_lo_in != null && d.new_snow_hi_in != null ? ` (${d.new_snow_lo_in.toFixed(1)}&ndash;${d.new_snow_hi_in.toFixed(1)})` : ''}${d.prior_snow_in != null ? ', 24 h to 4 PM' : ''}</li>${d.prior_snow_in != null && !LOW.includes(S.mode) ? `<li><strong>${d.prior_snow_in.toFixed(1)} in</strong>${d.prior_snow_lo_in != null && d.prior_snow_hi_in != null ? ` (${d.prior_snow_lo_in.toFixed(1)}&ndash;${d.prior_snow_hi_in.toFixed(1)})` : ''} in the 24 h to ${priorEnd(d.date)}</li>` : ''}<li>snow level <strong>${d.snow_level_ft == null ? '?' : d.snow_level_ft.toLocaleString() + ' ft'}</strong></li>
                         <li>gusts <strong>${d.gust_mph == null ? '?' : d.gust_mph + ' mph'}</strong></li>${LOW.includes(S.mode) ? (d.liquid_in != null ? `<li>precip, past 24 h <strong>${d.liquid_in.toFixed(2)} in</strong></li>` : '') : (r.wet != null ? `<li>wet <strong>${r.wet.toFixed(2)} in</strong></li>` : '')}<li><strong>${r.drive == null ? '?' : r.drive.toFixed(1)} h</strong> drive</li>${d.delay_risk != null ? `<li>pass delay chance <strong>${Math.round(d.delay_risk * 100)}%</strong></li>` : ''}

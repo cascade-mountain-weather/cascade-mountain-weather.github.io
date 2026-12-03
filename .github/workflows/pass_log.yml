@@ -2,9 +2,9 @@ name: Log Pass Closures
 
 on:
   schedule:
-    # Road status matters for the morning decision, so poll around 7 to 8 am Pacific: 14:30, 15:30 and 16:30 UTC is 6:30, 7:30 and 8:30
-    # in winter (PST), an hour later in daylight time. Best effort: GitHub's schedule can run late.
-    - cron: "30 14,15,16 * * *"
+    # Road status matters for the morning decision. GitHub delays and drops scheduled runs, so ask often at off-peak minutes:
+    # twice an hour from 12:07 to 16:37 UTC is about 4 to 9 am Pacific in winter (PST), an hour later in daylight time.
+    - cron: "7,37 12-16 * * *"
   workflow_dispatch:
 
 permissions:

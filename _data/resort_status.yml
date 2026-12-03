@@ -1,0 +1,15 @@
+# Resort operating calendars for the Type I Fun Finder (resort mode), entered by hand from each resort's own schedule.
+# Keys are zone ids in data/ski/destinations.yml. On a date inside an "open: true" range the resort is offered even with
+# less snow at the reference station than usual; "open: false" rules it out; any other date, or a resort not listed here,
+# falls back to the snow-depth rule. A calendar is ignored once "checked" is more than 14 days old, so update that date
+# whenever you re-check it. Only enter what the resort has published.
+mission:
+  url: https://www.missionridge.com
+  checked: "2026-12-02"          # from the 12/2/26 conditions report
+  schedule:
+    - {from: "2026-12-02", to: "2026-12-03", open: false}
+    - {from: "2026-12-04", to: "2026-12-06", open: true}
+    - {from: "2026-12-07", to: "2026-12-10", open: false}
+    - {from: "2026-12-11", to: "2026-12-13", open: true}
+    - {from: "2026-12-14", to: "2026-12-16", open: false}
+    - {from: "2026-12-17", to: "2027-03-31", open: true}     # "open daily thru March, conditions permitting"
