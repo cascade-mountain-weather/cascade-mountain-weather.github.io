@@ -48,11 +48,16 @@
 
     // ---- popup / card body ------------------------------------------------
 
+    // A wind speed of exactly zero (with no real gust) often means the anemometer is rimed or frozen rather than the air being calm, so the card says so.
+    const maybeRimed = s => typeof s.wind_mph === 'number' && Math.round(s.wind_mph) === 0 && !(s.gust_mph >= 1);
+    const RIME_TEXT = 'Wind reads 0: the anemometer may be rimed or frozen';
+
     function stationRow(s) {
         const flagged = !s.trust.ok;
         const wind = (s.wind_mph === null || s.wind_mph === undefined) ? DASH
             : `${Math.round(s.wind_mph)} mph` + ((s.gust_mph === null || s.gust_mph === undefined)
-                ? '' : ` <small>g${Math.round(s.gust_mph)}</small>`);
+                ? '' : ` <small>g${Math.round(s.gust_mph)}</small>`)
+            + (maybeRimed(s) ? ` <span class="cmap-warn" title="${RIME_TEXT}" aria-label="${RIME_TEXT}">&#9888;</span>` : '');
         const obs = s.obs_time ? `Last report ${pacific.format(new Date(s.obs_time))}` : 'No recent report';
         return `<tr class="${flagged ? 'cmap-row--flag' : ''}">
             <th scope="row" title="${esc(obs)}">${esc(s.label)}${flagged ? ' <span class="cmap-warn" aria-label="questionable data">&#9888;</span>' : ''}
@@ -209,14 +214,16 @@
                 ${tile('Precip 24h', num(h.precip_24h_in, 2, ' in'))}</div>
             ${hourlyChart(h)}
             <p class="cmap-from">${esc(h.label)}${h.elev_ft ? ` &middot; ${h.elev_ft.toLocaleString()}'` : ''} &middot; ${esc(h.network)} &middot; ${esc(obs)}</p>
-            ${h.trust.ok ? '' : `<p class="cmap-from cmap-warn">&#9888; ${h.trust.reasons.map(esc).join('; ')}</p>`}`;
+            ${h.trust.ok ? '' : `<p class="cmap-from cmap-warn">&#9888; ${h.trust.reasons.map(esc).join('; ')}</p>`}
+            ${maybeRimed(h) ? `<p class="cmap-from cmap-warn">&#9888; ${RIME_TEXT}.</p>` : ''}`;
     }
 
     function areaBody(area, headingTag) {
         areaById.set(area.id, area);
         const flagged = area.stations.filter(s => !s.trust.ok);
         const cautions = flagged.map(s =>
-            `<li><strong>${esc(s.label)}</strong>: ${s.trust.reasons.map(esc).join('; ')}</li>`).join('');
+            `<li><strong>${esc(s.label)}</strong>: ${s.trust.reasons.map(esc).join('; ')}</li>`).join('')
+            + area.stations.filter(maybeRimed).map(s => `<li><strong>${esc(s.label)}</strong>: ${RIME_TEXT}</li>`).join('');
         // Only what is happening is highlighted; the rest stays quiet. Details live in the tooltip.
         const checks = area.checklist.map(c => {
             const mark = c.status === 'yes' ? '&#10003; ' : c.status === 'no' ? '&times; ' : DASH + ' ';
