@@ -7,6 +7,7 @@
     const base = el.dataset.base || '';
     const MAX_SNOW_IN = 60;   // a 24 h depth rise above this is a sensor error, not snow
     const has = v => v !== null && v !== undefined;
+    const EXCLUDE = ['Camp Muir'];   // far above the ski areas (about 10,000 ft), so it would nearly always win the cold ranking
 
     const RANKINGS = [
         { id: 'snow', label: 'Snowfall', sub: 'last 24 h', digits: 0, unit: 'in', min: 0.5, needsTrust: true,
@@ -33,6 +34,7 @@
             const stations = data.areas.filter(a => c.stations.indexOf(a.id) >= 0).reduce((acc, a) => acc.concat(a.stations), []);
             let best = null;
             stations.forEach(s => {
+                if (EXCLUDE.indexOf(s.label) >= 0) return;
                 if (r.needsTrust && !(s.trust && s.trust.ok)) return;
                 const v = r.pick(s);
                 if (v === null) return;
