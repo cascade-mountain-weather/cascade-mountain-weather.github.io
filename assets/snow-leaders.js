@@ -15,7 +15,7 @@
           note: 'Snowfall: change in snow depth over 24 hours (now minus 24 hours ago, so settling does not inflate it), the station with the most in each area. Melt and settling can hide some new snow.' },
         { id: 'snow5', label: '5-Day', sub: 'snowfall', digits: 0, unit: 'in', min: 0.5, needsTrust: true, key: 'snow_5d_in',
           pick: s => (!has(s.snow_5d_in) || s.snow_5d_in > 5 * MAX_SNOW_IN) ? null : s.snow_5d_in,
-          note: 'Five-day snowfall: the sum of each day's rise in snow depth over the last 5 days, the station with the most in each area. Melt and settling can hide some new snow.' },
+          note: 'Five-day snowfall: the sum of each daily rise in snow depth over the last 5 days, the station with the most in each area. Melt and settling can hide some new snow.' },
         { id: 'precip', label: 'Precip', sub: 'last 24 h', digits: 2, unit: 'in', min: 0.05,
           pick: s => has(s.precip_24h_in) ? s.precip_24h_in : null,
           note: 'Precipitation: liquid water over 24 hours (rain or snow), the station with the most in each area.' },
