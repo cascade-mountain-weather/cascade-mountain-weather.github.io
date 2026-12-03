@@ -13,6 +13,9 @@
         { id: 'snow', label: 'Snowfall', sub: 'last 24 h', digits: 0, unit: 'in', min: 0.5, needsTrust: true,
           pick: s => (!has(s.depth_change_24h_in) || s.depth_change_24h_in > MAX_SNOW_IN) ? null : Math.max(0, s.depth_change_24h_in),
           note: 'Snowfall: change in snow depth over 24 hours (now minus 24 hours ago, so settling does not inflate it), the station with the most in each area. Melt and settling can hide some new snow.' },
+        { id: 'snow5', label: '5-Day', sub: 'snowfall', digits: 0, unit: 'in', min: 0.5, needsTrust: true, key: 'snow_5d_in',
+          pick: s => (!has(s.snow_5d_in) || s.snow_5d_in > 5 * MAX_SNOW_IN) ? null : s.snow_5d_in,
+          note: 'Five-day snowfall: the sum of each day's rise in snow depth over the last 5 days, the station with the most in each area. Melt and settling can hide some new snow.' },
         { id: 'precip', label: 'Precip', sub: 'last 24 h', digits: 2, unit: 'in', min: 0.05,
           pick: s => has(s.precip_24h_in) ? s.precip_24h_in : null,
           note: 'Precipitation: liquid water over 24 hours (rain or snow), the station with the most in each area.' },
@@ -56,7 +59,9 @@
 
     fetch(el.dataset.src, { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(data => {
         // A ranking with nothing to show (no snow, no rain) says so, so the rows stay put from day to day.
-        const rows = RANKINGS.map(r => {
+        // A ranking whose field the data file does not carry yet is left out until the collector has written it.
+        const known = r => !r.key || data.areas.some(a => a.stations.some(s => r.key in s));
+        const rows = RANKINGS.filter(known).map(r => {
             const list = rank(data, r);
             return `<div class="sl-row" data-id="${r.id}"><div class="sl-label" title="${esc(r.note)}">${r.label}<small>${r.sub}</small></div>` +
                 `<div class="sl-items">${list.length ? list.map((e, i) => item(e, i, r)).join('') : `<span class="sl-empty">${r.id === 'cold' ? 'No temperatures reported' : 'None right now'}</span>`}</div></div>`;

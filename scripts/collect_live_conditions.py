@@ -29,6 +29,7 @@ SYNOPTIC_URL = 'https://api.synopticdata.com/v2/stations/timeseries'
 AWDB_URL = 'https://wcc.sc.egov.usda.gov/awdbRestApi/services/v1'
 
 LOOKBACK_HOURS = 72
+SNOW_TOTAL_DAYS = 5          # length of the running snowfall total
 HOURLY_STEPS = 48            # hourly history kept per station for the popup chart (SWE and precipitation)
 FETCH_HOURS = 24 * 30        # Synoptic's max; keeps long-dead stations visible, flagged
 STALE_HOURS = 6              # last report older than this -> flagged stale
@@ -85,6 +86,22 @@ def net_change(series, hours, tolerance_h=6):
         return None
     past = value_at(series, cur_t - timedelta(hours=hours), tolerance_h)
     return None if past is None else round(cur - past, 2)
+
+
+def snow_total(series, days=SNOW_TOTAL_DAYS):
+    """Running snowfall over `days`: the sum of each 24 h rise in snow depth (end minus start, a fall counts as 0), so settling between
+    storms does not cancel new snow. None unless every one of the days can be measured, so a gappy record never shows a partial total."""
+    end_t, _ = last_value(series)
+    if end_t is None:
+        return None
+    total = 0.0
+    for k in range(days):
+        later = value_at(series, end_t - timedelta(hours=24 * k))
+        earlier = value_at(series, end_t - timedelta(hours=24 * (k + 1)))
+        if later is None or earlier is None:
+            return None
+        total += max(later - earlier, 0.0)
+    return round(total, 2)
 
 
 def hourly_grid():
@@ -287,7 +304,7 @@ def fetch_awdb(triplets):
     meta.raise_for_status()
     meta = {m['stationTriplet']: m for m in meta.json()}
 
-    begin = (now - timedelta(hours=LOOKBACK_HOURS + 30)).strftime('%Y-%m-%d')
+    begin = (now - timedelta(hours=max(LOOKBACK_HOURS, 24 * SNOW_TOTAL_DAYS) + 30)).strftime('%Y-%m-%d')
     end = (now + timedelta(days=1)).strftime('%Y-%m-%d')
     resp = requests.get(f'{AWDB_URL}/data', params={
         'stationTriplets': ','.join(triplets),
@@ -350,10 +367,12 @@ def summarize(cfg, raw):
         p6 = accum_change(raw['precip_accum'], 6)
         p24 = accum_change(raw['precip_accum'], 24)
         p72 = accum_change(raw['precip_accum'], 72)
+        p_total = accum_change(raw['precip_accum'], 24 * SNOW_TOTAL_DAYS)
     else:
         p6 = summed(raw['precip_hourly'], 6)
         p24 = summed(raw['precip_hourly'], 24)
         p72 = summed(raw['precip_hourly'], 72)
+        p_total = summed(raw['precip_hourly'], 24 * SNOW_TOTAL_DAYS)
 
     depth_window = [v for _, v in in_window(raw['depth'], 24)]
     temps_24h = [v for _, v in in_window(raw['temp'], 24)]   # rolling 24 h (not the calendar day)
@@ -386,6 +405,8 @@ def summarize(cfg, raw):
         'depth_change_24h_in': net_change(raw['depth'], 24),
         'depth_change_72h_in': net_change(raw['depth'], 72),
         'swe_change_72h_in': net_change(raw['swe'], 72),
+        'snow_5d_in': snow_total(raw['depth']),
+        '_liquid_5d': max(p_total or 0, net_change(raw['swe'], 24 * SNOW_TOTAL_DAYS) or 0),
         '_depth_range_24h': (max(depth_window) - min(depth_window)) if depth_window else None,
         'has_swe': bool(raw['swe']),
         'swe_hourly_in': hourly_series(raw['swe'], hourly_grid(), 2),
@@ -415,7 +436,15 @@ def reject_unsupported_rises(all_stations):
         s['snow_depth_raw_in'] = s['snow_depth_in']
         s['_rejected'] = (f'Snow depth rose {max(rises):.0f} in but SWE and precipitation within {REGION_KM:.0f} km only support about {MAX_SNOW_RATIO * liquid:.0f} in: '
                           f'reported {s["snow_depth_in"]:.0f} in, ignored')
-        s['snow_depth_in'] = s['depth_change_24h_in'] = s['depth_change_72h_in'] = None
+        s['snow_depth_in'] = s['depth_change_24h_in'] = s['depth_change_72h_in'] = s['snow_5d_in'] = None
+    # The same test for the 5-day total, against 5 days of liquid nearby
+    for s in all_stations:
+        if s['snow_5d_in'] is not None and s['snow_5d_in'] > UNSUPPORTED_RISE_IN:
+            liquid = max((o['_liquid_5d'] for o in all_stations if km_between(s, o) <= REGION_KM), default=0)
+            if s['snow_5d_in'] > UNSUPPORTED_RISE_IN + MAX_SNOW_RATIO * liquid:
+                s['snow_5d_in'] = None
+    for s in all_stations:
+        del s['_liquid_5d']
 
 
 def apply_trust_flags(stations):
