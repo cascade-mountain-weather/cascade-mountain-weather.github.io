@@ -291,7 +291,12 @@ function formatHeightValue(m, units) {
 function renderDiagnostics(values, units) {
     const formatCape = value => (value == null ? 'Unavailable' : `${value} J/kg`);
     const aglText = m => (m == null ? 'Unavailable' : `${formatHeightValue(m, units)} AGL`);
+    const levelText = (m, hpa) => (m == null ? 'Unavailable' : `${aglText(m)} · ${hpa} hPa`);
+    const tempText = c => (units === 'imperial' ? `${Math.round(UNITS.cToF(c))}°F` : `${Math.round(c)}°C`);
+    const convective = values.convective_temp_c == null ? '' : ` · convective temp ${tempText(values.convective_temp_c)}`;
     const diagnostics = {
+        lcl: levelText(values.lcl_m, values.lcl_hpa),
+        ccl: values.ccl_m == null ? 'Unavailable' : levelText(values.ccl_m, values.ccl_hpa) + convective,
         snow_level: aglText(values.snow_level_m),
         snow_level_saturated: aglText(values.snow_level_saturated_m),
         freezing_level: aglText(values.freezing_level_m),
@@ -330,7 +335,7 @@ function showEntry() {
 
     els.older.disabled = state.index >= state.cycles.length - 1;
     els.newer.disabled = state.index <= 0;
-    els.output.alt = `MetPy skew-T analysis for ${stationId} at ${entry.label} (skew-T, hodograph, wind barbs, thermal advection)`;
+    els.output.alt = `MetPy skew-T analysis for ${stationId} at ${entry.label} (skew-T, hodograph, wind barbs, precipitable water by 50 hPa layer)`;
     els.output.src = IMAGE_BASE + entry.image;
     // the previous image stays visible until the new one has loaded, so stepping through cycles does not flash
     els.output.classList.add('is-visible');
