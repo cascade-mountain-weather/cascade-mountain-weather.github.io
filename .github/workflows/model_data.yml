@@ -8,8 +8,8 @@ name: Update Model Forecast Data
 # A step that fails does not stop the others; the job still ends red at the end so a failure is visible.
 
 on:
-  schedule:
-    - cron: "40 5,11,17,23 * * *" # ~4.5 h after the NBM long cycles (01, 07, 13, 19Z) and ~5.5 h after the 00, 06, 12, 18Z cycles (HRDPS needs ~4-5 h)
+  # schedule:
+    # - cron: "40 5,11,17,23 * * *" # ~4.5 h after the NBM long cycles (01, 07, 13, 19Z) and ~5.5 h after the 00, 06, 12, 18Z cycles (HRDPS needs ~4-5 h)
   workflow_dispatch:
 
 permissions:
