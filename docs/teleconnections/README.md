@@ -66,6 +66,8 @@ Leading modes (`eofs.png`): the first mode of daily snowfall is basically "storm
 
 ## Separating the overlap: PNA + ENSO + PDO + MJO together (`scripts/tele_joint.py`)
 
+The on-site predictor uses its own version of this fit (`scripts/tele_export_joint.py`): ENSO by time of winter (none before mid-December) and effects against the normal for the date.
+
 One regression per response (state average, three elevation tiers, every station) with PNA (5-day), ONI, PDO (monthly, all standardized) and the MJO phases at lag 8 as predictors, 90% intervals by resampling winters.
 The three slow indices are correlated (daily PNA-ONI 0.16, PNA-PDO 0.24, **ONI-PDO 0.43**), which is why the joint fit matters. Per +1 sd, state average:
 

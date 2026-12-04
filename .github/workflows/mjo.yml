@@ -1,0 +1,58 @@
+name: Update MJO Forecast
+
+# Our own MJO (RMM) index and forecast from ECMWF open data -> assets/data/rmm_now.json and rmm_phase.png, read by the
+# "Reading the Tea Leaves" page. The 00Z ensemble is usually complete by about 09Z; the later times are retries, and a run
+# already done is skipped. The downloaded history is kept in the Actions cache; if it is evicted it is fetched again.
+on:
+  schedule:
+    - cron: "40 9,12,15 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: mjo
+  cancel-in-progress: false
+
+jobs:
+  mjo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: scripts/requirements-mjo.txt
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r scripts/requirements-mjo.txt
+
+      - name: Restore the field history
+        uses: actions/cache@v4
+        with:
+          path: data/mjo/cache/ecmwf
+          key: mjo-fields-${{ github.run_id }}
+          restore-keys: mjo-fields-
+
+      - name: Compute the MJO index and forecast
+        run: python scripts/rmm_forecast.py --prune
+
+      - name: Commit and push updated data
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+          git remote set-url origin https://x-access-token:${GITHUB_TOKEN}@github.com/${{ github.repository }}
+          git add assets/data/rmm_now.json assets/data/rmm_phase.png
+          git commit -m "Update MJO forecast [skip ci]" || echo "No changes to commit"
+          git pull --rebase origin main
+          git push origin main

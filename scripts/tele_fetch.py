@@ -23,7 +23,7 @@ import requests
 
 ROOT = Path(__file__).resolve().parent.parent
 CACHE = ROOT / "data" / "teleconnections" / "cache"
-H = {"User-Agent": "cascade-mountain-weather.github.io teleconnection analysis (dlhogan@uw.edu)"}
+H = {"User-Agent": "teleconnection-script"}
 AWDB = "https://wcc.sc.egov.usda.gov/awdbRestApi/services/v1/"
 ELEMENTS = ["TMAX", "TMIN", "TAVG", "PREC", "WTEQ", "SNWD"]
 

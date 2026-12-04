@@ -25,7 +25,7 @@ import requests
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "assets" / "data" / "tele_now.json"
-H = {"User-Agent": "Mozilla/5.0 (cascade-mountain-weather.github.io teleconnection page; dlhogan@uw.edu)"}
+H = {"User-Agent": "Mozilla/5.0 (compatible; teleconnection-script)"}
 CPC = "https://ftp.cpc.ncep.noaa.gov/cwlinks/"
 OMI_URL = "https://psl.noaa.gov/mjo/mjoindex/omi.1x.txt"
 ROMI_URL = "https://psl.noaa.gov/mjo/mjoindex/romi.cpcolr.1x.txt"
