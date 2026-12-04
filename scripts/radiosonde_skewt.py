@@ -8,7 +8,8 @@ Data: Iowa State's IEM RAOB JSON API. For each station this walks back through 6
 KEEP cycles that have data (the 00Z/12Z launches; Port Hardy lags by days), writing
     assets/data/radiosonde/<STATION>/<YYYYMMDDHH00>.png
     assets/data/radiosonde/manifest.json   (cycles and diagnostics per station, newest first, read by assets/radiosonde.js)
-Cycles that fall out of the KEEP window are deleted. A cycle already rendered is skipped, so this is cheap to run often.
+Cycles that fall out of the KEEP window are deleted. A cycle already rendered is skipped, so this is cheap to run often;
+bump RENDER_VERSION after changing the figure or the diagnostics so the cycles on disk are redrawn.
 
 The plotting code was moved here from the Pyodide string that used to live in assets/radiosonde.js.
 """
@@ -31,12 +32,15 @@ import numpy as np
 from metpy.plots import Hodograph, SkewT
 from metpy.units import units
 from metpy.calc import (
+    ccl,
     lcl,
     mixed_layer_cape_cin,
     mixed_parcel,
+    mixing_ratio,
     most_unstable_cape_cin,
     most_unstable_parcel,
     parcel_profile,
+    saturation_vapor_pressure,
     wind_components,
 )
 
@@ -73,6 +77,11 @@ def calculate_diagnostics(arr, p, t, td):
         "mucape": None,
         "mu_height": None,
         "mlcape": None,
+        "lcl_m": None,
+        "lcl_hpa": None,
+        "ccl_m": None,
+        "ccl_hpa": None,
+        "convective_temp_c": None,
         "advection": "Unavailable",
         "dgz": "Unavailable",
         "dgz_p_bottom": None,
@@ -96,6 +105,25 @@ def calculate_diagnostics(arr, p, t, td):
     # computed here either.
     diagnostics["mucape"] = cape_value(lambda: most_unstable_cape_cin(p, t, td))
     diagnostics["mlcape"] = cape_value(lambda: mixed_layer_cape_cin(p, t, td))
+
+    # Both condensation levels start from the surface observation: the LCL is
+    # where a lifted surface parcel saturates, the CCL is where the surface
+    # mixing ratio line meets the temperature profile (cloud base for
+    # convection driven by surface heating).
+    try:
+        lcl_p, _ = lcl(p[0], t[0], td[0])
+        diagnostics["lcl_hpa"], diagnostics["lcl_m"] = _level_summary(arr, lcl_p)
+    except Exception:
+        pass
+
+    try:
+        ccl_p, _, convective_t = ccl(p, t, td)
+        diagnostics["ccl_hpa"], diagnostics["ccl_m"] = _level_summary(arr, ccl_p)
+        convective_t = float(convective_t.to("degC").magnitude)
+        if np.isfinite(convective_t):
+            diagnostics["convective_temp_c"] = round(convective_t, 1)
+    except Exception:
+        pass
 
     try:
         _, _, _, mu_index = most_unstable_parcel(p, t, td)
@@ -151,10 +179,24 @@ def calculate_diagnostics(arr, p, t, td):
     return diagnostics
 
 
-def temperature_advection_profile(arr, latitude):
+def _level_summary(arr, level_p):
+    """(pressure hPa, height m AGL) for a pressure level; (None, None) if it cannot be placed."""
+    level_p = float(level_p.to("hPa").magnitude)
+    mask = np.isfinite(arr[:, 1])
+    if not np.isfinite(level_p) or np.count_nonzero(mask) < 2:
+        return None, None
+    pressures, heights = arr[mask, 0], arr[mask, 1]
+    if level_p < pressures[-1]:
+        return None, None
+    height = np.interp(np.log(level_p), np.log(pressures[::-1]), heights[::-1]) - heights[0]
+    return int(round(level_p)), int(round(max(0.0, float(height))))
+
+
+def wind_profile_50hpa(arr):
+    """Winds interpolated to 50-hPa levels, for the barb column: (pressure, u m/s, v m/s)."""
     wind_mask = np.isfinite(arr[:, 4]) & np.isfinite(arr[:, 5])
     if np.count_nonzero(wind_mask) < 6:
-        return np.array([]), np.array([]), np.array([]), np.array([])
+        return np.array([]), np.array([]), np.array([])
 
     wind_p = arr[wind_mask, 0]
     wind_u, wind_v = wind_components(
@@ -168,27 +210,42 @@ def temperature_advection_profile(arr, latitude):
     bottom_level = max(100, np.ceil(wind_p[-1] / 50) * 50)
     target_p = np.arange(surface_level, bottom_level - 1, -50)
     if target_p.size < 4:
-        return np.array([]), np.array([]), np.array([]), np.array([])
+        return np.array([]), np.array([]), np.array([])
 
     log_wind_p = np.log(wind_p[::-1])
     log_target_p = np.log(target_p)
     u_interp = np.interp(log_target_p, log_wind_p, wind_u[::-1])
     v_interp = np.interp(log_target_p, log_wind_p, wind_v[::-1])
+    return target_p, u_interp, v_interp
 
-    du_dlnp = np.gradient(u_interp, log_target_p)
-    dv_dlnp = np.gradient(v_interp, log_target_p)
-    coriolis = 2 * 7.2921159e-5 * np.sin(np.radians(latitude))
-    dry_air_gas_constant = 287.05
-    advection = (
-        coriolis
-        / dry_air_gas_constant
-        * (u_interp * dv_dlnp - v_interp * du_dlnp)
-        * 3600
-    )
 
-    if advection.size >= 3:
-        advection = np.convolve(advection, np.ones(3) / 3, mode="same")
-    return target_p, advection, u_interp, v_interp
+def precipitable_water_layers(arr):
+    """Precipitable water (mm) in each 50-hPa layer, from the dew point.
+
+    PW = (1/g) * integral of specific humidity over pressure; 1 kg/m^2 of water
+    is 1 mm. Layer edges are multiples of 50 hPa, except that the lowest layer
+    starts at the surface and the highest ends at the top of the sounding.
+    Returns a list of (p_bottom_hPa, p_top_hPa, mm), surface first.
+    """
+    pressure, dewpoint = arr[:, 0], arr[:, 3]
+    surface, top = float(pressure[0]), float(pressure[-1])
+    inner = np.arange(np.floor(surface / 50) * 50, top, -50)
+    edges = np.concatenate(([surface], inner[inner < surface], [top]))
+
+    mixing = mixing_ratio(
+        saturation_vapor_pressure(dewpoint * units.degC), pressure * units.hPa,
+    ).to("dimensionless").magnitude
+    specific_humidity = mixing / (1 + mixing)
+
+    log_p = np.log(pressure[::-1])
+    layers = []
+    for bottom, upper in zip(edges[:-1], edges[1:]):
+        inside = pressure[(pressure < bottom) & (pressure > upper)]
+        levels = np.concatenate(([upper], inside[::-1], [bottom]))   # ascending pressure
+        q = np.interp(np.log(levels), log_p, specific_humidity[::-1])
+        column = np.sum((q[1:] + q[:-1]) / 2 * np.diff(levels) * 100.0)   # hPa -> Pa
+        layers.append((float(bottom), float(upper), float(column / 9.80665)))
+    return layers
 
 
 def _mag(value):
@@ -474,7 +531,7 @@ def _agl_height_to_pressure(arr, height_agl):
     return float(np.interp(height_agl, heights_agl, pressures))
 
 
-def make_skewt(profile_json, station, cycle_label, station_latitude):
+def make_skewt(profile_json, station, cycle_label):
     """Render one sounding. Returns (png_bytes, diagnostics)."""
     arr = parse_iem_profile(profile_json)
     p = arr[:, 0] * units.hPa
@@ -519,10 +576,13 @@ def make_skewt(profile_json, station, cycle_label, station_latitude):
             f"{diagnostics['melting_note']} {gap_note}" if diagnostics["melting_note"] else gap_note
         )
 
-    advection_p, advection, grid_u, grid_v = temperature_advection_profile(
-        arr,
-        station_latitude,
-    )
+    barb_p, grid_u, grid_v = wind_profile_50hpa(arr)
+    pw_layers = precipitable_water_layers(arr)
+    pw_total = sum(mm for _, _, mm in pw_layers)
+    diagnostics["pw_mm"] = round(pw_total, 1)
+    # the same column with Td = T gives what it would hold if saturated throughout
+    sat_total = sum(mm for _, _, mm in precipitable_water_layers(arr_saturated))
+    pw_percent = 100 * pw_total / sat_total
 
     fig = plt.figure(figsize=(10.5, 9), dpi=150)
     skew = SkewT(fig, rotation=45, rect=(0.065, 0.055, 0.68, 0.91))
@@ -642,8 +702,8 @@ def make_skewt(profile_json, station, cycle_label, station_latitude):
     skew_position = skew.ax.get_position()
     barb_left = skew_position.x1 + 0.012
     barb_width = 0.07
-    advection_left = barb_left + barb_width + 0.012
-    advection_width = max(0.11, 0.98 - advection_left)
+    pw_left = barb_left + barb_width + 0.012
+    pw_width = max(0.11, 0.98 - pw_left)
 
     barb_ax = fig.add_axes([barb_left, skew_position.y0, barb_width, skew_position.height], sharey=skew.ax)
     barb_ax.set_xlim(0, 1)
@@ -652,37 +712,28 @@ def make_skewt(profile_json, station, cycle_label, station_latitude):
     for guide_pressure in np.arange(100, 1001, 100):
         barb_ax.axhline(guide_pressure, color="#94a3b8", linewidth=0.5, alpha=0.22)
     barb_ax.barbs(
-        np.full(advection_p.shape, 0.5), advection_p,
+        np.full(barb_p.shape, 0.5), barb_p,
         grid_u * 1.943844, grid_v * 1.943844,
         length=7.0, linewidth=1.05, pivot="middle",
         sizes={"emptybarb": 0.18, "spacing": 0.22, "height": 0.45},
     )
 
-    advection_ax = fig.add_axes([advection_left, skew_position.y0, advection_width, skew_position.height], sharey=skew.ax)
-    advection_ax.axvline(0, color="#475569", linewidth=0.8)
-    if advection.size:
-        advection_ax.plot(advection, advection_p, color="#334155", linewidth=1.0)
-        advection_ax.fill_betweenx(
-            advection_p, 0, advection, where=advection >= 0,
-            color="#dc2626", alpha=0.72, interpolate=True,
-        )
-        advection_ax.fill_betweenx(
-            advection_p, 0, advection, where=advection < 0,
-            color="#2563eb", alpha=0.72, interpolate=True,
-        )
-        limit = max(0.1, float(np.nanpercentile(np.abs(advection), 95)) * 1.25)
-        advection_ax.set_xlim(-limit, limit)
-    else:
-        advection_ax.text(
-            0.5, 0.5, "Unavailable", transform=advection_ax.transAxes,
-            ha="center", va="center", fontsize=9, color="#64748b",
-        )
-    advection_ax.set_ylim(1050, 150)
-    advection_ax.tick_params(axis="y", labelleft=False, left=False)
-    advection_ax.tick_params(axis="x", labelsize=8)
-    advection_ax.grid(axis="y", alpha=0.2)
-    advection_ax.set_title("Implied Temp\nAdvection", fontsize=11)
-    advection_ax.set_xlabel("°C/hr", fontsize=9)
+    pw_ax = fig.add_axes([pw_left, skew_position.y0, pw_width, skew_position.height], sharey=skew.ax)
+    widest = max([mm for _, _, mm in pw_layers] + [0.5])
+    for bottom, upper, mm in pw_layers:
+        pw_ax.barh(upper, mm, height=bottom - upper, align="edge", color="#1b9e77", edgecolor="white", linewidth=0.8)
+        if mm >= 0.05 and min(bottom, 1050) - max(upper, 150) >= 15:   # no room to label a sliver
+            pw_ax.text(
+                mm + widest * 0.04, np.sqrt(bottom * upper), f"{mm:.1f}",
+                ha="left", va="center", fontsize=7.5, color="#334155", clip_on=True,
+            )
+    pw_ax.set_xlim(0, widest * 1.4)
+    pw_ax.set_ylim(1050, 150)
+    pw_ax.tick_params(axis="y", which="both", labelleft=False, left=False)
+    pw_ax.tick_params(axis="x", labelsize=8)
+    pw_ax.grid(axis="x", alpha=0.2)
+    pw_ax.set_title(f"Precip. Water\n{pw_total:.1f} mm ({pw_percent:.0f}% sat.)", fontsize=11)
+    pw_ax.set_xlabel("mm per 50 hPa", fontsize=9)
 
     out = io.BytesIO()
     fig.savefig(out, format="png", bbox_inches="tight", pad_inches=0.02, facecolor="white")
@@ -698,14 +749,15 @@ def make_skewt(profile_json, station, cycle_label, station_latitude):
 
 # ---------------------------------------------------------------- driver
 IEM_RAOB_BASE = "https://mesonet.agron.iastate.edu/json/raob.py"
-HEADERS = {"User-Agent": "cascade-mountain-weather.github.io skew-T render (dlhogan@uw.edu)"}
+HEADERS = {"User-Agent": "skew-T render script"}
 OUT_DIR = Path(__file__).resolve().parent.parent / "assets" / "data" / "radiosonde"
 KEEP = 8   # cycles kept per station: four days of 00Z/12Z launches
-STATIONS = {   # id: (name, latitude, max 6-hourly steps to look back for KEEP cycles)
-    "UIL": ("Quillayute, WA", 47.95, 28),
-    "SLE": ("Salem, OR", 44.91, 28),
-    "OTX": ("Spokane, WA", 47.70, 28),
-    "CYZT": ("Port Hardy, BC", 50.68, 64),   # the feed lags Canadian sites by 4-5 days
+RENDER_VERSION = 2   # cycles on disk from an older version are redrawn
+STATIONS = {   # id: (name, max 6-hourly steps to look back for KEEP cycles)
+    "UIL": ("Quillayute, WA", 28),
+    "SLE": ("Salem, OR", 28),
+    "OTX": ("Spokane, WA", 28),
+    "CYZT": ("Port Hardy, BC", 64),   # the feed lags Canadian sites by 4-5 days
 }
 
 
@@ -731,7 +783,7 @@ def cycle_list(steps):
 
 
 def run_station(station, force, previous):
-    name, lat, steps = STATIONS[station]
+    name, steps = STATIONS[station]
     sdir = OUT_DIR / station
     sdir.mkdir(parents=True, exist_ok=True)
     old = {c["cycle"]: c for c in previous}
@@ -742,22 +794,28 @@ def run_station(station, force, previous):
             break
         ts = cyc.strftime("%Y%m%d%H00")
         png = sdir / f"{ts}.png"
-        if ts in old and png.exists() and not force:
-            entries.append(old[ts])
+        cached = old.get(ts) if png.exists() else None
+        if cached and not force and cached.get("version") == RENDER_VERSION:
+            entries.append(cached)
             continue
         profile = fetch_profile(station, ts)
         time.sleep(0.3)
         if not profile:
+            if cached:   # a redraw that cannot fetch keeps the old figure
+                entries.append(cached)
             continue
         label = cyc.strftime("%Y-%m-%d %HZ")
         try:
-            png_bytes, diagnostics = make_skewt(json.dumps(profile), station, label, lat)
+            png_bytes, diagnostics = make_skewt(json.dumps(profile), station, label)
         except Exception as exc:   # one bad sounding must not block the rest
             print(f"{station} {label}: render failed ({exc})", file=sys.stderr)
+            if cached:
+                entries.append(cached)
             continue
         png.write_bytes(png_bytes)
         print(f"{station} {label}: rendered ({len(png_bytes) // 1024} kB)")
-        entries.append({"cycle": ts, "label": label, "image": f"{station}/{ts}.png", "diagnostics": diagnostics})
+        entries.append({"cycle": ts, "label": label, "image": f"{station}/{ts}.png", "diagnostics": diagnostics,
+                        "version": RENDER_VERSION})
 
     keep = {e["image"].split("/")[1] for e in entries}
     for stale in sdir.glob("*.png"):
