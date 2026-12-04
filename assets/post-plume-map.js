@@ -35,6 +35,8 @@
   }
   var clock = function (t) { var x = +PAC_H.format(t); return x === 0 ? '12a' : x < 12 ? x + 'a' : x === 12 ? '12p' : (x - 12) + 'p'; };
   var fmt = function (v, d) { return v == null ? 'n/a' : v.toFixed(d); };
+  // forecast day a period starting at t belongs to (4 am to 4 am; stepping back 4 hours handles both the 4 am and 4 pm starts)
+  var dayLabel = function (t) { return PAC_D.format(t - 4 * 3600e3).replace(',', ''); };
   var nice = function (m) { var st = m <= 1 ? 0.25 : m <= 2 ? 0.5 : m <= 4 ? 1 : m <= 12 ? 2 : m <= 30 ? 5 : 10; return Math.ceil(m / st) * st; };
   var step = function (m) { return m <= 1 ? 0.25 : m <= 2 ? 0.5 : m <= 4 ? 1 : m <= 12 ? 2 : m <= 30 ? 5 : 10; };
 
@@ -244,7 +246,8 @@
       var t = t0 + i * W, edge = new Date(t).getUTCHours() === 12;
       [A, B].forEach(function (p) { el('line', { x1: X(t), x2: X(t), y1: p.y0, y2: p.y0 + p.h, stroke: edge ? '#94a3b8' : '#eef2f7', 'stroke-dasharray': edge ? '3 3' : '' }, svg); });
       el('text', { x: X(t), y: B.y0 + B.h + 14, 'text-anchor': 'middle', 'font-size': 10, fill: '#64748b' }, svg, clock(t));
-      if (edge && t < t1) el('text', { x: X(t) + 4, y: B.y0 + B.h + 32, 'font-size': 11.5, 'font-weight': 700, fill: '#334155' }, svg, PAC_D.format(t + 12 * 3600e3).replace(',', ''));
+      // a window that starts mid-day (e.g. 4 pm the evening before) also gets a day label at its left edge
+      if ((edge || i === 0) && t < t1) el('text', { x: X(t) + 4, y: B.y0 + B.h + 32, 'font-size': 11.5, 'font-weight': 700, fill: '#334155' }, svg, dayLabel(t));
     }
     el('text', { x: padL, y: B.y0 + B.h + 50, 'font-size': 10.5, fill: '#64748b' }, svg, 'Pacific time. Dashed lines are 4 am; the day label is the forecast day that follows.');
     // NBM rates per 6 h: dots (median) with a light dashed line; whiskers are the 25th-75th percentile
@@ -340,17 +343,20 @@
   // day (two 6-hour windows each). "—" = no data; "*" = only one of the period's two windows exists.
   Plume.prototype.drawTable = function () {
     var self = this, st = this.state, s = this.data.sites[st.site], ends = this.ends, W = 6 * 3600e3, H12 = 12 * 3600e3;
-    var t0 = ends[0] - W, nper = Math.ceil(ends.length / 2), days = Math.ceil(nper / 2), box = this.tableBox, DASH = '—';
+    var t0 = ends[0] - W, nper = Math.ceil(ends.length / 2), box = this.tableBox, DASH = '—';
     box.innerHTML = '';
     h('h4', { 'class': 'pm-h4' }, box, 'Snow forecast table: ' + st.site);
     var wrap = h('div', { 'class': 'snow-table-wrap' }, box), tb = h('table', { 'class': 'snow-table' }, wrap);
     h('caption', {}, tb, 'Forecast snowfall in inches per 12 hours (forecast days run 4 am to 4 am Pacific), plus total');
     var hd = h('thead', {}, tb), r1 = h('tr', {}, hd), r2 = h('tr', {}, hd);
     h('th', { rowspan: 2, scope: 'col' }, r1, 'Source'); 
-    for (var dd = 0; dd < days; dd++) {
-      var np = Math.min(2, nper - dd * 2);
-      h('th', { colspan: np, scope: 'colgroup' }, r1, PAC_D.format(t0 + dd * 24 * 3600e3 + 12 * 3600e3).replace(',', ''));
+    // group the 12-hour columns under their forecast day; the first day has one column if the window starts in the evening
+    var groups = [];
+    for (var p = 0; p < nper; p++) {
+      var label = dayLabel(t0 + p * H12), last = groups[groups.length - 1];
+      if (last && last[0] === label) last[1]++; else groups.push([label, 1]);
     }
+    groups.forEach(function (g) { h('th', { colspan: g[1], scope: 'colgroup' }, r1, g[0]); });
     h('th', { rowspan: 2, scope: 'col' }, r1, 'Total');
     for (var k = 0; k < nper; k++) h('th', { scope: 'col' }, r2, clock(t0 + k * H12) + '–' + clock(t0 + (k + 1) * H12));
     var body = h('tbody', {}, tb);

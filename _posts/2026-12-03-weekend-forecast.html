@@ -1,20 +1,20 @@
 ---
-published: false   # draft: delete this line once every [UPDATE placeholder is filled in
-title: "[UPDATE: title]"
-summary: "[UPDATE: 1-2 sentences, written last]"
-description: "Washington Cascades weekend ski forecast: [UPDATE: this week's hook]. Stevens Pass snow report, Crystal Mountain weather, Mt. Baker, Snoqualmie Pass and Paradise forecast and snow levels."
-keywords: "Washington Cascades ski forecast, Stevens Pass snow report, Crystal Mountain weather, Mt. Baker forecast, Snoqualmie Pass forecast, Paradise forecast, snow level forecast"
+title: "Following this weekend's seasonable weather, a meteorological snow beast lurks in the polar shadows..."
+summary: "Season's greetings! As we enjoy a seasonable weekend with sunny skies Saturday, light snow late Sunday, and cool temperatures throughout, a favorable pattern will set up that should bring a base-building set of storms."
+description: "Washington Cascades weekend ski forecast: a sunny Saturday, light snow late Sunday and a cold, snowy pattern next week. Stevens Pass snow report, Crystal Mountain weather, Mt. Baker, Snoqualmie Pass and Paradise forecast and snow levels."
+keywords: "Washington Cascades ski forecast, Stevens Pass snow report, Crystal Mountain weather, Mt. Baker forecast, Snoqualmie Pass forecast, Paradise forecast, snow level forecast, atmospheric river, December snow outlook"
 forecast_period: "4-6 December 2026"
 forecaster: "Danny Hogan"
-thumbnail: "assets/images/20261203_fx/[UPDATE: file; delete the 3 thumbnail lines for none]"
-thumbnail_alt: "[UPDATE: short description of the image]"
-thumbnail_caption: "[UPDATE: caption under the thumbnail]"
+thumbnail: "assets/images/20261203_fx/ec-aifs-t850-anom.gif"
+thumbnail_alt: "ecmwf"
+thumbnail_caption: "The journey of our glorious cold air across the North Pacific next week."
 ---
 <!-- ============================ SUMMARY ============================ -->
 <section class="summary" id="summary">
     <h2>🎯 The Short Version</h2>
     <div class="highlight-box">
         <p>{{ page.summary }}</p>
+        <p><strong>Best bet this weekend:</strong> lift-served turns at Crystal on Saturday.</p>
     </div>
 </section>
 
@@ -44,14 +44,9 @@ thumbnail_caption: "[UPDATE: caption under the thumbnail]"
 <details class="post-section" id="recap" open>
     <summary><h2>1. Past Week Recap</h2></summary>
     <div class="post-section-body">
-        <div class="post-cols">
-            <div class="post-text">
-            <p>[UPDATE: about 4 sentences: what fell and where, anything notable, and one honest line on how last week's forecast did.]</p>
-            </div>
-            <figure class="figure-slot">
-                <div class="figure-placeholder"><p><em>📊 [UPDATE: weekly precipitation, SNOTEL or a photo, or delete this figure]</em></p></div>
-                <figcaption>[UPDATE: model, init, valid time (Pacific). What to notice.]</figcaption>
-            </figure>
+        <div class="post-text">
+            <p>Monday's windy frontal system showed up about as advertised, with gusts. Snow levels ran high, but the passes clung to their cold air like the last slice of Thanksgiving pie, and things finally dried out Wednesday followed by a quick hitting storm Wednesday night into Thurday that brought a few inches to most mountain locations.</p>
+            <p>We're now four weeks into the season, and our forecasts are capturing most places pretty well. We lean on the high-resolution mesoscale models to build our estimates, then adjust as we see fit given the overall forecast. Last weekend we were a little generous at Mt. Baker (the weekend's winner), and the HRDPS was <em>too</em> generous. See how we stack up against other models on the <a href="../evaluation.html">forecast evaluation page</a>.</p>
         </div>
 
         <p class="section-tools"><span>🧰 Related tools:</span> <a href="../tools/conditions-map.html">Live conditions map</a><a href="../evaluation.html">Forecast evaluation</a></p>
@@ -65,11 +60,12 @@ thumbnail_caption: "[UPDATE: caption under the thumbnail]"
     <div class="post-section-body">
         <div class="post-cols">
             <div class="post-text">
-            <p>[UPDATE: about 3 sentences: what satellite shows offshore, what the soundings say (freezing level, moisture, wind), and what stations are reporting.]</p>
+            <p>Wednesday night, a cold front sat off the coast, tied to a low pressure center off Vancouver Island, bringing rain from west to east. By Thursday the cold front had moved inland, with low pressure off the Oregon coast that brought southerly and southeasterly winds.  By this evening (Thursday), upper level winds stated flowing our of the northeast, setting up an unusual northeast flow pattern with radar seeing a line of precipitation flowing from that direction.</p>
+            <p>Thursday evening's <a href="../tools/radiosonde.html">sounding</a> at Quillayute (on the central WA coast) showed a moist atmosphere above the surface, with a freezing level in the free atmosphere around 4,400 feet and dropping; however, pretty much all mountain locations are below freezing.</p>
             </div>
             <figure class="figure-slot">
-                <div class="figure-placeholder"><p><em>🛰️ [UPDATE: satellite, skew-T or station observations, or delete this figure]</em></p></div>
-                <figcaption>[UPDATE: model, init, valid time (Pacific). What to notice.]</figcaption>
+                <img class="PlotFormat" loading="lazy" src="../assets/images/20261203_fx/NE-flow-ezgif.com-speed.gif" alt="GOES-18 airmass satellite image of the northeast Pacific with a spinning low and its frontal cloud band approaching the Washington and British Columbia coast">
+                <figcaption>GOES-18 airmass imagery, valid Thursday night, via College of DuPage. The outer band cloud band of the low pressure system centered over northern Oregon, bringing precip and northeasterly flow.</figcaption>
             </figure>
         </div>
 
@@ -84,12 +80,13 @@ thumbnail_caption: "[UPDATE: caption under the thumbnail]"
     <div class="post-section-body">
         <div class="post-cols">
             <div class="post-text">
-            <p>[UPDATE: about 4 sentences: the pattern, the key feature this weekend, and how well the models agree.]</p>
+            <p>After the overnight Wednesday-into-Thursday frontal system, a few showers may linger into Friday. A ridge then builds overhead by early Saturday. With our long nights and clearing skies, expect relatively strong inversions to develop overnight. Upper level clouds will begin to increase later Saturday as a weak upper level trough and associated frontal system approaches. That likely means clouds and maybe some showers for us, with colder air aloft arriving after the front passes Sunday afternoon.</p>
+            <p>Models agree well until Sunday. They all split the system, just to varying degrees. The Euro is the most progressive, with the strongest dynamics and the most precipitation. Interestingly, the AI-GFS agrees with the Euro, and vice versa.</p>
             </div>
-            <figure class="figure-slot">
-                <div class="figure-placeholder"><p><em>🌀 [UPDATE: 500 mb, jet or IVT figure, or delete this figure]</em></p></div>
-                <figcaption>[UPDATE: model, init, valid time (Pacific). What to notice.]</figcaption>
-            </figure>
+                <figure class="figure-slot">
+                    <img class="PlotFormat" loading="lazy" src="../assets/images/20261203_fx/gfs_current.png" alt="GFS 500 millibar height and anomaly map for Wednesday night with a low off the Pacific Northwest coast and a deep low over the Bering Sea">
+                    <figcaption>GFS 500 mb height, anomaly, and winds, initialized 00Z Fri 4 Dec and valid 18Z (12 pm Saturday Pacific). See the high pressure ridge overhead on Saturday and the low that will weaken to the northwest.</figcaption>
+                </figure>
         </div>
 
         <p class="section-tools"><span>🧰 Related tools:</span> <a href="../tools/model-tools-synoptic.html">Upper Air and Surface Weather</a><a href="../tools/satellite-loop.html">Satellite loop</a></p>
@@ -103,11 +100,14 @@ thumbnail_caption: "[UPDATE: caption under the thumbnail]"
     <div class="post-section-body">
         <div class="post-cols">
             <div class="post-text">
-            <p>[UPDATE: about 6 sentences: Friday, Saturday, Sunday; temperatures and snow level; wind and clouds if they matter; what could bust the forecast.]</p>
+            <p><strong>Friday:</strong> residual moisture and broken clouds with a few possible mountain snow showers. A Puget Sound Convergence Zone could eke out a few more inches for the passes. Freezing levels sit around 3,000 to 3,500 feet.</p>
+            <p><strong>Saturday:</strong> mild and seasonable. Expect clouds to break early with cold valley inversions and possible fog, a clear and pleasant late morning/afternoon, then clouds returning in the evening. Paradise, Crystal and the east side (Blewett and Mission Ridge) should be much sunnier. Freezing levels rise as the sun warms the mid-levels, capping out around 5,500 feet, while valley inversions and east flow through the passes hang on to keep temps low. Sun-exposed slopes up out of the valleys will feel that warmth the most.</p>
+            <p><strong>Sunday:</strong> clouds increase as the next system approaches, with possible light precipitation in the afternoon progressing from northwest to southeast, favoring Mt. Baker, Hurricane Ridge and Stevens. Freezing levels (not snow levels) start near 3,000 feet, warm through the afternoon (again capping around 5,000), then drop back to 2,500 to 3,500 feet into Monday. The east side stays chilly, near 2,000 feet all weekend.</p>
+            <p><strong>Wind:</strong> nothing too exciting until Sunday's system gets close, when east flow picks up through the passes and helps keep cold air pumping west. Sustained winds stay around 10 to 15 mph or less, with gusts topping out near 20 to 25 mph, mainly late Saturday into Sunday. <strong>Bust risk:</strong> the position and strength of Sunday's system.</p>
             </div>
             <figure class="figure-slot">
-                <div class="figure-placeholder"><p><em>🗺️ [UPDATE: freezing level, snow accumulation or wind, or delete this figure]</em></p></div>
-                <figcaption>[UPDATE: model, init, valid time (Pacific). What to notice.]</figcaption>
+                <img class="PlotFormat" loading="lazy" src="../assets/images/20261203_fx/weekend-snow.jpeg" alt="NOAA ensemble mean 24 hour snowfall map for Sunday's system showing mostly an inch or less across the Cascades and Olympics">
+                <figcaption>NOAA Global Systems Laboratory experimental ensemble mean 24-hour snowfall, issued 10 am Thu 3 Dec and valid through 4 am Pacific Mon 7 Dec. Sunday's system is a light one.</figcaption>
             </figure>
         </div>
 
@@ -122,13 +122,13 @@ thumbnail_caption: "[UPDATE: caption under the thumbnail]"
     <div class="post-section-body">
         <div class="snow-table-warning" role="note">
             <strong>⚠️ Frozen in time.</strong> These numbers are a snapshot taken when this post was written
-            ([UPDATE: model cycles, e.g. NBM 19Z, HRRR, RRFS and HRDPS 18Z, Thu 12 Nov]) and are <strong>not updated</strong> afterward.
+            (NBM 13Z, HRRR 18Z, RRFS and HRDPS 12Z, Thu 3 Dec) and are <strong>not updated</strong> afterward.
             Models change every few hours. For the latest, check the
             <a href="../in-house/ski-model.html">meteograms</a> and the
             <a href="../index.html">home page</a>.
         </div>
 
-        <p>[UPDATE: one or two sentences on totals: who gets the most, and how confident you are.]</p>
+        <p>There is high confidence that snow totals shouldn't amount to more than a few inches. From 4 PM Thursday to 4 am Monday, Stevens Pass leads our call at 4 to 6 inches, followed by Washington Pass and Paradise at 3 to 5, mostly favoring the higher spots.</p>
         <p>Click a location on the map (or its name below it) to see that site's snowfall and liquid precipitation plumes and its snow table. Sites are colored by their weekend total.</p>
         <div class="plume-map" data-src="../assets/images/20261203_fx/plume_data.json"><noscript>The interactive map needs JavaScript. For current model output see the meteograms.</noscript></div>
 
@@ -146,17 +146,17 @@ thumbnail_caption: "[UPDATE: caption under the thumbnail]"
                 <div class="winners winners-up">
                     <h3>🏆 Winners</h3>
                     <ul>
-                        <li><strong>[UPDATE: area]</strong>: [UPDATE: why]</li>
+                        <li><strong>Crystal</strong>: with over a foot of new snow in the last five days, it's no surprise they're able to open more terrain this weekend.</li>
                     </ul>
                 </div>
                 <div class="winners winners-down">
                     <h3>🥀 Losers</h3>
                     <ul>
-                        <li><strong>[UPDATE: area]</strong>: [UPDATE: why, or delete the Losers box]</li>
+                        <li><strong>Snoqualmie Pass</strong>: just not cold or wet enough down low to really be accessible.</li>
                     </ul>
                 </div>
             </div>
-            <p><strong>Best bet this weekend:</strong> [UPDATE: area and day, one sentence why]</p>
+            <p><strong>Best bet this weekend:</strong> for resort skiing, Crystal on Saturday: a nice day, cool temps, recent snow and more open terrain. For touring, I'd look at the Crystal, Paradise or Mt. Baker backcountry. Stevens is still pretty meager down low, Snoqualmie would take quite a bit of hiking.</p>
         </div>
 
         <p class="section-tools"><span>🧰 Related tools:</span> <a href="../in-house/powder-stash.html">Powder Stash Predictor</a><a href="../tools/conditions-map.html">Live conditions map</a></p>
@@ -166,17 +166,26 @@ thumbnail_caption: "[UPDATE: caption under the thumbnail]"
 
 <!-- ============================ 7. MID-RANGE ============================ -->
 <details class="post-section" id="mid-range" open>
-    <summary><h2>7. Mid-Range (Mon 7 to Wed 9 Dec)</h2></summary>
+    <summary><h2>7. Mid-Range (Next Week)</h2></summary>
     <div class="post-section-body">
-        <div class="post-cols">
-            <div class="post-text">
-            <p>[UPDATE: about 4 sentences: the next system, timing, and confidence (ensemble spread, model disagreement).]</p>
-            </div>
-            <figure class="figure-slot">
-                <div class="figure-placeholder"><p><em>📅 [UPDATE: ensemble plume, spaghetti or model comparison, or delete this figure]</em></p></div>
-                <figcaption>[UPDATE: model, init, valid time (Pacific). What to notice.]</figcaption>
-            </figure>
+        <div class="post-text">
+            <p>Monday's weak system is just the amuse-bouche for the week ahead. 🍽️ Troughing in the eastern Gulf of Alaska starts pumping in cold air, and if the dynamics and moisture cooperate in the way most models are indicating, this is a natural snowmaking slam-dunk setup. It also brings a beautiful combo: a (weak) atmospheric river arriving in with cold conditions. It's like a devil and an angel shaking hands. Our confidence is higher than it usually is for a mid-range, cold-air setup.</p>
         </div>
+        <div class="figure-pair wide">
+            <figure class="figure-slot">
+                <img class="PlotFormat" loading="lazy" src="../assets/images/20261203_fx/ar_outlook.png" alt="Ensemble forecast of integrated vapor transport at the Washington coast with two pulses reaching weak atmospheric river strength around December 8 and December 10">
+                <figcaption>CW3E GEFS and ECMWF ensemble moisture transport (IVT) at 47°N, 124°W, initialized 12Z Wed 2 Dec. Two pulses reach the weak atmospheric river range, around Tue 8 and Thu 10 Dec.</figcaption>
+            </figure>
+            <figure class="figure-slot">
+                <img class="PlotFormat" loading="lazy" src="../assets/images/20261203_fx/ec-aifs-t850-anom.gif" alt="Animation of EC-AIFS 850 millibar temperature anomalies with a pool of cold air labeled glorious cold air moving across the North Pacific">
+                <figcaption>EC-AIFS 850 hPa temperature anomaly, initialized 12Z Thu 3 Dec, from Mon 7 Dec onward. Watch the glorious cold air move across the North Pacific.</figcaption>
+            </figure>
+
+        </div>
+            <figure class="figure-slot">
+                <img class="PlotFormat" loading="lazy" src="../assets/images/20261203_fx/euro_gfs.png" alt="ECMWF 500 millibar height, vorticity and wind forecast for Thursday December 10 with a strong band of spin aimed into Washington and Oregon">
+                <figcaption>ECMWF (top) and GFS (bottom) 500 mb height, vorticity and wind, initialized 12Z and 18Z Thu 3 Dec and valid 00Z Fri 11 Dec (4 pm Thursday Pacific). A strong band of energy aims into the Northwest with model agreement.</figcaption>
+            </figure>
 
         <p class="section-tools"><span>🧰 Related tools:</span> <a href="../tools/model-tools-synoptic.html">Upper Air and Surface Weather</a><a href="../tools/model-tools-precipitation.html">Precipitation</a></p>
         <p class="to-top"><a href="#contents">↑ Back to contents</a></p>
@@ -187,13 +196,17 @@ thumbnail_caption: "[UPDATE: caption under the thumbnail]"
 <details class="post-section" id="long-term" open>
     <summary><h2>8. Long-Term Outlook</h2></summary>
     <div class="post-section-body">
-        <div class="post-cols">
-            <div class="post-text">
-            <p>[UPDATE: about 3 sentences: the one signal that matters for weeks 2 to 3.] <em>This is low-confidence territory. Treat it as a hint about the pattern, not a forecast of any single storm.</em></p>
-            </div>
-            <figure class="figure-slot">
-                <div class="figure-placeholder"><p><em>🔭 [UPDATE: CPC or anomaly map, or delete this figure]</em></p></div>
-                <figcaption>[UPDATE: model, init, valid time (Pacific). What to notice.]</figcaption>
+        <div class="post-text">
+            <p>The winter storm outlook toward the end of next week looks <em>great</em>, with somewhat unprecedented model agreement on the overall pattern. Wax the skis. One other interesting tidbit is that a favorable phase of the MJO teleconnection pattern (Phase 2) is sticking around. This phase historically raises the likelihood of heavy snows with it. Read more about it here if you're interested: <a href="../outlooks/teleconnections.html">Teleconnections</a> <em></p>
+        </div>
+        <div class="figure-pair wide">
+            <figure class="figure-slot" style="flex-grow: 1.33">
+                <img class="PlotFormat" loading="lazy" src="../assets/images/20261203_fx/next-week-snow.jpeg" alt="NOAA map of the probability of more than one foot of new snow December 10 to 12, over 40 percent at most mountain locations and about 90 percent at Mt. Baker">
+                <figcaption>NOAA Global Systems Laboratory experimental probability of more than 1 foot of new snow in 72 hours, issued 10 am Thu 3 Dec, valid through 4 am Pacific Sat 12 Dec. Over 40% at most mountain locations and 90% at Mt. Baker.</figcaption>
+            </figure>
+            <figure class="figure-slot" style="flex-grow: 1.62">
+                <img class="PlotFormat" loading="lazy" src="../assets/images/20261203_fx/jet_stream.png" alt="ECMWF ensemble 250 millibar wind forecast for December 12 with the jet stream diving from Alaska toward the Pacific Northwest">
+                <figcaption>ECMWF ensemble (EPS) 250 mb wind and streamlines, initialized 00Z Thu 3 Dec and valid 06Z Sun 13 Dec (10 pm Saturday Pacific). Flow dives from Alaska toward the Northwest, supporting robust dynamics that can keep the snowmachine churning.</figcaption>
             </figure>
         </div>
 
