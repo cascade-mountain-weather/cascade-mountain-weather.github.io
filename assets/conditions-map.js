@@ -52,8 +52,16 @@
     const maybeRimed = s => typeof s.wind_mph === 'number' && Math.round(s.wind_mph) === 0 && !(s.gust_mph >= 1);
     const RIME_TEXT = 'Wind reads 0: the anemometer may be rimed or frozen';
 
+    // A station whose source is down stays listed with no readings, only when it last reported.
+    const offlineText = s => s.obs_time ? `Data not updated since ${pacific.format(new Date(s.obs_time))}` : 'Data not currently updating';
+
     function stationRow(s) {
         const flagged = !s.trust.ok;
+        if (s.offline) return `<tr class="cmap-row--flag">
+            <th scope="row">${esc(s.label)} <small>${esc(s.network)}</small></th>
+            <td>${s.elev_ft === null ? DASH : s.elev_ft.toLocaleString() + "'"}</td>
+            <td colspan="6">${offlineText(s)}</td>
+        </tr>`;
         const wind = (s.wind_mph === null || s.wind_mph === undefined) ? DASH
             : `${Math.round(s.wind_mph)} mph` + ((s.gust_mph === null || s.gust_mph === undefined)
                 ? '' : ` <small>g${Math.round(s.gust_mph)}</small>`)
@@ -84,7 +92,8 @@
     const hasReadings = s => [s.temp_f, s.wind_mph, s.snow_depth_in, s.swe_in, s.precip_24h_in]
         .some(v => v !== null && v !== undefined);
     function defaultStation(area) {
-        return area.stations.find(s => s.primary && hasReadings(s)) || area.stations.find(hasReadings) || null;
+        return area.stations.find(s => s.primary && hasReadings(s)) || area.stations.find(hasReadings)
+            || area.stations.find(s => s.offline && s.primary) || area.stations.find(s => s.offline) || null;
     }
 
     const areaById = new Map();
@@ -201,6 +210,9 @@
             ? `<div class="cmap-picks" role="group" aria-label="Choose a station">${area.stations.map((s, i) =>
                 `<button type="button" class="cmap-pick" data-area="${esc(area.id)}" data-i="${i}" aria-pressed="${s === h}">${esc(s.label)}${s.elev_ft ? ` <small>${s.elev_ft.toLocaleString()}'</small>` : ''}${s.trust.ok ? '' : ' <span class="cmap-warn">&#9888;</span>'}</button>`).join('')}</div>` : '';
         if (!h) return `${pills}<p class="cmap-from">No station in this area has reported recently.</p>`;
+        if (h.offline) return `${pills}
+            <p class="cmap-offline">${offlineText(h)}</p>
+            <p class="cmap-from">${esc(h.label)}${h.elev_ft ? ` &middot; ${h.elev_ft.toLocaleString()}'` : ''} &middot; ${esc(h.network)}</p>`;
         const wind = (h.wind_mph === null || h.wind_mph === undefined) ? DASH : `${Math.round(h.wind_mph)} mph`;
         const obs = h.obs_time ? `last report ${pacific.format(new Date(h.obs_time))}` : 'no recent report';
         // Dew point with relative humidity in parentheses. Air within 3 F of its dew point (or at 95% RH or more)

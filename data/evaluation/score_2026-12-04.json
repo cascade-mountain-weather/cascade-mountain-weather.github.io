@@ -1,0 +1,7000 @@
+{
+ "snapshot": "nbm_snapshot_2026-12-04.json",
+ "first_day_local": "2026-12-04",
+ "nbm_cycle_utc": "2026-12-03T19:00Z",
+ "scored_utc": "2026-12-07T22:58Z",
+ "our_forecast_found": true,
+ "our_period_utc": [
+  "2026-12-04T12:00Z",
+  "2026-12-07T12:00Z"
+ ],
+ "notes": [
+  "Observed snowfall is an estimate from SNOTEL snow water equivalent and snow depth; see scripts/snotel_obs.py.",
+  "SNOTEL stations sit at their own elevation, not the 5000 ft forecast elevation (elevations are recorded per area).",
+  "A hit allows slack on each side of the range: 1.0 in or 10% of the observed amount, whichever is larger.",
+  "The author's weekend total is scored against the author's own period (4 am Friday to 4 am Monday), not the NBM window.",
+  "HRRR and HRDPS cover 48 hours, so they are scored on the windows inside that (normally Friday). HRDPS snowfall assumes a 10:1 ratio.",
+  "CoCoRaHS reports are a cross-check from volunteer stations within 25 km, mostly lowland; they are not part of the score.",
+  "The six 12 h periods (fri_day ... sun_night; day is 12Z-0Z, night 0Z-12Z) are scored for the NBM only; its values are scaled sums of two 6 h windows (approximate)."
+ ],
+ "windows": {
+  "day1": {
+   "start_utc": "2026-12-04T12:00Z",
+   "end_utc": "2026-12-05T12:00Z"
+  },
+  "day2": {
+   "start_utc": "2026-12-05T12:00Z",
+   "end_utc": "2026-12-06T12:00Z"
+  },
+  "day3": {
+   "start_utc": "2026-12-06T12:00Z",
+   "end_utc": "2026-12-07T12:00Z"
+  },
+  "total": {
+   "start_utc": "2026-12-04T12:00Z",
+   "end_utc": "2026-12-07T12:00Z"
+  },
+  "fri_day": {
+   "start_utc": "2026-12-04T12:00Z",
+   "end_utc": "2026-12-05T00:00Z"
+  },
+  "fri_night": {
+   "start_utc": "2026-12-05T00:00Z",
+   "end_utc": "2026-12-05T12:00Z"
+  },
+  "sat_day": {
+   "start_utc": "2026-12-05T12:00Z",
+   "end_utc": "2026-12-06T00:00Z"
+  },
+  "sat_night": {
+   "start_utc": "2026-12-06T00:00Z",
+   "end_utc": "2026-12-06T12:00Z"
+  },
+  "sun_day": {
+   "start_utc": "2026-12-06T12:00Z",
+   "end_utc": "2026-12-07T00:00Z"
+  },
+  "sun_night": {
+   "start_utc": "2026-12-07T00:00Z",
+   "end_utc": "2026-12-07T12:00Z"
+  }
+ },
+ "areas": {
+  "Mt. Baker": {
+   "obs_stations": {
+    "909:WA:SNTL": {
+     "name": "Wells Creek",
+     "elev_ft": 4040
+    },
+    "998:WA:SNTL": {
+     "name": "Easy Pass",
+     "elev_ft": 5280
+    }
+   },
+   "forecast_elev_ft": 5000,
+   "windows": {
+    "day1": {
+     "nbm": {
+      "p25": 0.0,
+      "p50": 0.0,
+      "p75": 0.0,
+      "deterministic": 0.0,
+      "method": "percentile"
+     },
+     "ours": null,
+     "observed": {
+      "low": 0.5,
+      "mid": 0.9,
+      "high": 1.4,
+      "stations_used": 2,
+      "stations_requested": 2
+     },
+     "observed_inputs": {
+      "909:WA:SNTL": {
+       "swe_gain_in": 0.0,
+       "depth_gain_in": 0.0,
+       "precip_in": 0.0,
+       "temp_mean_f": 30.9,
+       "gate": "no precipitation",
+       "coverage": {
+        "swe": 1.0,
+        "depth": 1.0,
+        "temp": 1.0
+       }
+      },
+      "998:WA:SNTL": {
+       "swe_gain_in": 0.2,
+       "depth_gain_in": 1.0,
+       "precip_in": null,
+       "temp_mean_f": 29.3,
+       "gate": null,
+       "coverage": {
+        "swe": 1.0,
+        "depth": 1.0,
+        "temp": 1.0
+       }
+      }
+     },
+     "scores": {
+      "nbm_error_in": -0.9,
+      "nbm_iqr_hit": true,
+      "obs_overlaps_nbm_iqr": true,
+      "hrrr_error_in": -0.9,
+      "rrfs_error_in": -0.9,
+      "hrdps_error_in": -0.8
+     },
+     "hrrr": {
+      "snowfall_in": 0.0,
+      "liquid_in": 0.0,
+      "cycle_utc": "2026-12-03T18:00Z"
+     },
+     "rrfs": {
+      "snowfall_in": 0.0,
+      "liquid_in": 0.0,
+      "cycle_utc": "2026-12-03T18:00Z"
+     },
+     "hrdps": {
+      "snowfall_in": 0.1,
+      "liquid_in": 0.01,
+      "cycle_utc": "2026-12-03T18:00Z"
+     },
+     "precip": {
+      "observed": {
+       "low": 0.0,
+       "mid": 0.0,
+       "high": 0.0,
+       "n": 1
+      },
+      "forecast": {
+       "nbm": 0.0,
+       "hrrr": 0.0,
+       "rrfs": 0.0,
+       "hrdps": 0.01
+      },
+      "ours": null,
+      "scores": {
+       "nbm_error_in": 0.0,
+       "hrrr_error_in": 0.0,
+       "rrfs_error_in": 0.0,
+       "hrdps_error_in": 0.01
+      }
+     },
+     "cocorahs": {
+      "n": 1,
+      "n_reporting": 1,
+      "complete": true,
+      "min_in": 0.0,
+      "median_in": 0.0,
+      "max_in": 0.0,
+      "highest": {
+       "name": "Glacier 0.1 SW",
+       "elev_ft": 908,
+       "km": 20.8,
+       "snow_in": 0.0
+      }
+     }
+    },
+    "day2": {
+     "nbm": {
+      "p25": 0.0,
+      "p50": 0.0,
+      "p75": 0.0,
+      "deterministic": 0.0,
+      "method": "percentile"
+     },
+     "ours": null,
+     "observed": {
+      "low": 0.8,
+      "mid": 1.4,
+      "high": 2.1,
+      "stations_used": 2,
+      "stations_requested": 2
+     },
+     "observed_inputs": {
+      "909:WA:SNTL": {
+       "swe_gain_in": 0.0,
+       "depth_gain_in": 0.0,
+       "precip_in": 0.0,
+       "temp_mean_f": 30.9,
+       "gate": "trace precipitation",
+       "coverage": {
+        "swe": 1.0,
+        "depth": 1.0,
+        "temp": 1.0
+       }
+      },
+      "998:WA:SNTL": {
+       "swe_gain_in": 0.3,
+       "depth_gain_in": 1.0,
+       "precip_in": null,
+       "temp_mean_f": 31.0,
+       "gate": null,
+       "coverage": {
+        "swe": 1.0,
+        "depth": 1.0,
+        "temp": 1.0
+       }
+      }
+     },
+     "scores": {
+      "nbm_error_in": -1.4,
+      "nbm_iqr_hit": false,
+      "obs_overlaps_nbm_iqr": true,
+      "rrfs_error_in": -1.4
+     },
+     "rrfs": {
+      "snowfall_in": 0.0,
+      "liquid_in": 0.0,
+      "cycle_utc": "2026-12-03T18:00Z"
+     },
+     "precip": {
+      "observed": {
+       "low": 0.0,
+       "mid": 0.0,
+       "high": 0.0,
+       "n": 1
+      },
+      "forecast": {
+       "nbm": 0.0,
+       "rrfs": 0.0
+      },
+      "ours": null,
+      "scores": {
+       "nbm_error_in": 0.0,
+       "rrfs_error_in": 0.0
+      }
+     },
+     "cocorahs": {
+      "n": 1,
+      "n_reporting": 1,
+      "complete": true,
+      "min_in": 0.0,
+      "median_in": 0.0,
+      "max_in": 0.0,
+      "highest": {
+       "name": "Glacier 0.1 SW",
+       "elev_ft": 908,
+       "km": 20.8,
+       "snow_in": 0.0
+      }
+     }
+    },
+    "day3": {
+     "nbm": {
+      "p25": 0.6,
+      "p50": 0.6,
+      "p75": 0.6,
+      "deterministic": 0.8,
+      "method": "percentile"
+     },
+     "ours": null,
+     "observed": {
+      "low": 2.8,
+      "mid": 5.9,
+      "high": 8.1,
+      "stations_used": 2,
+      "stations_requested": 2
+     },
+     "observed_inputs": {
+      "909:WA:SNTL": {
+       "swe_gain_in": 0.43,
+       "depth_gain_in": 5.0,
+       "precip_in": 0.4,
+       "temp_mean_f": 32.2,
+       "gate": null,
+       "coverage": {
+        "swe": 1.0,
+        "depth": 1.0,
+        "temp": 1.0
+       }
+      },
+      "998:WA:SNTL": {
+       "swe_gain_in": 0.7,
+       "depth_gain_in": 3.0,
+       "precip_in": null,
+       "temp_mean_f": 30.9,
+       "gate": null,
+       "coverage": {
+        "swe": 1.0,
+        "depth": 1.0,
+        "temp": 1.0
+       }
+      }
+     },
+     "scores": {
+      "nbm_error_in": -5.3,
+      "nbm_iqr_hit": false,
+      "obs_overlaps_nbm_iqr": false
+     },
+     "precip": {
+      "observed": {
+       "low": 0.4,
+       "mid": 0.4,
+       "high": 0.4,
+       "n": 1
+      },
+      "forecast": {
+       "nbm": 0.06
+      },
+      "ours": null,
+      "scores": {
+       "nbm_error_in": -0.34
+      }
+     },
+     "cocorahs": {
+      "n": 1,
+      "n_reporting": 1,
+      "complete": true,
+      "min_in": 0.0,
+      "median_in": 0.0,
+      "max_in": 0.0,
+      "highest": {
+       "name": "Glacier 0.1 SW",
+       "elev_ft": 908,
+       "km": 20.8,
+       "snow_in": 0.0
+      }
+     }
+    },
+    "total": {
+     "nbm": {
+      "p25": 0.6,
+      "p50": 0.8,
+      "p75": 0.8,
+      "deterministic": 0.8,
+      "method": "percentile"
+     },
+     "ours": [
+      2.0,
+      4.0
+     ],
+     "observed": {
+      "low": 4.0,
+      "mid": 8.2,
+      "high": 11.6,
+      "stations_used": 2,
+      "stations_requested": 2
+     },
+     "observed_inputs": {
+      "909:WA:SNTL": {
+       "swe_gain_in": 0.43,
+       "depth_gain_in": 5.0,
+       "precip_in": 0.4,
+       "temp_mean_f": 31.3,
+       "gate": null,
+       "coverage": {
+        "swe": 1.0,
+        "depth": 1.0,
+        "temp": 1.0
+       }
+      },
+      "998:WA:SNTL": {
+       "swe_gain_in": 1.2,
+       "depth_gain_in": 5.0,
+       "precip_in": null,
+       "temp_mean_f": 30.4,
+       "gate": null,
+       "coverage": {
+        "swe": 1.0,
+        "depth": 1.0,
+        "temp": 1.0
+       }
+      }
+     },
+     "scores": {
+      "nbm_error_in": -7.4,
+      "nbm_iqr_hit": false,
+      "obs_overlaps_nbm_iqr": false,
+      "ours_error_in": -5.2,
+      "ours_hit": false,
+      "obs_overlaps_ours": true
+     },
+     "precip": {
+      "observed": {
+       "low": 0.4,
+       "mid": 0.4,
+       "high": 0.4,
+       "n": 1
+      },
+      "forecast": {
+       "nbm": 0.06
+      },
+      "ours": null,
+      "scores": {
+       "nbm_error_in": -0.34
+      }
+     },
+     "cocorahs": {
+      "n": 1,
+      "n_reporting": 1,
+      "complete": true,
+      "min_in": 0.0,
+      "median_in": 0.0,
+      "max_in": 0.0,
+      "highest": {
+       "name": "Glacier 0.1 SW",
+       "elev_ft": 908,
+       "km": 20.8,
+       "snow_in": 0.0
+      }
+     },
+     "observed_for_ours": {
+      "low": 4.0,
+      "mid": 8.2,
+      "high": 11.6,
+      "stations_used": 2,
+      "stations_requested": 2
+     }
+    },
+    "fri_day": {
+     "nbm": {
+      "p25": 0.0,
+      "p50": 0.0,
+      "p75": 0.0,
+      "deterministic": 0.0,
+      "method": "scaled-sum of 6 h percentile"
+     },
+     "ours": null,
+     "observed": {
+      "low": 0.5,
+      "mid": 0.9,
+      "high": 1.4,
+      "stations_used": 2,
+      "stations_requested": 2
+     },
+     "observed_inputs": {
+      "909:WA:SNTL": {
+       "swe_gain_in": 0.0,
+       "depth_gain_in": 0.0,
+       "precip_in": 0.0,
+       "temp_mean_f": 30.9,
+       "gate": "no precipitation",
+       "coverage": {
+        "swe": 1.0,
+        "depth": 1.0,
+        "temp": 1.0
+       }
+      },
+      "998:WA:SNTL": {
+       "swe_gain_in": 0.2,
+       "depth_gain_in": 1.0,
+       "precip_in": null,
+       "temp_mean_f": 30.0,
+       "gate": null,
+       "coverage": {
+        "swe": 1.0,
+        "depth": 1.0,
+        "temp": 1.0
+       }
+      }
+     },
+     "scores": {
+      "nbm_error_in": -0.9,
+      "nbm_iqr_hit": true,
+      "obs_overlaps_nbm_iqr": true,
+      "hrrr_error_in": -0.9,
+      "rrfs_error_in": -0.9,
+      "hrdps_error_in": -0.9
+     },
+     "hrrr": {
+      "snowfall_in": 0.0,
+      "liquid_in": 0.0,
+      "cycle_utc": "2026-12-03T18:00Z"
+     },
+     "rrfs": {
+      "snowfall_in": 0.0,
+      "liquid_in": 0.0,
+      "cycle_utc": "2026-12-03T18:00Z"
+     },
+     "hrdps": {
+      "snowfall_in": 0.0,
+      "liquid_in": 0.0,
+      "cycle_utc": "2026-12-03T18:00Z"
+     },
+     "precip": {
+      "observed": {
+       "low": 0.0,
+       "mid": 0.0,
+       "high": 0.0,
+       "n": 1
+      },
+      "forecast": {
+       "nbm": 0.0,
+       "hrrr": 0.0,
+       "rrfs": 0.0,
+       "hrdps": 0.0
+      },
+      "ours": null,
+      "scores": {
+       "nbm_error_in": 0.0,
+       "hrrr_error_in": 0.0,
+       "rrfs_error_in": 0.0,
+       "hrdps_error_in": 0.0
+      }
+     }
+    },
+    "fri_night": {
+     "nbm": {
+      "p25": 0.0,
+      "p50": 0.0,
+      "p75": 0.0,
+      "deterministic": 0.0,
+      "method": "scaled-sum of 6 h percentile"
+     },
+     "ours": null,
+     "observed": {
+      "low": 0.0,
+      "mid": 0.0,
+      "high": 0.0,
+      "stations_used": 2,
+      "stations_requested": 2
+     },
+     "observed_inputs": {
+      "909:WA:SNTL": {
+       "swe_gain_in": 0.0,
+       "depth_gain_in": 0.0,
+       "precip_in": 0.0,
+       "temp_mean_f": 30.8,
+       "gate": "no precipitation",
+       "coverage": {
+        "swe": 1.0,
+        "depth": 1.0,
+        "temp": 1.0
+       }
+      },
+      "998:WA:SNTL": {
+       "swe_gain_in": 0.0,
+       "depth_gain_in": 0.0,
+       "precip_in": null,
+       "temp_mean_f": 28.5,
+       "gate": null,
+       "coverage": {
+        "swe": 1.0,
+        "depth": 1.0,
+        "temp": 1.0
+       }
+      }
+     },
+     "scores": {
+      "nbm_error_in": 0.0,
+      "nbm_iqr_hit": true,
+      "obs_overlaps_nbm_iqr": true,
+      "hrrr_error_in": 0.0,
+      "rrfs_error_in": 0.0,
+      "hrdps_error_in": 0.1
+     },
+     "hrrr": {
+      "snowfall_in": 0.0,
+      "liquid_in": 0.0,
+      "cycle_utc": "2026-12-03T18:00Z"
+     },
+     "rrfs": {
+      "snowfall_in": 0.0,
+      "liquid_in": 0.0,
+      "cycle_utc": "2026-12-03T18:00Z"
+     },
+     "hrdps": {
+      "snowfall_in": 0.1,
+      "liquid_in": 0.01,
+      "cycle_utc": "2026-12-03T18:00Z"
+     },
+     "precip": {
+      "observed": {
+       "low": 0.0,
+       "mid": 0.0,
+       "high": 0.0,
+       "n": 1
+      },
+      "forecast": {
+       "nbm": 0.0,
+       "hrrr": 0.0,
+       "rrfs": 0.0,
+       "hrdps": 0.01
+      },
+      "ours": null,
+      "scores": {
+       "nbm_error_in": 0.0,
+       "hrrr_error_in": 0.0,
+       "rrfs_error_in": 0.0,
+       "hrdps_error_in": 0.01
+      }
+     }
+    },
+    "sat_day": {
+     "nbm": {
+      "p25": 0.0,
+      "p50": 0.0,
+      "p75": 0.0,
+      "deterministic": 0.0,
+      "method": "scaled-sum of 6 h percentile"
+     },
+     "ours": null,
+     "observed": {
+      "low": 0.8,
+      "mid": 1.4,
+      "high": 2.1,
+      "stations_used": 2,
+      "stations_requested": 2
+     },
+     "observed_inputs": {
+      "909:WA:SNTL": {
+       "swe_gain_in": 0.0,
+       "depth_gain_in": 0.0,
+       "precip_in": 0.0,
+       "temp_mean_f": 31.0,
+       "gate": "trace precipitation",
+       "coverage": {
+        "swe": 1.0,
+        "depth": 1.0,
+        "temp": 1.0
+       }
+      },
+      "998:WA:SNTL": {
+       "swe_gain_in": 0.3,
+       "depth_gain_in": 1.0,
+       "precip_in": null,
+       "temp_mean_f": 31.1,
+       "gate": null,
+       "coverage": {
+        "swe": 1.0,
+        "depth": 1.0,
+        "temp": 1.0
+       }
+      }
+     },
+     "scores": {
+      "nbm_error_in": -1.4,
+      "nbm_iqr_hit": false,
+      "obs_overlaps_nbm_iqr": true,
+      "rrfs_error_in": -1.4
+     },
+     "rrfs": {
+      "snowfall_in": 0.0,
+      "liquid_in": 0.0,
+      "cycle_utc": "2026-12-03T18:00Z"
+     },
+     "precip": {
+      "observed": {
+       "low": 0.0,
+       "mid": 0.0,
+       "high": 0.0,
+       "n": 1
+      },
+      "forecast": {
+       "nbm": 0.0,
+       "rrfs": 0.0
+      },
+      "ours": null,
+      "scores": {
+       "nbm_error_in": 0.0,
+       "rrfs_error_in": 0.0
+      }
+     }
+    },
+    "sat_night": {
+     "nbm": {
+      "p25": 0.0,
+      "p50": 0.0,
+      "p75": 0.0,
+      "deterministic": 0.0,
+      "method": "scaled-sum of 6 h percentile"
+     },
+     "ours": null,
+     "observed": {
+      "low": 0.0,
+      "mid": 0.0,
+      "high": 0.0,
+      "stations_used": 2,
+      "stations_requested": 2
+     },
+     "observed_inputs": {
+      "909:WA:SNTL": {
+       "swe_gain_in": 0.0,
+       "depth_gain_in": 0.0,
+       "precip_in": 0.0,
+       "temp_mean_f": 30.7,
+       "gate": "no precipitation",
+       "coverage": {
+        "swe": 1.0,
+        "depth": 1.0,
+        "temp": 1.0
+       }
+      },
+      "998:WA:SNTL": {
+       "swe_gain_in": 0.0,
+       "depth_gain_in": 0.0,
+       "precip_in": null,
+       "temp_mean_f": 31.0,
+       "gate": null,
+       "coverage": {
+        "swe": 1.0,
+        "depth": 1.0,
+        "temp": 1.0
+       }
+      }
+     },
+     "scores": {
+      "nbm_error_in": 0.0,
+      "nbm_iqr_hit": true,
+      "obs_overlaps_nbm_iqr": true,
+      "rrfs_error_in": 0.0
+     },
+     "rrfs": {
+      "snowfall_in": 0.0,
+      "liquid_in": 0.0,
+      "cycle_utc": "2026-12-03T18:00Z"
+     },
+     "precip": {
+      "observed": {
+       "low": 0.0,
+       "mid": 0.0,
+       "high": 0.0,
+       "n": 1
+      },
+      "forecast": {
+       "nbm": 0.0,
+       "rrfs": 0.0
+      },
+      "ours": null,
+      "scores": {
+       "nbm_error_in": 0.0,
+       "rrfs_error_in": 0.0
+      }
+     }
+    },
+    "sun_day": {
+     "nbm": {
+      "p25": 0.0,
+      "p50": 0.0,
+      "p75": 0.2,
+      "deterministic": 0.2,
+      "method": "scaled-sum of 6 h percentile"
+     },
+     "ours": null,
+     "observed": {
+      "low": 0.5,
+      "mid": 1.4,
+      "high": 1.8,
+      "stations_used": 2,
+      "stations_requested": 2
+     },
+     "observed_inputs": {
+      "909:WA:SNTL": {
+       "swe_gain_in": 0.04,
+       "depth_gain_in": 0.0,
+       "precip_in": 0.1,
+       "temp_mean_f": 32.9,
+       "gate": null,
+       "coverage": {
+        "swe": 1.0,
+        "depth": 1.0,
+        "temp": 1.0
+       }
+      },
+      "998:WA:SNTL": {
+       "swe_gain_in": 0.2,
+       "depth_gain_in": 1.0,
+       "precip_in": null,
+       "temp_mean_f": 32.3,
+       "gate": null,
+       "coverage": {
+        "swe": 1.0,
+        "depth": 1.0,
+        "temp": 1.0
+       }
+      }
+     },
+     "scores": {
+      "nbm_error_in": -1.4,
+      "nbm_iqr_hit": false,
+      "obs_overlaps_nbm_iqr": true,
+      "rrfs_error_in": -1.4
+     },
+     "rrfs": {
+      "snowfall_in": 0.0,
+      "liquid_in": 0.0,
+      "cycle_utc": "2026-12-03T18:00Z"
+     },
+     "precip": {
+      "observed": {
+       "low": 0.1,
+       "mid": 0.1,
+       "high": 0.1,
+       "n": 1
+      },
+      "forecast": {
+       "nbm": 0.02,
+       "rrfs": 0.0
+      },
+      "ours": null,
+      "scores": {
+       "nbm_error_in": -0.08,
+       "rrfs_error_in": -0.1
+      }
+     }
+    },
+    "sun_night": {
+     "nbm": {
+      "p25": 0.0,
+      "p50": 0.0,
+      "p75": 0.6,
+      "deterministic": 0.7,
+      "method": "scaled-sum of 6 h percentile"
+     },
+     "ours": null,
+     "observed": {
+      "low": 2.1,
+      "mid": 4.5,
+      "high": 6.3,
+      "stations_used": 2,
+      "stations_requested": 2
+     },
+     "observed_inputs": {
+      "909:WA:SNTL": {
+       "swe_gain_in": 0.39,
+       "depth_gain_in": 5.0,
+       "precip_in": 0.3,
+       "temp_mean_f": 31.4,
+       "gate": null,
+       "coverage": {
+        "swe": 1.0,
+        "depth": 1.0,
+        "temp": 1.0
+       }
+      },
+      "998:WA:SNTL": {
+       "swe_gain_in": 0.5,
+       "depth_gain_in": 2.0,
+       "precip_in": null,
+       "temp_mean_f": 29.5,
+       "gate": null,
+       "coverage": {
+        "swe": 1.0,
+        "depth": 1.0,
+        "temp": 1.0
+       }
+      }
+     },
+     "scores": {
+      "nbm_error_in": -4.5,
+      "nbm_iqr_hit": false,
+      "obs_overlaps_nbm_iqr": false
+     },
+     "precip": {
+      "observed": {
+       "low": 0.3,
+       "mid": 0.3,
+       "high": 0.3,
+       "n": 1
+      },
+      "forecast": {
+       "nbm": 0.04
+      },
+      "ours": null,
+      "scores": {
+       "nbm_error_in": -0.26
+      }
+     }
+    }
+   },
+   "cocorahs_stations": [
+    {
+     "id": "WA-WC-70",
+     "name": "Glacier 0.1 SW",
+     "elev_ft": 908,
+     "km": 20.8,
+     "windows": {
+      "day1": {
+       "snow_in": 0.0,
+       "days": 1,
+       "expected_days": 1,
+       "complete": true,
+       "swe_in": 0.0
+      },
+      "day2": {
+       "snow_in": 0.0,
+       "days": 1,
+       "expected_days": 1,
+       "complete": true,
+       "swe_in": 0.0
+      },
+      "day3": {
+       "snow_in": 0.0,
+       "days": 1,
+       "expected_days": 1,
+       "complete": true,
+       "swe_in": 0.0
+      },
+      "total": {
+       "snow_in": 0.0,
+       "days": 3,
+       "expected_days": 3,
+       "complete": true,
+       "swe_in": 0.0
+      }
+     }
+    }
+   ]
+  },
+  "Washington Pass": {
+   "obs_stations": {
+    "515:WA:SNTL": {
+     "name": "Harts Pass",
+     "elev_ft": 6490
+    }
+   },
+   "forecast_elev_ft": 5000,
+   "windows": {
+    "day1": {
+     "nbm": {
+      "p25": 0.0,
+      "p50": 0.0,
+      "p75": 0.0,
+      "deterministic": 0.0,
+      "method": "percentile"
+     },
+     "ours": null,
+     "observed": {
+      "low": 0.0,
+      "mid": 0.0,
+      "high": 0.0,
+      "stations_used": 1,
+      "stations_requested": 1
+     },
+     "observed_inputs": {
+      "515:WA:SNTL": {
+       "swe_gain_in": 0.0,
+       "depth_gain_in": null,
+       "precip_in": 0.0,
+       "temp_mean_f": 23.0,
+       "gate": "trace precipitation",
+       "coverage": {
+        "swe": 1.0,
+        "depth": 0.0,
+        "temp": 1.0
+       }
+      }
+     },
+     "scores": {
+      "nbm_error_in": 0.0,
+      "nbm_iqr_hit": true,
+      "obs_overlaps_nbm_iqr": true,
+      "hrrr_error_in": 0.0,
+      "rrfs_error_in": 0.0,
+      "hrdps_error_in": 0.1
+     },
+     "hrrr": {
+      "snowfall_in": 0.0,
+      "liquid_in": 0.0,
+      "cycle_utc": "2026-12-03T18:00Z"
+     },
+     "rrfs": {
+      "snowfall_in": 0.0,
+      "liquid_in": 0.0,
+      "cycle_utc": "2026-12-03T18:00Z"
+     },
+     "hrdps": {
+      "snowfall_in": 0.1,
+      "liquid_in": 0.01,
+      "cycle_utc": "2026-12-03T18:00Z"
+     },
+     "precip": {
+      "observed": {
+       "low": 0.0,
+       "mid": 0.0,
+       "high": 0.0,
+       "n": 1
+      },
+      "forecast": {
+       "nbm": 0.0,
+       "hrrr": 0.0,
+       "rrfs": 0.0,
+       "hrdps": 0.01
+      },
+      "ours": null,
+      "scores": {
+       "nbm_error_in": 0.0,
+       "hrrr_error_in": 0.0,
+       "rrfs_error_in": 0.0,
+       "hrdps_error_in": 0.01
+      }
+     }
+    },
+    "day2": {
+     "nbm": {
+      "p25": 0.0,
+      "p50": 0.0,
+      "p75": 0.0,
+      "deterministic": 0.0,
+      "method": "percentile"
+     },
+     "ours": null,
+     "observed": {
+      "low": 0.0,
+      "mid": 0.0,
+      "high": 0.0,
+      "stations_used": 1,
+      "stations_requested": 1
+     },
+     "observed_inputs": {
+      "515:WA:SNTL": {
+       "swe_gain_in": 0.0,
+       "depth_gain_in": null,
+       "precip_in": 0.0,
+       "temp_mean_f": 22.7,
+       "gate": "trace precipitation",
+       "coverage": {
+        "swe": 1.0,
+        "depth": 0.0,
+        "temp": 1.0
+       }
+      }
+     },
+     "scores": {
+      "nbm_error_in": 0.0,
+      "nbm_iqr_hit": true,
+      "obs_overlaps_nbm_iqr": true,
+      "rrfs_error_in": 0.0
+     },
+     "rrfs": {
+      "snowfall_in": 0.0,
+      "liquid_in": 0.0,
+      "cycle_utc": "2026-12-03T18:00Z"
+     },
+     "precip": {
+      "observed": {
+       "low": 0.0,
+       "mid": 0.0,
+       "high": 0.0,
+       "n": 1
+      },
+      "forecast": {
+       "nbm": 0.0,
+       "rrfs": 0.0
+      },
+      "ours": null,
+      "scores": {
+       "nbm_error_in": 0.0,
+       "rrfs_error_in": 0.0
+      }
+     }
+    },
+    "day3": {
+     "nbm": {
+      "p25": 0.0,
+      "p50": 0.1,
+      "p75": 0.1,
+      "deterministic": 0.1,
+      "method": "percentile"
+     },
+     "ours": null,
+     "observed": {
+      "low": 0.0,
+      "mid": 0.8,
+      "high": 1.2,
+      "stations_used": 1,
+      "stations_requested": 1
+     },
+     "observed_inputs": {
+      "515:WA:SNTL": {
+       "swe_gain_in": 0.11,
+       "depth_gain_in": null,
+       "precip_in": 0.1,
+       "temp_mean_f": 23.3,
+       "gate": null,
+       "coverage": {
+        "swe": 1.0,
+        "depth": 0.0,
+        "temp": 1.0
+       }
+      }
+     },
+     "scores": {
+      "nbm_error_in": -0.7,
+      "nbm_iqr_hit": true,
+      "obs_overlaps_nbm_iqr": true
+     },
+     "precip": {
+      "observed": {
+       "low": 0.1,
+       "mid": 0.1,
+       "high": 0.1,
+       "n": 1
+      },
+      "forecast": {
+       "nbm": 0.0
+      },
+      "ours": null,
+      "scores": {
+       "nbm_error_in": -0.1
+      }
+     }
+    },
+    "total": {
+     "nbm": {
+      "p25": 0.1,
+      "p50": 0.1,
+      "p75": 0.1,
+      "deterministic": 0.1,
+      "method": "percentile"
+     },
+     "ours": [
+      3.0,
+      5.0
+     ],
+     "observed": {
+      "low": 0.0,
+      "mid": 0.8,
+      "high": 1.2,
+      "stations_used": 1,
+      "stations_requested": 1
+     },
+     "observed_inputs": {
+      "515:WA:SNTL": {
+       "swe_gain_in": 0.11,
+       "depth_gain_in": null,
+       "precip_in": 0.1,
+       "temp_mean_f": 23.0,
+       "gate": null,
+       "coverage": {
+        "swe": 1.0,
+        "depth": 0.0,
+        "temp": 1.0
+       }
+      }
+     },
+     "scores": {
+      "nbm_error_in": -0.7,
+      "nbm_iqr_hit": true,
+      "obs_overlaps_nbm_iqr": true,
+      "ours_error_in": 3.2,
+      "ours_hit": false,
+      "obs_overlaps_ours": false
+     },
+     "precip": {
+      "observed": {
+       "low": 0.1,
+       "mid": 0.1,
+       "high": 0.1,
+       "n": 1
+      },
+      "forecast": {
+       "nbm": 0.0
+      },
+      "ours": null,
+      "scores": {
+       "nbm_error_in": -0.1
+      }
+     },
+     "observed_for_ours": {
+      "low": 0.0,
+      "mid": 0.8,
+      "high": 1.2,
+      "stations_used": 1,
+      "stations_requested": 1
+     }
+    },
+    "fri_day": {
+     "nbm": {
+      "p25": 0.0,
+      "p50": 0.0,
+      "p75": 0.0,
+      "deterministic": 0.0,
+      "method": "scaled-sum of 6 h percentile"
+     },
+     "ours": null,
+     "observed": {
+      "low": 0.0,
+      "mid": 0.0,
+      "high": 0.0,
+      "stations_used": 1,
+      "stations_requested": 1
+     },
+     "observed_inputs": {
+      "515:WA:SNTL": {
+       "swe_gain_in": 0.0,
+       "depth_gain_in": null,
+       "precip_in": 0.0,
+       "temp_mean_f": 23.3,
+       "gate": "trace precipitation",
+       "coverage": {
+        "swe": 1.0,
+        "depth": 0.0,
+        "temp": 1.0
+       }
+      }
+     },
+     "scores": {
+      "nbm_error_in": 0.0,
+      "nbm_iqr_hit": true,
+      "obs_overlaps_nbm_iqr": true,
+      "hrrr_error_in": 0.0,
+      "rrfs_error_in": 0.0,
+      "hrdps_error_in": 0.1
+     },
+     "hrrr": {
+      "snowfall_in": 0.0,
+      "liquid_in": 0.0,
+      "cycle_utc": "2026-12-03T18:00Z"
+     },
+     "rrfs": {
+      "snowfall_in": 0.0,
+      "liquid_in": 0.0,
+      "cycle_utc": "2026-12-03T18:00Z"
+     },
+     "hrdps": {
+      "snowfall_in": 0.1,
+      "liquid_in": 0.01,
+      "cycle_utc": "2026-12-03T18:00Z"
+     },
+     "precip": {
+      "observed": {
+       "low": 0.0,
+       "mid": 0.0,
+       "high": 0.0,
+       "n": 1
+      },
+      "forecast": {
+       "nbm": 0.0,
+       "hrrr": 0.0,
+       "rrfs": 0.0,
+       "hrdps": 0.01
+      },
+      "ours": null,
+      "scores": {
+       "nbm_error_in": 0.0,
+       "hrrr_error_in": 0.0,
+       "rrfs_error_in": 0.0,
+       "hrdps_error_in": 0.01
+      }
+     }
+    },
+    "fri_night": {
+     "nbm": {
+      "p25": 0.0,
+      "p50": 0.0,
+      "p75": 0.0,
+      "deterministic": 0.0,
+      "method": "scaled-sum of 6 h percentile"
+     },
+     "ours": null,
+     "observed": {
+      "low": 0.0,
+      "mid": 0.0,
+      "high": 0.0,
+      "stations_used": 1,
+      "stations_requested": 1
+     },
+     "observed_inputs": {
+      "515:WA:SNTL": {
+       "swe_gain_in": 0.0,
+       "depth_gain_in": null,
+       "precip_in": 0.0,
+       "temp_mean_f": 22.6,
+       "gate": "no precipitation",
+       "coverage": {
+        "swe": 1.0,
+        "depth": 0.0,
+        "temp": 1.0
+       }
+      }
+     },
+     "scores": {
+      "nbm_error_in": 0.0,
+      "nbm_iqr_hit": true,
+      "obs_overlaps_nbm_iqr": true,
+      "hrrr_error_in": 0.0,
+      "rrfs_error_in": 0.0,
+      "hrdps_error_in": 0.1
+     },
+     "hrrr": {
+      "snowfall_in": 0.0,
+      "liquid_in": 0.0,
+      "cycle_utc": "2026-12-03T18:00Z"
+     },
+     "rrfs": {
+      "snowfall_in": 0.0,
+      "liquid_in": 0.0,
+      "cycle_utc": "2026-12-03T18:00Z"
+     },
+     "hrdps": {
+      "snowfall_in": 0.1,
+      "liquid_in": 0.01,
+      "cycle_utc": "2026-12-03T18:00Z"
+     },
+     "precip": {
+      "observed": {
+       "low": 0.0,
+       "mid": 0.0,
+       "high": 0.0,
+       "n": 1
+      },
+      "forecast": {
+       "nbm": 0.0,
+       "hrrr": 0.0,
+       "rrfs": 0.0,
+       "hrdps": 0.01
+      },
+      "ours": null,
+      "scores": {
+       "nbm_error_in": 0.0,
+       "hrrr_error_in": 0.0,
+       "rrfs_error_in": 0.0,
+       "hrdps_error_in": 0.01
+      }
+     }
+    },
+    "sat_day": {
+     "nbm": {
+      "p25": 0.0,
+      "p50": 0.0,
+      "p75": 0.0,
+      "deterministic": 0.0,
+      "method": "scaled-sum of 6 h percentile"
+     },
+     "ours": null,
+     "observed": {
+      "low": 0.0,
+      "mid": 0.0,
+      "high": 1.4,
+      "stations_used": 1,
+      "stations_requested": 1
+     },
+     "observed_inputs": {
+      "515:WA:SNTL": {
+       "swe_gain_in": 0.0,
+       "depth_gain_in": null,
+       "precip_in": 0.1,
+       "temp_mean_f": 26.3,
+       "gate": "trace precipitation",
+       "coverage": {
+        "swe": 1.0,
+        "depth": 0.0,
+        "temp": 1.0
+       }
+      }
+     },
+     "scores": {
+      "nbm_error_in": 0.0,
+      "nbm_iqr_hit": true,
+      "obs_overlaps_nbm_iqr": true,
+      "rrfs_error_in": 0.0
+     },
+     "rrfs": {
+      "snowfall_in": 0.0,
+      "liquid_in": 0.0,
+      "cycle_utc": "2026-12-03T18:00Z"
+     },
+     "precip": {
+      "observed": {
+       "low": 0.1,
+       "mid": 0.1,
+       "high": 0.1,
+       "n": 1
+      },
+      "forecast": {
+       "nbm": 0.0,
+       "rrfs": 0.0
+      },
+      "ours": null,
+      "scores": {
+       "nbm_error_in": -0.1,
+       "rrfs_error_in": -0.1
+      }
+     }
+    },
+    "sat_night": {
+     "nbm": {
+      "p25": 0.0,
+      "p50": 0.0,
+      "p75": 0.0,
+      "deterministic": 0.0,
+      "method": "scaled-sum of 6 h percentile"
+     },
+     "ours": null,
+     "observed": {
+      "low": 0.0,
+      "mid": 0.0,
+      "high": 0.0,
+      "stations_used": 1,
+      "stations_requested": 1
+     },
+     "observed_inputs": {
+      "515:WA:SNTL": {
+       "swe_gain_in": 0.0,
+       "depth_gain_in": null,
+       "precip_in": 0.0,
+       "temp_mean_f": 19.2,
+       "gate": "no precipitation",
+       "coverage": {
+        "swe": 1.0,
+        "depth": 0.0,
+        "temp": 1.0
+       }
+      }
+     },
+     "scores": {
+      "nbm_error_in": 0.0,
+      "nbm_iqr_hit": true,
+      "obs_overlaps_nbm_iqr": true,
+      "rrfs_error_in": 0.0
+     },
+     "rrfs": {
+      "snowfall_in": 0.0,
+      "liquid_in": 0.0,
+      "cycle_utc": "2026-12-03T18:00Z"
+     },
+     "precip": {
+      "observed": {
+       "low": 0.0,
+       "mid": 0.0,
+       "high": 0.0,
+       "n": 1
+      },
+      "forecast": {
+       "nbm": 0.0,
+       "rrfs": 0.0
+      },
+      "ours": null,
+      "scores": {
+       "nbm_error_in": 0.0,
+       "rrfs_error_in": 0.0
+      }
+     }
+    },
+    "sun_day": {
+     "nbm": {
+      "p25": 0.0,
+      "p50": 0.0,
+      "p75": 0.0,
+      "deterministic": 0.0,
+      "method": "scaled-sum of 6 h percentile"
+     },
+     "ours": null,
+     "observed": {
+      "low": 0.0,
+      "mid": 0.6,
+      "high": 0.9,
+      "stations_used": 1,
+      "stations_requested": 1
+     },
+     "observed_inputs": {
+      "515:WA:SNTL": {
+       "swe_gain_in": 0.09,
+       "depth_gain_in": null,
+       "precip_in": 0.1,
+       "temp_mean_f": 23.5,
+       "gate": null,
+       "coverage": {
+        "swe": 1.0,
+        "depth": 0.0,
+        "temp": 1.0
+       }
+      }
+     },
+     "scores": {
+      "nbm_error_in": -0.6,
+      "nbm_iqr_hit": true,
+      "obs_overlaps_nbm_iqr": true,
+      "rrfs_error_in": -0.6
+     },
+     "rrfs": {
+      "snowfall_in": 0.0,
+      "liquid_in": 0.0,
+      "cycle_utc": "2026-12-03T18:00Z"
+     },
+     "precip": {
+      "observed": {
+       "low": 0.1,
+       "mid": 0.1,
+       "high": 0.1,
+       "n": 1
+      },
+      "forecast": {
+       "nbm": 0.0,
+       "rrfs": 0.0
+      },
+      "ours": null,
+      "scores": {
+       "nbm_error_in": -0.1,
+       "rrfs_error_in": -0.1
+      }
+     }
+    },
+    "sun_night": {
+     "nbm": {
+      "p25": 0.0,
+      "p50": 0.0,
+      "p75": 0.0,
+      "deterministic": 0.1,
+      "method": "scaled-sum of 6 h percentile"
+     },
+     "ours": null,
+     "observed": {
+      "low": 0.0,
+      "mid": 0.2,
+      "high": 0.3,
+      "stations_used": 1,
+      "stations_requested": 1
+     },
+     "observed_inputs": {
+      "515:WA:SNTL": {
+       "swe_gain_in": 0.03,
+       "depth_gain_in": null,
+       "precip_in": 0.0,
+       "temp_mean_f": 23.1,
+       "gate": null,
+       "coverage": {
+        "swe": 1.0,
+        "depth": 0.0,
+        "temp": 1.0
+       }
+      }
+     },
+     "scores": {
+      "nbm_error_in": -0.2,
+      "nbm_iqr_hit": true,
+      "obs_overlaps_nbm_iqr": true
+     },
+     "precip": {
+      "observed": {
+       "low": 0.0,
+       "mid": 0.0,
+       "high": 0.0,
+       "n": 1
+      },
+      "forecast": {
+       "nbm": 0.0
+      },
+      "ours": null,
+      "scores": {
+       "nbm_error_in": 0.0
+      }
+     }
+    }
+   },
+   "cocorahs_stations": []
+  },
+  "Stevens Pass": {
+   "obs_stations": {
+    "791:WA:SNTL": {
+     "name": "Stevens Pass",
+     "elev_ft": 3940
+    }
+   },
+   "forecast_elev_ft": 5000,
+   "windows": {
+    "day1": {
+     "nbm": {
+      "p25": 0.0,
+      "p50": 0.0,
+      "p75": 0.0,
+      "deterministic": 0.0,
+      "method": "percentile"
+     },
+     "ours": null,
+     "observed": {
+      "low": 0.0,
+      "mid": 0.0,
+      "high": 0.0,
+      "stations_used": 1,
+      "stations_requested": 1
+     },
+     "observed_inputs": {
+      "791:WA:SNTL": {
+       "swe_gain_in": 0.0,
+       "depth_gain_in": 0.0,
+       "precip_in": 0.2,
+       "temp_mean_f": 31.6,
+       "gate": null,
+       "coverage": {
+        "swe": 1.0,
+        "depth": 1.0,
+        "temp": 1.0
+       }
+      }
+     },
+     "scores": {
+      "nbm_error_in": 0.0,
+      "nbm_iqr_hit": true,
+      "obs_overlaps_nbm_iqr": true,
+      "hrrr_error_in": 0.0,
+      "rrfs_error_in": 0.3,
+      "hrdps_error_in": 1.2
+     },
+     "hrrr": {
+      "snowfall_in": 0.0,
+      "liquid_in": 0.0,
+      "cycle_utc": "2026-12-03T18:00Z"
+     },
+     "rrfs": {
+      "snowfall_in": 0.3,
+      "liquid_in": 0.03,
+      "cycle_utc": "2026-12-03T18:00Z"
+     },
+     "hrdps": {
+      "snowfall_in": 1.2,
+      "liquid_in": 0.12,
+      "cycle_utc": "2026-12-03T18:00Z"
+     },
+     "precip": {
+      "observed": {
+       "low": 0.2,
+       "mid": 0.2,
+       "high": 0.2,
+       "n": 1
+      },
+      "forecast": {
+       "nbm": 0.01,
+       "hrrr": 0.0,
+       "rrfs": 0.03,
+       "hrdps": 0.12
+      },
+      "ours": null,
+      "scores": {
+       "nbm_error_in": -0.19,
+       "hrrr_error_in": -0.2,
+       "rrfs_error_in": -0.17,
+       "hrdps_error_in": -0.08
+      }
+     }
+    },
+    "day2": {
+     "nbm": {
+      "p25": 0.0,
+      "p50": 0.0,
+      "p75": 0.0,
+      "deterministic": 0.0,
+      "method": "percentile"
+     },
+     "ours": null,
+     "observed": {
+      "low": 0.0,
+      "mid": 0.0,
+      "high": 0.0,
+      "stations_used": 1,
+      "stations_requested": 1
+     },
+     "observed_inputs": {
+      "791:WA:SNTL": {
+       "swe_gain_in": 0.0,
+       "depth_gain_in": 0.0,
+       "precip_in": 0.0,
+       "temp_mean_f": 28.9,
+       "gate": "no precipitation",
+       "coverage": {
+        "swe": 1.0,
+        "depth": 1.0,
+        "temp": 1.0
+       }
+      }
+     },
+     "scores": {
+      "nbm_error_in": 0.0,
+      "nbm_iqr_hit": true,
+      "obs_overlaps_nbm_iqr": true,
+      "rrfs_error_in": 0.0
+     },
+     "rrfs": {
+      "snowfall_in": 0.0,
+      "liquid_in": 0.0,
+      "cycle_utc": "2026-12-03T18:00Z"
+     },
+     "precip": {
+      "observed": {
+       "low": 0.0,
+       "mid": 0.0,
+       "high": 0.0,
+       "n": 1
+      },
+      "forecast": {
+       "nbm": 0.0,
+       "rrfs": 0.0
+      },
+      "ours": null,
+      "scores": {
+       "nbm_error_in": 0.0,
+       "rrfs_error_in": 0.0
+      }
+     }
+    },
+    "day3": {
+     "nbm": {
+      "p25": 0.4,
+      "p50": 0.6,
+      "p75": 0.6,
+      "deterministic": 0.6,
+      "method": "percentile"
+     },
+     "ours": null,
+     "observed": {
+      "low": 0.0,
+      "mid": 1.0,
+      "high": 1.5,
+      "stations_used": 1,
+      "stations_requested": 1
+     },
+     "observed_inputs": {
+      "791:WA:SNTL": {
+       "swe_gain_in": 0.11,
+       "depth_gain_in": 0.0,
+       "precip_in": 0.1,
+       "temp_mean_f": 26.7,
+       "gate": null,
+       "coverage": {
+        "swe": 1.0,
+        "depth": 1.0,
+        "temp": 1.0
+       }
+      }
+     },
+     "scores": {
+      "nbm_error_in": -0.4,
+      "nbm_iqr_hit": true,
+      "obs_overlaps_nbm_iqr": true
+     },
+     "precip": {
+      "observed": {
+       "low": 0.1,
+       "mid": 0.1,
+       "high": 0.1,
+       "n": 1
+      },
+      "forecast": {
+       "nbm": 0.0
+      },
+      "ours": null,
+      "scores": {
+       "nbm_error_in": -0.1
+      }
+     }
+    },
+    "total": {
+     "nbm": {
+      "p25": 0.6,
+      "p50": 0.6,
+      "p75": 0.6,
+      "deterministic": 0.6,
+      "method": "percentile"
+     },
+     "ours": [
+      4.0,
+      6.0
+     ],
+     "observed": {
+      "low": 0.0,
+      "mid": 1.0,
+      "high": 1.5,
+      "stations_used": 1,
+      "stations_requested": 1
+     },
+     "observed_inputs": {
+      "791:WA:SNTL": {
+       "swe_gain_in": 0.11,
+       "depth_gain_in": 0.0,
+       "precip_in": 0.3,
+       "temp_mean_f": 29.1,
+       "gate": null,
+       "coverage": {
+        "swe": 1.0,
+        "depth": 1.0,
+        "temp": 1.0
+       }
+      }
+     },
+     "scores": {
+      "nbm_error_in": -0.4,
+      "nbm_iqr_hit": true,
+      "obs_overlaps_nbm_iqr": true,
+      "ours_error_in": 4.0,
+      "ours_hit": false,
+      "obs_overlaps_ours": false
+     },
+     "precip": {
+      "observed": {
+       "low": 0.3,
+       "mid": 0.3,
+       "high": 0.3,
+       "n": 1
+      },
+      "forecast": {
+       "nbm": 0.01
+      },
+      "ours": null,
+      "scores": {
+       "nbm_error_in": -0.29
+      }
+     },
+     "observed_for_ours": {
+      "low": 0.0,
+      "mid": 1.0,
+      "high": 1.5,
+      "stations_used": 1,
+      "stations_requested": 1
+     }
+    },
+    "fri_day": {
+     "nbm": {
+      "p25": 0.0,
+      "p50": 0.0,
+      "p75": 0.0,
+      "deterministic": 0.0,
+      "method": "scaled-sum of 6 h percentile"
+     },
+     "ours": null,
+     "observed": {
+      "low": 0.0,
+      "mid": 0.0,
+      "high": 1.4,
+      "stations_used": 1,
+      "stations_requested": 1
+     },
+     "observed_inputs": {
+      "791:WA:SNTL": {
+       "swe_gain_in": 0.0,
+       "depth_gain_in": 0.0,
+       "precip_in": 0.1,
+       "temp_mean_f": 31.8,
+       "gate": "trace precipitation",
+       "coverage": {
+        "swe": 1.0,
+        "depth": 1.0,
+        "temp": 1.0
+       }
+      }
+     },
+     "scores": {
+      "nbm_error_in": 0.0,
+      "nbm_iqr_hit": true,
+      "obs_overlaps_nbm_iqr": true,
+      "hrrr_error_in": 0.0,
+      "rrfs_error_in": 0.3,
+      "hrdps_error_in": 0.8
+     },
+     "hrrr": {
+      "snowfall_in": 0.0,
+      "liquid_in": 0.0,
+      "cycle_utc": "2026-12-03T18:00Z"
+     },
+     "rrfs": {
+      "snowfall_in": 0.3,
+      "liquid_in": 0.02,
+      "cycle_utc": "2026-12-03T18:00Z"
+     },
+     "hrdps": {
+      "snowfall_in": 0.8,
+      "liquid_in": 0.08,
+      "cycle_utc": "2026-12-03T18:00Z"
+     },
+     "precip": {
+      "observed": {
+       "low": 0.1,
+       "mid": 0.1,
+       "high": 0.1,
+       "n": 1
+      },
+      "forecast": {
+       "nbm": 0.01,
+       "hrrr": 0.0,
+       "rrfs": 0.02,
+       "hrdps": 0.08
+      },
+      "ours": null,
+      "scores": {
+       "nbm_error_in": -0.09,
+       "hrrr_error_in": -0.1,
+       "rrfs_error_in": -0.08,
+       "hrdps_error_in": -0.02
+      }
+     }
+    },
+    "fri_night": {
+     "nbm": {
+      "p25": 0.0,
+      "p50": 0.0,
+      "p75": 0.0,
+      "deterministic": 0.0,
+      "method": "scaled-sum of 6 h percentile"
+     },
+     "ours": null,
+     "observed": {
+      "low": 0.0,
+      "mid": 0.0,
+      "high": 1.4,
+      "stations_used": 1,
+      "stations_requested": 1
+     },
+     "observed_inputs": {
+      "791:WA:SNTL": {
+       "swe_gain_in": 0.0,
+       "depth_gain_in": 0.0,
+       "precip_in": 0.1,
+       "temp_mean_f": 31.4,
+       "gate": "trace precipitation",
+       "coverage": {
+        "swe": 1.0,
+        "depth": 1.0,
+        "temp": 1.0
+       }
+      }
+     },
+     "scores": {
+      "nbm_error_in": 0.0,
+      "nbm_iqr_hit": true,
+      "obs_overlaps_nbm_iqr": true,
+      "hrrr_error_in": 0.0,
+      "rrfs_error_in": 0.0,
+      "hrdps_error_in": 0.4
+     },
+     "hrrr": {
+      "snowfall_in": 0.0,
+      "liquid_in": 0.0,
+      "cycle_utc": "2026-12-03T18:00Z"
+     },
+     "rrfs": {
+      "snowfall_in": 0.0,
+      "liquid_in": 0.01,
+      "cycle_utc": "2026-12-03T18:00Z"
+     },
+     "hrdps": {
+      "snowfall_in": 0.4,
+      "liquid_in": 0.04,
+      "cycle_utc": "2026-12-03T18:00Z"
+     },
+     "precip": {
+      "observed": {
+       "low": 0.1,
+       "mid": 0.1,
+       "high": 0.1,
+       "n": 1
+      },
+      "forecast": {
+       "nbm": 0.0,
+       "hrrr": 0.0,
+       "rrfs": 0.01,
+       "hrdps": 0.04
+      },
+      "ours": null,
+      "scores": {
+       "nbm_error_in": -0.1,
+       "hrrr_error_in": -0.1,
+       "rrfs_error_in": -0.09,
+       "hrdps_error_in": -0.06
+      }
+     }
+    },
+    "sat_day": {
+     "nbm": {
+      "p25": 0.0,
+      "p50": 0.0,
+      "p75": 0.0,
+      "deterministic": 0.0,
+      "method": "scaled-sum of 6 h percentile"
+     },
+     "ours": null,
+     "observed": {
+      "low": 0.0,
+      "mid": 0.0,
+      "high": 0.0,
+      "stations_used": 1,
+      "stations_requested": 1
+     },
+     "observed_inputs": {
+      "791:WA:SNTL": {
+       "swe_gain_in": 0.0,
+       "depth_gain_in": 0.0,
+       "precip_in": 0.0,
+       "temp_mean_f": 29.8,
+       "gate": "no precipitation",
+       "coverage": {
+        "swe": 1.0,
+        "depth": 1.0,
+        "temp": 1.0
+       }
+      }
+     },
+     "scores": {
+      "nbm_error_in": 0.0,
+      "nbm_iqr_hit": true,
+      "obs_overlaps_nbm_iqr": true,
+      "rrfs_error_in": 0.0
+     },
+     "rrfs": {
+      "snowfall_in": 0.0,
+      "liquid_in": 0.0,
+      "cycle_utc": "2026-12-03T18:00Z"
+     },
+     "precip": {
+      "observed": {
+       "low": 0.0,
+       "mid": 0.0,
+       "high": 0.0,
+       "n": 1
+      },
+      "forecast": {
+       "nbm": 0.0,
+       "rrfs": 0.0
+      },
+      "ours": null,
+      "scores": {
+       "nbm_error_in": 0.0,
+       "rrfs_error_in": 0.0
+      }
+     }
+    },
+    "sat_night": {
+     "nbm": {
+      "p25": 0.0,
+      "p50": 0.0,
+      "p75": 0.0,
+      "deterministic": 0.0,
+      "method": "scaled-sum of 6 h percentile"
+     },
+     "ours": null,
+     "observed": {
+      "low": 0.0,
+      "mid": 0.0,
+      "high": 0.0,
+      "stations_used": 1,
+      "stations_requested": 1
+     },
+     "observed_inputs": {
+      "791:WA:SNTL": {
+       "swe_gain_in": 0.0,
+       "depth_gain_in": 0.0,
+       "precip_in": 0.0,
+       "temp_mean_f": 28.0,
+       "gate": "no precipitation",
+       "coverage": {
+        "swe": 1.0,
+        "depth": 1.0,
+        "temp": 1.0
+       }
+      }
+     },
+     "scores": {
+      "nbm_error_in": 0.0,
+      "nbm_iqr_hit": true,
+      "obs_overlaps_nbm_iqr": true,
+      "rrfs_error_in": 0.0
+     },
+     "rrfs": {
+      "snowfall_in": 0.0,
+      "liquid_in": 0.0,
+      "cycle_utc": "2026-12-03T18:00Z"
+     },
+     "precip": {
+      "observed": {
+       "low": 0.0,
+       "mid": 0.0,
+       "high": 0.0,
+       "n": 1
+      },
+      "forecast": {
+       "nbm": 0.0,
+       "rrfs": 0.0
+      },
+      "ours": null,
+      "scores": {
+       "nbm_error_in": 0.0,
+       "rrfs_error_in": 0.0
+      }
+     }
+    },
+    "sun_day": {
+     "nbm": {
+      "p25": 0.0,
+      "p50": 0.0,
+      "p75": 0.0,
+      "deterministic": 0.0,
+      "method": "scaled-sum of 6 h percentile"
+     },
+     "ours": null,
+     "observed": {
+      "low": 0.0,
+      "mid": 0.6,
+      "high": 0.9,
+      "stations_used": 1,
+      "stations_requested": 1
+     },
+     "observed_inputs": {
+      "791:WA:SNTL": {
+       "swe_gain_in": 0.06,
+       "depth_gain_in": 0.0,
+       "precip_in": 0.0,
+       "temp_mean_f": 26.3,
+       "gate": null,
+       "coverage": {
+        "swe": 1.0,
+        "depth": 1.0,
+        "temp": 1.0
+       }
+      }
+     },
+     "scores": {
+      "nbm_error_in": -0.6,
+      "nbm_iqr_hit": true,
+      "obs_overlaps_nbm_iqr": true,
+      "rrfs_error_in": -0.6
+     },
+     "rrfs": {
+      "snowfall_in": 0.0,
+      "liquid_in": 0.0,
+      "cycle_utc": "2026-12-03T18:00Z"
+     },
+     "precip": {
+      "observed": {
+       "low": 0.0,
+       "mid": 0.0,
+       "high": 0.0,
+       "n": 1
+      },
+      "forecast": {
+       "nbm": 0.0,
+       "rrfs": 0.0
+      },
+      "ours": null,
+      "scores": {
+       "nbm_error_in": 0.0,
+       "rrfs_error_in": 0.0
+      }
+     }
+    },
+    "sun_night": {
+     "nbm": {
+      "p25": 0.0,
+      "p50": 0.0,
+      "p75": 0.8,
+      "deterministic": 0.5,
+      "method": "scaled-sum of 6 h percentile"
+     },
+     "ours": null,
+     "observed": {
+      "low": 0.0,
+      "mid": 0.4,
+      "high": 0.6,
+      "stations_used": 1,
+      "stations_requested": 1
+     },
+     "observed_inputs": {
+      "791:WA:SNTL": {
+       "swe_gain_in": 0.04,
+       "depth_gain_in": 0.0,
+       "precip_in": 0.1,
+       "temp_mean_f": 27.1,
+       "gate": null,
+       "coverage": {
+        "swe": 1.0,
+        "depth": 1.0,
+        "temp": 1.0
+       }
+      }
+     },
+     "scores": {
+      "nbm_error_in": -0.4,
+      "nbm_iqr_hit": true,
+      "obs_overlaps_nbm_iqr": true
+     },
+     "precip": {
+      "observed": {
+       "low": 0.1,
+       "mid": 0.1,
+       "high": 0.1,
+       "n": 1
+      },
+      "forecast": {
+       "nbm": 0.0
+      },
+      "ours": null,
+      "scores": {
+       "nbm_error_in": -0.1
+      }
+     }
+    }
+   },
+   "cocorahs_stations": []
+  },
+  "Hurricane Ridge": {
+   "obs_stations": {
+    "974:WA:SNTL": {
+     "name": "Waterhole",
+     "elev_ft": 5010
+    }
+   },
+   "forecast_elev_ft": 5262,
+   "windows": {
+    "day1": {
+     "nbm": {
+      "p25": 0.0,
+      "p50": 0.0,
+      "p75": 0.0,
+      "deterministic": 0.0,
+      "method": "percentile"
+     },
+     "ours": null,
+     "observed": {
+      "low": 0.0,
+      "mid": 0.0,
+      "high": 0.0,
+      "stations_used": 1,
+      "stations_requested": 1
+     },
+     "observed_inputs": {
+      "974:WA:SNTL": {
+       "swe_gain_in": 0.0,
+       "depth_gain_in": 0.0,
+       "precip_in": 0.0,
+       "temp_mean_f": 32.2,
+       "gate": "trace precipitation",
+       "coverage": {
+        "swe": 1.0,
+        "depth": 1.0,
+        "temp": 1.0
+       }
+      }
+     },
+     "scores": {
+      "nbm_error_in": 0.0,
+      "nbm_iqr_hit": true,
+      "obs_overlaps_nbm_iqr": true,
+      "hrrr_error_in": 0.0,
+      "rrfs_error_in": 0.0,
+      "hrdps_error_in": 0.0
+     },
+     "hrrr": {
+      "snowfall_in": 0.0,
+      "liquid_in": 0.0,
+      "cycle_utc": "2026-12-03T18:00Z"
+     },
+     "rrfs": {
+      "snowfall_in": 0.0,
+      "liquid_in": 0.0,
+      "cycle_utc": "2026-12-03T18:00Z"
+     },
+     "hrdps": {
+      "snowfall_in": 0.0,
+      "liquid_in": 0.0,
+      "cycle_utc": "2026-12-03T18:00Z"
+     },
+     "precip": {
+      "observed": {
+       "low": 0.0,
+       "mid": 0.0,
+       "high": 0.0,
+       "n": 1
+      },
+      "forecast": {
+       "nbm": 0.0,
+       "hrrr": 0.0,
+       "rrfs": 0.0,
+       "hrdps": 0.0
+      },
+      "ours": null,
+      "scores": {
+       "nbm_error_in": 0.0,
+       "hrrr_error_in": 0.0,
+       "rrfs_error_in": 0.0,
+       "hrdps_error_in": 0.0
+      }
+     }
+    },
+    "day2": {
+     "nbm": {
+      "p25": 0.0,
+      "p50": 0.0,
+      "p75": 0.0,
+      "deterministic": 0.0,
+      "method": "percentile"
+     },
+     "ours": null,
+     "observed": {
+      "low": 0.0,
+      "mid": 0.0,
+      "high": 0.0,
+      "stations_used": 1,
+      "stations_requested": 1
+     },
+     "observed_inputs": {
+      "974:WA:SNTL": {
+       "swe_gain_in": 0.0,
+       "depth_gain_in": 0.0,
+       "precip_in": 0.0,
+       "temp_mean_f": 33.4,
+       "gate": "trace precipitation",
+       "coverage": {
+        "swe": 1.0,
+        "depth": 1.0,
+        "temp": 1.0
+       }
+      }
+     },
+     "scores": {
+      "nbm_error_in": 0.0,
+      "nbm_iqr_hit": true,
+      "obs_overlaps_nbm_iqr": true,
+      "rrfs_error_in": 0.0
+     },
+     "rrfs": {
+      "snowfall_in": 0.0,
+      "liquid_in": 0.0,
+      "cycle_utc": "2026-12-03T18:00Z"
+     },
+     "precip": {
+      "observed": {
+       "low": 0.0,
+       "mid": 0.0,
+       "high": 0.0,
+       "n": 1
+      },
+      "forecast": {
+       "nbm": 0.0,
+       "rrfs": 0.0
+      },
+      "ours": null,
+      "scores": {
+       "nbm_error_in": 0.0,
+       "rrfs_error_in": 0.0
+      }
+     },
+     "cocorahs": {
+      "n": 4,
+      "n_reporting": 4,
+      "complete": true,
+      "min_in": 0.0,
+      "median_in": 0.0,
+      "max_in": 0.0,
+      "highest": {
+       "name": "Port Angeles 12.0 SSE",
+       "elev_ft": 1048,
+       "km": 14.2,
+       "snow_in": 0.0
+      }
+     }
+    },
+    "day3": {
+     "nbm": {
+      "p25": 0.4,
+      "p50": 0.4,
+      "p75": 0.5,
+      "deterministic": 0.6,
+      "method": "percentile"
+     },
+     "ours": null,
+     "observed": {
+      "low": 0.0,
+      "mid": 1.0,
+      "high": 1.5,
+      "stations_used": 1,
+      "stations_requested": 1
+     },
+     "observed_inputs": {
+      "974:WA:SNTL": {
+       "swe_gain_in": 0.11,
+       "depth_gain_in": 0.0,
+       "precip_in": 0.1,
+       "temp_mean_f": 33.3,
+       "gate": null,
+       "coverage": {
+        "swe": 1.0,
+        "depth": 1.0,
+        "temp": 1.0
+       }
+      }
+     },
+     "scores": {
+      "nbm_error_in": -0.6,
+      "nbm_iqr_hit": true,
+      "obs_overlaps_nbm_iqr": true
+     },
+     "precip": {
+      "observed": {
+       "low": 0.1,
+       "mid": 0.1,
+       "high": 0.1,
+       "n": 1
+      },
+      "forecast": {
+       "nbm": 0.01
+      },
+      "ours": null,
+      "scores": {
+       "nbm_error_in": -0.09
+      }
+     },
+     "cocorahs": {
+      "n": 3,
+      "n_reporting": 3,
+      "complete": true,
+      "min_in": 0.0,
+      "median_in": 0.0,
+      "max_in": 0.0,
+      "highest": {
+       "name": "Port Angeles 12.0 SSE",
+       "elev_ft": 1048,
+       "km": 14.2,
+       "snow_in": 0.0
+      }
+     }
+    },
+    "total": {
+     "nbm": {
+      "p25": 0.5,
+      "p50": 0.6,
+      "p75": 0.6,
+      "deterministic": 0.6,
+      "method": "percentile"
+     },
+     "ours": [
+      0.0,
+      3.0
+     ],
+     "observed": {
+      "low": 0.0,
+      "mid": 1.0,
+      "high": 1.5,
+      "stations_used": 1,
+      "stations_requested": 1
+     },
+     "observed_inputs": {
+      "974:WA:SNTL": {
+       "swe_gain_in": 0.11,
+       "depth_gain_in": 0.0,
+       "precip_in": 0.1,
+       "temp_mean_f": 33.0,
+       "gate": null,
+       "coverage": {
+        "swe": 1.0,
+        "depth": 1.0,
+        "temp": 1.0
+       }
+      }
+     },
+     "scores": {
+      "nbm_error_in": -0.4,
+      "nbm_iqr_hit": true,
+      "obs_overlaps_nbm_iqr": true,
+      "ours_error_in": 0.5,
+      "ours_hit": true,
+      "obs_overlaps_ours": true
+     },
+     "precip": {
+      "observed": {
+       "low": 0.1,
+       "mid": 0.1,
+       "high": 0.1,
+       "n": 1
+      },
+      "forecast": {
+       "nbm": 0.01
+      },
+      "ours": null,
+      "scores": {
+       "nbm_error_in": -0.09
+      }
+     },
+     "cocorahs": {
+      "n": 6,
+      "n_reporting": 6,
+      "complete": false,
+      "min_in": 0.0,
+      "median_in": 0.0,
+      "max_in": 0.0,
+      "highest": {
+       "name": "Port Angeles 12.0 SSE",
+       "elev_ft": 1048,
+       "km": 14.2,
+       "snow_in": 0.0
+      }
+     },
+     "observed_for_ours": {
+      "low": 0.0,
+      "mid": 1.0,
+      "high": 1.5,
+      "stations_used": 1,
+      "stations_requested": 1
+     }
+    },
+    "fri_day": {
+     "nbm": {
+      "p25": 0.0,
+      "p50": 0.0,
+      "p75": 0.0,
+      "deterministic": 0.0,
+      "method": "scaled-sum of 6 h percentile"
+     },
+     "ours": null,
+     "observed": {
+      "low": 0.0,
+      "mid": 0.0,
+      "high": 1.4,
+      "stations_used": 1,
+      "stations_requested": 1
+     },
+     "observed_inputs": {
+      "974:WA:SNTL": {
+       "swe_gain_in": 0.0,
+       "depth_gain_in": 0.0,
+       "precip_in": 0.1,
+       "temp_mean_f": 32.2,
+       "gate": "trace precipitation",
+       "coverage": {
+        "swe": 1.0,
+        "depth": 1.0,
+        "temp": 1.0
+       }
+      }
+     },
+     "scores": {
+      "nbm_error_in": 0.0,
+      "nbm_iqr_hit": true,
+      "obs_overlaps_nbm_iqr": true,
+      "hrrr_error_in": 0.0,
+      "rrfs_error_in": 0.0,
+      "hrdps_error_in": 0.0
+     },
+     "hrrr": {
+      "snowfall_in": 0.0,
+      "liquid_in": 0.0,
+      "cycle_utc": "2026-12-03T18:00Z"
+     },
+     "rrfs": {
+      "snowfall_in": 0.0,
+      "liquid_in": 0.0,
+      "cycle_utc": "2026-12-03T18:00Z"
+     },
+     "hrdps": {
+      "snowfall_in": 0.0,
+      "liquid_in": 0.0,
+      "cycle_utc": "2026-12-03T18:00Z"
+     },
+     "precip": {
+      "observed": {
+       "low": 0.1,
+       "mid": 0.1,
+       "high": 0.1,
+       "n": 1
+      },
+      "forecast": {
+       "nbm": 0.0,
+       "hrrr": 0.0,
+       "rrfs": 0.0,
+       "hrdps": 0.0
+      },
+      "ours": null,
+      "scores": {
+       "nbm_error_in": -0.1,
+       "hrrr_error_in": -0.1,
+       "rrfs_error_in": -0.1,
+       "hrdps_error_in": -0.1
+      }
+     }
+    },
+    "fri_night": {
+     "nbm": {
+      "p25": 0.0,
+      "p50": 0.0,
+      "p75": 0.0,
+      "deterministic": 0.0,
+      "method": "scaled-sum of 6 h percentile"
+     },
+     "ours": null,
+     "observed": {
+      "low": 0.0,
+      "mid": 0.0,
+      "high": 0.0,
+      "stations_used": 1,
+      "stations_requested": 1
+     },
+     "observed_inputs": {
+      "974:WA:SNTL": {
+       "swe_gain_in": 0.0,
+       "depth_gain_in": 0.0,
+       "precip_in": 0.0,
+       "temp_mean_f": 32.2,
+       "gate": "no precipitation",
+       "coverage": {
+        "swe": 1.0,
+        "depth": 1.0,
+        "temp": 1.0
+       }
+      }
+     },
+     "scores": {
+      "nbm_error_in": 0.0,
+      "nbm_iqr_hit": true,
+      "obs_overlaps_nbm_iqr": true,
+      "hrrr_error_in": 0.0,
+      "rrfs_error_in": 0.0,
+      "hrdps_error_in": 0.0
+     },
+     "hrrr": {
+      "snowfall_in": 0.0,
+      "liquid_in": 0.0,
+      "cycle_utc": "2026-12-03T18:00Z"
+     },
+     "rrfs": {
+      "snowfall_in": 0.0,
+      "liquid_in": 0.0,
+      "cycle_utc": "2026-12-03T18:00Z"
+     },
+     "hrdps": {
+      "snowfall_in": 0.0,
+      "liquid_in": 0.0,
+      "cycle_utc": "2026-12-03T18:00Z"
+     },
+     "precip": {
+      "observed": {
+       "low": 0.0,
+       "mid": 0.0,
+       "high": 0.0,
+       "n": 1
+      },
+      "forecast": {
+       "nbm": 0.0,
+       "hrrr": 0.0,
+       "rrfs": 0.0,
+       "hrdps": 0.0
+      },
+      "ours": null,
+      "scores": {
+       "nbm_error_in": 0.0,
+       "hrrr_error_in": 0.0,
+       "rrfs_error_in": 0.0,
+       "hrdps_error_in": 0.0
+      }
+     }
+    },
+    "sat_day": {
+     "nbm": {
+      "p25": 0.0,
+      "p50": 0.0,
+      "p75": 0.0,
+      "deterministic": 0.0,
+      "method": "scaled-sum of 6 h percentile"
+     },
+     "ours": null,
+     "observed": {
+      "low": 0.0,
+      "mid": 0.0,
+      "high": 1.4,
+      "stations_used": 1,
+      "stations_requested": 1
+     },
+     "observed_inputs": {
+      "974:WA:SNTL": {
+       "swe_gain_in": 0.0,
+       "depth_gain_in": 0.0,
+       "precip_in": 0.1,
+       "temp_mean_f": 34.1,
+       "gate": "trace precipitation",
+       "coverage": {
+        "swe": 1.0,
+        "depth": 1.0,
+        "temp": 1.0
+       }
+      }
+     },
+     "scores": {
+      "nbm_error_in": 0.0,
+      "nbm_iqr_hit": true,
+      "obs_overlaps_nbm_iqr": true,
+      "rrfs_error_in": 0.0
+     },
+     "rrfs": {
+      "snowfall_in": 0.0,
+      "liquid_in": 0.0,
+      "cycle_utc": "2026-12-03T18:00Z"
+     },
+     "precip": {
+      "observed": {
+       "low": 0.1,
+       "mid": 0.1,
+       "high": 0.1,
+       "n": 1
+      },
+      "forecast": {
+       "nbm": 0.0,
+       "rrfs": 0.0
+      },
+      "ours": null,
+      "scores": {
+       "nbm_error_in": -0.1,
+       "rrfs_error_in": -0.1
+      }
+     }
+    },
+    "sat_night": {
+     "nbm": {
+      "p25": 0.0,
+      "p50": 0.0,
+      "p75": 0.0,
+      "deterministic": 0.0,
+      "method": "scaled-sum of 6 h percentile"
+     },
+     "ours": null,
+     "observed": {
+      "low": 0.0,
+      "mid": 0.0,
+      "high": 0.0,
+      "stations_used": 1,
+      "stations_requested": 1
+     },
+     "observed_inputs": {
+      "974:WA:SNTL": {
+       "swe_gain_in": 0.0,
+       "depth_gain_in": 0.0,
+       "precip_in": 0.0,
+       "temp_mean_f": 32.7,
+       "gate": "no precipitation",
+       "coverage": {
+        "swe": 1.0,
+        "depth": 1.0,
+        "temp": 1.0
+       }
+      }
+     },
+     "scores": {
+      "nbm_error_in": 0.0,
+      "nbm_iqr_hit": true,
+      "obs_overlaps_nbm_iqr": true,
+      "rrfs_error_in": 0.0
+     },
+     "rrfs": {
+      "snowfall_in": 0.0,
+      "liquid_in": 0.0,
+      "cycle_utc": "2026-12-03T18:00Z"
+     },
+     "precip": {
+      "observed": {
+       "low": 0.0,
+       "mid": 0.0,
+       "high": 0.0,
+       "n": 1
+      },
+      "forecast": {
+       "nbm": 0.0,
+       "rrfs": 0.0
+      },
+      "ours": null,
+      "scores": {
+       "nbm_error_in": 0.0,
+       "rrfs_error_in": 0.0
+      }
+     }
+    },
+    "sun_day": {
+     "nbm": {
+      "p25": 0.0,
+      "p50": 0.0,
+      "p75": 0.0,
+      "deterministic": 0.2,
+      "method": "scaled-sum of 6 h percentile"
+     },
+     "ours": null,
+     "observed": {
+      "low": 0.0,
+      "mid": 0.6,
+      "high": 0.9,
+      "stations_used": 1,
+      "stations_requested": 1
+     },
+     "observed_inputs": {
+      "974:WA:SNTL": {
+       "swe_gain_in": 0.06,
+       "depth_gain_in": 0.0,
+       "precip_in": 0.1,
+       "temp_mean_f": 32.9,
+       "gate": null,
+       "coverage": {
+        "swe": 1.0,
+        "depth": 1.0,
+        "temp": 1.0
+       }
+      }
+     },
+     "scores": {
+      "nbm_error_in": -0.6,
+      "nbm_iqr_hit": true,
+      "obs_overlaps_nbm_iqr": true,
+      "rrfs_error_in": -0.6
+     },
+     "rrfs": {
+      "snowfall_in": 0.0,
+      "liquid_in": 0.0,
+      "cycle_utc": "2026-12-03T18:00Z"
+     },
+     "precip": {
+      "observed": {
+       "low": 0.1,
+       "mid": 0.1,
+       "high": 0.1,
+       "n": 1
+      },
+      "forecast": {
+       "nbm": 0.0,
+       "rrfs": 0.0
+      },
+      "ours": null,
+      "scores": {
+       "nbm_error_in": -0.1,
+       "rrfs_error_in": -0.1
+      }
+     }
+    },
+    "sun_night": {
+     "nbm": {
+      "p25": 0.0,
+      "p50": 0.0,
+      "p75": 0.2,
+      "deterministic": 0.4,
+      "method": "scaled-sum of 6 h percentile"
+     },
+     "ours": null,
+     "observed": {
+      "low": 0.0,
+      "mid": 0.4,
+      "high": 0.6,
+      "stations_used": 1,
+      "stations_requested": 1
+     },
+     "observed_inputs": {
+      "974:WA:SNTL": {
+       "swe_gain_in": 0.04,
+       "depth_gain_in": 0.0,
+       "precip_in": 0.0,
+       "temp_mean_f": 33.6,
+       "gate": null,
+       "coverage": {
+        "swe": 1.0,
+        "depth": 1.0,
+        "temp": 1.0
+       }
+      }
+     },
+     "scores": {
+      "nbm_error_in": -0.4,
+      "nbm_iqr_hit": true,
+      "obs_overlaps_nbm_iqr": true
+     },
+     "precip": {
+      "observed": {
+       "low": 0.0,
+       "mid": 0.0,
+       "high": 0.0,
+       "n": 1
+      },
+      "forecast": {
+       "nbm": 0.01
+      },
+      "ours": null,
+      "scores": {
+       "nbm_error_in": 0.01
+      }
+     }
+    }
+   },
+   "cocorahs_stations": [
+    {
+     "id": "WA-CM-51",
+     "name": "Port Angeles 7.9 S",
+     "elev_ft": 977,
+     "km": 12.5,
+     "windows": {
+      "day1": {
+       "snow_in": null,
+       "days": 0,
+       "expected_days": 1,
+       "complete": false
+      },
+      "day2": {
+       "snow_in": 0.0,
+       "days": 1,
+       "expected_days": 1,
+       "complete": true
+      },
+      "total": {
+       "snow_in": 0.0,
+       "days": 1,
+       "expected_days": 3,
+       "complete": false
+      }
+     }
+    },
+    {
+     "id": "WA-CM-13",
+     "name": "Port Angeles 8.1 SSW",
+     "elev_ft": 985,
+     "km": 13.7,
+     "windows": {
+      "day1": {
+       "snow_in": null,
+       "days": 0,
+       "expected_days": 1,
+       "complete": false
+      },
+      "day2": {
+       "snow_in": null,
+       "days": 0,
+       "expected_days": 1,
+       "complete": false
+      },
+      "day3": {
+       "snow_in": 0.0,
+       "days": 1,
+       "expected_days": 1,
+       "complete": true
+      },
+      "total": {
+       "snow_in": 0.0,
+       "days": 1,
+       "expected_days": 3,
+       "complete": false
+      }
+     }
+    },
+    {
+     "id": "WA-CM-46",
+     "name": "Port Angeles 12.0 SSE",
+     "elev_ft": 1048,
+     "km": 14.2,
+     "windows": {
+      "day1": {
+       "snow_in": null,
+       "days": 0,
+       "expected_days": 1,
+       "complete": false
+      },
+      "day2": {
+       "snow_in": 0.0,
+       "days": 1,
+       "expected_days": 1,
+       "complete": true
+      },
+      "day3": {
+       "snow_in": 0.0,
+       "days": 1,
+       "expected_days": 1,
+       "complete": true
+      },
+      "total": {
+       "snow_in": 0.0,
+       "days": 2,
+       "expected_days": 3,
+       "complete": false
+      }
+     }
+    },
+    {
+     "id": "WA-CM-26",
+     "name": "Port Angeles 6.7 SSE",
+     "elev_ft": 384,
+     "km": 15.4,
+     "windows": {
+      "day1": {
+       "snow_in": null,
+       "days": 0,
+       "expected_days": 1,
+       "complete": false
+      },
+      "day2": {
+       "snow_in": 0.0,
+       "days": 1,
+       "expected_days": 1,
+       "complete": true
+      },
+      "day3": {
+       "snow_in": null,
+       "days": 0,
+       "expected_days": 1,
+       "complete": false
+      },
+      "total": {
+       "snow_in": 0.0,
+       "days": 1,
+       "expected_days": 3,
+       "complete": false
+      }
+     }
+    },
+    {
+     "id": "WA-CM-71",
+     "name": "Port Angeles 9.0 SW",
+     "elev_ft": 671,
+     "km": 17.2,
+     "windows": {
+      "day1": {
+       "snow_in": null,
+       "days": 0,
+       "expected_days": 1,
+       "complete": false
+      },
+      "day2": {
+       "snow_in": null,
+       "days": 0,
+       "expected_days": 1,
+       "complete": false
+      },
+      "day3": {
+       "snow_in": 0.0,
+       "days": 1,
+       "expected_days": 1,
+       "complete": true
+      },
+      "total": {
+       "snow_in": 0.0,
+       "days": 1,
+       "expected_days": 3,
+       "complete": false
+      }
+     }
+    },
+    {
+     "id": "WA-CM-81",
+     "name": "Port Angeles 9.2 SE",
+     "elev_ft": 440,
+     "km": 17.8,
+     "windows": {
+      "day2": {
+       "snow_in": null,
+       "days": 0,
+       "expected_days": 1,
+       "complete": false
+      },
+      "total": {
+       "snow_in": null,
+       "days": 0,
+       "expected_days": 3,
+       "complete": false
+      }
+     }
+    },
+    {
+     "id": "WA-CM-38",
+     "name": "Port Angeles 8.2 SE",
+     "elev_ft": 315,
+     "km": 18.1,
+     "windows": {
+      "day1": {
+       "snow_in": null,
+       "days": 0,
+       "expected_days": 1,
+       "complete": false
+      },
+      "day2": {
+       "snow_in": 0.0,
+       "days": 1,
+       "expected_days": 1,
+       "complete": true
+      },
+      "day3": {
+       "snow_in": null,
+       "days": 0,
+       "expected_days": 1,
+       "complete": false
+      },
+      "total": {
+       "snow_in": 0.0,
+       "days": 1,
+       "expected_days": 3,
+       "complete": false
+      }
+     }
+    },
+    {
+     "id": "WA-CM-32",
+     "name": "Port Angeles 10.1 SE",
+     "elev_ft": 588,
+     "km": 18.3,
+     "windows": {
+      "day1": {
+       "snow_in": null,
+       "days": 0,
+       "expected_days": 1,
+       "complete": false
+      },
+      "day2": {
+       "snow_in": null,
+       "days": 0,
+       "expected_days": 1,
+       "complete": false
+      },
+      "day3": {
+       "snow_in": null,
+       "days": 0,
+       "expected_days": 1,
+       "complete": false
+      },
+      "total": {
+       "snow_in": null,
+       "days": 0,
+       "expected_days": 3,
+       "complete": false
+      }
+     }
+    }
+   ]
+  },
+  "Blewett Pass": {
+   "obs_stations": {
+    "352:WA:SNTL": {
+     "name": "Blewett Pass",
+     "elev_ft": 4240
+    }
+   },
+   "forecast_elev_ft": 5000,
+   "windows": {
+    "day1": {
+     "nbm": {
+      "p25": 0.0,
+      "p50": 0.0,
+      "p75": 0.0,
+      "deterministic": 0.0,
+      "method": "percentile"
+     },
+     "ours": null,
+     "observed": {
+      "low": 0.0,
+      "mid": 0.0,
+      "high": 1.4,
+      "stations_used": 1,
+      "stations_requested": 1
+     },
+     "observed_inputs": {
+      "352:WA:SNTL": {
+       "swe_gain_in": 0.0,
+       "depth_gain_in": 0.0,
+       "precip_in": 0.1,
+       "temp_mean_f": 30.3,
+       "gate": "trace precipitation",
+       "coverage": {
+        "swe": 1.0,
+        "depth": 1.0,
+        "temp": 1.0
+       }
+      }
+     },
+     "scores": {
+      "nbm_error_in": 0.0,
+      "nbm_iqr_hit": true,
+      "obs_overlaps_nbm_iqr": true,
+      "hrrr_error_in": 0.0,
+      "rrfs_error_in": 0.5,
+      "hrdps_error_in": 0.0
+     },
+     "hrrr": {
+      "snowfall_in": 0.0,
+      "liquid_in": 0.0,
+      "cycle_utc": "2026-12-03T18:00Z"
+     },
+     "rrfs": {
+      "snowfall_in": 0.5,
+      "liquid_in": 0.04,
+      "cycle_utc": "2026-12-03T18:00Z"
+     },
+     "hrdps": {
+      "snowfall_in": 0.0,
+      "liquid_in": 0.0,
+      "cycle_utc": "2026-12-03T18:00Z"
+     },
+     "precip": {
+      "observed": {
+       "low": 0.1,
+       "mid": 0.1,
+       "high": 0.1,
+       "n": 1
+      },
+      "forecast": {
+       "nbm": 0.0,
+       "hrrr": 0.0,
+       "rrfs": 0.04,
+       "hrdps": 0.0
+      },
+      "ours": null,
+      "scores": {
+       "nbm_error_in": -0.1,
+       "hrrr_error_in": -0.1,
+       "rrfs_error_in": -0.06,
+       "hrdps_error_in": -0.1
+      }
+     },
+     "cocorahs": {
+      "n": 3,
+      "n_reporting": 3,
+      "complete": true,
+      "min_in": 0.0,
+      "median_in": 0.0,
+      "max_in": 0.0,
+      "highest": {
+       "name": "Wenatchee 1.5 WSW",
+       "elev_ft": 1050,
+       "km": 18.5,
+       "snow_in": 0.0
+      }
+     }
+    },
+    "day2": {
+     "nbm": {
+      "p25": 0.0,
+      "p50": 0.0,
+      "p75": 0.0,
+      "deterministic": 0.0,
+      "method": "percentile"
+     },
+     "ours": null,
+     "observed": {
+      "low": 0.0,
+      "mid": 0.0,
+      "high": 0.0,
+      "stations_used": 1,
+      "stations_requested": 1
+     },
+     "observed_inputs": {
+      "352:WA:SNTL": {
+       "swe_gain_in": 0.0,
+       "depth_gain_in": 0.0,
+       "precip_in": 0.0,
+       "temp_mean_f": 28.0,
+       "gate": "trace precipitation",
+       "coverage": {
+        "swe": 1.0,
+        "depth": 1.0,
+        "temp": 1.0
+       }
+      }
+     },
+     "scores": {
+      "nbm_error_in": 0.0,
+      "nbm_iqr_hit": true,
+      "obs_overlaps_nbm_iqr": true,
+      "rrfs_error_in": 0.0
+     },
+     "rrfs": {
+      "snowfall_in": 0.0,
+      "liquid_in": 0.0,
+      "cycle_utc": "2026-12-03T18:00Z"
+     },
+     "precip": {
+      "observed": {
+       "low": 0.0,
+       "mid": 0.0,
+       "high": 0.0,
+       "n": 1
+      },
+      "forecast": {
+       "nbm": 0.0,
+       "rrfs": 0.0
+      },
+      "ours": null,
+      "scores": {
+       "nbm_error_in": 0.0,
+       "rrfs_error_in": 0.0
+      }
+     },
+     "cocorahs": {
+      "n": 3,
+      "n_reporting": 3,
+      "complete": true,
+      "min_in": 0.0,
+      "median_in": 0.0,
+      "max_in": 0.0,
+      "highest": {
+       "name": "Wenatchee 1.5 WSW",
+       "elev_ft": 1050,
+       "km": 18.5,
+       "snow_in": 0.0
+      }
+     }
+    },
+    "day3": {
+     "nbm": {
+      "p25": 0.0,
+      "p50": 0.0,
+      "p75": 0.0,
+      "deterministic": 0.0,
+      "method": "percentile"
+     },
+     "ours": null,
+     "observed": {
+      "low": 0.0,
+      "mid": 0.0,
+      "high": 0.0,
+      "stations_used": 1,
+      "stations_requested": 1
+     },
+     "observed_inputs": {
+      "352:WA:SNTL": {
+       "swe_gain_in": 0.0,
+       "depth_gain_in": 0.0,
+       "precip_in": 0.0,
+       "temp_mean_f": 23.8,
+       "gate": "trace precipitation",
+       "coverage": {
+        "swe": 1.0,
+        "depth": 1.0,
+        "temp": 1.0
+       }
+      }
+     },
+     "scores": {
+      "nbm_error_in": 0.0,
+      "nbm_iqr_hit": true,
+      "obs_overlaps_nbm_iqr": true
+     },
+     "precip": {
+      "observed": {
+       "low": 0.0,
+       "mid": 0.0,
+       "high": 0.0,
+       "n": 1
+      },
+      "forecast": {
+       "nbm": 0.0
+      },
+      "ours": null,
+      "scores": {
+       "nbm_error_in": 0.0
+      }
+     },
+     "cocorahs": {
+      "n": 4,
+      "n_reporting": 4,
+      "complete": true,
+      "min_in": 0.0,
+      "median_in": 0.0,
+      "max_in": 0.0,
+      "highest": {
+       "name": "Wenatchee 1.5 WSW",
+       "elev_ft": 1050,
+       "km": 18.5,
+       "snow_in": 0.0
+      }
+     }
+    },
+    "total": {
+     "nbm": {
+      "p25": 0.0,
+      "p50": 0.0,
+      "p75": 0.0,
+      "deterministic": 0.0,
+      "method": "percentile"
+     },
+     "ours": [
+      1.0,
+      3.0
+     ],
+     "observed": {
+      "low": 0.0,
+      "mid": 0.0,
+      "high": 1.4,
+      "stations_used": 1,
+      "stations_requested": 1
+     },
+     "observed_inputs": {
+      "352:WA:SNTL": {
+       "swe_gain_in": 0.0,
+       "depth_gain_in": 0.0,
+       "precip_in": 0.1,
+       "temp_mean_f": 27.3,
+       "gate": "trace precipitation",
+       "coverage": {
+        "swe": 1.0,
+        "depth": 1.0,
+        "temp": 1.0
+       }
+      }
+     },
+     "scores": {
+      "nbm_error_in": 0.0,
+      "nbm_iqr_hit": true,
+      "obs_overlaps_nbm_iqr": true,
+      "ours_error_in": 2.0,
+      "ours_hit": true,
+      "obs_overlaps_ours": true
+     },
+     "precip": {
+      "observed": {
+       "low": 0.1,
+       "mid": 0.1,
+       "high": 0.1,
+       "n": 1
+      },
+      "forecast": {
+       "nbm": 0.0
+      },
+      "ours": null,
+      "scores": {
+       "nbm_error_in": -0.1
+      }
+     },
+     "cocorahs": {
+      "n": 3,
+      "n_reporting": 5,
+      "complete": true,
+      "min_in": 0.0,
+      "median_in": 0.0,
+      "max_in": 0.0,
+      "highest": {
+       "name": "Wenatchee 1.5 WSW",
+       "elev_ft": 1050,
+       "km": 18.5,
+       "snow_in": 0.0
+      }
+     },
+     "observed_for_ours": {
+      "low": 0.0,
+      "mid": 0.0,
+      "high": 1.4,
+      "stations_used": 1,
+      "stations_requested": 1
+     }
+    },
+    "fri_day": {
+     "nbm": {
+      "p25": 0.0,
+      "p50": 0.0,
+      "p75": 0.0,
+      "deterministic": 0.0,
+      "method": "scaled-sum of 6 h percentile"
+     },
+     "ours": null,
+     "observed": {
+      "low": 0.0,
+      "mid": 0.0,
+      "high": 1.4,
+      "stations_used": 1,
+      "stations_requested": 1
+     },
+     "observed_inputs": {
+      "352:WA:SNTL": {
+       "swe_gain_in": 0.0,
+       "depth_gain_in": 0.0,
+       "precip_in": 0.1,
+       "temp_mean_f": 31.5,
+       "gate": "trace precipitation",
+       "coverage": {
+        "swe": 1.0,
+        "depth": 1.0,
+        "temp": 1.0
+       }
+      }
+     },
+     "scores": {
+      "nbm_error_in": 0.0,
+      "nbm_iqr_hit": true,
+      "obs_overlaps_nbm_iqr": true,
+      "hrrr_error_in": 0.0,
+      "rrfs_error_in": 0.5,
+      "hrdps_error_in": 0.0
+     },
+     "hrrr": {
+      "snowfall_in": 0.0,
+      "liquid_in": 0.0,
+      "cycle_utc": "2026-12-03T18:00Z"
+     },
+     "rrfs": {
+      "snowfall_in": 0.5,
+      "liquid_in": 0.04,
+      "cycle_utc": "2026-12-03T18:00Z"
+     },
+     "hrdps": {
+      "snowfall_in": 0.0,
+      "liquid_in": 0.0,
+      "cycle_utc": "2026-12-03T18:00Z"
+     },
+     "precip": {
+      "observed": {
+       "low": 0.1,
+       "mid": 0.1,
+       "high": 0.1,
+       "n": 1
+      },
+      "forecast": {
+       "nbm": 0.0,
+       "hrrr": 0.0,
+       "rrfs": 0.04,
+       "hrdps": 0.0
+      },
+      "ours": null,
+      "scores": {
+       "nbm_error_in": -0.1,
+       "hrrr_error_in": -0.1,
+       "rrfs_error_in": -0.06,
+       "hrdps_error_in": -0.1
+      }
+     }
+    },
+    "fri_night": {
+     "nbm": {
+      "p25": 0.0,
+      "p50": 0.0,
+      "p75": 0.0,
+      "deterministic": 0.0,
+      "method": "scaled-sum of 6 h percentile"
+     },
+     "ours": null,
+     "observed": {
+      "low": 0.0,
+      "mid": 0.0,
+      "high": 0.0,
+      "stations_used": 1,
+      "stations_requested": 1
+     },
+     "observed_inputs": {
+      "352:WA:SNTL": {
+       "swe_gain_in": 0.0,
+       "depth_gain_in": 0.0,
+       "precip_in": 0.0,
+       "temp_mean_f": 29.1,
+       "gate": "trace precipitation",
+       "coverage": {
+        "swe": 1.0,
+        "depth": 1.0,
+        "temp": 1.0
+       }
+      }
+     },
+     "scores": {
+      "nbm_error_in": 0.0,
+      "nbm_iqr_hit": true,
+      "obs_overlaps_nbm_iqr": true,
+      "hrrr_error_in": 0.0,
+      "rrfs_error_in": 0.0,
+      "hrdps_error_in": 0.0
+     },
+     "hrrr": {
+      "snowfall_in": 0.0,
+      "liquid_in": 0.0,
+      "cycle_utc": "2026-12-03T18:00Z"
+     },
+     "rrfs": {
+      "snowfall_in": 0.0,
+      "liquid_in": 0.0,
+      "cycle_utc": "2026-12-03T18:00Z"
+     },
+     "hrdps": {
+      "snowfall_in": 0.0,
+      "liquid_in": 0.0,
+      "cycle_utc": "2026-12-03T18:00Z"
+     },
+     "precip": {
+      "observed": {
+       "low": 0.0,
+       "mid": 0.0,
+       "high": 0.0,
+       "n": 1
+      },
+      "forecast": {
+       "nbm": 0.0,
+       "hrrr": 0.0,
+       "rrfs": 0.0,
+       "hrdps": 0.0
+      },
+      "ours": null,
+      "scores": {
+       "nbm_error_in": 0.0,
+       "hrrr_error_in": 0.0,
+       "rrfs_error_in": 0.0,
+       "hrdps_error_in": 0.0
+      }
+     }
+    },
+    "sat_day": {
+     "nbm": {
+      "p25": 0.0,
+      "p50": 0.0,
+      "p75": 0.0,
+      "deterministic": 0.0,
+      "method": "scaled-sum of 6 h percentile"
+     },
+     "ours": null,
+     "observed": {
+      "low": 0.0,
+      "mid": 0.0,
+      "high": 0.0,
+      "stations_used": 1,
+      "stations_requested": 1
+     },
+     "observed_inputs": {
+      "352:WA:SNTL": {
+       "swe_gain_in": 0.0,
+       "depth_gain_in": 0.0,
+       "precip_in": 0.0,
+       "temp_mean_f": 30.3,
+       "gate": "no precipitation",
+       "coverage": {
+        "swe": 1.0,
+        "depth": 1.0,
+        "temp": 1.0
+       }
+      }
+     },
+     "scores": {
+      "nbm_error_in": 0.0,
+      "nbm_iqr_hit": true,
+      "obs_overlaps_nbm_iqr": true,
+      "rrfs_error_in": 0.0
+     },
+     "rrfs": {
+      "snowfall_in": 0.0,
+      "liquid_in": 0.0,
+      "cycle_utc": "2026-12-03T18:00Z"
+     },
+     "precip": {
+      "observed": {
+       "low": 0.0,
+       "mid": 0.0,
+       "high": 0.0,
+       "n": 1
+      },
+      "forecast": {
+       "nbm": 0.0,
+       "rrfs": 0.0
+      },
+      "ours": null,
+      "scores": {
+       "nbm_error_in": 0.0,
+       "rrfs_error_in": 0.0
+      }
+     }
+    },
+    "sat_night": {
+     "nbm": {
+      "p25": 0.0,
+      "p50": 0.0,
+      "p75": 0.0,
+      "deterministic": 0.0,
+      "method": "scaled-sum of 6 h percentile"
+     },
+     "ours": null,
+     "observed": {
+      "low": 0.0,
+      "mid": 0.0,
+      "high": 0.0,
+      "stations_used": 1,
+      "stations_requested": 1
+     },
+     "observed_inputs": {
+      "352:WA:SNTL": {
+       "swe_gain_in": 0.0,
+       "depth_gain_in": 0.0,
+       "precip_in": 0.0,
+       "temp_mean_f": 25.7,
+       "gate": "trace precipitation",
+       "coverage": {
+        "swe": 1.0,
+        "depth": 1.0,
+        "temp": 1.0
+       }
+      }
+     },
+     "scores": {
+      "nbm_error_in": 0.0,
+      "nbm_iqr_hit": true,
+      "obs_overlaps_nbm_iqr": true,
+      "rrfs_error_in": 0.0
+     },
+     "rrfs": {
+      "snowfall_in": 0.0,
+      "liquid_in": 0.0,
+      "cycle_utc": "2026-12-03T18:00Z"
+     },
+     "precip": {
+      "observed": {
+       "low": 0.0,
+       "mid": 0.0,
+       "high": 0.0,
+       "n": 1
+      },
+      "forecast": {
+       "nbm": 0.0,
+       "rrfs": 0.0
+      },
+      "ours": null,
+      "scores": {
+       "nbm_error_in": 0.0,
+       "rrfs_error_in": 0.0
+      }
+     }
+    },
+    "sun_day": {
+     "nbm": {
+      "p25": 0.0,
+      "p50": 0.0,
+      "p75": 0.0,
+      "deterministic": 0.0,
+      "method": "scaled-sum of 6 h percentile"
+     },
+     "ours": null,
+     "observed": {
+      "low": 0.0,
+      "mid": 0.0,
+      "high": 0.0,
+      "stations_used": 1,
+      "stations_requested": 1
+     },
+     "observed_inputs": {
+      "352:WA:SNTL": {
+       "swe_gain_in": 0.0,
+       "depth_gain_in": 0.0,
+       "precip_in": 0.0,
+       "temp_mean_f": 23.9,
+       "gate": "no precipitation",
+       "coverage": {
+        "swe": 1.0,
+        "depth": 1.0,
+        "temp": 1.0
+       }
+      }
+     },
+     "scores": {
+      "nbm_error_in": 0.0,
+      "nbm_iqr_hit": true,
+      "obs_overlaps_nbm_iqr": true,
+      "rrfs_error_in": 0.0
+     },
+     "rrfs": {
+      "snowfall_in": 0.0,
+      "liquid_in": 0.0,
+      "cycle_utc": "2026-12-03T18:00Z"
+     },
+     "precip": {
+      "observed": {
+       "low": 0.0,
+       "mid": 0.0,
+       "high": 0.0,
+       "n": 1
+      },
+      "forecast": {
+       "nbm": 0.0,
+       "rrfs": 0.0
+      },
+      "ours": null,
+      "scores": {
+       "nbm_error_in": 0.0,
+       "rrfs_error_in": 0.0
+      }
+     }
+    },
+    "sun_night": {
+     "nbm": {
+      "p25": 0.0,
+      "p50": 0.0,
+      "p75": 0.0,
+      "deterministic": 0.0,
+      "method": "scaled-sum of 6 h percentile"
+     },
+     "ours": null,
+     "observed": {
+      "low": 0.0,
+      "mid": 0.0,
+      "high": 0.0,
+      "stations_used": 1,
+      "stations_requested": 1
+     },
+     "observed_inputs": {
+      "352:WA:SNTL": {
+       "swe_gain_in": 0.0,
+       "depth_gain_in": 0.0,
+       "precip_in": 0.0,
+       "temp_mean_f": 23.6,
+       "gate": "trace precipitation",
+       "coverage": {
+        "swe": 1.0,
+        "depth": 1.0,
+        "temp": 1.0
+       }
+      }
+     },
+     "scores": {
+      "nbm_error_in": 0.0,
+      "nbm_iqr_hit": true,
+      "obs_overlaps_nbm_iqr": true
+     },
+     "precip": {
+      "observed": {
+       "low": 0.0,
+       "mid": 0.0,
+       "high": 0.0,
+       "n": 1
+      },
+      "forecast": {
+       "nbm": 0.0
+      },
+      "ours": null,
+      "scores": {
+       "nbm_error_in": 0.0
+      }
+     }
+    }
+   },
+   "cocorahs_stations": [
+    {
+     "id": "WA-CH-51",
+     "name": "Wenatchee 1.5 WSW",
+     "elev_ft": 1050,
+     "km": 18.5,
+     "windows": {
+      "day1": {
+       "snow_in": 0.0,
+       "days": 1,
+       "expected_days": 1,
+       "complete": true,
+       "swe_in": 0.0
+      },
+      "day2": {
+       "snow_in": 0.0,
+       "days": 2,
+       "expected_days": 1,
+       "complete": true,
+       "swe_in": 0.0
+      },
+      "day3": {
+       "snow_in": 0.0,
+       "days": 1,
+       "expected_days": 1,
+       "complete": true,
+       "swe_in": 0.0
+      },
+      "total": {
+       "snow_in": 0.0,
+       "days": 4,
+       "expected_days": 3,
+       "complete": true,
+       "swe_in": 0.0
+      }
+     }
+    },
+    {
+     "id": "WA-CH-13",
+     "name": "Wenatchee 1.0 WSW",
+     "elev_ft": 900,
+     "km": 19.3,
+     "windows": {
+      "day1": {
+       "snow_in": null,
+       "days": 0,
+       "expected_days": 1,
+       "complete": false
+      },
+      "day2": {
+       "snow_in": null,
+       "days": 0,
+       "expected_days": 1,
+       "complete": false
+      },
+      "day3": {
+       "snow_in": null,
+       "days": 0,
+       "expected_days": 1,
+       "complete": false
+      },
+      "total": {
+       "snow_in": null,
+       "days": 0,
+       "expected_days": 3,
+       "complete": false
+      }
+     }
+    },
+    {
+     "id": "WA-CH-11",
+     "name": "Wenatchee 0.6 N",
+     "elev_ft": 705,
+     "km": 21.2,
+     "windows": {
+      "day1": {
+       "snow_in": null,
+       "days": 0,
+       "expected_days": 1,
+       "complete": false
+      },
+      "day2": {
+       "snow_in": null,
+       "days": 0,
+       "expected_days": 1,
+       "complete": false
+      },
+      "day3": {
+       "snow_in": 0.0,
+       "days": 1,
+       "expected_days": 1,
+       "complete": true
+      },
+      "total": {
+       "snow_in": 0.0,
+       "days": 1,
+       "expected_days": 3,
+       "complete": false
+      }
+     }
+    },
+    {
+     "id": "WA-KT-7",
+     "name": "Cle Elum 8.9 E",
+     "elev_ft": 2245,
+     "km": 22.7,
+     "windows": {
+      "day1": {
+       "snow_in": null,
+       "days": 0,
+       "expected_days": 1,
+       "complete": false
+      },
+      "day2": {
+       "snow_in": null,
+       "days": 0,
+       "expected_days": 1,
+       "complete": false
+      },
+      "day3": {
+       "snow_in": null,
+       "days": 0,
+       "expected_days": 1,
+       "complete": false
+      },
+      "total": {
+       "snow_in": null,
+       "days": 0,
+       "expected_days": 3,
+       "complete": false
+      }
+     }
+    },
+    {
+     "id": "WA-DG-20",
+     "name": "East Wenatchee 1.5 SSE",
+     "elev_ft": 785,
+     "km": 23.2,
+     "windows": {
+      "day1": {
+       "snow_in": 0.0,
+       "days": 1,
+       "expected_days": 1,
+       "complete": true
+      },
+      "total": {
+       "snow_in": 0.0,
+       "days": 1,
+       "expected_days": 3,
+       "complete": false
+      }
+     }
+    },
+    {
+     "id": "WA-DG-3",
+     "name": "East Wenatchee 1.2 N",
+     "elev_ft": 851,
+     "km": 23.9,
+     "windows": {
+      "day1": {
+       "snow_in": 0.0,
+       "days": 1,
+       "expected_days": 1,
+       "complete": true
+      },
+      "day2": {
+       "snow_in": 0.0,
+       "days": 1,
+       "expected_days": 1,
+       "complete": true
+      },
+      "day3": {
+       "snow_in": 0.0,
+       "days": 1,
+       "expected_days": 1,
+       "complete": true
+      },
+      "total": {
+       "snow_in": 0.0,
+       "days": 3,
+       "expected_days": 3,
+       "complete": true
+      }
+     }
+    },
+    {
+     "id": "WA-DG-23",
+     "name": "East Wenatchee 1.3 SE",
+     "elev_ft": 925,
+     "km": 24.3,
+     "windows": {
+      "day2": {
+       "snow_in": 0.0,
+       "days": 2,
+       "expected_days": 1,
+       "complete": true
+      },
+      "day3": {
+       "snow_in": 0.0,
+       "days": 1,
+       "expected_days": 1,
+       "complete": true
+      },
+      "total": {
+       "snow_in": 0.0,
+       "days": 3,
+       "expected_days": 3,
+       "complete": true
+      }
+     }
+    }
+   ]
+  },
+  "Snoqualmie Pass": {
+   "obs_stations": {
+    "672:WA:SNTL": {
+     "name": "Olallie Meadows",
+     "elev_ft": 4010
+    }
+   },
+   "forecast_elev_ft": 5000,
+   "windows": {
+    "day1": {
+     "nbm": {
+      "p25": 0.0,
+      "p50": 0.0,
+      "p75": 0.0,
+      "deterministic": 0.0,
+      "method": "percentile"
+     },
+     "ours": null,
+     "observed": {
+      "low": 0.0,
+      "mid": 0.0,
+      "high": 1.4,
+      "stations_used": 1,
+      "stations_requested": 1
+     },
+     "observed_inputs": {
+      "672:WA:SNTL": {
+       "swe_gain_in": 0.0,
+       "depth_gain_in": 0.0,
+       "precip_in": 0.1,
+       "temp_mean_f": 32.0,
+       "gate": "trace precipitation",
+       "coverage": {
+        "swe": 1.0,
+        "depth": 1.0,
+        "temp": 1.0
+       }
+      }
+     },
+     "scores": {
+      "nbm_error_in": 0.0,
+      "nbm_iqr_hit": true,
+      "obs_overlaps_nbm_iqr": true,
+      "hrrr_error_in": 0.1,
+      "rrfs_error_in": 0.5,
+      "hrdps_error_in": 0.9
+     },
+     "hrrr": {
+      "snowfall_in": 0.1,
+      "liquid_in": 0.03,
+      "cycle_utc": "2026-12-03T18:00Z"
+     },
+     "rrfs": {
+      "snowfall_in": 0.5,
+      "liquid_in": 0.08,
+      "cycle_utc": "2026-12-03T18:00Z"
+     },
+     "hrdps": {
+      "snowfall_in": 0.9,
+      "liquid_in": 0.09,
+      "cycle_utc": "2026-12-03T18:00Z"
+     },
+     "precip": {
+      "observed": {
+       "low": 0.1,
+       "mid": 0.1,
+       "high": 0.1,
+       "n": 1
+      },
+      "forecast": {
+       "nbm": 0.01,
+       "hrrr": 0.03,
+       "rrfs": 0.08,
+       "hrdps": 0.09
+      },
+      "ours": null,
+      "scores": {
+       "nbm_error_in": -0.09,
+       "hrrr_error_in": -0.07,
+       "rrfs_error_in": -0.02,
+       "hrdps_error_in": -0.01
+      }
+     },
+     "cocorahs": {
+      "n": 1,
+      "n_reporting": 1,
+      "complete": true,
+      "min_in": 0.0,
+      "median_in": 0.0,
+      "max_in": 0.0,
+      "highest": {
+       "name": "North Bend 5.4 ESE",
+       "elev_ft": 808,
+       "km": 20.4,
+       "snow_in": 0.0
+      }
+     }
+    },
+    "day2": {
+     "nbm": {
+      "p25": 0.0,
+      "p50": 0.0,
+      "p75": 0.0,
+      "deterministic": 0.0,
+      "method": "percentile"
+     },
+     "ours": null,
+     "observed": {
+      "low": 0.0,
+      "mid": 0.0,
+      "high": 0.0,
+      "stations_used": 1,
+      "stations_requested": 1
+     },
+     "observed_inputs": {
+      "672:WA:SNTL": {
+       "swe_gain_in": 0.0,
+       "depth_gain_in": 0.0,
+       "precip_in": 0.0,
+       "temp_mean_f": 30.8,
+       "gate": "no precipitation",
+       "coverage": {
+        "swe": 1.0,
+        "depth": 1.0,
+        "temp": 1.0
+       }
+      }
+     },
+     "scores": {
+      "nbm_error_in": 0.0,
+      "nbm_iqr_hit": true,
+      "obs_overlaps_nbm_iqr": true,
+      "rrfs_error_in": 0.0
+     },
+     "rrfs": {
+      "snowfall_in": 0.0,
+      "liquid_in": 0.0,
+      "cycle_utc": "2026-12-03T18:00Z"
+     },
+     "precip": {
+      "observed": {
+       "low": 0.0,
+       "mid": 0.0,
+       "high": 0.0,
+       "n": 1
+      },
+      "forecast": {
+       "nbm": 0.0,
+       "rrfs": 0.0
+      },
+      "ours": null,
+      "scores": {
+       "nbm_error_in": 0.0,
+       "rrfs_error_in": 0.0
+      }
+     },
+     "cocorahs": {
+      "n": 1,
+      "n_reporting": 1,
+      "complete": true,
+      "min_in": 0.0,
+      "median_in": 0.0,
+      "max_in": 0.0,
+      "highest": {
+       "name": "North Bend 5.4 ESE",
+       "elev_ft": 808,
+       "km": 20.4,
+       "snow_in": 0.0
+      }
+     }
+    },
+    "day3": {
+     "nbm": {
+      "p25": 0.4,
+      "p50": 0.5,
+      "p75": 0.5,
+      "deterministic": 0.5,
+      "method": "percentile"
+     },
+     "ours": null,
+     "observed": {
+      "low": 0.0,
+      "mid": 0.9,
+      "high": 1.4,
+      "stations_used": 1,
+      "stations_requested": 1
+     },
+     "observed_inputs": {
+      "672:WA:SNTL": {
+       "swe_gain_in": 0.1,
+       "depth_gain_in": 1.0,
+       "precip_in": 0.2,
+       "temp_mean_f": 27.3,
+       "gate": null,
+       "coverage": {
+        "swe": 1.0,
+        "depth": 1.0,
+        "temp": 1.0
+       }
+      }
+     },
+     "scores": {
+      "nbm_error_in": -0.4,
+      "nbm_iqr_hit": true,
+      "obs_overlaps_nbm_iqr": true
+     },
+     "precip": {
+      "observed": {
+       "low": 0.2,
+       "mid": 0.2,
+       "high": 0.2,
+       "n": 1
+      },
+      "forecast": {
+       "nbm": 0.02
+      },
+      "ours": null,
+      "scores": {
+       "nbm_error_in": -0.18
+      }
+     }
+    },
+    "total": {
+     "nbm": {
+      "p25": 0.5,
+      "p50": 0.5,
+      "p75": 0.5,
+      "deterministic": 0.5,
+      "method": "percentile"
+     },
+     "ours": [
+      1.0,
+      4.0
+     ],
+     "observed": {
+      "low": 0.0,
+      "mid": 0.9,
+      "high": 1.4,
+      "stations_used": 1,
+      "stations_requested": 1
+     },
+     "observed_inputs": {
+      "672:WA:SNTL": {
+       "swe_gain_in": 0.1,
+       "depth_gain_in": 1.0,
+       "precip_in": 0.2,
+       "temp_mean_f": 30.0,
+       "gate": null,
+       "coverage": {
+        "swe": 1.0,
+        "depth": 1.0,
+        "temp": 1.0
+       }
+      }
+     },
+     "scores": {
+      "nbm_error_in": -0.4,
+      "nbm_iqr_hit": true,
+      "obs_overlaps_nbm_iqr": true,
+      "ours_error_in": 1.6,
+      "ours_hit": true,
+      "obs_overlaps_ours": true
+     },
+     "precip": {
+      "observed": {
+       "low": 0.2,
+       "mid": 0.2,
+       "high": 0.2,
+       "n": 1
+      },
+      "forecast": {
+       "nbm": 0.03
+      },
+      "ours": null,
+      "scores": {
+       "nbm_error_in": -0.17
+      }
+     },
+     "cocorahs": {
+      "n": 1,
+      "n_reporting": 1,
+      "complete": false,
+      "min_in": 0.0,
+      "median_in": 0.0,
+      "max_in": 0.0,
+      "highest": {
+       "name": "North Bend 5.4 ESE",
+       "elev_ft": 808,
+       "km": 20.4,
+       "snow_in": 0.0
+      }
+     },
+     "observed_for_ours": {
+      "low": 0.0,
+      "mid": 0.9,
+      "high": 1.4,
+      "stations_used": 1,
+      "stations_requested": 1
+     }
+    },
+    "fri_day": {
+     "nbm": {
+      "p25": 0.0,
+      "p50": 0.0,
+      "p75": 0.0,
+      "deterministic": 0.0,
+      "method": "scaled-sum of 6 h percentile"
+     },
+     "ours": null,
+     "observed": {
+      "low": 0.0,
+      "mid": 0.0,
+      "high": 1.4,
+      "stations_used": 1,
+      "stations_requested": 1
+     },
+     "observed_inputs": {
+      "672:WA:SNTL": {
+       "swe_gain_in": 0.0,
+       "depth_gain_in": 0.0,
+       "precip_in": 0.1,
+       "temp_mean_f": 32.1,
+       "gate": "trace precipitation",
+       "coverage": {
+        "swe": 1.0,
+        "depth": 1.0,
+        "temp": 1.0
+       }
+      }
+     },
+     "scores": {
+      "nbm_error_in": 0.0,
+      "nbm_iqr_hit": true,
+      "obs_overlaps_nbm_iqr": true,
+      "hrrr_error_in": 0.1,
+      "rrfs_error_in": 0.5,
+      "hrdps_error_in": 0.6
+     },
+     "hrrr": {
+      "snowfall_in": 0.1,
+      "liquid_in": 0.03,
+      "cycle_utc": "2026-12-03T18:00Z"
+     },
+     "rrfs": {
+      "snowfall_in": 0.5,
+      "liquid_in": 0.06,
+      "cycle_utc": "2026-12-03T18:00Z"
+     },
+     "hrdps": {
+      "snowfall_in": 0.6,
+      "liquid_in": 0.06,
+      "cycle_utc": "2026-12-03T18:00Z"
+     },
+     "precip": {
+      "observed": {
+       "low": 0.1,
+       "mid": 0.1,
+       "high": 0.1,
+       "n": 1
+      },
+      "forecast": {
+       "nbm": 0.01,
+       "hrrr": 0.03,
+       "rrfs": 0.06,
+       "hrdps": 0.06
+      },
+      "ours": null,
+      "scores": {
+       "nbm_error_in": -0.09,
+       "hrrr_error_in": -0.07,
+       "rrfs_error_in": -0.04,
+       "hrdps_error_in": -0.04
+      }
+     }
+    },
+    "fri_night": {
+     "nbm": {
+      "p25": 0.0,
+      "p50": 0.0,
+      "p75": 0.0,
+      "deterministic": 0.0,
+      "method": "scaled-sum of 6 h percentile"
+     },
+     "ours": null,
+     "observed": {
+      "low": 0.0,
+      "mid": 0.0,
+      "high": 0.0,
+      "stations_used": 1,
+      "stations_requested": 1
+     },
+     "observed_inputs": {
+      "672:WA:SNTL": {
+       "swe_gain_in": 0.0,
+       "depth_gain_in": 0.0,
+       "precip_in": 0.0,
+       "temp_mean_f": 31.9,
+       "gate": "no precipitation",
+       "coverage": {
+        "swe": 1.0,
+        "depth": 1.0,
+        "temp": 1.0
+       }
+      }
+     },
+     "scores": {
+      "nbm_error_in": 0.0,
+      "nbm_iqr_hit": true,
+      "obs_overlaps_nbm_iqr": true,
+      "hrrr_error_in": 0.0,
+      "rrfs_error_in": 0.0,
+      "hrdps_error_in": 0.3
+     },
+     "hrrr": {
+      "snowfall_in": 0.0,
+      "liquid_in": 0.0,
+      "cycle_utc": "2026-12-03T18:00Z"
+     },
+     "rrfs": {
+      "snowfall_in": 0.0,
+      "liquid_in": 0.01,
+      "cycle_utc": "2026-12-03T18:00Z"
+     },
+     "hrdps": {
+      "snowfall_in": 0.3,
+      "liquid_in": 0.03,
+      "cycle_utc": "2026-12-03T18:00Z"
+     },
+     "precip": {
+      "observed": {
+       "low": 0.0,
+       "mid": 0.0,
+       "high": 0.0,
+       "n": 1
+      },
+      "forecast": {
+       "nbm": 0.0,
+       "hrrr": 0.0,
+       "rrfs": 0.01,
+       "hrdps": 0.03
+      },
+      "ours": null,
+      "scores": {
+       "nbm_error_in": 0.0,
+       "hrrr_error_in": 0.0,
+       "rrfs_error_in": 0.01,
+       "hrdps_error_in": 0.03
+      }
+     }
+    },
+    "sat_day": {
+     "nbm": {
+      "p25": 0.0,
+      "p50": 0.0,
+      "p75": 0.0,
+      "deterministic": 0.0,
+      "method": "scaled-sum of 6 h percentile"
+     },
+     "ours": null,
+     "observed": {
+      "low": 0.0,
+      "mid": 0.0,
+      "high": 0.0,
+      "stations_used": 1,
+      "stations_requested": 1
+     },
+     "observed_inputs": {
+      "672:WA:SNTL": {
+       "swe_gain_in": 0.0,
+       "depth_gain_in": 0.0,
+       "precip_in": 0.0,
+       "temp_mean_f": 31.9,
+       "gate": "no precipitation",
+       "coverage": {
+        "swe": 1.0,
+        "depth": 1.0,
+        "temp": 1.0
+       }
+      }
+     },
+     "scores": {
+      "nbm_error_in": 0.0,
+      "nbm_iqr_hit": true,
+      "obs_overlaps_nbm_iqr": true,
+      "rrfs_error_in": 0.0
+     },
+     "rrfs": {
+      "snowfall_in": 0.0,
+      "liquid_in": 0.0,
+      "cycle_utc": "2026-12-03T18:00Z"
+     },
+     "precip": {
+      "observed": {
+       "low": 0.0,
+       "mid": 0.0,
+       "high": 0.0,
+       "n": 1
+      },
+      "forecast": {
+       "nbm": 0.0,
+       "rrfs": 0.0
+      },
+      "ours": null,
+      "scores": {
+       "nbm_error_in": 0.0,
+       "rrfs_error_in": 0.0
+      }
+     }
+    },
+    "sat_night": {
+     "nbm": {
+      "p25": 0.0,
+      "p50": 0.0,
+      "p75": 0.0,
+      "deterministic": 0.0,
+      "method": "scaled-sum of 6 h percentile"
+     },
+     "ours": null,
+     "observed": {
+      "low": 0.0,
+      "mid": 0.0,
+      "high": 0.0,
+      "stations_used": 1,
+      "stations_requested": 1
+     },
+     "observed_inputs": {
+      "672:WA:SNTL": {
+       "swe_gain_in": 0.0,
+       "depth_gain_in": 0.0,
+       "precip_in": 0.0,
+       "temp_mean_f": 29.7,
+       "gate": "no precipitation",
+       "coverage": {
+        "swe": 1.0,
+        "depth": 1.0,
+        "temp": 1.0
+       }
+      }
+     },
+     "scores": {
+      "nbm_error_in": 0.0,
+      "nbm_iqr_hit": true,
+      "obs_overlaps_nbm_iqr": true,
+      "rrfs_error_in": 0.0
+     },
+     "rrfs": {
+      "snowfall_in": 0.0,
+      "liquid_in": 0.0,
+      "cycle_utc": "2026-12-03T18:00Z"
+     },
+     "precip": {
+      "observed": {
+       "low": 0.0,
+       "mid": 0.0,
+       "high": 0.0,
+       "n": 1
+      },
+      "forecast": {
+       "nbm": 0.0,
+       "rrfs": 0.0
+      },
+      "ours": null,
+      "scores": {
+       "nbm_error_in": 0.0,
+       "rrfs_error_in": 0.0
+      }
+     }
+    },
+    "sun_day": {
+     "nbm": {
+      "p25": 0.0,
+      "p50": 0.0,
+      "p75": 0.0,
+      "deterministic": 0.0,
+      "method": "scaled-sum of 6 h percentile"
+     },
+     "ours": null,
+     "observed": {
+      "low": 0.0,
+      "mid": 0.0,
+      "high": 1.4,
+      "stations_used": 1,
+      "stations_requested": 1
+     },
+     "observed_inputs": {
+      "672:WA:SNTL": {
+       "swe_gain_in": 0.0,
+       "depth_gain_in": 0.0,
+       "precip_in": 0.1,
+       "temp_mean_f": 26.1,
+       "gate": "trace precipitation",
+       "coverage": {
+        "swe": 1.0,
+        "depth": 1.0,
+        "temp": 1.0
+       }
+      }
+     },
+     "scores": {
+      "nbm_error_in": 0.0,
+      "nbm_iqr_hit": true,
+      "obs_overlaps_nbm_iqr": true,
+      "rrfs_error_in": 0.0
+     },
+     "rrfs": {
+      "snowfall_in": 0.0,
+      "liquid_in": 0.0,
+      "cycle_utc": "2026-12-03T18:00Z"
+     },
+     "precip": {
+      "observed": {
+       "low": 0.1,
+       "mid": 0.1,
+       "high": 0.1,
+       "n": 1
+      },
+      "forecast": {
+       "nbm": 0.0,
+       "rrfs": 0.0
+      },
+      "ours": null,
+      "scores": {
+       "nbm_error_in": -0.1,
+       "rrfs_error_in": -0.1
+      }
+     }
+    },
+    "sun_night": {
+     "nbm": {
+      "p25": 0.0,
+      "p50": 0.0,
+      "p75": 0.2,
+      "deterministic": 0.4,
+      "method": "scaled-sum of 6 h percentile"
+     },
+     "ours": null,
+     "observed": {
+      "low": 0.0,
+      "mid": 0.9,
+      "high": 1.4,
+      "stations_used": 1,
+      "stations_requested": 1
+     },
+     "observed_inputs": {
+      "672:WA:SNTL": {
+       "swe_gain_in": 0.1,
+       "depth_gain_in": 1.0,
+       "precip_in": 0.1,
+       "temp_mean_f": 28.4,
+       "gate": null,
+       "coverage": {
+        "swe": 1.0,
+        "depth": 1.0,
+        "temp": 1.0
+       }
+      }
+     },
+     "scores": {
+      "nbm_error_in": -0.9,
+      "nbm_iqr_hit": true,
+      "obs_overlaps_nbm_iqr": true
+     },
+     "precip": {
+      "observed": {
+       "low": 0.1,
+       "mid": 0.1,
+       "high": 0.1,
+       "n": 1
+      },
+      "forecast": {
+       "nbm": 0.02
+      },
+      "ours": null,
+      "scores": {
+       "nbm_error_in": -0.08
+      }
+     }
+    }
+   },
+   "cocorahs_stations": [
+    {
+     "id": "WA-KG-143",
+     "name": "North Bend 5.4 ESE",
+     "elev_ft": 808,
+     "km": 20.4,
+     "windows": {
+      "day1": {
+       "snow_in": 0.0,
+       "days": 1,
+       "expected_days": 1,
+       "complete": true,
+       "swe_in": 0.0
+      },
+      "day2": {
+       "snow_in": 0.0,
+       "days": 1,
+       "expected_days": 1,
+       "complete": true,
+       "swe_in": 0.0
+      },
+      "total": {
+       "snow_in": 0.0,
+       "days": 2,
+       "expected_days": 3,
+       "complete": false,
+       "swe_in": 0.0
+      }
+     }
+    }
+   ]
+  },
+  "Crystal": {
+   "obs_stations": {
+    "418:WA:SNTL": {
+     "name": "Corral Pass",
+     "elev_ft": 5810
+    }
+   },
+   "forecast_elev_ft": 5000,
+   "windows": {
+    "day1": {
+     "nbm": {
+      "p25": 0.0,
+      "p50": 0.0,
+      "p75": 0.0,
+      "deterministic": 0.2,
+      "method": "percentile"
+     },
+     "ours": null,
+     "observed": {
+      "low": 0.0,
+      "mid": 0.8,
+      "high": 1.2,
+      "stations_used": 1,
+      "stations_requested": 1
+     },
+     "observed_inputs": {
+      "418:WA:SNTL": {
+       "swe_gain_in": 0.09,
+       "depth_gain_in": 1.0,
+       "precip_in": 0.0,
+       "temp_mean_f": 26.6,
+       "gate": null,
+       "coverage": {
+        "swe": 1.0,
+        "depth": 1.0,
+        "temp": 1.0
+       }
+      }
+     },
+     "scores": {
+      "nbm_error_in": -0.8,
+      "nbm_iqr_hit": true,
+      "obs_overlaps_nbm_iqr": true,
+      "hrrr_error_in": -0.6,
+      "rrfs_error_in": 0.3,
+      "hrdps_error_in": -0.4
+     },
+     "hrrr": {
+      "snowfall_in": 0.2,
+      "liquid_in": 0.03,
+      "cycle_utc": "2026-12-03T18:00Z"
+     },
+     "rrfs": {
+      "snowfall_in": 1.1,
+      "liquid_in": 0.1,
+      "cycle_utc": "2026-12-03T18:00Z"
+     },
+     "hrdps": {
+      "snowfall_in": 0.4,
+      "liquid_in": 0.04,
+      "cycle_utc": "2026-12-03T18:00Z"
+     },
+     "precip": {
+      "observed": {
+       "low": 0.0,
+       "mid": 0.0,
+       "high": 0.0,
+       "n": 1
+      },
+      "forecast": {
+       "nbm": 0.02,
+       "hrrr": 0.03,
+       "rrfs": 0.1,
+       "hrdps": 0.04
+      },
+      "ours": null,
+      "scores": {
+       "nbm_error_in": 0.02,
+       "hrrr_error_in": 0.03,
+       "rrfs_error_in": 0.1,
+       "hrdps_error_in": 0.04
+      }
+     }
+    },
+    "day2": {
+     "nbm": {
+      "p25": 0.0,
+      "p50": 0.0,
+      "p75": 0.0,
+      "deterministic": 0.0,
+      "method": "percentile"
+     },
+     "ours": null,
+     "observed": {
+      "low": 0.0,
+      "mid": 1.2,
+      "high": 1.9,
+      "stations_used": 1,
+      "stations_requested": 1
+     },
+     "observed_inputs": {
+      "418:WA:SNTL": {
+       "swe_gain_in": 0.13,
+       "depth_gain_in": 0.0,
+       "precip_in": 0.0,
+       "temp_mean_f": 30.2,
+       "gate": null,
+       "coverage": {
+        "swe": 1.0,
+        "depth": 1.0,
+        "temp": 1.0
+       }
+      }
+     },
+     "scores": {
+      "nbm_error_in": -1.2,
+      "nbm_iqr_hit": false,
+      "obs_overlaps_nbm_iqr": true,
+      "rrfs_error_in": -1.2
+     },
+     "rrfs": {
+      "snowfall_in": 0.0,
+      "liquid_in": 0.0,
+      "cycle_utc": "2026-12-03T18:00Z"
+     },
+     "precip": {
+      "observed": {
+       "low": 0.0,
+       "mid": 0.0,
+       "high": 0.0,
+       "n": 1
+      },
+      "forecast": {
+       "nbm": 0.0,
+       "rrfs": 0.0
+      },
+      "ours": null,
+      "scores": {
+       "nbm_error_in": 0.0,
+       "rrfs_error_in": 0.0
+      }
+     }
+    },
+    "day3": {
+     "nbm": {
+      "p25": 0.4,
+      "p50": 0.4,
+      "p75": 0.4,
+      "deterministic": 0.4,
+      "method": "percentile"
+     },
+     "ours": null,
+     "observed": {
+      "low": 0.0,
+      "mid": 0.0,
+      "high": 2.9,
+      "stations_used": 1,
+      "stations_requested": 1
+     },
+     "observed_inputs": {
+      "418:WA:SNTL": {
+       "swe_gain_in": 0.0,
+       "depth_gain_in": 0.0,
+       "precip_in": 0.2,
+       "temp_mean_f": 30.9,
+       "gate": "trace precipitation",
+       "coverage": {
+        "swe": 1.0,
+        "depth": 1.0,
+        "temp": 1.0
+       }
+      }
+     },
+     "scores": {
+      "nbm_error_in": 0.4,
+      "nbm_iqr_hit": true,
+      "obs_overlaps_nbm_iqr": true
+     },
+     "precip": {
+      "observed": {
+       "low": 0.2,
+       "mid": 0.2,
+       "high": 0.2,
+       "n": 1
+      },
+      "forecast": {
+       "nbm": 0.0
+      },
+      "ours": null,
+      "scores": {
+       "nbm_error_in": -0.2
+      }
+     }
+    },
+    "total": {
+     "nbm": {
+      "p25": 0.4,
+      "p50": 0.4,
+      "p75": 0.4,
+      "deterministic": 0.6,
+      "method": "percentile"
+     },
+     "ours": [
+      2.0,
+      4.0
+     ],
+     "observed": {
+      "low": 1.1,
+      "mid": 2.0,
+      "high": 3.1,
+      "stations_used": 1,
+      "stations_requested": 1
+     },
+     "observed_inputs": {
+      "418:WA:SNTL": {
+       "swe_gain_in": 0.22,
+       "depth_gain_in": 1.0,
+       "precip_in": 0.2,
+       "temp_mean_f": 29.2,
+       "gate": null,
+       "coverage": {
+        "swe": 1.0,
+        "depth": 1.0,
+        "temp": 1.0
+       }
+      }
+     },
+     "scores": {
+      "nbm_error_in": -1.6,
+      "nbm_iqr_hit": false,
+      "obs_overlaps_nbm_iqr": true,
+      "ours_error_in": 1.0,
+      "ours_hit": true,
+      "obs_overlaps_ours": true
+     },
+     "precip": {
+      "observed": {
+       "low": 0.2,
+       "mid": 0.2,
+       "high": 0.2,
+       "n": 1
+      },
+      "forecast": {
+       "nbm": 0.02
+      },
+      "ours": null,
+      "scores": {
+       "nbm_error_in": -0.18
+      }
+     },
+     "observed_for_ours": {
+      "low": 1.1,
+      "mid": 2.0,
+      "high": 3.1,
+      "stations_used": 1,
+      "stations_requested": 1
+     }
+    },
+    "fri_day": {
+     "nbm": {
+      "p25": 0.0,
+      "p50": 0.0,
+      "p75": 0.0,
+      "deterministic": 0.2,
+      "method": "scaled-sum of 6 h percentile"
+     },
+     "ours": null,
+     "observed": {
+      "low": 0.0,
+      "mid": 0.8,
+      "high": 1.2,
+      "stations_used": 1,
+      "stations_requested": 1
+     },
+     "observed_inputs": {
+      "418:WA:SNTL": {
+       "swe_gain_in": 0.09,
+       "depth_gain_in": 1.0,
+       "precip_in": 0.3,
+       "temp_mean_f": 28.1,
+       "gate": null,
+       "coverage": {
+        "swe": 1.0,
+        "depth": 1.0,
+        "temp": 1.0
+       }
+      }
+     },
+     "scores": {
+      "nbm_error_in": -0.8,
+      "nbm_iqr_hit": true,
+      "obs_overlaps_nbm_iqr": true,
+      "hrrr_error_in": -0.6,
+      "rrfs_error_in": 0.3,
+      "hrdps_error_in": -0.6
+     },
+     "hrrr": {
+      "snowfall_in": 0.2,
+      "liquid_in": 0.03,
+      "cycle_utc": "2026-12-03T18:00Z"
+     },
+     "rrfs": {
+      "snowfall_in": 1.1,
+      "liquid_in": 0.1,
+      "cycle_utc": "2026-12-03T18:00Z"
+     },
+     "hrdps": {
+      "snowfall_in": 0.2,
+      "liquid_in": 0.02,
+      "cycle_utc": "2026-12-03T18:00Z"
+     },
+     "precip": {
+      "observed": {
+       "low": 0.3,
+       "mid": 0.3,
+       "high": 0.3,
+       "n": 1
+      },
+      "forecast": {
+       "nbm": 0.02,
+       "hrrr": 0.03,
+       "rrfs": 0.1,
+       "hrdps": 0.02
+      },
+      "ours": null,
+      "scores": {
+       "nbm_error_in": -0.28,
+       "hrrr_error_in": -0.27,
+       "rrfs_error_in": -0.2,
+       "hrdps_error_in": -0.28
+      }
+     }
+    },
+    "fri_night": {
+     "nbm": {
+      "p25": 0.0,
+      "p50": 0.0,
+      "p75": 0.0,
+      "deterministic": 0.0,
+      "method": "scaled-sum of 6 h percentile"
+     },
+     "ours": null,
+     "observed": {
+      "low": 0.0,
+      "mid": 0.0,
+      "high": 0.0,
+      "stations_used": 1,
+      "stations_requested": 1
+     },
+     "observed_inputs": {
+      "418:WA:SNTL": {
+       "swe_gain_in": 0.0,
+       "depth_gain_in": 0.0,
+       "precip_in": 0.0,
+       "temp_mean_f": 25.0,
+       "gate": "no precipitation",
+       "coverage": {
+        "swe": 1.0,
+        "depth": 1.0,
+        "temp": 1.0
+       }
+      }
+     },
+     "scores": {
+      "nbm_error_in": 0.0,
+      "nbm_iqr_hit": true,
+      "obs_overlaps_nbm_iqr": true,
+      "hrrr_error_in": 0.0,
+      "rrfs_error_in": 0.0,
+      "hrdps_error_in": 0.2
+     },
+     "hrrr": {
+      "snowfall_in": 0.0,
+      "liquid_in": 0.0,
+      "cycle_utc": "2026-12-03T18:00Z"
+     },
+     "rrfs": {
+      "snowfall_in": 0.0,
+      "liquid_in": 0.0,
+      "cycle_utc": "2026-12-03T18:00Z"
+     },
+     "hrdps": {
+      "snowfall_in": 0.2,
+      "liquid_in": 0.02,
+      "cycle_utc": "2026-12-03T18:00Z"
+     },
+     "precip": {
+      "observed": {
+       "low": 0.0,
+       "mid": 0.0,
+       "high": 0.0,
+       "n": 1
+      },
+      "forecast": {
+       "nbm": 0.0,
+       "hrrr": 0.0,
+       "rrfs": 0.0,
+       "hrdps": 0.02
+      },
+      "ours": null,
+      "scores": {
+       "nbm_error_in": 0.0,
+       "hrrr_error_in": 0.0,
+       "rrfs_error_in": 0.0,
+       "hrdps_error_in": 0.02
+      }
+     }
+    },
+    "sat_day": {
+     "nbm": {
+      "p25": 0.0,
+      "p50": 0.0,
+      "p75": 0.0,
+      "deterministic": 0.0,
+      "method": "scaled-sum of 6 h percentile"
+     },
+     "ours": null,
+     "observed": {
+      "low": 0.0,
+      "mid": 1.2,
+      "high": 1.9,
+      "stations_used": 1,
+      "stations_requested": 1
+     },
+     "observed_inputs": {
+      "418:WA:SNTL": {
+       "swe_gain_in": 0.13,
+       "depth_gain_in": 0.0,
+       "precip_in": 0.4,
+       "temp_mean_f": 30.8,
+       "gate": null,
+       "coverage": {
+        "swe": 1.0,
+        "depth": 1.0,
+        "temp": 1.0
+       }
+      }
+     },
+     "scores": {
+      "nbm_error_in": -1.2,
+      "nbm_iqr_hit": false,
+      "obs_overlaps_nbm_iqr": true,
+      "rrfs_error_in": -1.2
+     },
+     "rrfs": {
+      "snowfall_in": 0.0,
+      "liquid_in": 0.0,
+      "cycle_utc": "2026-12-03T18:00Z"
+     },
+     "precip": {
+      "observed": {
+       "low": 0.4,
+       "mid": 0.4,
+       "high": 0.4,
+       "n": 1
+      },
+      "forecast": {
+       "nbm": 0.0,
+       "rrfs": 0.0
+      },
+      "ours": null,
+      "scores": {
+       "nbm_error_in": -0.4,
+       "rrfs_error_in": -0.4
+      }
+     }
+    },
+    "sat_night": {
+     "nbm": {
+      "p25": 0.0,
+      "p50": 0.0,
+      "p75": 0.0,
+      "deterministic": 0.0,
+      "method": "scaled-sum of 6 h percentile"
+     },
+     "ours": null,
+     "observed": {
+      "low": 0.0,
+      "mid": 0.0,
+      "high": 0.0,
+      "stations_used": 1,
+      "stations_requested": 1
+     },
+     "observed_inputs": {
+      "418:WA:SNTL": {
+       "swe_gain_in": 0.0,
+       "depth_gain_in": 0.0,
+       "precip_in": 0.0,
+       "temp_mean_f": 29.6,
+       "gate": "no precipitation",
+       "coverage": {
+        "swe": 1.0,
+        "depth": 1.0,
+        "temp": 1.0
+       }
+      }
+     },
+     "scores": {
+      "nbm_error_in": 0.0,
+      "nbm_iqr_hit": true,
+      "obs_overlaps_nbm_iqr": true,
+      "rrfs_error_in": 0.0
+     },
+     "rrfs": {
+      "snowfall_in": 0.0,
+      "liquid_in": 0.0,
+      "cycle_utc": "2026-12-03T18:00Z"
+     },
+     "precip": {
+      "observed": {
+       "low": 0.0,
+       "mid": 0.0,
+       "high": 0.0,
+       "n": 1
+      },
+      "forecast": {
+       "nbm": 0.0,
+       "rrfs": 0.0
+      },
+      "ours": null,
+      "scores": {
+       "nbm_error_in": 0.0,
+       "rrfs_error_in": 0.0
+      }
+     }
+    },
+    "sun_day": {
+     "nbm": {
+      "p25": 0.0,
+      "p50": 0.0,
+      "p75": 0.0,
+      "deterministic": 0.0,
+      "method": "scaled-sum of 6 h percentile"
+     },
+     "ours": null,
+     "observed": {
+      "low": 0.0,
+      "mid": 0.0,
+      "high": 7.1,
+      "stations_used": 1,
+      "stations_requested": 1
+     },
+     "observed_inputs": {
+      "418:WA:SNTL": {
+       "swe_gain_in": 0.0,
+       "depth_gain_in": 0.0,
+       "precip_in": 0.5,
+       "temp_mean_f": 33.9,
+       "gate": "trace precipitation",
+       "coverage": {
+        "swe": 1.0,
+        "depth": 1.0,
+        "temp": 1.0
+       }
+      }
+     },
+     "scores": {
+      "nbm_error_in": 0.0,
+      "nbm_iqr_hit": true,
+      "obs_overlaps_nbm_iqr": true,
+      "rrfs_error_in": 0.0
+     },
+     "rrfs": {
+      "snowfall_in": 0.0,
+      "liquid_in": 0.0,
+      "cycle_utc": "2026-12-03T18:00Z"
+     },
+     "precip": {
+      "observed": {
+       "low": 0.5,
+       "mid": 0.5,
+       "high": 0.5,
+       "n": 1
+      },
+      "forecast": {
+       "nbm": 0.0,
+       "rrfs": 0.0
+      },
+      "ours": null,
+      "scores": {
+       "nbm_error_in": -0.5,
+       "rrfs_error_in": -0.5
+      }
+     }
+    },
+    "sun_night": {
+     "nbm": {
+      "p25": 0.0,
+      "p50": 0.0,
+      "p75": 0.2,
+      "deterministic": 0.4,
+      "method": "scaled-sum of 6 h percentile"
+     },
+     "ours": null,
+     "observed": {
+      "low": 0.0,
+      "mid": 0.0,
+      "high": 0.0,
+      "stations_used": 1,
+      "stations_requested": 1
+     },
+     "observed_inputs": {
+      "418:WA:SNTL": {
+       "swe_gain_in": 0.0,
+       "depth_gain_in": 0.0,
+       "precip_in": 0.0,
+       "temp_mean_f": 27.9,
+       "gate": "no precipitation",
+       "coverage": {
+        "swe": 1.0,
+        "depth": 1.0,
+        "temp": 1.0
+       }
+      }
+     },
+     "scores": {
+      "nbm_error_in": 0.0,
+      "nbm_iqr_hit": true,
+      "obs_overlaps_nbm_iqr": true
+     },
+     "precip": {
+      "observed": {
+       "low": 0.0,
+       "mid": 0.0,
+       "high": 0.0,
+       "n": 1
+      },
+      "forecast": {
+       "nbm": 0.0
+      },
+      "ours": null,
+      "scores": {
+       "nbm_error_in": 0.0
+      }
+     }
+    }
+   },
+   "cocorahs_stations": []
+  },
+  "Paradise": {
+   "obs_stations": {
+    "679:WA:SNTL": {
+     "name": "Paradise",
+     "elev_ft": 5150
+    }
+   },
+   "forecast_elev_ft": 5419,
+   "windows": {
+    "day1": {
+     "nbm": {
+      "p25": 0.0,
+      "p50": 0.0,
+      "p75": 0.0,
+      "deterministic": 0.0,
+      "method": "percentile"
+     },
+     "ours": null,
+     "observed": {
+      "low": 2.1,
+      "mid": 4.3,
+      "high": 5.9,
+      "stations_used": 1,
+      "stations_requested": 1
+     },
+     "observed_inputs": {
+      "679:WA:SNTL": {
+       "swe_gain_in": 0.41,
+       "depth_gain_in": 4.0,
+       "precip_in": 0.3,
+       "temp_mean_f": 28.7,
+       "gate": null,
+       "coverage": {
+        "swe": 1.0,
+        "depth": 1.0,
+        "temp": 1.0
+       }
+      }
+     },
+     "scores": {
+      "nbm_error_in": -4.3,
+      "nbm_iqr_hit": false,
+      "obs_overlaps_nbm_iqr": false,
+      "hrrr_error_in": -4.3,
+      "rrfs_error_in": -3.7,
+      "hrdps_error_in": -1.3
+     },
+     "hrrr": {
+      "snowfall_in": 0.0,
+      "liquid_in": 0.01,
+      "cycle_utc": "2026-12-03T18:00Z"
+     },
+     "rrfs": {
+      "snowfall_in": 0.6,
+      "liquid_in": 0.05,
+      "cycle_utc": "2026-12-03T18:00Z"
+     },
+     "hrdps": {
+      "snowfall_in": 3.0,
+      "liquid_in": 0.3,
+      "cycle_utc": "2026-12-03T18:00Z"
+     },
+     "precip": {
+      "observed": {
+       "low": 0.3,
+       "mid": 0.3,
+       "high": 0.3,
+       "n": 1
+      },
+      "forecast": {
+       "nbm": 0.0,
+       "hrrr": 0.01,
+       "rrfs": 0.05,
+       "hrdps": 0.3
+      },
+      "ours": null,
+      "scores": {
+       "nbm_error_in": -0.3,
+       "hrrr_error_in": -0.29,
+       "rrfs_error_in": -0.25,
+       "hrdps_error_in": 0.0
+      }
+     }
+    },
+    "day2": {
+     "nbm": {
+      "p25": 0.0,
+      "p50": 0.0,
+      "p75": 0.0,
+      "deterministic": 0.0,
+      "method": "percentile"
+     },
+     "ours": null,
+     "observed": {
+      "low": 0.0,
+      "mid": 1.0,
+      "high": 1.5,
+      "stations_used": 1,
+      "stations_requested": 1
+     },
+     "observed_inputs": {
+      "679:WA:SNTL": {
+       "swe_gain_in": 0.11,
+       "depth_gain_in": 1.0,
+       "precip_in": 0.1,
+       "temp_mean_f": 29.0,
+       "gate": null,
+       "coverage": {
+        "swe": 1.0,
+        "depth": 1.0,
+        "temp": 1.0
+       }
+      }
+     },
+     "scores": {
+      "nbm_error_in": -1.0,
+      "nbm_iqr_hit": true,
+      "obs_overlaps_nbm_iqr": true,
+      "rrfs_error_in": -1.0
+     },
+     "rrfs": {
+      "snowfall_in": 0.0,
+      "liquid_in": 0.0,
+      "cycle_utc": "2026-12-03T18:00Z"
+     },
+     "precip": {
+      "observed": {
+       "low": 0.1,
+       "mid": 0.1,
+       "high": 0.1,
+       "n": 1
+      },
+      "forecast": {
+       "nbm": 0.0,
+       "rrfs": 0.0
+      },
+      "ours": null,
+      "scores": {
+       "nbm_error_in": -0.1,
+       "rrfs_error_in": -0.1
+      }
+     }
+    },
+    "day3": {
+     "nbm": {
+      "p25": 0.6,
+      "p50": 0.7,
+      "p75": 0.7,
+      "deterministic": 0.7,
+      "method": "percentile"
+     },
+     "ours": null,
+     "observed": {
+      "low": 0.0,
+      "mid": 0.0,
+      "high": 0.0,
+      "stations_used": 1,
+      "stations_requested": 1
+     },
+     "observed_inputs": {
+      "679:WA:SNTL": {
+       "swe_gain_in": 0.0,
+       "depth_gain_in": 0.0,
+       "precip_in": 0.0,
+       "temp_mean_f": 29.6,
+       "gate": "trace precipitation",
+       "coverage": {
+        "swe": 1.0,
+        "depth": 1.0,
+        "temp": 1.0
+       }
+      }
+     },
+     "scores": {
+      "nbm_error_in": 0.7,
+      "nbm_iqr_hit": true,
+      "obs_overlaps_nbm_iqr": true
+     },
+     "precip": {
+      "observed": {
+       "low": 0.0,
+       "mid": 0.0,
+       "high": 0.0,
+       "n": 1
+      },
+      "forecast": {
+       "nbm": 0.01
+      },
+      "ours": null,
+      "scores": {
+       "nbm_error_in": 0.01
+      }
+     }
+    },
+    "total": {
+     "nbm": {
+      "p25": 0.7,
+      "p50": 0.7,
+      "p75": 0.7,
+      "deterministic": 0.7,
+      "method": "percentile"
+     },
+     "ours": [
+      3.0,
+      5.0
+     ],
+     "observed": {
+      "low": 2.6,
+      "mid": 5.3,
+      "high": 7.4,
+      "stations_used": 1,
+      "stations_requested": 1
+     },
+     "observed_inputs": {
+      "679:WA:SNTL": {
+       "swe_gain_in": 0.52,
+       "depth_gain_in": 5.0,
+       "precip_in": 0.4,
+       "temp_mean_f": 29.1,
+       "gate": null,
+       "coverage": {
+        "swe": 1.0,
+        "depth": 1.0,
+        "temp": 1.0
+       }
+      }
+     },
+     "scores": {
+      "nbm_error_in": -4.6,
+      "nbm_iqr_hit": false,
+      "obs_overlaps_nbm_iqr": false,
+      "ours_error_in": -1.3,
+      "ours_hit": true,
+      "obs_overlaps_ours": true
+     },
+     "precip": {
+      "observed": {
+       "low": 0.4,
+       "mid": 0.4,
+       "high": 0.4,
+       "n": 1
+      },
+      "forecast": {
+       "nbm": 0.01
+      },
+      "ours": null,
+      "scores": {
+       "nbm_error_in": -0.39
+      }
+     },
+     "observed_for_ours": {
+      "low": 2.6,
+      "mid": 5.3,
+      "high": 7.4,
+      "stations_used": 1,
+      "stations_requested": 1
+     }
+    },
+    "fri_day": {
+     "nbm": {
+      "p25": 0.0,
+      "p50": 0.0,
+      "p75": 0.0,
+      "deterministic": 0.0,
+      "method": "scaled-sum of 6 h percentile"
+     },
+     "ours": null,
+     "observed": {
+      "low": 1.3,
+      "mid": 2.9,
+      "high": 3.7,
+      "stations_used": 1,
+      "stations_requested": 1
+     },
+     "observed_inputs": {
+      "679:WA:SNTL": {
+       "swe_gain_in": 0.26,
+       "depth_gain_in": 3.0,
+       "precip_in": 0.1,
+       "temp_mean_f": 28.9,
+       "gate": null,
+       "coverage": {
+        "swe": 1.0,
+        "depth": 1.0,
+        "temp": 1.0
+       }
+      }
+     },
+     "scores": {
+      "nbm_error_in": -2.9,
+      "nbm_iqr_hit": false,
+      "obs_overlaps_nbm_iqr": false,
+      "hrrr_error_in": -2.9,
+      "rrfs_error_in": -2.3,
+      "hrdps_error_in": -1.5
+     },
+     "hrrr": {
+      "snowfall_in": 0.0,
+      "liquid_in": 0.01,
+      "cycle_utc": "2026-12-03T18:00Z"
+     },
+     "rrfs": {
+      "snowfall_in": 0.6,
+      "liquid_in": 0.05,
+      "cycle_utc": "2026-12-03T18:00Z"
+     },
+     "hrdps": {
+      "snowfall_in": 1.4,
+      "liquid_in": 0.14,
+      "cycle_utc": "2026-12-03T18:00Z"
+     },
+     "precip": {
+      "observed": {
+       "low": 0.1,
+       "mid": 0.1,
+       "high": 0.1,
+       "n": 1
+      },
+      "forecast": {
+       "nbm": 0.0,
+       "hrrr": 0.01,
+       "rrfs": 0.05,
+       "hrdps": 0.14
+      },
+      "ours": null,
+      "scores": {
+       "nbm_error_in": -0.1,
+       "hrrr_error_in": -0.09,
+       "rrfs_error_in": -0.05,
+       "hrdps_error_in": 0.04
+      }
+     }
+    },
+    "fri_night": {
+     "nbm": {
+      "p25": 0.0,
+      "p50": 0.0,
+      "p75": 0.0,
+      "deterministic": 0.0,
+      "method": "scaled-sum of 6 h percentile"
+     },
+     "ours": null,
+     "observed": {
+      "low": 0.0,
+      "mid": 1.4,
+      "high": 2.2,
+      "stations_used": 1,
+      "stations_requested": 1
+     },
+     "observed_inputs": {
+      "679:WA:SNTL": {
+       "swe_gain_in": 0.15,
+       "depth_gain_in": 1.0,
+       "precip_in": 0.2,
+       "temp_mean_f": 28.4,
+       "gate": null,
+       "coverage": {
+        "swe": 1.0,
+        "depth": 1.0,
+        "temp": 1.0
+       }
+      }
+     },
+     "scores": {
+      "nbm_error_in": -1.4,
+      "nbm_iqr_hit": false,
+      "obs_overlaps_nbm_iqr": true,
+      "hrrr_error_in": -1.4,
+      "rrfs_error_in": -1.4,
+      "hrdps_error_in": 0.2
+     },
+     "hrrr": {
+      "snowfall_in": 0.0,
+      "liquid_in": 0.0,
+      "cycle_utc": "2026-12-03T18:00Z"
+     },
+     "rrfs": {
+      "snowfall_in": 0.0,
+      "liquid_in": 0.0,
+      "cycle_utc": "2026-12-03T18:00Z"
+     },
+     "hrdps": {
+      "snowfall_in": 1.6,
+      "liquid_in": 0.16,
+      "cycle_utc": "2026-12-03T18:00Z"
+     },
+     "precip": {
+      "observed": {
+       "low": 0.2,
+       "mid": 0.2,
+       "high": 0.2,
+       "n": 1
+      },
+      "forecast": {
+       "nbm": 0.0,
+       "hrrr": 0.0,
+       "rrfs": 0.0,
+       "hrdps": 0.16
+      },
+      "ours": null,
+      "scores": {
+       "nbm_error_in": -0.2,
+       "hrrr_error_in": -0.2,
+       "rrfs_error_in": -0.2,
+       "hrdps_error_in": -0.04
+      }
+     }
+    },
+    "sat_day": {
+     "nbm": {
+      "p25": 0.0,
+      "p50": 0.0,
+      "p75": 0.0,
+      "deterministic": 0.0,
+      "method": "scaled-sum of 6 h percentile"
+     },
+     "ours": null,
+     "observed": {
+      "low": 0.0,
+      "mid": 1.0,
+      "high": 1.5,
+      "stations_used": 1,
+      "stations_requested": 1
+     },
+     "observed_inputs": {
+      "679:WA:SNTL": {
+       "swe_gain_in": 0.11,
+       "depth_gain_in": 1.0,
+       "precip_in": 0.1,
+       "temp_mean_f": 29.2,
+       "gate": null,
+       "coverage": {
+        "swe": 1.0,
+        "depth": 1.0,
+        "temp": 1.0
+       }
+      }
+     },
+     "scores": {
+      "nbm_error_in": -1.0,
+      "nbm_iqr_hit": true,
+      "obs_overlaps_nbm_iqr": true,
+      "rrfs_error_in": -1.0
+     },
+     "rrfs": {
+      "snowfall_in": 0.0,
+      "liquid_in": 0.0,
+      "cycle_utc": "2026-12-03T18:00Z"
+     },
+     "precip": {
+      "observed": {
+       "low": 0.1,
+       "mid": 0.1,
+       "high": 0.1,
+       "n": 1
+      },
+      "forecast": {
+       "nbm": 0.0,
+       "rrfs": 0.0
+      },
+      "ours": null,
+      "scores": {
+       "nbm_error_in": -0.1,
+       "rrfs_error_in": -0.1
+      }
+     }
+    },
+    "sat_night": {
+     "nbm": {
+      "p25": 0.0,
+      "p50": 0.0,
+      "p75": 0.0,
+      "deterministic": 0.0,
+      "method": "scaled-sum of 6 h percentile"
+     },
+     "ours": null,
+     "observed": {
+      "low": 0.0,
+      "mid": 0.0,
+      "high": 0.0,
+      "stations_used": 1,
+      "stations_requested": 1
+     },
+     "observed_inputs": {
+      "679:WA:SNTL": {
+       "swe_gain_in": 0.0,
+       "depth_gain_in": 0.0,
+       "precip_in": 0.0,
+       "temp_mean_f": 28.8,
+       "gate": "no precipitation",
+       "coverage": {
+        "swe": 1.0,
+        "depth": 1.0,
+        "temp": 1.0
+       }
+      }
+     },
+     "scores": {
+      "nbm_error_in": 0.0,
+      "nbm_iqr_hit": true,
+      "obs_overlaps_nbm_iqr": true,
+      "rrfs_error_in": 0.0
+     },
+     "rrfs": {
+      "snowfall_in": 0.0,
+      "liquid_in": 0.0,
+      "cycle_utc": "2026-12-03T18:00Z"
+     },
+     "precip": {
+      "observed": {
+       "low": 0.0,
+       "mid": 0.0,
+       "high": 0.0,
+       "n": 1
+      },
+      "forecast": {
+       "nbm": 0.0,
+       "rrfs": 0.0
+      },
+      "ours": null,
+      "scores": {
+       "nbm_error_in": 0.0,
+       "rrfs_error_in": 0.0
+      }
+     }
+    },
+    "sun_day": {
+     "nbm": {
+      "p25": 0.0,
+      "p50": 0.0,
+      "p75": 0.0,
+      "deterministic": 0.0,
+      "method": "scaled-sum of 6 h percentile"
+     },
+     "ours": null,
+     "observed": {
+      "low": 0.0,
+      "mid": 0.0,
+      "high": 0.0,
+      "stations_used": 1,
+      "stations_requested": 1
+     },
+     "observed_inputs": {
+      "679:WA:SNTL": {
+       "swe_gain_in": 0.0,
+       "depth_gain_in": 0.0,
+       "precip_in": 0.0,
+       "temp_mean_f": 30.8,
+       "gate": "trace precipitation",
+       "coverage": {
+        "swe": 1.0,
+        "depth": 1.0,
+        "temp": 1.0
+       }
+      }
+     },
+     "scores": {
+      "nbm_error_in": 0.0,
+      "nbm_iqr_hit": true,
+      "obs_overlaps_nbm_iqr": true,
+      "rrfs_error_in": 0.0
+     },
+     "rrfs": {
+      "snowfall_in": 0.0,
+      "liquid_in": 0.0,
+      "cycle_utc": "2026-12-03T18:00Z"
+     },
+     "precip": {
+      "observed": {
+       "low": 0.0,
+       "mid": 0.0,
+       "high": 0.0,
+       "n": 1
+      },
+      "forecast": {
+       "nbm": 0.0,
+       "rrfs": 0.0
+      },
+      "ours": null,
+      "scores": {
+       "nbm_error_in": 0.0,
+       "rrfs_error_in": 0.0
+      }
+     }
+    },
+    "sun_night": {
+     "nbm": {
+      "p25": 0.0,
+      "p50": 0.0,
+      "p75": 0.6,
+      "deterministic": 0.6,
+      "method": "scaled-sum of 6 h percentile"
+     },
+     "ours": null,
+     "observed": {
+      "low": 0.0,
+      "mid": 0.0,
+      "high": 0.0,
+      "stations_used": 1,
+      "stations_requested": 1
+     },
+     "observed_inputs": {
+      "679:WA:SNTL": {
+       "swe_gain_in": 0.0,
+       "depth_gain_in": 0.0,
+       "precip_in": 0.0,
+       "temp_mean_f": 28.4,
+       "gate": "trace precipitation",
+       "coverage": {
+        "swe": 1.0,
+        "depth": 1.0,
+        "temp": 1.0
+       }
+      }
+     },
+     "scores": {
+      "nbm_error_in": 0.0,
+      "nbm_iqr_hit": true,
+      "obs_overlaps_nbm_iqr": true
+     },
+     "precip": {
+      "observed": {
+       "low": 0.0,
+       "mid": 0.0,
+       "high": 0.0,
+       "n": 1
+      },
+      "forecast": {
+       "nbm": 0.01
+      },
+      "ours": null,
+      "scores": {
+       "nbm_error_in": 0.01
+      }
+     }
+    }
+   },
+   "cocorahs_stations": []
+  },
+  "White Pass": {
+   "obs_stations": {
+    "692:WA:SNTL": {
+     "name": "Pigtail Peak",
+     "elev_ft": 5800
+    }
+   },
+   "forecast_elev_ft": 5000,
+   "windows": {
+    "day1": {
+     "nbm": {
+      "p25": 0.0,
+      "p50": 0.0,
+      "p75": 0.0,
+      "deterministic": 0.0,
+      "method": "percentile"
+     },
+     "ours": null,
+     "observed": {
+      "low": 0.0,
+      "mid": 0.0,
+      "high": 0.0,
+      "stations_used": 1,
+      "stations_requested": 1
+     },
+     "observed_inputs": {
+      "692:WA:SNTL": {
+       "swe_gain_in": 0.0,
+       "depth_gain_in": 0.0,
+       "precip_in": 0.0,
+       "temp_mean_f": 26.8,
+       "gate": "trace precipitation",
+       "coverage": {
+        "swe": 1.0,
+        "depth": 1.0,
+        "temp": 1.0
+       }
+      }
+     },
+     "scores": {
+      "nbm_error_in": 0.0,
+      "nbm_iqr_hit": true,
+      "obs_overlaps_nbm_iqr": true,
+      "hrrr_error_in": 0.0,
+      "rrfs_error_in": 1.0,
+      "hrdps_error_in": 0.4
+     },
+     "hrrr": {
+      "snowfall_in": 0.0,
+      "liquid_in": 0.0,
+      "cycle_utc": "2026-12-03T18:00Z"
+     },
+     "rrfs": {
+      "snowfall_in": 1.0,
+      "liquid_in": 0.08,
+      "cycle_utc": "2026-12-03T18:00Z"
+     },
+     "hrdps": {
+      "snowfall_in": 0.4,
+      "liquid_in": 0.04,
+      "cycle_utc": "2026-12-03T18:00Z"
+     },
+     "precip": {
+      "observed": {
+       "low": 0.0,
+       "mid": 0.0,
+       "high": 0.0,
+       "n": 1
+      },
+      "forecast": {
+       "nbm": 0.0,
+       "hrrr": 0.0,
+       "rrfs": 0.08,
+       "hrdps": 0.04
+      },
+      "ours": null,
+      "scores": {
+       "nbm_error_in": 0.0,
+       "hrrr_error_in": 0.0,
+       "rrfs_error_in": 0.08,
+       "hrdps_error_in": 0.04
+      }
+     }
+    },
+    "day2": {
+     "nbm": {
+      "p25": 0.0,
+      "p50": 0.0,
+      "p75": 0.0,
+      "deterministic": 0.0,
+      "method": "percentile"
+     },
+     "ours": null,
+     "observed": {
+      "low": 0.0,
+      "mid": 0.0,
+      "high": 0.0,
+      "stations_used": 1,
+      "stations_requested": 1
+     },
+     "observed_inputs": {
+      "692:WA:SNTL": {
+       "swe_gain_in": 0.0,
+       "depth_gain_in": 0.0,
+       "precip_in": 0.0,
+       "temp_mean_f": 25.8,
+       "gate": "no precipitation",
+       "coverage": {
+        "swe": 1.0,
+        "depth": 1.0,
+        "temp": 1.0
+       }
+      }
+     },
+     "scores": {
+      "nbm_error_in": 0.0,
+      "nbm_iqr_hit": true,
+      "obs_overlaps_nbm_iqr": true,
+      "rrfs_error_in": 0.0
+     },
+     "rrfs": {
+      "snowfall_in": 0.0,
+      "liquid_in": 0.0,
+      "cycle_utc": "2026-12-03T18:00Z"
+     },
+     "precip": {
+      "observed": {
+       "low": 0.0,
+       "mid": 0.0,
+       "high": 0.0,
+       "n": 1
+      },
+      "forecast": {
+       "nbm": 0.0,
+       "rrfs": 0.0
+      },
+      "ours": null,
+      "scores": {
+       "nbm_error_in": 0.0,
+       "rrfs_error_in": 0.0
+      }
+     }
+    },
+    "day3": {
+     "nbm": {
+      "p25": 0.2,
+      "p50": 0.2,
+      "p75": 0.2,
+      "deterministic": 0.2,
+      "method": "percentile"
+     },
+     "ours": null,
+     "observed": {
+      "low": 0.0,
+      "mid": 0.0,
+      "high": 0.0,
+      "stations_used": 1,
+      "stations_requested": 1
+     },
+     "observed_inputs": {
+      "692:WA:SNTL": {
+       "swe_gain_in": 0.0,
+       "depth_gain_in": 0.0,
+       "precip_in": 0.2,
+       "temp_mean_f": 26.5,
+       "gate": null,
+       "coverage": {
+        "swe": 1.0,
+        "depth": 1.0,
+        "temp": 1.0
+       }
+      }
+     },
+     "scores": {
+      "nbm_error_in": 0.2,
+      "nbm_iqr_hit": true,
+      "obs_overlaps_nbm_iqr": true
+     },
+     "precip": {
+      "observed": {
+       "low": 0.2,
+       "mid": 0.2,
+       "high": 0.2,
+       "n": 1
+      },
+      "forecast": {
+       "nbm": 0.0
+      },
+      "ours": null,
+      "scores": {
+       "nbm_error_in": -0.2
+      }
+     }
+    },
+    "total": {
+     "nbm": {
+      "p25": 0.2,
+      "p50": 0.2,
+      "p75": 0.2,
+      "deterministic": 0.3,
+      "method": "percentile"
+     },
+     "ours": [
+      2.0,
+      4.0
+     ],
+     "observed": {
+      "low": 0.0,
+      "mid": 0.0,
+      "high": 1.4,
+      "stations_used": 1,
+      "stations_requested": 1
+     },
+     "observed_inputs": {
+      "692:WA:SNTL": {
+       "swe_gain_in": 0.0,
+       "depth_gain_in": 0.0,
+       "precip_in": 0.1,
+       "temp_mean_f": 26.4,
+       "gate": "trace precipitation",
+       "coverage": {
+        "swe": 1.0,
+        "depth": 1.0,
+        "temp": 1.0
+       }
+      }
+     },
+     "scores": {
+      "nbm_error_in": 0.2,
+      "nbm_iqr_hit": true,
+      "obs_overlaps_nbm_iqr": true,
+      "ours_error_in": 3.0,
+      "ours_hit": false,
+      "obs_overlaps_ours": true
+     },
+     "precip": {
+      "observed": {
+       "low": 0.1,
+       "mid": 0.1,
+       "high": 0.1,
+       "n": 1
+      },
+      "forecast": {
+       "nbm": 0.0
+      },
+      "ours": null,
+      "scores": {
+       "nbm_error_in": -0.1
+      }
+     },
+     "observed_for_ours": {
+      "low": 0.0,
+      "mid": 0.0,
+      "high": 1.4,
+      "stations_used": 1,
+      "stations_requested": 1
+     }
+    },
+    "fri_day": {
+     "nbm": {
+      "p25": 0.0,
+      "p50": 0.0,
+      "p75": 0.0,
+      "deterministic": 0.0,
+      "method": "scaled-sum of 6 h percentile"
+     },
+     "ours": null,
+     "observed": {
+      "low": 0.0,
+      "mid": 0.0,
+      "high": 1.4,
+      "stations_used": 1,
+      "stations_requested": 1
+     },
+     "observed_inputs": {
+      "692:WA:SNTL": {
+       "swe_gain_in": 0.0,
+       "depth_gain_in": 0.0,
+       "precip_in": 0.1,
+       "temp_mean_f": 27.4,
+       "gate": "trace precipitation",
+       "coverage": {
+        "swe": 1.0,
+        "depth": 1.0,
+        "temp": 1.0
+       }
+      }
+     },
+     "scores": {
+      "nbm_error_in": 0.0,
+      "nbm_iqr_hit": true,
+      "obs_overlaps_nbm_iqr": true,
+      "hrrr_error_in": 0.0,
+      "rrfs_error_in": 1.0,
+      "hrdps_error_in": 0.3
+     },
+     "hrrr": {
+      "snowfall_in": 0.0,
+      "liquid_in": 0.0,
+      "cycle_utc": "2026-12-03T18:00Z"
+     },
+     "rrfs": {
+      "snowfall_in": 1.0,
+      "liquid_in": 0.08,
+      "cycle_utc": "2026-12-03T18:00Z"
+     },
+     "hrdps": {
+      "snowfall_in": 0.3,
+      "liquid_in": 0.03,
+      "cycle_utc": "2026-12-03T18:00Z"
+     },
+     "precip": {
+      "observed": {
+       "low": 0.1,
+       "mid": 0.1,
+       "high": 0.1,
+       "n": 1
+      },
+      "forecast": {
+       "nbm": 0.0,
+       "hrrr": 0.0,
+       "rrfs": 0.08,
+       "hrdps": 0.03
+      },
+      "ours": null,
+      "scores": {
+       "nbm_error_in": -0.1,
+       "hrrr_error_in": -0.1,
+       "rrfs_error_in": -0.02,
+       "hrdps_error_in": -0.07
+      }
+     }
+    },
+    "fri_night": {
+     "nbm": {
+      "p25": 0.0,
+      "p50": 0.0,
+      "p75": 0.0,
+      "deterministic": 0.0,
+      "method": "scaled-sum of 6 h percentile"
+     },
+     "ours": null,
+     "observed": {
+      "low": 0.0,
+      "mid": 0.0,
+      "high": 0.0,
+      "stations_used": 1,
+      "stations_requested": 1
+     },
+     "observed_inputs": {
+      "692:WA:SNTL": {
+       "swe_gain_in": 0.0,
+       "depth_gain_in": 0.0,
+       "precip_in": 0.0,
+       "temp_mean_f": 26.2,
+       "gate": "trace precipitation",
+       "coverage": {
+        "swe": 1.0,
+        "depth": 1.0,
+        "temp": 1.0
+       }
+      }
+     },
+     "scores": {
+      "nbm_error_in": 0.0,
+      "nbm_iqr_hit": true,
+      "obs_overlaps_nbm_iqr": true,
+      "hrrr_error_in": 0.0,
+      "rrfs_error_in": 0.0,
+      "hrdps_error_in": 0.1
+     },
+     "hrrr": {
+      "snowfall_in": 0.0,
+      "liquid_in": 0.0,
+      "cycle_utc": "2026-12-03T18:00Z"
+     },
+     "rrfs": {
+      "snowfall_in": 0.0,
+      "liquid_in": 0.0,
+      "cycle_utc": "2026-12-03T18:00Z"
+     },
+     "hrdps": {
+      "snowfall_in": 0.1,
+      "liquid_in": 0.01,
+      "cycle_utc": "2026-12-03T18:00Z"
+     },
+     "precip": {
+      "observed": {
+       "low": 0.0,
+       "mid": 0.0,
+       "high": 0.0,
+       "n": 1
+      },
+      "forecast": {
+       "nbm": 0.0,
+       "hrrr": 0.0,
+       "rrfs": 0.0,
+       "hrdps": 0.01
+      },
+      "ours": null,
+      "scores": {
+       "nbm_error_in": 0.0,
+       "hrrr_error_in": 0.0,
+       "rrfs_error_in": 0.0,
+       "hrdps_error_in": 0.01
+      }
+     }
+    },
+    "sat_day": {
+     "nbm": {
+      "p25": 0.0,
+      "p50": 0.0,
+      "p75": 0.0,
+      "deterministic": 0.0,
+      "method": "scaled-sum of 6 h percentile"
+     },
+     "ours": null,
+     "observed": {
+      "low": 0.0,
+      "mid": 0.0,
+      "high": 1.4,
+      "stations_used": 1,
+      "stations_requested": 1
+     },
+     "observed_inputs": {
+      "692:WA:SNTL": {
+       "swe_gain_in": 0.0,
+       "depth_gain_in": 0.0,
+       "precip_in": 0.1,
+       "temp_mean_f": 27.8,
+       "gate": "trace precipitation",
+       "coverage": {
+        "swe": 1.0,
+        "depth": 1.0,
+        "temp": 1.0
+       }
+      }
+     },
+     "scores": {
+      "nbm_error_in": 0.0,
+      "nbm_iqr_hit": true,
+      "obs_overlaps_nbm_iqr": true,
+      "rrfs_error_in": 0.0
+     },
+     "rrfs": {
+      "snowfall_in": 0.0,
+      "liquid_in": 0.0,
+      "cycle_utc": "2026-12-03T18:00Z"
+     },
+     "precip": {
+      "observed": {
+       "low": 0.1,
+       "mid": 0.1,
+       "high": 0.1,
+       "n": 1
+      },
+      "forecast": {
+       "nbm": 0.0,
+       "rrfs": 0.0
+      },
+      "ours": null,
+      "scores": {
+       "nbm_error_in": -0.1,
+       "rrfs_error_in": -0.1
+      }
+     }
+    },
+    "sat_night": {
+     "nbm": {
+      "p25": 0.0,
+      "p50": 0.0,
+      "p75": 0.0,
+      "deterministic": 0.0,
+      "method": "scaled-sum of 6 h percentile"
+     },
+     "ours": null,
+     "observed": {
+      "low": 0.0,
+      "mid": 0.0,
+      "high": 0.0,
+      "stations_used": 1,
+      "stations_requested": 1
+     },
+     "observed_inputs": {
+      "692:WA:SNTL": {
+       "swe_gain_in": 0.0,
+       "depth_gain_in": 0.0,
+       "precip_in": 0.0,
+       "temp_mean_f": 23.8,
+       "gate": "no precipitation",
+       "coverage": {
+        "swe": 1.0,
+        "depth": 1.0,
+        "temp": 1.0
+       }
+      }
+     },
+     "scores": {
+      "nbm_error_in": 0.0,
+      "nbm_iqr_hit": true,
+      "obs_overlaps_nbm_iqr": true,
+      "rrfs_error_in": 0.0
+     },
+     "rrfs": {
+      "snowfall_in": 0.0,
+      "liquid_in": 0.0,
+      "cycle_utc": "2026-12-03T18:00Z"
+     },
+     "precip": {
+      "observed": {
+       "low": 0.0,
+       "mid": 0.0,
+       "high": 0.0,
+       "n": 1
+      },
+      "forecast": {
+       "nbm": 0.0,
+       "rrfs": 0.0
+      },
+      "ours": null,
+      "scores": {
+       "nbm_error_in": 0.0,
+       "rrfs_error_in": 0.0
+      }
+     }
+    },
+    "sun_day": {
+     "nbm": {
+      "p25": 0.0,
+      "p50": 0.0,
+      "p75": 0.0,
+      "deterministic": 0.0,
+      "method": "scaled-sum of 6 h percentile"
+     },
+     "ours": null,
+     "observed": {
+      "low": 0.0,
+      "mid": 0.0,
+      "high": 0.0,
+      "stations_used": 1,
+      "stations_requested": 1
+     },
+     "observed_inputs": {
+      "692:WA:SNTL": {
+       "swe_gain_in": 0.0,
+       "depth_gain_in": 0.0,
+       "precip_in": 0.2,
+       "temp_mean_f": 26.2,
+       "gate": null,
+       "coverage": {
+        "swe": 1.0,
+        "depth": 1.0,
+        "temp": 1.0
+       }
+      }
+     },
+     "scores": {
+      "nbm_error_in": 0.0,
+      "nbm_iqr_hit": true,
+      "obs_overlaps_nbm_iqr": true,
+      "rrfs_error_in": 0.0
+     },
+     "rrfs": {
+      "snowfall_in": 0.0,
+      "liquid_in": 0.0,
+      "cycle_utc": "2026-12-03T18:00Z"
+     },
+     "precip": {
+      "observed": {
+       "low": 0.2,
+       "mid": 0.2,
+       "high": 0.2,
+       "n": 1
+      },
+      "forecast": {
+       "nbm": 0.0,
+       "rrfs": 0.0
+      },
+      "ours": null,
+      "scores": {
+       "nbm_error_in": -0.2,
+       "rrfs_error_in": -0.2
+      }
+     }
+    },
+    "sun_night": {
+     "nbm": {
+      "p25": 0.0,
+      "p50": 0.0,
+      "p75": 0.1,
+      "deterministic": 0.3,
+      "method": "scaled-sum of 6 h percentile"
+     },
+     "ours": null,
+     "observed": {
+      "low": 0.0,
+      "mid": 0.0,
+      "high": 0.0,
+      "stations_used": 1,
+      "stations_requested": 1
+     },
+     "observed_inputs": {
+      "692:WA:SNTL": {
+       "swe_gain_in": 0.0,
+       "depth_gain_in": 0.0,
+       "precip_in": 0.0,
+       "temp_mean_f": 26.8,
+       "gate": "no precipitation",
+       "coverage": {
+        "swe": 1.0,
+        "depth": 1.0,
+        "temp": 1.0
+       }
+      }
+     },
+     "scores": {
+      "nbm_error_in": 0.0,
+      "nbm_iqr_hit": true,
+      "obs_overlaps_nbm_iqr": true
+     },
+     "precip": {
+      "observed": {
+       "low": 0.0,
+       "mid": 0.0,
+       "high": 0.0,
+       "n": 1
+      },
+      "forecast": {
+       "nbm": 0.0
+      },
+      "ours": null,
+      "scores": {
+       "nbm_error_in": 0.0
+      }
+     }
+    }
+   },
+   "cocorahs_stations": []
+  }
+ },
+ "snow_level": {
+  "Quillayute": {
+   "station": "UIL",
+   "km_to_grid_point": 1.0,
+   "launches": [
+    {
+     "valid_utc": "2026-12-04T12:00Z",
+     "sounding_snow_level_ft": 1526,
+     "sounding_snow_level_saturated_ft": 2264,
+     "sounding_freezing_level_ft": 4331,
+     "column_saturated": true,
+     "scored": true,
+     "nbm": {
+      "p25": 4121.0,
+      "p50": 4147.0,
+      "p75": 4331.0,
+      "deterministic": 4199.0
+     },
+     "nbm_error_ft": 2621,
+     "nbm_iqr_hit": false
+    },
+    {
+     "valid_utc": "2026-12-05T00:00Z",
+     "sounding_snow_level_ft": 1903,
+     "sounding_snow_level_saturated_ft": 2182,
+     "sounding_freezing_level_ft": 4134,
+     "column_saturated": true,
+     "scored": true,
+     "nbm": {
+      "p25": 3465.0,
+      "p50": 3885.0,
+      "p75": 4068.0,
+      "deterministic": 3780.0
+     },
+     "nbm_error_ft": 1982,
+     "nbm_iqr_hit": false
+    },
+    {
+     "valid_utc": "2026-12-05T12:00Z",
+     "sounding_snow_level_ft": 3543,
+     "sounding_snow_level_saturated_ft": 3806,
+     "sounding_freezing_level_ft": 6020,
+     "column_saturated": true,
+     "scored": true,
+     "nbm": {
+      "p25": 4357.0,
+      "p50": 4593.0,
+      "p75": 5039.0,
+      "deterministic": 4724.0
+     },
+     "nbm_error_ft": 1050,
+     "nbm_iqr_hit": false
+    },
+    {
+     "valid_utc": "2026-12-06T00:00Z",
+     "sounding_snow_level_ft": 3724,
+     "sounding_snow_level_saturated_ft": 3724,
+     "sounding_freezing_level_ft": 5659,
+     "column_saturated": true,
+     "scored": true,
+     "nbm": {
+      "p25": 3990.0,
+      "p50": 4698.0,
+      "p75": 4882.0,
+      "deterministic": 4514.0
+     },
+     "nbm_error_ft": 974,
+     "nbm_iqr_hit": true
+    },
+    {
+     "valid_utc": "2026-12-06T12:00Z",
+     "sounding_snow_level_ft": 2395,
+     "sounding_snow_level_saturated_ft": 3314,
+     "sounding_freezing_level_ft": 7234,
+     "column_saturated": true,
+     "scored": true,
+     "nbm": {
+      "p25": 4016.0,
+      "p50": 4094.0,
+      "p75": 4278.0,
+      "deterministic": 4199.0
+     },
+     "nbm_error_ft": 1699,
+     "nbm_iqr_hit": false
+    },
+    {
+     "valid_utc": "2026-12-07T00:00Z",
+     "sounding_snow_level_ft": 3133,
+     "sounding_snow_level_saturated_ft": 3150,
+     "sounding_freezing_level_ft": 5430,
+     "column_saturated": true,
+     "scored": true,
+     "nbm": {
+      "p25": 3281.0,
+      "p50": 4094.0,
+      "p75": 5302.0,
+      "deterministic": 4226.0
+     },
+     "nbm_error_ft": 961,
+     "nbm_iqr_hit": true
+    },
+    {
+     "valid_utc": "2026-12-07T12:00Z",
+     "sounding_snow_level_ft": 2608,
+     "sounding_snow_level_saturated_ft": 2953,
+     "sounding_freezing_level_ft": 4790,
+     "column_saturated": true,
+     "scored": true,
+     "nbm": {
+      "p25": 3412.0,
+      "p50": 3753.0,
+      "p75": 4173.0,
+      "deterministic": 3832.0
+     },
+     "nbm_error_ft": 1145,
+     "nbm_iqr_hit": false
+    }
+   ],
+   "n_launches": 7,
+   "n_scored": 7,
+   "bias_ft": 1490,
+   "mae_ft": 1490,
+   "iqr_hit_rate": 0.29
+  },
+  "Salem": {
+   "station": "SLE",
+   "km_to_grid_point": 1.1,
+   "launches": [
+    {
+     "valid_utc": "2026-12-04T12:00Z",
+     "sounding_snow_level_ft": 2034,
+     "sounding_snow_level_saturated_ft": 2657,
+     "sounding_freezing_level_ft": 4396,
+     "column_saturated": true,
+     "scored": true,
+     "nbm": {
+      "p25": 3570.0,
+      "p50": 3701.0,
+      "p75": 3885.0,
+      "deterministic": 3727.0
+     },
+     "nbm_error_ft": 1667,
+     "nbm_iqr_hit": false
+    },
+    {
+     "valid_utc": "2026-12-05T00:00Z",
+     "sounding_snow_level_ft": 2362,
+     "sounding_snow_level_saturated_ft": 2756,
+     "sounding_freezing_level_ft": 4478,
+     "column_saturated": true,
+     "scored": true,
+     "nbm": {
+      "p25": 4488.0,
+      "p50": 4567.0,
+      "p75": 4619.0,
+      "deterministic": 4514.0
+     },
+     "nbm_error_ft": 2205,
+     "nbm_iqr_hit": false
+    },
+    {
+     "valid_utc": "2026-12-05T12:00Z",
+     "sounding_snow_level_ft": 2297,
+     "sounding_snow_level_saturated_ft": 2526,
+     "sounding_freezing_level_ft": 4347,
+     "column_saturated": true,
+     "scored": true,
+     "nbm": {
+      "p25": 3780.0,
+      "p50": 3858.0,
+      "p75": 4121.0,
+      "deterministic": 4016.0
+     },
+     "nbm_error_ft": 1561,
+     "nbm_iqr_hit": false
+    },
+    {
+     "valid_utc": "2026-12-06T00:00Z",
+     "sounding_snow_level_ft": 2297,
+     "sounding_snow_level_saturated_ft": 5036,
+     "sounding_freezing_level_ft": 7218,
+     "column_saturated": false,
+     "scored": false,
+     "nbm": {
+      "p25": 3727.0,
+      "p50": 3832.0,
+      "p75": 4226.0,
+      "deterministic": 4016.0
+     }
+    },
+    {
+     "valid_utc": "2026-12-06T12:00Z",
+     "sounding_snow_level_ft": 2198,
+     "sounding_snow_level_saturated_ft": 6184,
+     "sounding_freezing_level_ft": 8136,
+     "column_saturated": false,
+     "scored": false,
+     "nbm": {
+      "p25": 3701.0,
+      "p50": 4016.0,
+      "p75": 4252.0,
+      "deterministic": 4068.0
+     }
+    },
+    {
+     "valid_utc": "2026-12-07T00:00Z",
+     "sounding_snow_level_ft": 2575,
+     "sounding_snow_level_saturated_ft": 6562,
+     "sounding_freezing_level_ft": 8481,
+     "column_saturated": false,
+     "scored": false,
+     "nbm": {
+      "p25": 3911.0,
+      "p50": 3937.0,
+      "p75": 4777.0,
+      "deterministic": 4252.0
+     }
+    },
+    {
+     "valid_utc": "2026-12-07T12:00Z",
+     "sounding_snow_level_ft": 2461,
+     "sounding_snow_level_saturated_ft": 2493,
+     "sounding_freezing_level_ft": 5659,
+     "column_saturated": true,
+     "scored": true,
+     "nbm": {
+      "p25": 3333.0,
+      "p50": 3648.0,
+      "p75": 4094.0,
+      "deterministic": 3648.0
+     },
+     "nbm_error_ft": 1187,
+     "nbm_iqr_hit": false
+    }
+   ],
+   "n_launches": 7,
+   "n_scored": 4,
+   "bias_ft": 1655,
+   "mae_ft": 1655,
+   "iqr_hit_rate": 0.0
+  }
+ },
+ "freezing_level": {
+  "Quillayute": [
+   {
+    "valid_utc": "2026-12-04T12:00Z",
+    "sounding_ft": 4331,
+    "models": {
+     "hrrr": 4399.0,
+     "rrfs": 5360.0
+    }
+   },
+   {
+    "valid_utc": "2026-12-05T00:00Z",
+    "sounding_ft": 4134,
+    "models": {
+     "hrrr": 4428.0,
+     "rrfs": 4551.0
+    }
+   },
+   {
+    "valid_utc": "2026-12-05T12:00Z",
+    "sounding_ft": 6020,
+    "models": {
+     "hrrr": 5764.0,
+     "rrfs": 5307.0
+    }
+   },
+   {
+    "valid_utc": "2026-12-06T00:00Z",
+    "sounding_ft": 5659,
+    "models": {
+     "rrfs": 5328.0
+    }
+   },
+   {
+    "valid_utc": "2026-12-06T12:00Z",
+    "sounding_ft": 7234,
+    "models": {
+     "rrfs": 5108.0
+    }
+   },
+   {
+    "valid_utc": "2026-12-07T00:00Z",
+    "sounding_ft": 5430,
+    "models": {
+     "rrfs": 5517.0
+    }
+   },
+   {
+    "valid_utc": "2026-12-07T12:00Z",
+    "sounding_ft": 4790,
+    "models": {}
+   }
+  ],
+  "Salem": [
+   {
+    "valid_utc": "2026-12-04T12:00Z",
+    "sounding_ft": 4396,
+    "models": {
+     "hrrr": 3730.0,
+     "rrfs": 4782.0
+    }
+   },
+   {
+    "valid_utc": "2026-12-05T00:00Z",
+    "sounding_ft": 4478,
+    "models": {
+     "hrrr": 4596.0,
+     "rrfs": 4635.0
+    }
+   },
+   {
+    "valid_utc": "2026-12-05T12:00Z",
+    "sounding_ft": 4347,
+    "models": {
+     "hrrr": 4667.0,
+     "rrfs": 4231.0
+    }
+   },
+   {
+    "valid_utc": "2026-12-06T00:00Z",
+    "sounding_ft": 7218,
+    "models": {
+     "rrfs": 8310.0
+    }
+   },
+   {
+    "valid_utc": "2026-12-06T12:00Z",
+    "sounding_ft": 8136,
+    "models": {
+     "rrfs": 8472.0
+    }
+   },
+   {
+    "valid_utc": "2026-12-07T00:00Z",
+    "sounding_ft": 8481,
+    "models": {
+     "rrfs": 8409.0
+    }
+   },
+   {
+    "valid_utc": "2026-12-07T12:00Z",
+    "sounding_ft": 5659,
+    "models": {}
+   }
+  ]
+ }
+}
