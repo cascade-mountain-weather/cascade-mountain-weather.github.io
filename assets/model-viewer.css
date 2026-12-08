@@ -125,3 +125,10 @@
 .mv-pair-img:not([src]) { display: none; }
 .mv-pair-img.is-loading { opacity: 0.55; }
 @media (max-width: 760px) { .mv-pair { grid-template-columns: 1fr; } }
+
+/* another site's page, clipped to its chart (view.frame in model-viewer.js) */
+.mv-frame { position: relative; overflow: hidden; margin: 0 auto; background: #fff; }
+.mv-frame iframe { position: absolute; left: 0; top: 0; border: 0; max-width: none; transform-origin: 0 0; }
+
+/* a chip that links out to another site */
+a.mv-chip-link { display: inline-flex; align-items: center; text-decoration: none; }

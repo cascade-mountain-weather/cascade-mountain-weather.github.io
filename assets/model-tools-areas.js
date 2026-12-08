@@ -33,16 +33,16 @@
     // basins: CW3E watershed freezing-level plots (HUC8 id).
     const AREAS = {
         'nw': { label: 'Northwest region (maps)', region: true },
-        'mt-baker': { label: 'Mt. Baker (Heather Meadows)', uw: 'discl', wwrf: 'WA543', utah: 'MTB42', basins: [{ id: '17110005', label: 'Upper Skagit' }] },
-        'stevens': { label: 'Stevens Pass', wwrf: 'US2', utah: 'TSTEV', basins: [{ id: '17110009', label: 'Skykomish (west side)' }, { id: '17020011', label: 'Wenatchee (east side)' }] },
-        'snoqualmie': { label: 'Snoqualmie Pass', uw: 'ksmp', wwrf: 'I90', utah: 'SNO30', basins: [{ id: '17110010', label: 'Snoqualmie (west side)' }, { id: '17030001', label: 'Upper Yakima (east side)' }] },
-        'hurricane': { label: 'Hurricane Ridge', uw: 'dowlx', utah: 'HUR53', basins: [{ id: '17110020', label: 'Dungeness-Elwha' }] },
-        'mission-ridge': { label: 'Mission Ridge', utah: 'MISR', basins: [{ id: '17020011', label: 'Wenatchee' }, { id: '17030001', label: 'Upper Yakima' }] },
-        'blewett': { label: 'Blewett Pass', uw: 'lvwth', wwrf: 'US97', utah: 'MISR', basins: [{ id: '17020011', label: 'Wenatchee' }] },
-        'crystal': { label: 'Crystal Mountain', uw: 'pvc55', utah: 'CMT', basins: [{ id: '17110014', label: 'Puyallup' }] },
-        'paradise': { label: 'Paradise (Mt. Rainier)', uw: 'pvc55', wwrf: 'MRNP', utah: 'PVC54', basins: [{ id: '17110015', label: 'Nisqually' }] },
-        'mt-hood': { label: 'Mt. Hood (Timberline)', uw: 'heheb', utah: 'TIM59', basins: [{ id: '17070105', label: 'Hood River' }] },
-        'white': { label: 'White Pass', uw: 'rimrk', wwrf: 'US12', utah: 'WPS45', basins: [{ id: '17080004', label: 'Upper Cowlitz' }] },
+        'mt-baker': { label: 'Mt. Baker (Heather Meadows)', uw: 'discl', wwrf: 'WA543', utah: 'MTB42', wn3: 'mtbaker', basins: [{ id: '17110005', label: 'Upper Skagit' }] },
+        'stevens': { label: 'Stevens Pass', wwrf: 'US2', utah: 'TSTEV', wn3: 'stevens', basins: [{ id: '17110009', label: 'Skykomish (west side)' }, { id: '17020011', label: 'Wenatchee (east side)' }] },
+        'snoqualmie': { label: 'Snoqualmie Pass', uw: 'ksmp', wwrf: 'I90', utah: 'SNO30', wn3: 'snoqualmie', basins: [{ id: '17110010', label: 'Snoqualmie (west side)' }, { id: '17030001', label: 'Upper Yakima (east side)' }] },
+        'hurricane': { label: 'Hurricane Ridge', uw: 'dowlx', utah: 'HUR53', wn3: 'hurricane', basins: [{ id: '17110020', label: 'Dungeness-Elwha' }] },
+        'mission-ridge': { label: 'Mission Ridge', utah: 'MISR', wn3: 'mission', basins: [{ id: '17020011', label: 'Wenatchee' }, { id: '17030001', label: 'Upper Yakima' }] },
+        'blewett': { label: 'Blewett Pass', uw: 'lvwth', wwrf: 'US97', utah: 'MISR', wn3: 'mission', basins: [{ id: '17020011', label: 'Wenatchee' }] },
+        'crystal': { label: 'Crystal Mountain', uw: 'pvc55', utah: 'CMT', wn3: 'crystal', basins: [{ id: '17110014', label: 'Puyallup' }] },
+        'paradise': { label: 'Paradise (Mt. Rainier)', uw: 'pvc55', wwrf: 'MRNP', utah: 'PVC54', wn3: 'paradise', basins: [{ id: '17110015', label: 'Nisqually' }] },
+        'mt-hood': { label: 'Mt. Hood (Timberline)', uw: 'heheb', utah: 'TIM59', wn3: 'timberline', basins: [{ id: '17070105', label: 'Hood River' }] },
+        'white': { label: 'White Pass', uw: 'rimrk', wwrf: 'US12', utah: 'WPS45', wn3: 'whitepass', basins: [{ id: '17080004', label: 'Upper Cowlitz' }] },
         'washington': { label: 'Washington Pass', uw: 'mtwpm', wwrf: 'WA20', utah: 'WAP55', basins: [{ id: '17020009', label: 'Lake Chelan (west side)' }, { id: '17020008', label: 'Methow (east side)' }] },
     };
 
@@ -68,6 +68,25 @@
         const svg = window.CMWCloud && window.CMWCloud.chartSvg(nbmData, NBM_SITE[areaId]);
         return svg ? 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg) : null;
     }
+
+    // ---- WeatherNext 3 ensemble meteograms (ai-weather-guy.com) ----
+    // The chart is drawn in the browser, so there is no image to link: their page is shown cropped to the chart. The crop
+    // numbers come from their layout at 1100x800; if the chart looks cut off or shifted, their layout changed: re-measure.
+    const wn3Page = (id, field) => `https://ai-weather-guy.com/meteograms/?city=${id}&field=${field}`;
+    const wn3Field = (subs, st) => (subs[st.sub] ? st.sub : Object.keys(subs)[0]);
+    const wn3Product = (word, cat, subs) => ({
+        cat, needs: 'wn3', label: 'WeatherNext 3 ensemble', subLabel: 'Amount', subs,
+        title: a => `${a.label}: WeatherNext 3 ensemble ${word}${a.wn3 === 'mission' && a.label !== 'Mission Ridge' ? ' (at Mission Ridge)' : ''}`,
+        build: (a, st) => ({
+            frame: { url: wn3Page(a.wn3, wn3Field(subs, st)), width: 1100, height: 800, crop: { x: 317, y: 244, w: 775, h: 550 } },
+            latestNote: 'Live from ai-weather-guy.com. The run time is printed on the chart.',
+        }),
+        info: st => ({
+            what: `Every member of Google&rsquo;s WeatherNext 3 AI ensemble for this area, drawn by <a href="https://ai-weather-guy.com" target="_blank" rel="noopener noreferrer">ai-weather-guy.com</a>. In the colored grid each row is one member and time runs left to right. The boxes below show the spread of the members at each time, and the green line is their mean.${cat === 'snow' ? ' Snowfall assumes a 10:1 ratio.' : ''}`,
+            how: 'Columns that are colored in most rows mean the members agree a storm is coming then; scattered color means the timing is uncertain. Short boxes and whiskers mean higher confidence in the amount. On a phone, open the full chart from the source link below.',
+            source: 'ai-weather-guy.com meteograms (Google WeatherNext 3)', sourceUrl: wn3Page(AREAS[st.area].wn3, wn3Field(subs, st)),
+        }),
+    });
 
     const ENSEMBLE_HOW = 'Look at the range of the ensemble members (the ensemble spread) to judge uncertainty in the forecast. A larger spread means lower confidence.';
     const UTAH = 'https://weather.utah.edu/';
@@ -339,6 +358,8 @@
             }),
             info: plumeInfo('liquid precipitation'),
         },
+        wn3_snow: wn3Product('snowfall', 'snow', { snow: '24-hour', snow_total: 'Running total' }),
+        wn3_precip: wn3Product('precipitation', 'precip', { precip: '24-hour', precip_total: 'Running total' }),
         nbm_cloud: {
             cat: 'cloud',
             label: 'NBM clouds',
@@ -353,6 +374,22 @@
                 how: 'Use it for sun versus cloud timing on touring and powder days: under about 25% is mostly sunny, over about 75% is mostly cloudy. Cloud cover is hard to forecast, so treat the exact hours as approximate and compare with the UW WRF cloud layers on the synoptic page.',
                 source: 'NOAA National Blend of Models, via Herbie', sourceUrl: 'https://www.weather.gov/mdl/nbm_home',
             },
+        },
+        frz: {
+            page: 'level',
+            needs: 'basins',
+            label: 'CW3E watershed freezing levels',
+            models: { ecmwf: 'ECMWF (European)', gefs: 'GEFS (American)' },
+            title: (a, st) => `${(a.basins.find(b => b.id === st.basin) || a.basins[0]).label} freezing level: ${st.model === 'gefs' ? 'GEFS' : 'ECMWF'} ensemble`,
+            build: (a, st) => {
+                const b = a.basins.find(x => x.id === st.basin) || a.basins[0];
+                return cw3eWatershed(st.model === 'gefs' ? 'GEFS_50' : 'ECMWF_ENS', b.id);
+            },
+            info: st => ({
+                what: `The ${st.model === 'gefs' ? 'GEFS (American)' : 'ECMWF (European)'} ensemble forecast of the freezing level over this watershed. Each light gray line is one ensemble member. The bars show 6-hour precipitation averaged over the watershed, colored by the share of the watershed that gets snow versus rain in that period.`,
+                how: 'Tightly spaced lines mean the models agree; widely spaced lines mean more uncertainty. Look at the ensemble mean (light green line) and the &plusmn;1 standard deviation spread (gray shading between the red and blue lines). Where the freezing level sits relative to the pass and base elevations tells you where it rains and where it snows.',
+                source: 'CW3E watershed freezing level forecasts', sourceUrl: 'https://cw3e.ucsd.edu/tools/forecasts/freezing-level-plume-diagrams/',
+            }),
         },
         uw_snd: {
             page: 'level',
@@ -392,6 +429,15 @@
                 source: 'University of Washington Atmospheric Sciences, PacNW WRF-GFS 4/3 km', sourceUrl: 'https://a.atmos.washington.edu/mm5rt/rt/',
             }),
         },
+        wn3_temp: Object.assign(wn3Product('2 m temperature', 'level', { temp: '2 m temperature' }), {
+            page: 'level',
+            label: 'WeatherNext 3 2 m temperature',
+            info: st => ({
+                what: 'The air temperature 2 m (about 6 ft) above the ground from every member of Google&rsquo;s WeatherNext 3 AI ensemble for this area, drawn by <a href="https://ai-weather-guy.com" target="_blank" rel="noopener noreferrer">ai-weather-guy.com</a>. In the colored grid each row is one member and time runs left to right; the boxes below show the spread of the members.',
+                how: 'Watch when the temperature crosses freezing, and how far apart the members are when it does: a wide spread means the timing of a warm-up or cool-down is uncertain. This is the temperature at the forecast point, so compare it with the freezing level for higher or lower terrain. On a phone, open the full chart from the source link below.',
+                source: 'ai-weather-guy.com meteograms (Google WeatherNext 3)', sourceUrl: wn3Page(AREAS[st.area].wn3, 'temp'),
+            }),
+        }),
         cw3e_fzl: {
             page: 'level', region: true, compare: true, label: 'West-WRF freezing level (CW3E)',
             models: { ECMWF: 'ECMWF-driven', GFS: 'GFS-driven' },
@@ -452,22 +498,6 @@
                 source: 'University of Utah Atmospheric Sciences', sourceUrl: UTAH,
             },
         },
-        frz: {
-            page: 'level',
-            needs: 'basins',
-            label: 'Freezing level',
-            models: { ecmwf: 'ECMWF (European)', gefs: 'GEFS (American)' },
-            title: (a, st) => `${(a.basins.find(b => b.id === st.basin) || a.basins[0]).label} freezing level: ${st.model === 'gefs' ? 'GEFS' : 'ECMWF'} ensemble`,
-            build: (a, st) => {
-                const b = a.basins.find(x => x.id === st.basin) || a.basins[0];
-                return cw3eWatershed(st.model === 'gefs' ? 'GEFS_50' : 'ECMWF_ENS', b.id);
-            },
-            info: st => ({
-                what: `The ${st.model === 'gefs' ? 'GEFS (American)' : 'ECMWF (European)'} ensemble forecast of the freezing level over this watershed. Each light gray line is one ensemble member. The bars show 6-hour precipitation averaged over the watershed, colored by the share of the watershed that gets snow versus rain in that period.`,
-                how: 'Tightly spaced lines mean the models agree; widely spaced lines mean more uncertainty. Look at the ensemble mean (light green line) and the &plusmn;1 standard deviation spread (gray shading between the red and blue lines). Where the freezing level sits relative to the pass and base elevations tells you where it rains and where it snows.',
-                source: 'CW3E watershed freezing level forecasts', sourceUrl: 'https://cw3e.ucsd.edu/tools/forecasts/freezing-level-plume-diagrams/',
-            }),
-        },
     };
 
     // Products are split into "Precipitation Products", "Snow Products" and "Cloud Cover Products" (a Type chip before Product).
@@ -498,7 +528,7 @@
         CMWViewer.mount(document.getElementById('viewer'), {
             singleMaxWidth: 760,
             selectors: [
-                { key: 'area', label: 'Area', select: true, alwaysShow: true, options: Object.keys(AREAS).sort((x, y) => PAGE === 'level' ? !!AREAS[x].region - !!AREAS[y].region : 0).map(k => ({ value: k, label: AREAS[k].label })) },
+                { key: 'area', label: 'Area', select: true, alwaysShow: true, options: Object.keys(AREAS).map(k => ({ value: k, label: AREAS[k].label })) },
                 { key: 'cat', label: 'Type', options: st => CATS.filter(c => productsFor(st.area).some(k => catOf(PRODUCTS[k]) === c.value)) },
                 { key: 'product', label: 'Product', options: st => productsFor(st.area).filter(k => catOf(PRODUCTS[k]) === st.cat).map(k => ({ value: k, label: PRODUCTS[k].label })) },
                 { key: 'basin', label: 'Watershed', options: st => st.product === 'frz' && AREAS[st.area].basins ? AREAS[st.area].basins.map(b => ({ value: b.id, label: b.label })) : [{ value: '-', label: '-' }] },

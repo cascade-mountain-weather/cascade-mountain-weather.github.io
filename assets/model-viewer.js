@@ -13,6 +13,9 @@
 // Side by side: a view may also carry `compare: [{label, view}, {label, view}]` (two ordinary views, each with its
 // own runs, hours and urlFor). The viewer then finds the newest run of each, keeps the forecast times both have a
 // frame for, and steps through them together, with the two maps next to each other (stacked on a narrow screen).
+//
+// Cropped page: a view may carry `frame: {url, width, height, crop: {x, y, w, h}}` instead of images. Another site's page is
+// loaded at that fixed size (so its layout never changes), then clipped to the crop box and scaled to fit the column.
 (function () {
     'use strict';
 
@@ -109,7 +112,7 @@
         cfg.selectors.forEach(s => {
             const opts = typeof s.options === 'function' ? s.options(state) : s.options;
             const want = hash.get(s.key);
-            state[s.key] = (opts.find(o => o.value === want) || opts[0]).value;
+            state[s.key] = (opts.find(o => o.value === want && !o.href) || opts[0]).value;
         });
 
         root.classList.add('mv');
@@ -154,6 +157,7 @@
                 </div>
             </div>
             <p class="mv-hint">Zoom with the + and &minus; buttons, a pinch, Ctrl + scroll, or a double-click; &minus; also shrinks the figure below its default size. Drag to move around when zoomed.</p>
+            <div class="mv-frame mv-off"></div>
             <figure class="mv-extra" hidden><img class="mv-extra-img" alt="" /><figcaption></figcaption></figure>
             <details class="mv-info" open>
                 <summary>What this shows</summary>
@@ -224,6 +228,17 @@
                                 h.textContent = o.group;
                                 chips.appendChild(h);
                             }
+                        }
+                        // an option with an href is a link out to another site (opens in a new tab), not a product
+                        if (o.href) {
+                            const a = document.createElement('a');
+                            a.className = 'mv-chip mv-chip-link';
+                            a.textContent = o.label;
+                            a.href = o.href;
+                            a.target = '_blank';
+                            a.rel = 'noopener noreferrer';
+                            (o.group && o.drop && dropBox ? dropBox : chips).appendChild(a);
+                            return;
                         }
                         const b = document.createElement('button');
                         b.type = 'button';
@@ -309,6 +324,32 @@
             });
         }
         window.addEventListener('resize', () => { if (view && run) renderDays(); });
+
+        const frameBox = $('.mv-frame');
+        function sizeFrame() {
+            const f = view && view.frame, el = frameBox.firstChild;
+            if (!f || !el) return;
+            const k = Math.min(1, frameBox.parentNode.clientWidth / f.crop.w);
+            frameBox.style.width = f.crop.w * k + 'px';
+            frameBox.style.height = f.crop.h * k + 'px';
+            el.style.transform = `scale(${k}) translate(${-f.crop.x}px, ${-f.crop.y}px)`;
+        }
+        function renderFrame() {
+            const f = view.frame;
+            frameBox.classList.toggle('mv-off', !f);
+            frameBox.innerHTML = '';   // removing the iframe stops the other page when you leave the product
+            if (!f) return;
+            const el = document.createElement('iframe');
+            el.title = view.title;
+            el.width = f.width;
+            el.height = f.height;
+            el.setAttribute('scrolling', 'no');
+            el.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-popups');
+            el.src = f.url;
+            frameBox.appendChild(el);
+            sizeFrame();
+        }
+        window.addEventListener('resize', sizeFrame);
 
         function show(i, opts) {
             opts = opts || {};
@@ -421,11 +462,12 @@
                     ? Object.assign({}, view, { pair, compare: null, hours: pair.common.map(k => (k - pair.common[0]) / 3600e3), runs: null, runExact: true })
                     : Object.assign({}, view, { compare: null, pairFailed: true });
             }
-            const showPair = !!view.pair;
+            const showPair = !!view.pair, framed = !!view.frame;
             setPairZoom(1);
-            stage.classList.toggle('mv-off', showPair);
+            stage.classList.toggle('mv-off', showPair || framed);
             pairEl.classList.toggle('mv-off', !showPair);
-            $('.mv-hint').classList.toggle('mv-off', showPair);
+            $('.mv-hint').classList.toggle('mv-off', showPair || framed);
+            renderFrame();
             titleEl.textContent = view.title;
             renderInfo();
             const extra = $('.mv-extra');
@@ -460,7 +502,8 @@
             }
             renderDays();
             renderTimes();
-            show(idx);
+            if (framed) loadingEl.hidden = true;
+            else show(idx);
         }
 
         function changed() {

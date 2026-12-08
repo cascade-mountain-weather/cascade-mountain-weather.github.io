@@ -56,27 +56,6 @@
         };
     }
 
-    // WeatherNext 3 maps from AI Weather Guy: {path}/frames/{field}/f###.jpg?t=<run ISO>|<style>. The server always sends its newest
-    // run for any `t` and caches the answer for a year, so `t` must be a run that is already out: never ask for one that is not,
-    // or the old frames get cached under the new key. Runs come every 12 h (00Z, 12Z) and the 12Z maps were last modified about
-    // 7 h after the run time, so a run is only offered WN_DELAY_H hours after its run time. If the cycle ever changes, edit here.
-    const WN = 'https://maps.ai-weather-guy.com';
-    const WN_DELAY_H = 9;
-    const WN_HOME = 'https://maps.ai-weather-guy.com/';
-    function wnRuns() {
-        const ready = Date.now() - WN_DELAY_H * 3600e3, step = 12 * 3600e3, base = Math.floor(ready / step) * step;
-        return [new Date(base)];
-    }
-    function wn3(field, style, region, hours, probeHour) {
-        return {
-            hours, probeHour, runs: wnRuns(), runExact: true,
-            urlFor: (r, h) => `${WN}${region || ''}/frames/${field}/f${pad(h, 3)}.jpg?t=${encodeURIComponent(r.toISOString().replace('.000Z', 'Z'))}${encodeURIComponent('|' + style)}`,
-            fallbackUrl: WN_HOME,
-        };
-    }
-    const WN_HOURS = range(6, 360, 6);
-    const SRC_WN = { source: 'AI Weather Guy, WeatherNext 3', sourceUrl: WN_HOME };
-
     // UW WRF 4 km (d3) 850 hPa temperature: /wrfrt/data/{YYYYMMDDHH}/images_d3/wa_850t.##.0000.gif, hourly to 120 h, runs every 12 h
     const UW = 'https://a.atmos.washington.edu/wrfrt/data';
     function uwT850() {
@@ -147,12 +126,12 @@
     // The product list is grouped by the main field each product shows, in this order; the chips carry the group names.
     const GROUPS = [
         ['Synoptic overview (University of Utah)', ['utah']],
-        ['Upper level products', ['z500', 'trop', 'z500anom', 'vort500']],
-        ['Mid and surface level products', ['temp850', 't850anom', 'mslp', 'mslp_jet', 'uw_wind', 'uw_gust', 'uw_gustmax', 'sst']],
+        ['Upper level products', ['z500anom', 'vort500']],
+        ['Mid and surface level products', ['temp850', 't850anom', 'mslp_jet', 'uw_wind', 'uw_gust', 'uw_gustmax', 'sst']],
         ['Moisture and atmospheric rivers', ['ivt', 'hgt700', 'arlt', 'plume']],
     ];
     // Groups shown as dropdowns (collapsed unless they hold the current product); the note follows the name in the summary line
-    const DROPS = { 'Upper level products': '(heights, vorticity, tropopause)', 'Mid and surface level products': '(temps, winds, sfc. pres.)', 'Moisture and atmospheric rivers': '(IVT, precipitable water, AR outlooks)' };
+    const DROPS = { 'Upper level products': '(height anomaly, vorticity)', 'Mid and surface level products': '(temps, winds, sfc. pres.)', 'Moisture and atmospheric rivers': '(IVT, precipitable water, AR outlooks)' };
     const groupOf = k => { const g = GROUPS.find(x => x[1].includes(k)); return g ? g[0] : 'Other'; };
     function organize() {
         const ordered = [];
@@ -165,7 +144,7 @@
 
     const MODELS = {
         oisst: 'NOAA OISST',
-        wn3: 'WeatherNext 3 (AI ensemble)', wn3sd: 'WeatherNext 3 spread (std. dev.)', uw4: 'UW WRF 4 km (120 h)', uw133: 'UW WRF 1.33 km (72 h)',
+        uw4: 'UW WRF 4 km (120 h)', uw133: 'UW WRF 1.33 km (72 h)',
         gfs: 'GFS', ecmwf: 'ECMWF HRES', aifs: 'ECMWF AIFS (AI)', hres: 'ECMWF HRES',
         gefs: 'GEFS', eps: 'ECMWF ENS', diff: 'ECMWF ENS minus GEFS',
         wwrf_ecmwf: 'West-WRF (ECMWF-driven)', wwrf_gfs: 'West-WRF (GFS-driven)',
@@ -198,55 +177,21 @@
                 how: 'Watch where the plume makes landfall as you step forward. A plume aimed at Washington, especially with high IVT (orange/red), likely means heavy mountain precipitation. Compare models: if they agree on timing and landfall latitude, confidence is higher. Try Side by side to play two at once.',
             }, SRC_CW3E),
         },
-        trop: {
-            label: '2 PVU (tropopause)',
-            models: ['wn3'],
-            title: () => 'WeatherNext 3 dynamic tropopause (2 PVU), out to 15 days',
-            build: () => wn3('trop', 'trop|fill|corner|smooth', '', WN_HOURS, 6),
-            info: Object.assign({
-                what: 'The 2 PVU surface is the approximate level of the dynamic tropopause, the boundary between the lower atmosphere and the stratosphere. Troughs show up as places where it dips low (cold, low-pressure air aloft seeps into the troposphere) and ridges where it bulges high. Forecast is from WeatherNext 3, an AI model, every 6 hours out to 15 days. Produced by <a href="https://ai-weather-guy.com" target="_blank" rel="noopener noreferrer">ai-weather-guy.com</a>.',
-                how: 'Follow the dips and rises: a deep dip usually means a stronger system. Compare the pattern to the 500 hPa height and spread maps. Beyond about a week, treat the details as a pattern hint only.',
-            }, SRC_WN),
-        },
-        z500: {
-            label: '500 mb height and spread',
-            models: ['wn3', 'wn3sd'],
-            title: m => m === 'wn3sd' ? 'WeatherNext 3 500 hPa height: ensemble spread (standard deviation)' : 'WeatherNext 3 500 hPa height',
-            build: m => m === 'wn3sd' ? wn3('z500sd', 'fill|corner|smooth', '', WN_HOURS, 6) : wn3('z500', 'hgt|fill|corner|smooth', '', WN_HOURS, 6),
-            info: m => Object.assign(m === 'wn3sd' ? {
-                what: 'How much the ensemble members disagree about the 500 hPa height (about 18,000 ft), as a standard deviation. Small values mean the members agree on the pattern; large values mean they do not.',
-                how: 'Use it as a confidence map. High spread means the storm track a few days later is uncertain, so expect the forecast to change. Low spread means the pattern is well established. Try Side by side with the height map. Produced by <a href="https://ai-weather-guy.com" target="_blank" rel="noopener noreferrer">ai-weather-guy.com</a>.',
-            } : {
-                what: 'The height of the 500 hPa surface (about 18,000 ft), the standard way to see troughs and ridges steering storms. Low heights are troughs, high heights are ridges. From WeatherNext 3, an AI model, every 6 hours out to 15 days. Produced by <a href="https://ai-weather-guy.com" target="_blank" rel="noopener noreferrer">ai-weather-guy.com</a>.',
-                how: 'This is a standard level for analyzing atmospheric flows because the ground surface has no influence on here. Check the spread map (standard deviation) to see how much to trust the pattern at that time. More color means more uncertainty.',
-            }, SRC_WN), 
-        },
-        mslp: {
-            label: 'Surface pressure (spaghetti)',
-            models: ['wn3'],
-            title: () => 'WeatherNext 3 sea level pressure spaghetti plot',
-            build: () => wn3('mslp', 'mslp3|corner|smooth', '', WN_HOURS, 6),
-            info: Object.assign({
-                what: 'Selected sea level pressure contours drawn for every ensemble member at once (a spaghetti plot). Each line is one member&rsquo;s version of the same pressure contour. From WeatherNext 3, an AI model, every 6 hours out to 15 days. Produced by <a href="https://ai-weather-guy.com" target="_blank" rel="noopener noreferrer">ai-weather-guy.com</a>.',
-                how: 'Where the lines bunch together the members agree on where a surface low will be; when they are jumbled, there is model disagreement. Some frames may be missing; the viewer skips them.',
-            }, SRC_WN),
-        },
         temp850: {
             label: '850 mb temperature',
-            models: ['wn3', 'uw4', 'gfs', 'ecmwf'],
-            title: m => m === 'wn3' ? 'WeatherNext 3 850 hPa Temperature (Pacific Northwest)' : `${modelName(m)} 850 hPa Temperature`,
-            build: m => m === 'wn3' ? wn3('t850', 'wb|fill|corner|smooth', '/pnw', WN_HOURS, 6)
-                : m === 'uw4' ? uwT850()
+            models: ['uw4', 'gfs', 'ecmwf'],
+            title: m => `${modelName(m)} 850 hPa Temperature`,
+            build: m => m === 'uw4' ? uwT850()
                 : m === 'gfs'
                     ? cw3eMap('850hpa_temperature_map', 'GFS_25', 'NEPac', 6, range(0, 240, 6), 0)
                     : cw3eMap('850hpa_temperature_map', 'ECMWF_HRes', 'NEPac', 12, range(0, 240, 3), 0),
             info: m => Object.assign({
                 what: 'This map shows the temperature at 850 hPa (about 5,000 feet). Because most of our storms come from the ocean, this level provides a good indication of whether cold/warm air will move into the mountains.'
-                    + (m === 'wn3' ? ' This one is the WeatherNext 3 AI model zoomed on the Pacific Northwest, out to 15 days.' : m === 'uw4' ? ' This one is the UW WRF at 4 km, out to 5 days, covering Washington.' : ''),
+                    + (m === 'uw4' ? ' This one is the UW WRF at 4 km, out to 5 days, covering Washington.' : ''),
                 how: 'A 0&deg;C line near or below the Cascade crest suggests snow levels may be around pass level. Compare models: a few degrees of disagreement here is the difference between rain and snow.',
-            }, m === 'wn3' ? SRC_WN : m === 'uw4' ? { source: 'University of Washington Atmospheric Sciences WRF', sourceUrl: 'https://a.atmos.washington.edu/wrfrt/' } : SRC_CW3E),
+            }, m === 'uw4' ? { source: 'University of Washington Atmospheric Sciences WRF', sourceUrl: 'https://a.atmos.washington.edu/wrfrt/' } : SRC_CW3E),
         },
-        uw_wind: uwWindProduct('wssfc', 'UW WRF wind speed', 'UW WRF wind speed',
+        uw_wind: uwWindProduct('wssfc', 'wind speed', 'UW WRF wind speed',
             'Wind speed at 10 m (about 33 ft) above the ground, shaded in knots (1 knot = 1.15 mph), with wind barbs (a full barb is 10 knots) and sea level pressure contours, from the University of Washington WRF.',
             'Look for the tight pressure gradients (contours packed together) and where the shading goes above 25 to 30 knots: those are the windy corridors, usually the coast, the Strait of Juan de Fuca, the Cascade Crest and the passes.'),
         uw_gust: uwWindProduct('wgsfc', 'wind gusts', 'UW WRF wind gusts',
@@ -324,12 +269,20 @@
         },
     };
 
+    // Product chips, plus a link out to AI Weather Guy's WeatherNext 3 maps at the end of the first (synoptic overview) group
+    function productOptions() {
+        const opts = Object.keys(PRODUCTS).map(k => ({ value: k, label: PRODUCTS[k].label, group: groupOf(k), drop: groupOf(k) in DROPS, groupNote: DROPS[groupOf(k)] }));
+        const group = GROUPS[0][0], after = opts.map(o => o.group).lastIndexOf(group);
+        opts.splice(after + 1, 0, { value: 'wn3-link', label: 'WeatherNext 3 Synoptic Tools (external) ↗', group, href: 'https://ai-weather-guy.com/' });
+        return opts;
+    }
+
     // Side by side needs a product with a time slider and a second model to pair with
     const canCompare = st => { const p = PRODUCTS[st.product]; return !p.noCompare && p.models.length > 1 && p.build(p.models[0]).hours.length > 1; };
     const modelsOf = st => PRODUCTS[st.product].models;
     const mount = () => CMWViewer.mount(document.getElementById('viewer'), {
         selectors: [
-            { key: 'product', label: 'Product', options: Object.keys(PRODUCTS).map(k => ({ value: k, label: PRODUCTS[k].label, group: groupOf(k), drop: groupOf(k) in DROPS, groupNote: DROPS[groupOf(k)] })) },
+            { key: 'product', label: 'Product', options: productOptions() },
             { key: 'model', label: 'Model', options: st => modelsOf(st).map(m => ({ value: m, label: modelName(m) })) },
             { key: 'layout', label: 'Layout (testing)', options: st => canCompare(st) ? [{ value: 'single', label: 'One map' }, { value: 'compare', label: 'Side by side' }] : [{ value: 'single', label: '-' }] },
             { key: 'vs', label: 'Compare with', options: st => st.layout === 'compare' && canCompare(st) ? partners(modelsOf(st), modelsOf(st).includes(st.model) ? st.model : modelsOf(st)[0]).map(m => ({ value: m, label: modelName(m) })) : [{ value: '-', label: '-' }] },
