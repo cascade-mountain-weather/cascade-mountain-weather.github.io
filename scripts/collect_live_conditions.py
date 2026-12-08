@@ -11,7 +11,9 @@ import math
 import os
 import re
 import sys
+from bisect import bisect_left, bisect_right
 from datetime import datetime, timedelta, timezone
+from statistics import median
 from zoneinfo import ZoneInfo
 from pathlib import Path
 
@@ -41,6 +43,11 @@ SWE_RISE_IN = 0.25           # 72h SWE increase counted as "recent snow"
 PRECIP_72H_IN = 0.10
 HUMID_RH = 90
 FOG_SPREAD_F = 3.0           # air temp minus dew point at or below this -> visibility flag
+
+# Depth sensor spikes (e.g. Alpental Mid-Mountain jumping from 13 in to 54 or 248 in for an hour)
+SPIKE_WINDOW_H = 12          # each reading is compared with the median of the readings this many hours either side of it
+SPIKE_IN = 12.0              # further than this from that median is a spike and is dropped (a real storm moves the median with it)
+SMOOTH_H = 3                 # the snowfall total samples depth as the median of this many hours, so sensor jitter does not add up
 
 # Data-trust flags (caution only, the data is still shown)
 DEPTH_SWING_IN = 36.0        # depth range within 24h larger than this is suspect
@@ -89,6 +96,21 @@ def net_change(series, hours, tolerance_h=6):
     return None if past is None else round(cur - past, 2)
 
 
+def clean_depth(series):
+    """The depth series without spikes. A bad run longer than SPIKE_WINDOW_H survives; reject_unsupported_rises is the guard for that."""
+    pts = [(t, v) for t, v in series if v is not None]
+    times = [t for t, _ in pts]
+    span = timedelta(hours=SPIKE_WINDOW_H)
+    return [(t, v) for t, v in pts
+            if abs(v - median(w for _, w in pts[bisect_left(times, t - span):bisect_right(times, t + span)])) <= SPIKE_IN]
+
+
+def depth_at(series, when):
+    """Median depth over the SMOOTH_H hours ending at `when`; with nothing in them, the last reading before (as value_at)."""
+    vals = [v for t, v in series if v is not None and when - timedelta(hours=SMOOTH_H) < t <= when]
+    return median(vals) if vals else value_at(series, when)
+
+
 def snow_total(series, days=SNOW_TOTAL_DAYS):
     """Running snowfall over `days`: the sum of each 24 h rise in snow depth (end minus start, a fall counts as 0), so settling between
     storms does not cancel new snow. None unless every one of the days can be measured, so a gappy record never shows a partial total."""
@@ -97,8 +119,8 @@ def snow_total(series, days=SNOW_TOTAL_DAYS):
         return None
     total = 0.0
     for k in range(days):
-        later = value_at(series, end_t - timedelta(hours=24 * k))
-        earlier = value_at(series, end_t - timedelta(hours=24 * (k + 1)))
+        later = depth_at(series, end_t - timedelta(hours=24 * k))
+        earlier = depth_at(series, end_t - timedelta(hours=24 * (k + 1)))
         if later is None or earlier is None:
             return None
         total += max(later - earlier, 0.0)
@@ -352,6 +374,7 @@ def fetch_awdb(triplets):
 # --- per-station summary --------------------------------------------------
 
 def summarize(cfg, raw):
+    raw = dict(raw, depth=clean_depth(raw['depth']))   # spikes never reach the depth, its changes or the snowfall total
     obs_t, temp = last_value(raw['temp'])
     _, rh = last_value(raw['rh'])
     _, dew = last_value(raw['dew'])
