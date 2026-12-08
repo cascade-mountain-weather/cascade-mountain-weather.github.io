@@ -74,6 +74,13 @@
 <link rel="stylesheet" href="{{ '/style.css' | relative_url }}">
 {% if page.layout == 'post' %}<link rel="stylesheet" href="{{ '/posts/post-style.css' | relative_url }}?v={{ site.time | date: '%s' }}">{% endif %}
 
+<!-- Google Tag Manager (the <noscript> half is right after <body> in each layout). Analytics is loaded directly below, so do not also add G-4ZQLW3ZS2F as a tag inside the container or page views count twice. -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-5M86GB7Z');</script>
+
 <!-- Google Analytics -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-4ZQLW3ZS2F"></script>
 <script>
