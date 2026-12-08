@@ -12,6 +12,7 @@ import os
 import re
 import sys
 from datetime import datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
 from pathlib import Path
 
 import requests
@@ -558,6 +559,33 @@ def build_checklist(stations):
     return items
 
 
+def known_stations():
+    """Where each station is and when it last reported, from the last file written (and SNOTEL locations from normals.json),
+    so a station whose source is down can stay on the map without any old readings."""
+    out = {}
+    for path, key in ((OUT_FILE.with_name('normals.json'), 'triplet'), (OUT_FILE, 'id')):   # the last live file wins
+        try:
+            for a in json.loads(path.read_text(encoding='utf-8'))['areas']:
+                out.update({s[key]: s for s in a.get('stations', [a])})
+        except (OSError, ValueError, KeyError):
+            pass
+    return out
+
+
+def offline_station(cfg, last):
+    """A station with no data this run: location and last report time only, every reading empty."""
+    seen = last.get('obs_time')
+    since = parse_iso(seen).astimezone(ZoneInfo('America/Los_Angeles')) if seen else None
+    reason = (f'Data not updated since {since:%b} {since.day}, {since.hour % 12 or 12}:{since:%M %p %Z}'
+              if since else 'Data not currently updating')
+    empty = ('temp_f temp_hi_24h_f temp_lo_24h_f rh dewpoint_f wind_mph gust_mph wind_dir_deg wetbulb_f snow_depth_in swe_in precip_6h_in '
+             'precip_24h_in precip_72h_in swe_change_1h_in swe_change_6h_in swe_change_24h_in depth_change_24h_in depth_change_72h_in '
+             'swe_change_72h_in snow_5d_in swe_hourly_in precip_hourly_in').split()
+    return {'id': cfg['id'], 'label': cfg.get('label') or cfg['id'], 'network': cfg['network'], 'primary': bool(cfg.get('primary')),
+            'lat': last['lat'], 'lon': last['lon'], 'elev_ft': None if last.get('elev_ft') is None else round(last['elev_ft']),
+            'obs_time': seen, 'offline': True, **dict.fromkeys(empty), 'trust': {'ok': False, 'reasons': [reason]}}
+
+
 # --- main -----------------------------------------------------------------
 
 def main():
@@ -579,6 +607,7 @@ def main():
         print('No data from any source; leaving existing JSON untouched.', file=sys.stderr)
         sys.exit(1)
 
+    known = known_stations()
     summarized = {}
     for area in areas:
         stations = []
@@ -587,15 +616,18 @@ def main():
                 stations.append(summarize(cfg, raw[cfg['id']]))
             else:
                 print(f'WARNING: no data returned for {cfg["id"]}', file=sys.stderr)
+                if cfg['id'] in known:
+                    stations.append(offline_station(cfg, known[cfg['id']]))
         summarized[area['id']] = stations
-    reject_unsupported_rises([s for st in summarized.values() for s in st])
+    reject_unsupported_rises([s for st in summarized.values() for s in st if not s.get('offline')])
 
     out_areas = []
     for area in areas:
         stations = summarized[area['id']]
         if not stations:
             continue
-        apply_trust_flags(stations)
+        live = [s for s in stations if not s.get('offline')]
+        apply_trust_flags(live)
         stations.sort(key=lambda s: s['elev_ft'] or 0, reverse=True)
         out_areas.append({
             'id': area['id'],
@@ -608,7 +640,7 @@ def main():
             'lat': round(sum(s['lat'] for s in stations) / len(stations), 5),
             'lon': round(sum(s['lon'] for s in stations) / len(stations), 5),
             'stations': stations,
-            'checklist': build_checklist(stations),
+            'checklist': build_checklist(live),
         })
 
     east_flow = None
