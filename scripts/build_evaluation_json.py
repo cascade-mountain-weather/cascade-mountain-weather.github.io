@@ -97,6 +97,9 @@ def precip_entry(w, ours=None):
             out[m] = f[m]
     if p.get("ours"):
         out["ours"] = p["ours"]
+    if p.get("observed_for_ours"):          # our range is scored over our own window
+        oo = p["observed_for_ours"]
+        out["obs_ours"] = [oo["low"], oo["mid"], oo["high"]]
     return out
 
 
@@ -149,6 +152,8 @@ def main():
                         days[wid]["coco"] = c
                     if isinstance(w.get("ours"), list):          # a day-level forecast of ours, when one was saved
                         days[wid]["ours"] = w["ours"]
+                        if w.get("observed_for_ours"):           # our days have their own windows (Dec 2026 on: they end at 4 pm)
+                            days[wid]["obs_ours"] = triple(w["observed_for_ours"], ("low", "mid", "high"))
             rec["days"] = days
             periods = {}
             for wid, w in a["windows"].items():

@@ -61,7 +61,7 @@
         const winRec = r => {
             const d = S.win === 'day1' ? (r.days && r.days.day1) : (r.periods && r.periods[S.win]);
             if (!d || !d.obs) return null;
-            return { w: r.w, a: r.a, obs: d.obs, nbm: d.nbm || null, ours: d.ours || null, hrrr: d.hrrr, rrfs: d.rrfs, hrdps: d.hrdps, coco: d.coco || null, days: r.days, periods: r.periods };
+            return { w: r.w, a: r.a, obs: d.obs, obs_ours: d.obs_ours || null, nbm: d.nbm || null, ours: d.ours || null, hrrr: d.hrrr, rrfs: d.rrfs, hrdps: d.hrdps, coco: d.coco || null, days: r.days, periods: r.periods };
         };
         // Liquid precipitation: the same shapes, built from each record's `precip` block (observed is the SNOTEL stations' gain)
         const precipRec = r => {
@@ -69,7 +69,7 @@
             if (!p) return null;
             const d = S.win === 'total' ? p.total : S.win === 'day1' ? (p.days || {}).day1 : (p.periods || {})[S.win];
             if (!d || !d.obs) return null;
-            return { w: r.w, a: r.a, obs: d.obs, nbm: d.nbm || null, ours: d.ours || null, hrrr: d.hrrr, rrfs: d.rrfs, hrdps: d.hrdps, coco: null, days: p.days, periods: p.periods };
+            return { w: r.w, a: r.a, obs: d.obs, obs_ours: d.obs_ours || null, nbm: d.nbm || null, ours: d.ours || null, hrrr: d.hrrr, rrfs: d.rrfs, hrdps: d.hrdps, coco: null, days: p.days, periods: p.periods };
         };
         let recs = RAW.records.filter(keep).map(renum);
         if (isPrecip()) recs = recs.map(precipRec).filter(Boolean);

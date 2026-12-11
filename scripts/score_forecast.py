@@ -18,8 +18,10 @@ ranges are scored too:
       areas:
         Mt. Baker: {total: [1, 6]}        # inches, low and high; day1, day2, day3 are allowed too
 
-Your weekend total is scored against what fell over YOUR forecast period, 4 am Friday to 4 am Monday
-(local time), not the NBM window (Friday 12Z to Monday 12Z), so Thursday-evening snow counts for you.
+Your forecast is scored against what fell over YOUR windows, not the NBM's (Friday 12Z to Monday 12Z). Since Dec 2026
+these come from ours.json "_windows": Friday is Thursday 4 pm to Friday 4 pm, Saturday Friday 4 pm to Saturday 4 pm,
+Sunday Saturday 4 pm to Monday 4 am, and the total Thursday 4 pm to Monday 4 am. Older weeks: the total ran 4 am Friday
+to 4 am Monday (local time).
 
 What is scored, per area and window
 -----------------------------------
@@ -90,14 +92,31 @@ def load_our_forecast(first_day):
 
 def load_ours_json(first_day):
     """Your call from the post's map: assets/images/<Thursday>_fx/ours.json (see scripts/post_plume.py).
-    {area: {"total": [lo, hi], "precip": [lo, hi], and, from "periods", day1..day3 and the six 12 h periods}} for the sites you filled in; text that is not a plain range ("-")
-    is skipped, never guessed. None when there is no file."""
+    {area: {"total": [lo, hi], "precip": [lo, hi], and day1..day3 (plus, in the older 12-hour format, the six 12 h periods)}}
+    for the sites you filled in; text that is not a plain range ("-") is skipped, never guessed. None when there is no file.
+
+    Since Dec 2026 the file has "_windows" (our own days: Thu 4 pm to Fri 4 pm, Fri 4 pm to Sat 4 pm, Sat 4 pm to Mon 4 am,
+    and the total Thu 4 pm to Mon 4 am) and each site has "days", one value per day. Then the result also has
+    "_windows": {"total": (start, end), "day1": (start, end), ...} in UTC, and our day1..day3 and total are scored against
+    what fell over those windows, not the NBM's. Without "_windows" (older files) the total is our_period() and day1..day3
+    come from the 12-hour "periods" on the NBM's own days."""
     thursday = date.fromisoformat(first_day) - timedelta(days=1)
     path = FX_DIR / f"{thursday:%Y%m%d}_fx" / "ours.json"
     if not path.exists():
         return None
+    raw = json.loads(path.read_text(encoding="utf-8-sig"))      # -sig: tolerate a byte-order mark from an editor
+    win = raw.get("_windows") if isinstance(raw.get("_windows"), dict) else None
+    day_ids = []
     out = {}
-    for area, v in json.loads(path.read_text(encoding="utf-8-sig")).items():      # -sig: tolerate a byte-order mark from an editor
+    if win:
+        span = lambda w: (utc(w["start_utc"].rstrip("Z")), utc(w["end_utc"].rstrip("Z")))  # noqa: E731
+        windows = {d["id"]: span(d) for d in win.get("days", [])}
+        day_ids = [d["id"] for d in win.get("days", [])]
+        windows["total"] = span(win["total"]) if win.get("total") else (min(s for s, _ in windows.values()), max(e for _, e in windows.values()))
+        out["_windows"] = windows
+    for area, v in raw.items():
+        if area.startswith("_"):
+            continue
         entry = {}
         for key in ("total", "precip"):
             rng = parse_range(str(v.get(key, ""))) if isinstance(v, dict) else None
@@ -105,7 +124,14 @@ def load_ours_json(first_day):
                 entry[key] = rng
         # the 12-hour call (fri_day ... sun_night), when every period is a plain number: it scores our Friday (day1) and
         # each period, the same windows HRRR and the NBM are scored on. A dash or blank anywhere leaves those windows out.
-        per = v.get("periods") if isinstance(v, dict) else None
+        # our days (with "_windows"): each day that is a plain number or range is scored on its own window
+        dv = v.get("days") if isinstance(v, dict) else None
+        if win and isinstance(dv, list):
+            for did, x in zip(day_ids, dv):
+                r = parse_range(str(x))
+                if r:
+                    entry[did] = r
+        per = v.get("periods") if isinstance(v, dict) and not win else None
         if isinstance(per, list) and len(per) == len(PERIOD_IDS):
             vals = [parse_range(str(x)) for x in per]
             if all(vals):
@@ -116,7 +142,7 @@ def load_ours_json(first_day):
                     entry[day] = [round(vals[2 * i][0] + vals[2 * i + 1][0], 2), round(vals[2 * i][1] + vals[2 * i + 1][1], 2)]
         if entry:
             out[area] = entry
-    return out or None
+    return out if any(not k.startswith("_") for k in out) else None
 
 
 def load_obs_override(first_day):
@@ -293,9 +319,14 @@ def score_snapshot(snap, snap_name, ours_all=None, verbose=True, snow_level=None
         raise RuntimeError(f"The last window ends {last_end:%Y-%m-%d %H:%MZ}, which has not happened yet.")
 
     obs_windows = dict(windows)
-    ours_start, ours_end = our_period(first_day)
-    if ours_all:
-        obs_windows["ours_period"] = (ours_start, ours_end)
+    # our own windows: from ours.json "_windows" (Dec 2026 on: our days and Thu 4 pm to Mon 4 am), else the older
+    # 4 am Friday to 4 am Monday total. Each is observed separately as "ours_<window>"; the NBM keeps its own windows.
+    our_windows = dict((ours_all or {}).get("_windows") or {})
+    if ours_all and "total" not in our_windows:
+        our_windows["total"] = our_period(first_day)
+    for wid, span in our_windows.items():
+        obs_windows[f"ours_{wid}"] = span
+    ours_start, ours_end = our_windows.get("total", our_period(first_day))
 
     site_list = yaml.safe_load(SITES_FILE.read_text(encoding="utf-8"))["sites"]
     sites = {s["name"]: s for s in site_list}
@@ -313,11 +344,14 @@ def score_snapshot(snap, snap_name, ours_all=None, verbose=True, snow_level=None
         "scored_utc": f"{datetime.now(timezone.utc):%Y-%m-%dT%H:%MZ}",
         "our_forecast_found": bool(ours_all),
         "our_period_utc": [f"{ours_start:%Y-%m-%dT%H:%MZ}", f"{ours_end:%Y-%m-%dT%H:%MZ}"] if ours_all else None,
+        "our_windows_utc": {wid: [f"{a:%Y-%m-%dT%H:%MZ}", f"{b:%Y-%m-%dT%H:%MZ}"] for wid, (a, b) in our_windows.items()} if ours_all else None,
         "notes": [
             "Observed snowfall is an estimate from SNOTEL snow water equivalent and snow depth; see scripts/snotel_obs.py.",
             "SNOTEL stations sit at their own elevation, not the 5000 ft forecast elevation (elevations are recorded per area).",
             f"A hit allows slack on each side of the range: {SLACK_IN} in or {int(SLACK_FRAC * 100)}% of the observed amount, whichever is larger.",
-            "The author's weekend total is scored against the author's own period (4 am Friday to 4 am Monday), not the NBM window.",
+            "The author's forecast is scored against the author's own windows (our_windows_utc), not the NBM's: since Dec 2026 the days "
+            "end at 4 pm (Friday is Thursday 4 pm to Friday 4 pm, Sunday runs Saturday 4 pm to Monday 4 am) and the total is Thursday 4 pm "
+            "to Monday 4 am; before that, the total ran 4 am Friday to 4 am Monday.",
             "HRRR and HRDPS cover 48 hours, so they are scored on the windows inside that (normally Friday). HRDPS snowfall assumes a 10:1 ratio.",
             "CoCoRaHS reports are a cross-check from volunteer stations within 25 km, mostly lowland; they are not part of the score.",
             "The six 12 h periods (fri_day ... sun_night; day is 12Z-0Z, night 0Z-12Z) are scored for the NBM only; its values are scaled sums of two 6 h windows (approximate).",
@@ -343,8 +377,9 @@ def score_snapshot(snap, snap_name, ours_all=None, verbose=True, snow_level=None
             nbm = site_snap["snowfall_in"].get(wid)
             ours = ((ours_all or {}).get(name) or {}).get(wid)
             o_nbm = obs[wid]["snowfall_in"]
-            use_ours_period = wid == "total" and "ours_period" in obs
-            o_ours = obs["ours_period"]["snowfall_in"] if use_ours_period else o_nbm
+            ours_key = f"ours_{wid}" if f"ours_{wid}" in obs else None
+            use_ours_period = ours_key is not None
+            o_ours = obs[ours_key]["snowfall_in"] if use_ours_period else o_nbm
             manual = (override.get(name) or {}).get(wid)
             if manual is not None:          # a reported amount replaces the SNOTEL estimate for this window
                 o_nbm = o_ours = {"low": manual, "mid": manual, "high": manual, "stations_used": 0, "stations_requested": 0, "source": override_src}
@@ -366,14 +401,20 @@ def score_snapshot(snap, snap_name, ours_all=None, verbose=True, snow_level=None
                 "scores": scores,
             }
             entry.update(models)
-            # liquid precipitation: the same windows, scored against the SNOTEL stations' precipitation gain
-            o_prec = observed_precip((obs["ours_period"] if use_ours_period else obs[wid])["stations"])
+            # liquid precipitation: the same windows, scored against the SNOTEL stations' precipitation gain (the models over
+            # their window, our range over ours)
+            o_prec = observed_precip(obs[wid]["stations"])
+            o_prec_ours = observed_precip(obs[ours_key]["stations"]) if use_ours_period else o_prec
             p_models = {"nbm": (site_snap.get("precip_in") or {}).get(wid)}
             p_models.update({m: ((md["sites"].get(name) or {}).get("liquid_in") or {}).get(wid) for m, md in hires.items()})
             p_ours = ((ours_all or {}).get(name) or {}).get("precip") if wid == "total" else None
             if o_prec and any(v is not None for v in p_models.values()):
+                pscores = precip_scores(p_models, None, o_prec)
+                pscores.update({k: v for k, v in precip_scores({}, p_ours, o_prec_ours).items() if k.startswith("ours_")})
                 entry["precip"] = {"observed": o_prec, "forecast": {m: v for m, v in p_models.items() if v is not None},
-                                   "ours": p_ours, "scores": precip_scores(p_models, p_ours, o_prec)}
+                                   "ours": p_ours, "scores": pscores}
+                if use_ours_period and p_ours and o_prec_ours:
+                    entry["precip"]["observed_for_ours"] = o_prec_ours
             if (coco.get(name) or {}).get("windows", {}).get(wid):
                 entry["cocorahs"] = coco[name]["windows"][wid]
             if use_ours_period and ours:

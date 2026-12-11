@@ -40,6 +40,13 @@
   var nice = function (m) { var st = m <= 1 ? 0.25 : m <= 2 ? 0.5 : m <= 4 ? 1 : m <= 12 ? 2 : m <= 30 ? 5 : 10; return Math.ceil(m / st) * st; };
   var step = function (m) { return m <= 1 ? 0.25 : m <= 2 ? 0.5 : m <= 4 ? 1 : m <= 12 ? 2 : m <= 30 ? 5 : 10; };
 
+  // Our forecast days (Dec 2026 on: Thu 4 pm to Fri 4 pm, Fri 4 pm to Sat 4 pm, Sat 4 pm to Mon 4 am), from ours.json
+  // "_windows" or the plume file's "days": [{ label, s, e }] in ms. Empty for older posts, which keep 4 am days and 12 h periods.
+  function ourDays(data, ours) {
+    var list = (ours && ours._windows && ours._windows.days) || (data && data.days) || [];
+    return list.map(function (d) { return { label: d.label, local: d.local || '', s: Date.parse(d.start_utc), e: Date.parse(d.end_utc) }; });
+  }
+
   function cumulate(arr) { var c = [0]; for (var i = 0; i < arr.length; i++) { if (arr[i] == null) break; c.push(c[c.length - 1] + arr[i]); } return c; }
   function lerpColor(ramp, f) {
     f = Math.max(0, Math.min(1, f));
@@ -219,15 +226,18 @@
     var st = this.state, P = PRODUCTS[product], s = this.data.sites[st.site], svg = this.charts[product].svg, snow = product === 'snow';
     while (svg.firstChild) svg.removeChild(svg.firstChild);
     var ends = this.ends, W = 6 * 3600e3, n = ends.length, t0 = ends[0] - W, t1 = ends[n - 1];
-    var ext = this.extent(product, st.same ? null : st.site), d = snow ? 1 : 2;
-    // our own call (ours.json): the 12-hour snowfall amounts, and the weekend total range for snow or liquid
-    var mine = (this.ours && this.ours[st.site]) || {}, num = function (x) { var v = parseFloat(x); return isFinite(v) ? v : null; };
+    var ext = this.extent(product, st.same ? null : st.site), d = snow ? 1 : 2, days = ourDays(this.data, this.ours);
+    // our own call (ours.json): snowfall per day ("days", Dec 2026 on) or per 12-hour period ("periods", older posts),
+    // and the weekend total range for snow or liquid. Each span is { s, e, v } (v = a single number, or a range's middle).
+    var mine = (this.ours && this.ours[st.site]) || {};
     var rng = function (x) { var m = String(x == null ? '' : x).replace(/[–—]/g, '-').match(/^\s*(\d*\.?\d+)\s*(?:-\s*(\d*\.?\d+))?/); return m ? [parseFloat(m[1]), parseFloat(m[2] != null ? m[2] : m[1])] : null; };
-    var myPer = snow && mine.periods ? mine.periods.map(num) : [], myTot = rng(snow ? mine.total : mine.precip);
-    var myCum = []; if (myPer.length) { var run = 0; myCum.push(0); for (var z = 0; z < myPer.length; z++) { if (myPer[z] == null) break; run += myPer[z]; myCum.push(run); } }
-    var oursTop = Math.max(myCum.length ? myCum[myCum.length - 1] : 0, myTot ? myTot[1] : 0);
+    var midOf = function (x) { var r = rng(x); return r ? (r[0] + r[1]) / 2 : null; }, myTot = rng(snow ? mine.total : mine.precip), mySpans = [];
+    if (snow && mine.days && days.length) mine.days.forEach(function (x, q) { if (days[q]) mySpans.push({ s: days[q].s, e: days[q].e, v: midOf(x), label: days[q].label }); });
+    else if (snow && mine.periods) mine.periods.forEach(function (x, q) { mySpans.push({ s: t0 + 2 * q * W, e: t0 + (2 * q + 2) * W, v: midOf(x) }); });
+    var myCum = []; if (mySpans.length) { var run = 0; myCum.push([mySpans[0].s, 0]); for (var z = 0; z < mySpans.length; z++) { if (mySpans[z].v == null) break; run += mySpans[z].v; myCum.push([mySpans[z].e, run]); } }
+    var oursTop = Math.max(myCum.length ? myCum[myCum.length - 1][1] : 0, myTot ? myTot[1] : 0);
     if (oursTop * 1.05 > ext.mc) ext.mc = nice(oursTop * 1.05);
-    myPer.forEach(function (v) { if (v != null && v / 2 * 1.1 > ext.m6) ext.m6 = nice(v / 2 * 1.1); });
+    mySpans.forEach(function (sp) { var r6 = sp.v != null ? sp.v / ((sp.e - sp.s) / W) : null; if (r6 != null && r6 * 1.1 > ext.m6) ext.m6 = nice(r6 * 1.1); });
     var padL = 52, padR = 16, plotW = 760 - padL - padR, X = function (t) { return padL + (t - t0) / (t1 - t0) * plotW; };
     var A = { y0: 34, h: 125 }, B = { y0: 222, h: 125 }, YA = function (v) { return A.y0 + A.h - v / ext.m6 * A.h; }, YB = function (v) { return B.y0 + B.h - v / ext.mc * B.h; };
     el('rect', { width: 760, height: CH, fill: '#fff' }, svg);
@@ -241,15 +251,18 @@
     };
     grid(A, ext.m6, YA, (snow ? 'snow' : 'liquid') + ' inches per 6 h');
     grid(B, ext.mc, YB, (snow ? 'snow' : 'liquid') + ' inches accumulated');
-    // 6-hour ticks, 4 am day edges
+    // 6-hour ticks; day edges at our day starts (4 pm), or at 4 am for older posts
+    var dayAt = function (t) { for (var k = 0; k < days.length; k++) if (days[k].s === t) return days[k]; return null; };
     for (var i = 0; i <= n; i++) {
-      var t = t0 + i * W, edge = new Date(t).getUTCHours() === 12;
+      var t = t0 + i * W, edge = days.length ? !!dayAt(t) : new Date(t).getUTCHours() === 12;
       [A, B].forEach(function (p) { el('line', { x1: X(t), x2: X(t), y1: p.y0, y2: p.y0 + p.h, stroke: edge ? '#94a3b8' : '#eef2f7', 'stroke-dasharray': edge ? '3 3' : '' }, svg); });
       el('text', { x: X(t), y: B.y0 + B.h + 14, 'text-anchor': 'middle', 'font-size': 10, fill: '#64748b' }, svg, clock(t));
       // a window that starts mid-day (e.g. 4 pm the evening before) also gets a day label at its left edge
-      if ((edge || i === 0) && t < t1) el('text', { x: X(t) + 4, y: B.y0 + B.h + 32, 'font-size': 11.5, 'font-weight': 700, fill: '#334155' }, svg, dayLabel(t));
+      if ((edge || i === 0) && t < t1) el('text', { x: X(t) + 4, y: B.y0 + B.h + 32, 'font-size': 11.5, 'font-weight': 700, fill: '#334155' }, svg, days.length ? (dayAt(t) ? dayAt(t).label : '') : dayLabel(t));
     }
-    el('text', { x: padL, y: B.y0 + B.h + 50, 'font-size': 10.5, fill: '#64748b' }, svg, 'Pacific time. Dashed lines are 4 am; the day label is the forecast day that follows.');
+    el('text', { x: padL, y: B.y0 + B.h + 50, 'font-size': 10.5, fill: '#64748b' }, svg, days.length
+      ? 'Pacific time. Dashed lines start each forecast day: ' + days.map(function (x) { return x.label + ' ' + x.local; }).join(', ') + '.'
+      : 'Pacific time. Dashed lines are 4 am; the day label is the forecast day that follows.');
     // NBM rates per 6 h: dots (median) with a light dashed line; whiskers are the 25th-75th percentile
     var nb = s.nbm, mid = snow ? nb.p50 : nb.precip, NDX = -6, seg0 = [];
     var flush0 = function () { if (seg0.length > 1) el('polyline', { points: seg0.join(' '), fill: 'none', stroke: '#1e3c72', 'stroke-width': 1, 'stroke-dasharray': '3 2', opacity: 0.5 }, svg); seg0 = []; };
@@ -309,19 +322,21 @@
         sumTxt.push(MODELS[k].label + ' ' + fmt(c[c.length - 1], snow ? 1 : 2) + '"' + (c.length - 1 < n ? ' (through ' + clock(t0 + (c.length - 1) * W) + ')' : ''));
       }
     });
-    // our call: 12-hour amounts as an orange bar over its two 6 h windows (rate per 6 h), the running total, and the weekend total range
-    var OURS = '#d97706', hasMine = false;
-    myPer.forEach(function (v, q) {
-      if (v == null || 2 * q + 2 > n) return;
+    // our call: each day's (or 12-hour period's) amount as an orange bar across its span (as a rate per 6 h), the running
+    // total at the span ends, and the weekend total range
+    var OURS = '#d97706', hasMine = false, cx = function (t) { return X(Math.max(t0, Math.min(t1, t))); };
+    mySpans.forEach(function (sp) {
+      if (sp.v == null || sp.e <= t0 || sp.s >= t1) return;
       hasMine = true;
-      var xa = X(t0 + 2 * q * W) + 3, xb = X(t0 + (2 * q + 2) * W) - 3;
-      var ln = el('line', { x1: xa, x2: xb, y1: YA(v / 2), y2: YA(v / 2), stroke: OURS, 'stroke-width': 4, 'stroke-linecap': 'round' }, svg);
-      el('title', {}, ln, clock(t0 + 2 * q * W) + '–' + clock(t0 + (2 * q + 2) * W) + ' our call ' + fmt(v, 1) + '" (' + fmt(v / 2, 2) + '" per 6 h)');
+      var r6 = sp.v / ((sp.e - sp.s) / W), xa = cx(sp.s) + 3, xb = cx(sp.e) - 3;
+      var ln = el('line', { x1: xa, x2: xb, y1: YA(r6), y2: YA(r6), stroke: OURS, 'stroke-width': 4, 'stroke-linecap': 'round' }, svg);
+      el('title', {}, ln, (sp.label ? sp.label + ', ' : '') + clock(sp.s) + '–' + clock(sp.e) + ' our call ' + fmt(sp.v, 1) + '" (' + fmt(r6, 2) + '" per 6 h)');
     });
     if (myCum.length > 1) {
       hasMine = true;
-      el('polyline', { points: myCum.map(function (v, q) { return X(t0 + 2 * q * W) + ',' + YB(v); }).join(' '), fill: 'none', stroke: OURS, 'stroke-width': 2.6 }, svg);
-      sumTxt.push('Our call ' + fmt(myCum[myCum.length - 1], 1) + '"');
+      el('polyline', { points: myCum.map(function (c) { return cx(c[0]) + ',' + YB(c[1]); }).join(' '), fill: 'none', stroke: OURS, 'stroke-width': 2.6 }, svg);
+      myCum.slice(1).forEach(function (c) { el('circle', { cx: cx(c[0]), cy: YB(c[1]), r: 3.2, fill: OURS, stroke: '#fff' }, svg); });
+      sumTxt.push('Our call ' + fmt(myCum[myCum.length - 1][1], 1) + '"');
     }
     if (myTot) {
       hasMine = true;
@@ -347,13 +362,17 @@
     box.innerHTML = '';
     h('h4', { 'class': 'pm-h4' }, box, 'Snow forecast table: ' + st.site);
     var wrap = h('div', { 'class': 'snow-table-wrap' }, box), tb = h('table', { 'class': 'snow-table' }, wrap);
-    h('caption', {}, tb, 'Forecast snowfall in inches per 12 hours (forecast days run 4 am to 4 am Pacific), plus total');
+    var days = ourDays(this.data, this.ours), dayOf = function (t) { for (var k = 0; k < days.length; k++) if (t >= days[k].s && t < days[k].e) return k; return -1; };
+    h('caption', {}, tb, days.length
+      ? 'Forecast snowfall in inches per 12 hours, grouped by our forecast days (' + days.map(function (x) { return x.label + ': ' + x.local; }).join('; ') + ', Pacific), plus total'
+      : 'Forecast snowfall in inches per 12 hours (forecast days run 4 am to 4 am Pacific), plus total');
     var hd = h('thead', {}, tb), r1 = h('tr', {}, hd), r2 = h('tr', {}, hd);
     h('th', { rowspan: 2, scope: 'col' }, r1, 'Source'); 
     // group the 12-hour columns under their forecast day; the first day has one column if the window starts in the evening
     var groups = [];
     for (var p = 0; p < nper; p++) {
-      var label = dayLabel(t0 + p * H12), last = groups[groups.length - 1];
+      var dk = days.length ? dayOf(t0 + p * H12) : -1;
+      var label = days.length ? (dk >= 0 ? days[dk].label : '') : dayLabel(t0 + p * H12), last = groups[groups.length - 1];
       if (last && last[0] === label) last[1]++; else groups.push([label, 1]);
     }
     groups.forEach(function (g) { h('th', { colspan: g[1], scope: 'colgroup' }, r1, g[0]); });
@@ -377,7 +396,17 @@
     });
     var mine = (self.ours && self.ours[st.site]) || {}, tr = h('tr', { 'class': 'mine' }, body);
     h('th', { scope: 'row' }, tr, 'Our call');
-    for (var q = 0; q < nper; q++) h('td', {}, tr, (mine.periods && mine.periods[q] != null) ? String(mine.periods[q]) : DASH);
+    if (days.length && mine.days) {
+      // one cell per forecast day, spanning that day's 12-hour columns
+      for (var q = 0; q < nper;) {
+        var k2 = dayOf(t0 + q * H12), span = 1;
+        while (q + span < nper && dayOf(t0 + (q + span) * H12) === k2) span++;
+        h('td', { colspan: span, 'class': 'mine-day' }, tr, k2 >= 0 && mine.days[k2] != null ? String(mine.days[k2]) : DASH);
+        q += span;
+      }
+    } else {
+      for (var q2 = 0; q2 < nper; q2++) h('td', {}, tr, (mine.periods && mine.periods[q2] != null) ? String(mine.periods[q2]) : DASH);
+    }
     h('td', { 'class': 'total' }, tr, mine.total != null ? String(mine.total) : DASH);
     h('p', { 'class': 'snow-table-note' }, box, 'Inches of new snow as each model reports it (HRRR and RRFS snow depth; HRDPS water equivalent x 10; NBM median). “' + DASH + '”: the model has no data for that period. “*”: only part of the period (or window) is covered. “Our call” is our own estimate, not an average of the models.');
   };
