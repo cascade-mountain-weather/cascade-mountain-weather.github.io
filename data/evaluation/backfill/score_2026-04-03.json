@@ -2,17 +2,23 @@
  "snapshot": "nbm_snapshot_2026-04-03.json",
  "first_day_local": "2026-04-03",
  "nbm_cycle_utc": "2026-04-02T19:00Z",
- "scored_utc": "2026-10-07T01:40Z",
+ "scored_utc": "2026-12-15T19:25Z",
  "our_forecast_found": true,
  "our_period_utc": [
-  "2026-04-02T23:00Z",
+  "2026-04-03T11:00Z",
   "2026-04-06T11:00Z"
  ],
+ "our_windows_utc": {
+  "total": [
+   "2026-04-03T11:00Z",
+   "2026-04-06T11:00Z"
+  ]
+ },
  "notes": [
   "Observed snowfall is an estimate from SNOTEL snow water equivalent and snow depth; see scripts/snotel_obs.py.",
   "SNOTEL stations sit at their own elevation, not the 5000 ft forecast elevation (elevations are recorded per area).",
   "A hit allows slack on each side of the range: 1.0 in or 10% of the observed amount, whichever is larger.",
-  "The author's weekend total is scored against the author's own period (4 pm Thursday to 4 am Monday), not the NBM window.",
+  "The author's forecast is scored against the author's own windows (our_windows_utc), not the NBM's: since Dec 2026 the days end at 4 pm (Friday is Thursday 4 pm to Friday 4 pm, Sunday runs Saturday 4 pm to Monday 4 am) and the total is Thursday 4 pm to Monday 4 am; before that, the total ran 4 am Friday to 4 am Monday.",
   "HRRR and HRDPS cover 48 hours, so they are scored on the windows inside that (normally Friday). HRDPS snowfall assumes a 10:1 ratio.",
   "CoCoRaHS reports are a cross-check from volunteer stations within 25 km, mostly lowland; they are not part of the score.",
   "The six 12 h periods (fri_day ... sun_night; day is 12Z-0Z, night 0Z-12Z) are scored for the NBM only; its values are scaled sums of two 6 h windows (approximate)."
@@ -84,8 +90,8 @@
      "ours": null,
      "observed": {
       "low": 0.0,
-      "mid": 0.9,
-      "high": 1.4,
+      "mid": 1.0,
+      "high": 1.3,
       "stations_used": 2,
       "stations_requested": 2
      },
@@ -116,15 +122,30 @@
       }
      },
      "scores": {
-      "nbm_error_in": -0.9,
+      "nbm_error_in": -1.0,
       "nbm_iqr_hit": true,
       "obs_overlaps_nbm_iqr": true,
-      "hrrr_error_in": -0.8
+      "hrrr_error_in": -0.9
      },
      "hrrr": {
       "snowfall_in": 0.1,
       "liquid_in": 0.01,
       "cycle_utc": "2026-04-02T18:00Z"
+     },
+     "precip": {
+      "observed": {
+       "low": 0.0,
+       "mid": 0.0,
+       "high": 0.0,
+       "n": 1
+      },
+      "forecast": {
+       "hrrr": 0.01
+      },
+      "ours": null,
+      "scores": {
+       "hrrr_error_in": 0.01
+      }
      },
      "cocorahs": {
       "n": 1,
@@ -279,8 +300,8 @@
      ],
      "observed": {
       "low": 0.0,
-      "mid": 0.9,
-      "high": 1.4,
+      "mid": 1.0,
+      "high": 1.3,
       "stations_used": 2,
       "stations_requested": 2
      },
@@ -311,11 +332,11 @@
       }
      },
      "scores": {
-      "nbm_error_in": -0.9,
+      "nbm_error_in": -1.0,
       "nbm_iqr_hit": true,
       "obs_overlaps_nbm_iqr": true,
-      "ours_error_in": -2.9,
-      "ours_hit": false,
+      "ours_error_in": 0.5,
+      "ours_hit": true,
       "obs_overlaps_ours": true
      },
      "cocorahs": {
@@ -333,9 +354,9 @@
       }
      },
      "observed_for_ours": {
-      "low": 2.0,
-      "mid": 3.9,
-      "high": 6.0,
+      "low": 0.0,
+      "mid": 0.5,
+      "high": 0.7,
       "stations_used": 2,
       "stations_requested": 2
      }
@@ -399,8 +420,8 @@
      "ours": null,
      "observed": {
       "low": 0.0,
-      "mid": 0.9,
-      "high": 1.4,
+      "mid": 1.0,
+      "high": 1.3,
       "stations_used": 2,
       "stations_requested": 2
      },
@@ -431,7 +452,7 @@
       }
      },
      "scores": {
-      "nbm_error_in": -0.9,
+      "nbm_error_in": -1.0,
       "nbm_iqr_hit": true,
       "obs_overlaps_nbm_iqr": true
      }
@@ -448,7 +469,7 @@
      "observed": {
       "low": 0.0,
       "mid": 0.0,
-      "high": 0.7,
+      "high": 0.6,
       "stations_used": 2,
       "stations_requested": 2
      },
@@ -544,7 +565,7 @@
      "observed": {
       "low": 0.0,
       "mid": 0.0,
-      "high": 0.7,
+      "high": 0.6,
       "stations_used": 2,
       "stations_requested": 2
      },
@@ -689,7 +710,7 @@
      "observed": {
       "low": 0.0,
       "mid": 0.5,
-      "high": 0.7,
+      "high": 0.6,
       "stations_used": 1,
       "stations_requested": 1
      },
@@ -718,6 +739,21 @@
       "liquid_in": 0.0,
       "cycle_utc": "2026-04-02T18:00Z"
      },
+     "precip": {
+      "observed": {
+       "low": 0.0,
+       "mid": 0.0,
+       "high": 0.0,
+       "n": 1
+      },
+      "forecast": {
+       "hrrr": 0.0
+      },
+      "ours": null,
+      "scores": {
+       "hrrr_error_in": 0.0
+      }
+     },
      "cocorahs": {
       "n": 1,
       "n_reporting": 1,
@@ -745,7 +781,7 @@
      "observed": {
       "low": 0.0,
       "mid": 0.0,
-      "high": 1.4,
+      "high": 1.2,
       "stations_used": 1,
       "stations_requested": 1
      },
@@ -848,7 +884,7 @@
      "observed": {
       "low": 0.0,
       "mid": 0.5,
-      "high": 0.7,
+      "high": 0.6,
       "stations_used": 1,
       "stations_requested": 1
      },
@@ -870,7 +906,7 @@
       "nbm_error_in": -0.5,
       "nbm_iqr_hit": true,
       "obs_overlaps_nbm_iqr": true,
-      "ours_error_in": -0.6,
+      "ours_error_in": -0.7,
       "ours_hit": true,
       "obs_overlaps_ours": true
      },
@@ -890,8 +926,8 @@
      },
      "observed_for_ours": {
       "low": 0.0,
-      "mid": 0.6,
-      "high": 1.0,
+      "mid": 0.7,
+      "high": 0.9,
       "stations_used": 1,
       "stations_requested": 1
      }
@@ -908,7 +944,7 @@
      "observed": {
       "low": 0.0,
       "mid": 0.5,
-      "high": 0.7,
+      "high": 0.6,
       "stations_used": 1,
       "stations_requested": 1
      },
@@ -1052,7 +1088,7 @@
      "observed": {
       "low": 0.0,
       "mid": 0.0,
-      "high": 1.4,
+      "high": 1.2,
       "stations_used": 1,
       "stations_requested": 1
      },
@@ -1197,6 +1233,21 @@
       "snowfall_in": 0.0,
       "liquid_in": 0.0,
       "cycle_utc": "2026-04-02T18:00Z"
+     },
+     "precip": {
+      "observed": {
+       "low": 0.0,
+       "mid": 0.0,
+       "high": 0.0,
+       "n": 1
+      },
+      "forecast": {
+       "hrrr": 0.0
+      },
+      "ours": null,
+      "scores": {
+       "hrrr_error_in": 0.0
+      }
      }
     },
     "day2": {
@@ -1308,14 +1359,14 @@
       "nbm_error_in": 0.0,
       "nbm_iqr_hit": true,
       "obs_overlaps_nbm_iqr": true,
-      "ours_error_in": -0.4,
+      "ours_error_in": 0.0,
       "ours_hit": true,
       "obs_overlaps_ours": true
      },
      "observed_for_ours": {
       "low": 0.0,
-      "mid": 0.4,
-      "high": 0.6,
+      "mid": 0.0,
+      "high": 0.0,
       "stations_used": 1,
       "stations_requested": 1
      }
@@ -1560,7 +1611,7 @@
      "observed": {
       "low": 0.0,
       "mid": 0.4,
-      "high": 0.6,
+      "high": 0.5,
       "stations_used": 1,
       "stations_requested": 1
      },
@@ -1589,6 +1640,21 @@
       "liquid_in": 0.02,
       "cycle_utc": "2026-04-02T18:00Z"
      },
+     "precip": {
+      "observed": {
+       "low": 0.0,
+       "mid": 0.0,
+       "high": 0.0,
+       "n": 1
+      },
+      "forecast": {
+       "hrrr": 0.02
+      },
+      "ours": null,
+      "scores": {
+       "hrrr_error_in": 0.02
+      }
+     },
      "cocorahs": {
       "n": 8,
       "n_reporting": 8,
@@ -1616,7 +1682,7 @@
      "observed": {
       "low": 0.0,
       "mid": 0.4,
-      "high": 0.6,
+      "high": 0.5,
       "stations_used": 1,
       "stations_requested": 1
      },
@@ -1718,8 +1784,8 @@
      ],
      "observed": {
       "low": 0.0,
-      "mid": 0.8,
-      "high": 1.2,
+      "mid": 0.9,
+      "high": 1.1,
       "stations_used": 1,
       "stations_requested": 1
      },
@@ -1738,10 +1804,10 @@
       }
      },
      "scores": {
-      "nbm_error_in": -0.8,
+      "nbm_error_in": -0.9,
       "nbm_iqr_hit": true,
       "obs_overlaps_nbm_iqr": true,
-      "ours_error_in": -1.0,
+      "ours_error_in": -0.4,
       "ours_hit": true,
       "obs_overlaps_ours": true
      },
@@ -1761,8 +1827,8 @@
      },
      "observed_for_ours": {
       "low": 0.0,
-      "mid": 1.0,
-      "high": 1.5,
+      "mid": 0.4,
+      "high": 0.5,
       "stations_used": 1,
       "stations_requested": 1
      }
@@ -1779,7 +1845,7 @@
      "observed": {
       "low": 0.0,
       "mid": 0.0,
-      "high": 1.4,
+      "high": 1.2,
       "stations_used": 1,
       "stations_requested": 1
      },
@@ -1815,7 +1881,7 @@
      "observed": {
       "low": 0.0,
       "mid": 0.4,
-      "high": 0.6,
+      "high": 0.5,
       "stations_used": 1,
       "stations_requested": 1
      },
@@ -1851,7 +1917,7 @@
      "observed": {
       "low": 0.0,
       "mid": 0.4,
-      "high": 0.6,
+      "high": 0.5,
       "stations_used": 1,
       "stations_requested": 1
      },
@@ -1923,7 +1989,7 @@
      "observed": {
       "low": 0.0,
       "mid": 0.0,
-      "high": 1.4,
+      "high": 1.2,
       "stations_used": 1,
       "stations_requested": 1
      },
@@ -2301,6 +2367,21 @@
       "liquid_in": 0.0,
       "cycle_utc": "2026-04-02T18:00Z"
      },
+     "precip": {
+      "observed": {
+       "low": 0.0,
+       "mid": 0.0,
+       "high": 0.0,
+       "n": 1
+      },
+      "forecast": {
+       "hrrr": 0.0
+      },
+      "ours": null,
+      "scores": {
+       "hrrr_error_in": 0.0
+      }
+     },
      "cocorahs": {
       "n": 6,
       "n_reporting": 6,
@@ -2474,7 +2555,7 @@
      "observed_for_ours": {
       "low": 0.0,
       "mid": 0.0,
-      "high": 1.4,
+      "high": 0.0,
       "stations_used": 1,
       "stations_requested": 1
      }
@@ -2527,7 +2608,7 @@
      "observed": {
       "low": 0.0,
       "mid": 0.0,
-      "high": 1.4,
+      "high": 1.2,
       "stations_used": 1,
       "stations_requested": 1
      },
@@ -2671,7 +2752,7 @@
      "observed": {
       "low": 0.0,
       "mid": 0.0,
-      "high": 1.4,
+      "high": 1.2,
       "stations_used": 1,
       "stations_requested": 1
      },
@@ -2971,6 +3052,21 @@
       "liquid_in": 0.0,
       "cycle_utc": "2026-04-02T18:00Z"
      },
+     "precip": {
+      "observed": {
+       "low": 0.2,
+       "mid": 0.2,
+       "high": 0.2,
+       "n": 1
+      },
+      "forecast": {
+       "hrrr": 0.0
+      },
+      "ours": null,
+      "scores": {
+       "hrrr_error_in": -0.2
+      }
+     },
      "cocorahs": {
       "n": 1,
       "n_reporting": 1,
@@ -3123,8 +3219,8 @@
       "nbm_error_in": 0.0,
       "nbm_iqr_hit": true,
       "obs_overlaps_nbm_iqr": true,
-      "ours_error_in": -1.1,
-      "ours_hit": false,
+      "ours_error_in": 0.0,
+      "ours_hit": true,
       "obs_overlaps_ours": true
      },
      "cocorahs": {
@@ -3143,8 +3239,8 @@
      },
      "observed_for_ours": {
       "low": 0.0,
-      "mid": 1.1,
-      "high": 2.2,
+      "mid": 0.0,
+      "high": 0.0,
       "stations_used": 1,
       "stations_requested": 1
      }
@@ -3425,17 +3521,17 @@
      "ours": null,
      "observed": {
       "low": 0.0,
-      "mid": 0.6,
-      "high": 0.9,
+      "mid": 1.2,
+      "high": 1.5,
       "stations_used": 1,
       "stations_requested": 1
      },
      "observed_inputs": {
       "418:WA:SNTL": {
-       "swe_gain_in": 0.07,
+       "swe_gain_in": 0.12,
        "depth_gain_in": 0.0,
        "precip_in": 0.0,
-       "temp_mean_f": 34.7,
+       "temp_mean_f": 32.5,
        "gate": null,
        "coverage": {
         "swe": 1.0,
@@ -3445,15 +3541,30 @@
       }
      },
      "scores": {
-      "nbm_error_in": -0.6,
-      "nbm_iqr_hit": true,
+      "nbm_error_in": -1.2,
+      "nbm_iqr_hit": false,
       "obs_overlaps_nbm_iqr": true,
-      "hrrr_error_in": -0.6
+      "hrrr_error_in": -1.2
      },
      "hrrr": {
       "snowfall_in": 0.0,
       "liquid_in": 0.0,
       "cycle_utc": "2026-04-02T18:00Z"
+     },
+     "precip": {
+      "observed": {
+       "low": 0.0,
+       "mid": 0.0,
+       "high": 0.0,
+       "n": 1
+      },
+      "forecast": {
+       "hrrr": 0.0
+      },
+      "ours": null,
+      "scores": {
+       "hrrr_error_in": 0.0
+      }
      }
     },
     "day2": {
@@ -3477,7 +3588,7 @@
        "swe_gain_in": 0.0,
        "depth_gain_in": 0.0,
        "precip_in": 0.2,
-       "temp_mean_f": 47.9,
+       "temp_mean_f": 47.1,
        "gate": "too warm for snow",
        "coverage": {
         "swe": 1.0,
@@ -3513,7 +3624,7 @@
        "swe_gain_in": 0.0,
        "depth_gain_in": 0.0,
        "precip_in": 0.0,
-       "temp_mean_f": 50.8,
+       "temp_mean_f": 50.3,
        "gate": "no precipitation",
        "coverage": {
         "swe": 1.0,
@@ -3542,17 +3653,17 @@
      ],
      "observed": {
       "low": 0.0,
-      "mid": 0.6,
-      "high": 0.9,
+      "mid": 1.2,
+      "high": 1.5,
       "stations_used": 1,
       "stations_requested": 1
      },
      "observed_inputs": {
       "418:WA:SNTL": {
-       "swe_gain_in": 0.07,
+       "swe_gain_in": 0.12,
        "depth_gain_in": 0.0,
        "precip_in": 0.2,
-       "temp_mean_f": 44.5,
+       "temp_mean_f": 43.3,
        "gate": null,
        "coverage": {
         "swe": 1.0,
@@ -3562,8 +3673,8 @@
       }
      },
      "scores": {
-      "nbm_error_in": -0.6,
-      "nbm_iqr_hit": true,
+      "nbm_error_in": -1.2,
+      "nbm_iqr_hit": false,
       "obs_overlaps_nbm_iqr": true,
       "ours_error_in": -1.6,
       "ours_hit": false,
@@ -3572,7 +3683,7 @@
      "observed_for_ours": {
       "low": 0.0,
       "mid": 1.6,
-      "high": 2.5,
+      "high": 2.0,
       "stations_used": 1,
       "stations_requested": 1
      }
@@ -3589,7 +3700,7 @@
      "observed": {
       "low": 0.0,
       "mid": 0.0,
-      "high": 2.9,
+      "high": 2.5,
       "stations_used": 1,
       "stations_requested": 1
      },
@@ -3598,7 +3709,7 @@
        "swe_gain_in": 0.0,
        "depth_gain_in": 0.0,
        "precip_in": 0.2,
-       "temp_mean_f": 34.3,
+       "temp_mean_f": 32.2,
        "gate": "trace precipitation",
        "coverage": {
         "swe": 1.0,
@@ -3624,17 +3735,17 @@
      "ours": null,
      "observed": {
       "low": 0.0,
-      "mid": 0.6,
-      "high": 0.9,
+      "mid": 1.2,
+      "high": 1.5,
       "stations_used": 1,
       "stations_requested": 1
      },
      "observed_inputs": {
       "418:WA:SNTL": {
-       "swe_gain_in": 0.07,
+       "swe_gain_in": 0.12,
        "depth_gain_in": 0.0,
        "precip_in": 0.0,
-       "temp_mean_f": 35.0,
+       "temp_mean_f": 32.9,
        "gate": null,
        "coverage": {
         "swe": 1.0,
@@ -3644,8 +3755,8 @@
       }
      },
      "scores": {
-      "nbm_error_in": -0.6,
-      "nbm_iqr_hit": true,
+      "nbm_error_in": -1.2,
+      "nbm_iqr_hit": false,
       "obs_overlaps_nbm_iqr": true
      }
     },
@@ -3670,7 +3781,7 @@
        "swe_gain_in": 0.0,
        "depth_gain_in": 0.0,
        "precip_in": 0.3,
-       "temp_mean_f": 47.6,
+       "temp_mean_f": 46.8,
        "gate": "too warm for snow",
        "coverage": {
         "swe": 1.0,
@@ -3706,7 +3817,7 @@
        "swe_gain_in": 0.0,
        "depth_gain_in": 0.0,
        "precip_in": 0.0,
-       "temp_mean_f": 48.2,
+       "temp_mean_f": 47.5,
        "gate": "no precipitation",
        "coverage": {
         "swe": 1.0,
@@ -3733,7 +3844,7 @@
      "observed": {
       "low": 0.0,
       "mid": 0.0,
-      "high": 1.4,
+      "high": 1.2,
       "stations_used": 1,
       "stations_requested": 1
      },
@@ -3742,7 +3853,7 @@
        "swe_gain_in": 0.0,
        "depth_gain_in": 0.0,
        "precip_in": 0.1,
-       "temp_mean_f": 53.4,
+       "temp_mean_f": 53.2,
        "gate": "trace precipitation",
        "coverage": {
         "swe": 1.0,
@@ -3778,7 +3889,7 @@
        "swe_gain_in": 0.0,
        "depth_gain_in": 0.0,
        "precip_in": 0.0,
-       "temp_mean_f": 48.2,
+       "temp_mean_f": 47.4,
        "gate": "no precipitation",
        "coverage": {
         "swe": 1.0,
@@ -3845,6 +3956,21 @@
       "snowfall_in": 0.0,
       "liquid_in": 0.0,
       "cycle_utc": "2026-04-02T18:00Z"
+     },
+     "precip": {
+      "observed": {
+       "low": 0.0,
+       "mid": 0.0,
+       "high": 0.0,
+       "n": 1
+      },
+      "forecast": {
+       "hrrr": 0.0
+      },
+      "ours": null,
+      "scores": {
+       "hrrr_error_in": 0.0
+      }
      }
     },
     "day2": {
@@ -4088,7 +4214,7 @@
      "observed": {
       "low": 0.0,
       "mid": 0.0,
-      "high": 1.4,
+      "high": 1.2,
       "stations_used": 1,
       "stations_requested": 1
      },
@@ -4160,7 +4286,7 @@
      "observed": {
       "low": 0.0,
       "mid": 0.0,
-      "high": 1.4,
+      "high": 1.2,
       "stations_used": 1,
       "stations_requested": 1
      },
@@ -4236,6 +4362,21 @@
       "snowfall_in": 0.0,
       "liquid_in": 0.0,
       "cycle_utc": "2026-04-02T18:00Z"
+     },
+     "precip": {
+      "observed": {
+       "low": 0.0,
+       "mid": 0.0,
+       "high": 0.0,
+       "n": 1
+      },
+      "forecast": {
+       "hrrr": 0.0
+      },
+      "ours": null,
+      "scores": {
+       "hrrr_error_in": 0.0
+      }
      }
     },
     "day2": {
@@ -4347,14 +4488,14 @@
       "nbm_error_in": 0.0,
       "nbm_iqr_hit": true,
       "obs_overlaps_nbm_iqr": true,
-      "ours_error_in": -0.8,
+      "ours_error_in": 0.0,
       "ours_hit": true,
       "obs_overlaps_ours": true
      },
      "observed_for_ours": {
       "low": 0.0,
-      "mid": 0.8,
-      "high": 1.2,
+      "mid": 0.0,
+      "high": 0.0,
       "stations_used": 1,
       "stations_requested": 1
      }
@@ -4407,7 +4548,7 @@
      "observed": {
       "low": 0.0,
       "mid": 0.0,
-      "high": 1.4,
+      "high": 1.2,
       "stations_used": 1,
       "stations_requested": 1
      },
@@ -4804,5 +4945,81 @@
    "mae_ft": 1516,
    "iqr_hit_rate": 0.0
   }
+ },
+ "freezing_level": {
+  "Quillayute": [
+   {
+    "valid_utc": "2026-04-03T12:00Z",
+    "sounding_ft": 3379,
+    "models": {}
+   },
+   {
+    "valid_utc": "2026-04-04T00:00Z",
+    "sounding_ft": 4150,
+    "models": {}
+   },
+   {
+    "valid_utc": "2026-04-04T12:00Z",
+    "sounding_ft": 5430,
+    "models": {}
+   },
+   {
+    "valid_utc": "2026-04-05T00:00Z",
+    "sounding_ft": 9432,
+    "models": {}
+   },
+   {
+    "valid_utc": "2026-04-05T12:00Z",
+    "sounding_ft": 9925,
+    "models": {}
+   },
+   {
+    "valid_utc": "2026-04-06T00:00Z",
+    "sounding_ft": 9826,
+    "models": {}
+   },
+   {
+    "valid_utc": "2026-04-06T12:00Z",
+    "sounding_ft": 9383,
+    "models": {}
+   }
+  ],
+  "Salem": [
+   {
+    "valid_utc": "2026-04-03T12:00Z",
+    "sounding_ft": 4265,
+    "models": {}
+   },
+   {
+    "valid_utc": "2026-04-04T00:00Z",
+    "sounding_ft": 8481,
+    "models": {}
+   },
+   {
+    "valid_utc": "2026-04-04T12:00Z",
+    "sounding_ft": 9941,
+    "models": {}
+   },
+   {
+    "valid_utc": "2026-04-05T00:00Z",
+    "sounding_ft": 10679,
+    "models": {}
+   },
+   {
+    "valid_utc": "2026-04-05T12:00Z",
+    "sounding_ft": 10581,
+    "models": {}
+   },
+   {
+    "valid_utc": "2026-04-06T00:00Z",
+    "sounding_ft": 10449,
+    "models": {}
+   },
+   {
+    "valid_utc": "2026-04-06T12:00Z",
+    "sounding_ft": 9859,
+    "models": {}
+   }
+  ]
  }
 }

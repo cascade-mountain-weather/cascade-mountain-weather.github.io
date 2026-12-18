@@ -113,13 +113,14 @@
             const v = value(pid, r);
             if (!v) return;
             const err = v.mid - v.obs[1];
-            out.push({ w: r.w, a: r.a, err, abs: Math.abs(err), hit: v.obs[1] >= v.lo - slack() && v.obs[1] <= v.hi + slack(), width: v.hi - v.lo });
+            const gap = Math.max(0, v.obs[0] - v.hi, v.lo - v.obs[2]);   // 0 when the forecast range overlaps the observed range
+            out.push({ w: r.w, a: r.a, err, abs: Math.abs(err), gap, hit: v.obs[1] >= v.lo - slack() && v.obs[1] <= v.hi + slack(), width: v.hi - v.lo });
         });
         return out;
     }
 
     function metrics(its) {
-        return { n: its.length, bias: mean(its.map(i => i.err)), mae: mean(its.map(i => i.abs)), hit: mean(its.map(i => (i.hit ? 1 : 0))), width: mean(its.map(i => i.width)) };
+        return { n: its.length, bias: mean(its.map(i => i.err)), mae: mean(its.map(i => i.abs)), gap: mean(its.map(i => i.gap)), hit: mean(its.map(i => (i.hit ? 1 : 0))), width: mean(its.map(i => i.width)) };
     }
 
     const available = () => D.products.filter(p => p.available && D.records.some(r => value(p.id, r)));
@@ -156,12 +157,12 @@
 
     const areasNS = () => RAW.areas.slice().sort((a, b) => (b.lat || 0) - (a.lat || 0));
 
-    function cellValue(m) { return S.metric === 'mae' ? m.mae : S.metric === 'bias' ? m.bias : m.hit; }
-    function cellText(v) { return S.metric === 'hit' ? pct(v) : S.metric === 'bias' ? signed(v) : fmt(v); }
+    function cellValue(m) { return S.metric === 'mae' ? m.mae : S.metric === 'gap' ? m.gap : S.metric === 'bias' ? m.bias : m.hit; }
+    function cellText(v) { return S.metric === 'hit' ? pct(v) : S.metric === 'bias' ? signed(v) : fmt(v); }  // mae and gap
     function cellColor(v, caps) {
         if (v === null || v === undefined) return { bg: '#f1f5f9', fg: '#94a3b8' };
         if (S.metric === 'bias') return { bg: diverging(-v / caps.bias), fg: '#0f172a' };
-        const t = S.metric === 'mae' ? v / caps.mae : v;
+        const t = (S.metric === 'mae' || S.metric === 'gap') ? v / caps.mae : v;
         return { bg: sequential(t), fg: t > 0.55 ? '#fff' : '#0f172a' };
     }
 
@@ -170,7 +171,7 @@
         const grid = areas.map(a => ({ area: a.id, cells: prods.map(p => metrics(items(p.id, a.id))) }));
         const all = { area: 'ALL', cells: prods.map(p => metrics(items(p.id, 'ALL'))) };
         const flat = grid.flatMap(r => r.cells).concat(all.cells);
-        const caps = { mae: Math.max(0.1, ...flat.map(m => m.mae || 0)), bias: Math.max(0.1, ...flat.map(m => Math.abs(m.bias || 0))) };
+        const caps = { mae: Math.max(0.1, ...flat.map(m => (S.metric === 'gap' ? m.gap : m.mae) || 0)), bias: Math.max(0.1, ...flat.map(m => Math.abs(m.bias || 0))) };
         return { prods, grid, all, caps };
     }
 
@@ -182,7 +183,7 @@
         }).join('')}</tr>`;
         $('eval-heat').innerHTML = `<table><thead><tr><th></th>${h.prods.map(p => `<th>${esc(p.label)}</th>`).join('')}</tr></thead><tbody>${
             h.grid.map(r => row(r, r.area, '')).join('')}${row(h.all, 'All areas', 'is-all')}</tbody></table>
-            <p class="eval-sub">${S.metric === 'mae' ? 'Lower is better.' : S.metric === 'bias' ? 'Blue = forecast too low, red = too high.' : 'Higher is better.'} Click a row to pick an area.</p>`;
+            <p class="eval-sub">${S.metric === 'gap' ? 'Lower is better. 0 means the forecast range overlapped the observed range.' : S.metric === 'mae' ? 'Lower is better.' : S.metric === 'bias' ? 'Blue = forecast too low, red = too high.' : 'Higher is better.'} Click a row to pick an area.</p>`;
         updateMap(h);
     }
 
@@ -214,7 +215,7 @@
             m.unbindTooltip();
             m.bindTooltip(`<strong>${esc(r.area)}</strong><br>${esc(label)}: ${esc(cellText(v))}<br>${cm.n} weekends`, { direction: 'top', offset: [0, -8] });
         });
-        const [l, r] = S.metric === 'bias' ? ['Too low', 'Too high'] : S.metric === 'mae' ? ['Small error', `Large (${fmt(h.caps.mae)} in)`] : ['0%', '100%'];
+        const [l, r] = S.metric === 'bias' ? ['Too low', 'Too high'] : (S.metric === 'mae' || S.metric === 'gap') ? ['Small error', `Large (${fmt(h.caps.mae)} in)`] : ['0%', '100%'];
         const ordered = S.metric === 'bias' ? SCALE.slice().reverse() : [0, 0.25, 0.5, 0.75, 1].map(sequential);   // blue (too low) on the left, red on the right
         $('eval-maplegend').innerHTML = `<div class="eval-legend-bar" style="background:linear-gradient(to right,${ordered.join(',')})"></div><div class="eval-legend-labels"><span>${l}</span><span>${r}</span></div>`;
     }
@@ -495,7 +496,7 @@
         <ul>
         <li><strong>Our forecast and the NBM.</strong> The NBM (National Blend of Models) median and 25&ndash;75% range for the weekend total, and our range from each post. For 2025&ndash;26 the NBM was rebuilt from the model archive using the Thursday 19Z run, not the exact numbers seen at the time.</li>
         <li><strong>HRRR, RRFS, and HRDPS</strong> snowfall values. HRRR and HRDPS run 48 hours, so they are compared starting on Friday; RRFS runs out to 84 hours. HRRR and RRFS snowfall is direct model output; HRDPS snowfall is an estimate from its precipitation times 10, an assumed snow-liquid ratio.</li>
-        <li><strong>Observed snowfall</strong> is an estimate from nearby SNOTEL stations (snow water equivalent and depth). Precipitation increases while temperatures were above 35&deg;F are treated as rain. The estimate is a range because new-snow density is unknown. The range uses new-snow densities of 7% to 20%.</li>
+        <li><strong>Observed snowfall</strong> is an estimate from nearby SNOTEL stations (snow water equivalent and depth). Precipitation increases while temperatures were above 35&deg;F are treated as rain. The estimate is a range because new-snow density is unknown. The range uses new-snow densities of 8% to 14%, with 10% as the typical value.</li>
         <li><strong>Precipitation</strong> is liquid water: the SNOTEL stations&rsquo; precipitation gain against each forecast&rsquo;s estimated total.</li>
         <li><strong>Freezing level</strong> is compared at the Quillayute and Salem soundings sites: the sounding&rsquo;s freezing level against the 0&deg;C isotherm HRRR and RRFS forecast at that time.</li>
         <li><strong>Evaluation method.</strong> The evaluation compares model output to observations at several timesteps and over the course of the weekend. Mean absolute error, bias, and RMSE are scored. Big storms are scored independently using a confusion matrix.</li>

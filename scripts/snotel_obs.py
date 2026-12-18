@@ -17,12 +17,12 @@ Method (deliberately simple; every input is saved so the estimate can be audited
     the snowpack raises SWE and gets absorbed, so gains during warm steps are rain, not snowfall, and are
     ignored (the amount ignored is saved as `swe_gain_warm_ignored_in`).
   - Snowfall is estimated from depth when it agrees with SWE, otherwise from SWE at a typical Cascade
-    new-snow density (11%). The range runs from SWE at 20% density (low) to SWE at 7% density (high),
+    new-snow density (10%). The range runs from SWE at 14% density (low) to SWE at 8% density (high),
     widened to include depth only when depth agrees with SWE (a depth spike that SWE rejects is noise).
   - A window with no cold-step SWE gain and no cold-step depth gain is 0 snowfall.
   - Sanity checks, because SNOTEL sensors are noisy (snow depth flickers by an inch in warm, dry weather):
       * under 0.2 in of precipitation in the window is TRACE: snowfall is 0, with the high end of the
-        range set to what that much water could make at 7% density (0.1 in gives at most 1.4 in);
+        range set to what that much water could make at 8% density (0.1 in gives at most 1.3 in);
       * a window averaging 45 F or warmer at the station means no snowfall;
       * a SWE gain under 0.1 in is noise, and cannot exceed 1.3 x the precipitation;
       * snow depth steps under 2 in are ignored unless SWE confirms new snow (then 1 in).
@@ -40,7 +40,7 @@ import requests
 
 AWDB_URL = 'https://wcc.sc.egov.usda.gov/awdbRestApi/services/v1'
 STEP_H = 6
-DENSITY_LOW, DENSITY_TYPICAL, DENSITY_HIGH = 0.20, 0.11, 0.07   # fraction water; low density = high snowfall
+DENSITY_LOW, DENSITY_TYPICAL, DENSITY_HIGH = 0.14, 0.10, 0.08   # fraction water; low density = high snowfall
 SWE_NOISE_IN = 0.09          # WTEQ resolves 0.1 in; ignore changes smaller than that
 TRACE_PRECIP_IN = 0.2        # less precipitation than this in the window is trace: no snowfall
 PRECIP_CAP = 1.3             # SWE gain cannot exceed this times the precipitation (wind loading allows some excess)
@@ -279,7 +279,7 @@ def station_window(series_by_el, start, end, fill=None):
     start and end must be on the 3 h UTC grid (the 12Z and 0Z period edges are). Same output keys as v1.
 
     `fill`, if given, is a function fill(swe_gain_in) -> {low, mid, high, method} used when SWE is usable but the depth sensor is out
-    (scripts/slr_depth_model.py): the snow is then SWE times a station and temperature specific ratio, not the fixed 11% density.
+    (scripts/slr_depth_model.py): the snow is then SWE times a station and temperature specific ratio, not the fixed 10% density.
     """
     steps = station_steps(series_by_el, start, end)
     inside = [s for s in steps if s['t0'] >= start and s['t1'] <= end]
