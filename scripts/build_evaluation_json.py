@@ -52,6 +52,9 @@ PERIODS = [   # 12 h periods, UTC windows from the first Friday 12Z: day is 12Z-
     {"id": "sun_day", "label": "Sunday day"}, {"id": "sun_night", "label": "Sunday night"},
 ]
 PERIOD_IDS = tuple(p["id"] for p in PERIODS)
+# Weekends scored against the CENTER of the observed range, (low + high) / 2, instead of the depth-based middle estimate
+# (a manual choice for these weekends only; the saved score files are unchanged).
+OBS_CENTER = {"2026-12-11"}
 PRESEASON = {"2026-10-03"}   # first-day dates of test weekends before the 2026-27 forecasts began
 
 
@@ -109,6 +112,21 @@ def triple(d, keys):
     return [d[k] for k in keys]
 
 
+def recenter(t):
+    """[low, mid, high] with mid replaced by the center of the range."""
+    if t and len(t) == 3:
+        t[1] = round((t[0] + t[2]) / 2, 1)
+
+
+def recenter_record(rec):
+    recenter(rec.get("obs"))
+    recenter(rec.get("obs_ours"))
+    for group in (rec.get("days") or {}, rec.get("periods") or {}):
+        for d in group.values():
+            recenter(d.get("obs"))
+            recenter(d.get("obs_ours"))
+
+
 def main():
     sites = yaml.safe_load(SITES.read_text(encoding="utf-8"))["sites"]
     coords = {s["name"]: (s["lat"], s["lon"]) for s in sites}
@@ -125,7 +143,8 @@ def main():
         wi = len(weekends)
         weekends.append({"id": first_day, "season": season_of(first_day), "label": f"{first:%b} {first.day}–{(first + timedelta(days=2)).day}",
                          "thursday": (first - timedelta(days=1)).isoformat(), "nbm_cycle": s["nbm_cycle_utc"],
-                         "has_ours": bool(s.get("our_forecast_found"))})
+                         "has_ours": bool(s.get("our_forecast_found")),
+                         **({"note": "Scored against the center of the observed range."} if first_day in OBS_CENTER else {})})
         for name, a in s["areas"].items():
             areas.setdefault(name, {"id": name, "name": name, "lat": coords.get(name, (None, None))[0], "lon": coords.get(name, (None, None))[1],
                                     "obs_stations": a.get("obs_stations"), "forecast_elev_ft": a.get("forecast_elev_ft")})
@@ -179,6 +198,8 @@ def main():
                 prec["periods"] = pper
             if prec:
                 rec["precip"] = prec
+            if first_day in OBS_CENTER:
+                recenter_record(rec)
             records.append(rec)
         # freezing level at the sounding sites: the sounding's value (the one the sounding pages show) and the models'
         # 0 C isotherm when the snapshot saved it. Weekends scored before that was saved have the sounding only.
