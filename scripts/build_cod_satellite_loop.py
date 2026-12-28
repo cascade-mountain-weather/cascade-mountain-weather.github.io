@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Build a local GOES + radar loop by parsing frame URLs from COD SatRad HTML."""
+"""Build a local GOES loop (optionally with radar) by parsing frame URLs from COD SatRad HTML.
+
+The product (truecolor, airmass, ...) is read from the page URL's `parms` (e.g. subregional-Pac_NW-truecolor-48-1-100-2 or
+global-npacwestlarge-airmass-48-1-100-1); radar is added only when `radar` is in the URL's `checked=` list."""
 
 from __future__ import annotations
 
@@ -89,6 +92,7 @@ def main() -> None:
         default="https://weather.cod.edu/satrad/?parms=subregional-Pac_NW-truecolor-24-1-100-4&checked=radar-ushw-usint-map&colorbar=undefined",
         help="SatRad page URL",
     )
+    parser.add_argument("--product", default=None, help="product folder in the frame URLs (default: the third item of the URL's parms, e.g. truecolor or airmass)")
     parser.add_argument("--output-dir", default="assets/images/satellite", help="Output directory for gif/frames/manifest")
     parser.add_argument("--gif-name", default="cod_nw_truecolor_radar.gif", help="Output GIF filename")
     parser.add_argument("--no-gif", action="store_true", help="Skip the GIF (the page animates from the WebP frames; a 4 MB GIF committed every run was filling the repository)")
@@ -118,6 +122,7 @@ def main() -> None:
             pass
 
     session = build_retry_session()
+    product_name = args.product or (parse_qs(urlparse(args.url).query).get("parms", [""])[0].split("-") + ["", "", ""])[2] or "truecolor"
 
     html_response = session.get(args.url, timeout=60)
     html_response.raise_for_status()
@@ -143,7 +148,7 @@ def main() -> None:
         src = img.get("src", "")
         if not str(img_id).isdigit():
             continue
-        if "/truecolor/" not in src:
+        if f"/{product_name}/" not in src:
             continue
         dt = parse_product_time(src)
         if not dt:
@@ -161,7 +166,7 @@ def main() -> None:
         radar_frames.append(RadarFrame(url=data_url, dt=dt))
 
     if not product_frames:
-        raise RuntimeError("No truecolor frames found in SatRad HTML")
+        raise RuntimeError(f"No {product_name} frames found in SatRad HTML")
 
     # The page can contain duplicate <img> tags for current frame and timeline entries.
     product_seen = set()

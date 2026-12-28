@@ -128,9 +128,7 @@
 }
 
 .forecast-section {
-    margin-top: 3rem;
-    padding-top: 2rem;
-    border-top: 2px solid #e0e0e0;
+    margin-top: 0;   /* each one is its own card now; no extra rule and gap above it */
 }
 
 .forecast-section h2 {
@@ -473,10 +471,7 @@ figure.figure-slot {
     clear: right;
     width: min(300px, 42%);
     margin: 0.2rem 0 0.9rem 1.25rem;
-    padding: 0.5rem;
-    background: #f5f7fa;
-    border: 1px solid #d5deea;
-    border-radius: var(--radius);
+    padding: 0;   /* no box of its own: a figure sits straight on the section card */
     box-sizing: border-box;
 }
 figure.figure-slot img { display: block; width: 100%; height: auto; margin: 0 0 0.5rem; border-radius: 6px; box-shadow: none; cursor: zoom-in; }
@@ -628,3 +623,33 @@ figure.figure-slot figcaption { text-align: left !important; }
     background: #dbe8f8;
     border-color: #2a5298;
 }
+
+/* ---- No cards inside cards ----
+   Every block that used to draw a second box inside a card (highlight boxes, a <section> nested in another,
+   e.g. the safety note inside Recommendations in spring 2026 posts) sits flat on its card instead, so text
+   gets the full card width, which matters most on a phone. Older posts are fixed by these rules, not edited. */
+.post-content .highlight-box,
+.post-content section .highlight-box,
+.post-content .recommendations .highlight-box {
+    background: none;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    margin: 0.75rem 0;
+}
+.post-content .summary > p { font-size: 1.05rem; margin-bottom: 0; }
+.post-content .summary h2 { margin-bottom: 0.5rem; }
+.post-content section section {
+    background: none;
+    box-shadow: none;
+    border-radius: 0;
+    padding: 0;
+    margin: 1.5rem 0 0;
+}
+.post-content section section.safety-note { padding-left: 0.9rem; }
+.post-content .totals { padding: 0; background: none; }
+.winners { padding: 0.6rem 0.85rem; }
+@media (max-width: 600px) {
+    .post-section-body ul, .safety-note ul, .forecast-details ul { margin-left: 1.1rem; }
+}
+figure.figure-slot img { border: 1px solid #e2e8f0; }

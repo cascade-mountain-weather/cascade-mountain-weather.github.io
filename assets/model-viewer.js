@@ -14,6 +14,15 @@
 // own runs, hours and urlFor). The viewer then finds the newest run of each, keeps the forecast times both have a
 // frame for, and steps through them together, with the two maps next to each other (stacked on a narrow screen).
 //
+// Observations by the clock (the satellite loop): `observed: 'text'` plus `clock: true` shows each frame's Pacific time
+// with minutes and its Z time; `startAtEnd` opens on the newest frame; `frameScale` shortens the play delay (0.35 for
+// 10-minute frames); `overlay` is an SVG element (viewBox matching the image, preserveAspectRatio none) laid over the
+// image that follows it through zoom and pan.
+//
+// Compact (`cfg.compact`, the satellite loop): the play controls become a slim strip under the image like a video
+// player, the time is a stamp on the image, a tap on the image expands it (dark background), and on a phone held
+// upright the expanded loop fills the height left on screen and is dragged sideways instead of shrunk to the screen width.
+//
 // Cropped page: a view may carry `frame: {url, width, height, crop: {x, y, w, h}}` instead of images. Another site's page is
 // loaded at that fixed size (so its layout never changes), then clipped to the crop box and scaled to fit the column.
 (function () {
@@ -26,6 +35,9 @@
     const fmtDay = new Intl.DateTimeFormat('en-US', { timeZone: PAC, weekday: 'short', month: 'numeric', day: 'numeric' });
     const fmtDayKey = new Intl.DateTimeFormat('en-CA', { timeZone: PAC });
     const fmtOnlyHour = new Intl.DateTimeFormat('en-US', { timeZone: PAC, hour: 'numeric', hour12: false });
+    const fmtPacMin = new Intl.DateTimeFormat('en-US', {
+        timeZone: PAC, weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short',
+    });
     const fmtObsDay = new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
     const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
@@ -134,11 +146,12 @@
             </div>
             <div class="mv-stage">
                 <img class="mv-img" alt="" draggable="false" />
+                <div class="mv-overlay" hidden aria-hidden="true"></div>
                 <div class="mv-zoom" role="group" aria-label="Zoom">
                     <button type="button" class="mv-zbtn mv-zin" aria-label="Zoom in">+</button>
                     <button type="button" class="mv-zbtn mv-zout" aria-label="Zoom out">&minus;</button>
                     <button type="button" class="mv-zbtn mv-zreset" aria-label="Fit to width">Fit</button>
-                    <button type="button" class="mv-zbtn mv-zfull" aria-label="Full screen">&#9974;</button>
+                    <button type="button" class="mv-zbtn mv-zfull" aria-pressed="false" aria-label="Expand the map to fill the screen">&#10530; Expand</button>
                 </div>
                 <div class="mv-loading" hidden>Loading…</div>
                 <div class="mv-fail" hidden></div>
@@ -158,7 +171,7 @@
             </div>
             <p class="mv-hint">Zoom with the + and &minus; buttons, a pinch, Ctrl + scroll, or a double-click; &minus; also shrinks the figure below its default size. Drag to move around when zoomed.</p>
             <div class="mv-frame mv-off"></div>
-            <figure class="mv-extra" hidden><img class="mv-extra-img" alt="" /><figcaption></figcaption></figure>
+            <figure class="mv-extra" hidden><img class="mv-extra-img lightbox-img" alt="" /><figcaption></figcaption></figure>
             <details class="mv-info" open>
                 <summary>What this shows</summary>
                 <div class="mv-info-body"></div>
@@ -175,8 +188,15 @@
         const controls = $('.mv-controls'), slider = $('.mv-slider'), daysEl = $('.mv-days');
         const playBtn = $('.mv-play'), speedBtn = $('.mv-speed'), timeEl = $('.mv-time');
         const infoBody = $('.mv-info-body'), guideBody = $('.mv-timeguide-body');
+        if (cfg.compact) {   // controls under the image, the time on it
+            root.classList.add('mv-compact');
+            $('.mv-stage').after($('.mv-bar'));
+            $('.mv-stage').appendChild(timeEl);
+            $('.mv-stage').insertAdjacentHTML('beforebegin', '<p class="mv-panhint">Drag to pan, or turn your phone for the whole map.</p>');
+        }
 
-        let view = null, run = null, idx = 0, timer = null, token = 0;
+        let view = null, run = null, idx = 0, timer = null, token = 0, lastTitle = null;
+        const overlayEl = $('.mv-overlay');
         const openGroups = new Set();   // names of dropdown option groups the reader has opened
         const missing = new Set();
         const speeds = [1000, 500, 250];
@@ -272,7 +292,11 @@
         function renderTimes() {
             const h = view.hours[idx];
             const lines = [];
-            if (view.observed && run && h != null && !view.pair) {
+            if (view.observed && view.clock && run && h != null && !view.pair) {
+                const v = validTime(idx);
+                lines.push(`<div class="mv-valid"><strong>${esc(fmtPacMin.format(v).replace(/,/g, ''))}</strong><span class="mv-z">${pad(v.getUTCHours())}:${pad(v.getUTCMinutes())}Z</span></div>`);
+                lines.push(`<div class="mv-run">${esc(view.observed)}</div>`);
+            } else if (view.observed && run && h != null && !view.pair) {
                 const v = validTime(idx);
                 lines.push(`<div class="mv-valid"><strong>${esc(fmtObsDay.format(v))}</strong></div>`);
                 lines.push(`<div class="mv-run">${esc(view.observed)}</div>`);
@@ -409,7 +433,7 @@
             playBtn.innerHTML = '&#10074;&#10074;';
             playBtn.setAttribute('aria-label', 'Pause');
             playBtn.classList.add('is-playing');
-            const tick = () => show(idx + 1, { quiet: true, then: () => { if (playing) timer = setTimeout(tick, speeds[speedI]); } });
+            const tick = () => show(idx + 1, { quiet: true, then: () => { if (playing) timer = setTimeout(tick, speeds[speedI] * (view.frameScale || 1)); } });
             tick();
         }
 
@@ -474,6 +498,7 @@
             if (view.extraImg) {
                 $('.mv-extra-img').src = view.extraImg.url;
                 $('.mv-extra-img').alt = view.extraImg.caption;
+                if (window.CMWLightbox) window.CMWLightbox.bind($('.mv-extra-img'));   // click to enlarge (the viewer may build after the lightbox scanned the page)
                 extra.querySelector('figcaption').textContent = view.extraImg.caption;
                 extra.hidden = false;
             } else extra.hidden = true;
@@ -484,7 +509,11 @@
             stage.style.maxWidth = maxW ? maxW + 'px' : '';
             stage.style.marginLeft = stage.style.marginRight = maxW ? 'auto' : '';
             slider.max = view.hours.length - 1;
+            if (view.startAtEnd && view.title !== lastTitle) idx = view.hours.length - 1;   // a new loop opens on its newest frame
+            lastTitle = view.title;
             idx = Math.min(idx, view.hours.length - 1);
+            overlayEl.replaceChildren(...(view.overlay ? [view.overlay] : []));
+            overlayEl.hidden = !view.overlay || showPair || framed;
             if (!multi) idx = 0;
             img.alt = view.title;
 
@@ -538,6 +567,7 @@
                 img.style.setProperty('margin', '0 auto', 'important');
                 stage.classList.remove('is-zoomed');
                 stage.style.touchAction = 'pan-y';
+                syncOverlay();
                 return;
             }
             img.style.removeProperty('width');
@@ -549,7 +579,19 @@
             img.style.transform = Z.s === 1 ? '' : `translate(${Z.x}px, ${Z.y}px) scale(${Z.s})`;
             stage.classList.toggle('is-zoomed', Z.s > 1);
             stage.style.touchAction = Z.s > 1 ? 'none' : 'pan-y';
+            syncOverlay();
         }
+        // the overlay sits exactly on the image, with the same zoom transform
+        function syncOverlay() {
+            if (overlayEl.hidden) return;
+            overlayEl.style.left = img.offsetLeft + 'px';
+            overlayEl.style.top = img.offsetTop + 'px';
+            overlayEl.style.width = img.offsetWidth + 'px';
+            overlayEl.style.height = img.offsetHeight + 'px';
+            overlayEl.style.transform = img.style.transform;
+        }
+        img.addEventListener('load', syncOverlay);
+        window.addEventListener('resize', syncOverlay);
         function zoomAt(factor, cx, cy) {
             let ns = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, Z.s * factor));
             if ((Z.s < 1 && ns > 1) || (Z.s > 1 && ns < 1)) ns = 1;   // the default size is always a stop on the way through
@@ -570,11 +612,51 @@
         $('.mv-zin').addEventListener('click', () => zoomAt(1.6, ...centre()));
         $('.mv-zout').addEventListener('click', () => zoomAt(1 / 1.6, ...centre()));
         $('.mv-zreset').addEventListener('click', resetZoom);
-        $('.mv-zfull').addEventListener('click', () => {
-            if (document.fullscreenElement) document.exitFullscreen();
-            else if (stage.requestFullscreen) stage.requestFullscreen().catch(() => {});
+        // Expand: the whole viewer (title, slider, map) becomes a full-window overlay, CSS only so it works on an iPhone
+        // too; the map is sized to fit the window from its own aspect ratio (--mv-aspect, set when a frame loads).
+        const fullBtn = $('.mv-zfull');
+        function setExpanded(on) {
+            root.classList.toggle('cmw-expanded', on);
+            document.body.classList.toggle('cmw-expand-open', on);
+            fullBtn.innerHTML = on ? '&#10005; Close' : '&#10530; Expand';
+            fullBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+            fullBtn.setAttribute('aria-label', on ? 'Close the expanded view' : 'Expand the map to fill the screen');
+            resetZoom();
+            if (on) requestAnimationFrame(() => { fitExpanded(); requestAnimationFrame(tallOnPhone); });
+        }
+        // room left under the title and time bar (and, compact, the strip under the map), so the whole map fits without scrolling
+        function fitExpanded() {
+            if (!root.classList.contains('cmw-expanded')) return;
+            const top = stage.getBoundingClientRect().top - root.getBoundingClientRect().top + root.scrollTop;
+            const below = cfg.compact ? $('.mv-bar').offsetHeight + 8 : 0;
+            root.style.setProperty('--mv-avail', Math.max(240, window.innerHeight - top - below - 16) + 'px');
+        }
+        // compact, phone held upright: a wide loop fitted to the screen width is no bigger than before, so make it as tall as the
+        // screen allows and let it be dragged sideways (it is zoomed in, so a drag pans), starting a little left of centre
+        const portraitPhone = window.matchMedia('(orientation: portrait) and (max-width: 700px)');
+        function tallOnPhone() {
+            if (!cfg.compact || !root.classList.contains('cmw-expanded') || !portraitPhone.matches) return;
+            const ih = img.offsetHeight, iw = img.offsetWidth, H = Math.min(parseFloat(root.style.getPropertyValue('--mv-avail')) || window.innerHeight * 0.58, 720);   // all the height left above the control strip
+            if (!ih || H < ih * 1.15) return;
+            stage.style.height = H + 'px';
+            Z.s = H / ih; Z.y = 0;
+            Z.x = -(iw * Z.s - stage.clientWidth) * 0.42;
+            applyZoom();
+        }
+        window.addEventListener('resize', () => {
+            if (!root.classList.contains('cmw-expanded')) return;
+            resetZoom(); fitExpanded();
+            requestAnimationFrame(tallOnPhone);
         });
-        document.addEventListener('fullscreenchange', () => { resetZoom(); });
+        // compact: a tap on the image (not a drag, not on a button) expands it
+        stage.addEventListener('click', e => {
+            if (!cfg.compact || root.classList.contains('cmw-expanded') || moved || Z.s !== 1) return;
+            if (e.target.closest('.mv-zoom, .mv-fail, button, a')) return;
+            setExpanded(true);
+        });
+        fullBtn.addEventListener('click', () => setExpanded(!root.classList.contains('cmw-expanded')));
+        document.addEventListener('keydown', e => { if (e.key === 'Escape' && root.classList.contains('cmw-expanded')) setExpanded(false); });
+        img.addEventListener('load', () => { if (img.naturalWidth && img.naturalHeight) root.style.setProperty('--mv-aspect', (img.naturalWidth / img.naturalHeight).toFixed(3)); });
         stage.addEventListener('wheel', e => {
             if (!(e.ctrlKey || e.metaKey)) return;          // plain scrolling still scrolls the page
             e.preventDefault();

@@ -1,6 +1,7 @@
 name: Update Satellite Looper
 
-# Every hour: build the newest GOES + radar frames (10 minutes apart), merge them into the last 6 hours of frames, and
+# Every hour: build the newest GOES + radar frames (10 minutes apart), plus the North Pacific air mass loop over the same
+# window (airmass/ on the branch), merge them into the last 6 hours of frames, and
 # force-push the result as ONE commit on the `satellite-data` branch. Nothing is committed to main, and the
 # branch never builds up history, so the repository does not grow with the frames. The satellite loop page
 # reads them from raw.githubusercontent.com (site.satellite_data_url in _config.yml).
@@ -51,6 +52,25 @@ jobs:
             --frame-quality 78 \
             --latest-frame-name latest_frame.webp
 
+      # The air mass loop is extra: if COD's page or this step fails, the regional loop still publishes (the page leaves
+      # the air mass out of its menu when airmass/manifest.json is missing).
+      - name: Build COD North Pacific air mass frames
+        id: airmass
+        continue-on-error: true
+        run: |
+          python scripts/build_cod_satellite_loop.py \
+            --url "https://weather.cod.edu/satrad/?parms=global-npacwestlarge-airmass-48-1-100-1&checked=map&colorbar=undefined" \
+            --output-dir "$RUNNER_TEMP/built-airmass" \
+            --no-gif \
+            --manifest-name satellite_manifest.json \
+            --frames-subdir frames \
+            --max-frames 40 \
+            --delay-ms 300 \
+            --max-width 1280 \
+            --frame-format webp \
+            --frame-quality 78 \
+            --latest-frame-name latest_frame.webp
+
       - name: Fetch the frames already published
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -62,6 +82,11 @@ jobs:
 
       - name: Merge the new frames and keep the last 6 hours
         run: python scripts/publish_satellite_frames.py --built "$RUNNER_TEMP/built" --site "$RUNNER_TEMP/site" --keep-hours 6 --min-gap-minutes 8
+
+      - name: Merge the air mass frames
+        if: steps.airmass.outcome == 'success'
+        continue-on-error: true
+        run: python scripts/publish_satellite_frames.py --built "$RUNNER_TEMP/built-airmass" --site "$RUNNER_TEMP/site" --subdir airmass --keep-hours 6 --min-gap-minutes 8
 
       - name: Publish as a single commit on satellite-data
         env:

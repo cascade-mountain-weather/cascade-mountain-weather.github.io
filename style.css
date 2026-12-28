@@ -384,7 +384,7 @@ nav.open .nav-toggle-bar:nth-child(3) {
     --shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
 }
 @media (max-width: 600px) {
-    :root { --gutter: 0.75rem; --card-pad: 1rem; --card-gap: 1rem; }
+    :root { --gutter: 0.5rem; --card-pad: 0.9rem; --card-gap: 0.9rem; }
 }
 
 /* Main Content */
@@ -400,6 +400,13 @@ section {
     padding: var(--card-pad);
     border-radius: var(--radius);
     box-shadow: var(--shadow);
+}
+/* A section inside a card is part of that card, not a second card; a page that wants an inner card gives it a class */
+section section, .lt-card section, .mg-card section {
+    background: none;
+    box-shadow: none;
+    border-radius: 0;
+    padding: 0;
 }
 
 h2 {
@@ -1431,35 +1438,12 @@ nav a,
     background: #0f172a;
   }
 
-.satellite-looper {
-    background: linear-gradient(180deg, #f7fbff 0%, #ecf4ff 100%);
-}
-
-.satellite-subtitle {
-    margin-bottom: 1rem;
-    color: #334155;
-}
-
-.satellite-stage {
-    position: relative;
-    width: 100%;
-    background: #0f172a;
-    border-radius: 8px;
-    overflow: hidden;
-    border: 1px solid #cbd5e1;
-}
-
+/* NWAC zones and forecast areas over the satellite loop (assets/satellite-loop.js, inside the viewer's .mv-overlay) */
 .satellite-overlay {
-    position: absolute;
-    left: 0;
-    top: 0;
+    display: block;
     width: 100%;
     height: 100%;
     pointer-events: none;
-}
-
-.satellite-overlay circle {
-    pointer-events: auto;
 }
 
 .satellite-overlay .sat-label {
@@ -1487,118 +1471,14 @@ nav a,
     display: inline;
 }
 
-.satellite-layers {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem 1.2rem;
-    margin: 0.6rem 0 0;
-    font-size: 0.92rem;
-}
-
-.satellite-layers label {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    min-height: 32px;
-    cursor: pointer;
-}
-
-.satellite-stamp {
-    position: absolute;
-    left: 8px;
-    bottom: 8px;
-    padding: 3px 8px;
-    border-radius: 4px;
-    background: rgba(15, 23, 42, 0.78);
-    color: #fff;
-    font-size: 0.82rem;
-    font-weight: 600;
-    pointer-events: none;
-}
-
-#satellite-frame {
-    display: block;
-    width: 100%;
-    height: auto;
-    min-height: 200px;
-    object-fit: contain;
-    background: #020617;
-}
-
-.satellite-controls {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(72px, auto)) 1fr;
-    gap: 0.75rem;
-    align-items: center;
-    margin-top: 1rem;
-}
-
-.satellite-controls button {
-    border: 1px solid #94a3b8;
-    background: #ffffff;
-    color: #0f172a;
-    border-radius: 6px;
-    padding: 0.5rem 0.75rem;
-    cursor: pointer;
-    font-weight: 600;
-}
-
-.satellite-controls button:disabled {
-    opacity: 0.55;
-    cursor: default;
-}
-
-#satellite-scrubber {
-    width: 100%;
-}
-
-.satellite-status {
-    margin-top: 0.75rem;
-    color: #1e3c72;
-    font-weight: 600;
-}
-
-.satellite-timing {
-    margin-top: 0.35rem;
-    color: #334155;
-    font-size: 0.95rem;
-}
-
-.satellite-links {
-    margin-top: 0.5rem;
-}
-
-.satellite-links a {
-    color: #1d4ed8;
-    text-decoration: none;
-}
-
-.satellite-links a:hover {
-    text-decoration: underline;
-}
-
 .dot-sep {
     margin: 0 0.4rem;
     color: #64748b;
 }
 
 @media (max-width: 768px) {
-    .satellite-controls {
-        grid-template-columns: 1fr 1fr;
-    }
-
-    #satellite-scrubber {
-        grid-column: 1 / -1;
-    }
-
     .dot-sep {
         display: none;
-    }
-
-    .satellite-links a {
-        display: inline-block;
-        margin-right: 0.5rem;
-        margin-bottom: 0.5rem;
     }
 }
 
@@ -1767,3 +1647,23 @@ nav a,
 .home-main .post-date { font-size: 0.8rem; }
 .home-main .read-more { font-size: 0.88rem; }
 .home-main .normals-desc { font-size: 0.85rem; }
+
+/* ---- Expanded viewer (model viewer, also used by the satellite loop) ----
+   An "Expand" button turns the whole viewer, controls and all, into a full-window overlay so an animation keeps
+   playing at a usable size. Plain CSS, not the Fullscreen API, so it also works on an iPhone. */
+body.cmw-expand-open { overflow: hidden; }
+.cmw-expanded {
+    position: fixed !important;
+    inset: 0;
+    z-index: 10000;
+    width: auto !important;
+    max-width: none !important;
+    margin: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: max(0.6rem, env(safe-area-inset-top)) max(0.6rem, env(safe-area-inset-right)) calc(0.8rem + env(safe-area-inset-bottom)) max(0.6rem, env(safe-area-inset-left)) !important;
+}
+
+

@@ -13,6 +13,9 @@ the spacing stays steady and a frame near the start of the window may be swapped
 
     manifest.json, latest_frame.webp, frames/sat_YYYYMMDDTHHMMZ.webp
 
+--subdir puts a second loop in its own folder of the branch (e.g. --subdir airmass: airmass/manifest.json,
+airmass/latest_frame.webp, airmass/frames/...), so the loops never touch each other's frames.
+
 The workflow then force-pushes SITE_DIR as a single commit, so the branch never accumulates history.
 """
 import argparse
@@ -33,8 +36,9 @@ def main():
     ap.add_argument("--keep-hours", type=float, default=6)
     ap.add_argument("--min-gap-minutes", type=float, default=0, help="drop a frame that is closer than this to the one before it (0 keeps all)")
     ap.add_argument("--built-manifest", default="satellite_manifest.json")
+    ap.add_argument("--subdir", default="", help="folder of the branch for this loop (default: the branch root)")
     args = ap.parse_args()
-    built, site = Path(args.built), Path(args.site)
+    built, site = Path(args.built), Path(args.site) / args.subdir
     (site / "frames").mkdir(parents=True, exist_ok=True)
 
     new = json.loads((built / args.built_manifest).read_text(encoding="utf-8"))
