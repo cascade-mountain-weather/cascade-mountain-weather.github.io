@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cascade-mountain-weather-v94';
+const CACHE_NAME = 'cascade-mountain-weather-v95';
 // Pages people have opened, so a forecast read at home still opens with no signal. Kept across versions.
 const PAGES = 'cmw-pages';
 const MAX_PAGES = 40;

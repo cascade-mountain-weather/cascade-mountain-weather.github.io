@@ -24,6 +24,11 @@
 // image on a w x h canvas laid over a blank image of that size, so zoom, pan and Expand work as usual. It works in side by
 // side too. If `fits` says the source has changed its layout, the whole figure is shown instead of a wrong crop.
 //
+// Controls: a sidebar on the left. The selector marked `list: true` (the product) is a list with one group open at a time; give
+// it `within: '<key>'` to group it by another selector (the type), which then has no control of its own. `pills: true` keeps
+// buttons (the model); every other selector is a dropdown. "Hide" folds the sidebar away. Below 900 px one button under the
+// page title opens the same controls in a panel at the bottom of the screen, with the map still showing above it.
+//
 // Look: a video player. The controls are a slim strip under the image, a tap on the image expands it (dark background), and
 // on a phone held upright the expanded map fills the height left on screen and is dragged sideways instead of shrunk to
 // the screen width. The valid time and model run are in the strip; only a `clock` loop stamps its time on the image.
@@ -148,9 +153,18 @@
 
         root.classList.add('mv');
         root.innerHTML = `
-            <div class="mv-selectors"></div>
+            <div class="mv-side">
+                <button type="button" class="mv-now" aria-expanded="false" aria-controls="mv-panel"><span class="mv-now-title"></span><span class="mv-now-show">Show menu</span></button>
+                <div class="mv-backdrop" hidden></div>
+                <div class="mv-panel" id="mv-panel" role="group" aria-label="Choose a map">
+                    <div class="mv-panel-head"><strong>Choose a map</strong><button type="button" class="mv-hide">Hide</button><button type="button" class="mv-done">Done</button></div>
+                    <div class="mv-selectors"></div>
+                </div>
+            </div>
+            <div class="mv-main">
             <h2 class="mv-title" aria-live="polite"></h2>
             <p class="mv-panhint">Drag to pan, or turn your phone for the whole map.</p>
+            <div class="mv-screen">
             <div class="mv-stage">
                 <img class="mv-img" alt="" draggable="false" />
                 <div class="mv-overlay" hidden aria-hidden="true"></div>
@@ -162,6 +176,7 @@
                 </div>
                 <div class="mv-loading" hidden>Loading…</div>
                 <div class="mv-fail" hidden></div>
+            </div>
             </div>
             <div class="mv-pairwrap mv-off">
                 <div class="mv-pair-tools" role="group" aria-label="Zoom both maps">
@@ -198,7 +213,8 @@
             <details class="mv-timeguide">
                 <summary>Reading the times (Z = UTC)</summary>
                 <div class="mv-timeguide-body"></div>
-            </details>`;
+            </details>
+            </div>`;
 
         const $ = sel => root.querySelector(sel);
         const selBox = $('.mv-selectors'), titleEl = $('.mv-title'), img = $('.mv-img');
@@ -218,27 +234,36 @@
             c.setAttribute('aria-hidden', 'true');
             return v.appendChild(c);
         });
-        const openGroups = new Set();   // names of dropdown option groups the reader has opened
         const missing = new Set();
         const speeds = [1000, 500, 250];
         let speedI = 0;
 
+        const optionsOf = (s, st) => (typeof s.options === 'function' ? s.options(st) : s.options);
+        const parentKeys = new Set(cfg.selectors.map(s => s.within).filter(Boolean));   // selectors shown as the headings of a list
+
         function renderSelectors() {
+            const had = selBox.contains(document.activeElement) ? document.activeElement.dataset.pick : null;   // keep the keyboard's place
             selBox.innerHTML = '';
             cfg.selectors.forEach(s => {
-                const opts = typeof s.options === 'function' ? s.options(state) : s.options;
+                let opts = optionsOf(s, state);
                 if (!opts.find(o => o.value === state[s.key])) state[s.key] = opts[0].value;
+                if (parentKeys.has(s.key)) return;
+                const parent = s.within && cfg.selectors.find(x => x.key === s.within);
+                const heads = parent ? optionsOf(parent, state) : [];
+                if (heads.length > 1) opts = heads.flatMap(h => optionsOf(s, Object.assign({}, state, { [s.within]: h.value })).map(o => Object.assign({}, o, { group: h.label, head: h.value })));
                 if (opts.length < 2 && !s.alwaysShow) return;
+                const asSelect = !s.list && !s.pills;
                 const g = document.createElement('div');
                 g.className = 'mv-group';
                 g.innerHTML = `<span class="mv-label" id="mvl-${s.key}">${esc(typeof s.label === 'function' ? s.label(state) : s.label)}</span>`;
                 const chips = document.createElement('div');
-                chips.className = s.select ? 'mv-select-wrap' : 'mv-chips';
-                chips.setAttribute('role', s.select ? 'group' : 'radiogroup');
+                chips.className = asSelect ? 'mv-select-wrap' : s.list ? 'mv-chips mv-list' : 'mv-chips';
+                chips.setAttribute('role', asSelect ? 'group' : 'radiogroup');
                 chips.setAttribute('aria-labelledby', 'mvl-' + s.key);
-                if (s.select) {
+                if (asSelect) {
                     const sel = document.createElement('select');
                     sel.className = 'mv-select';
+                    sel.dataset.pick = s.key;
                     sel.setAttribute('aria-labelledby', 'mvl-' + s.key);
                     sel.innerHTML = opts.map(o => `<option value="${esc(o.value)}"${o.value === state[s.key] ? ' selected' : ''}>${esc(o.label)}</option>`).join('');
                     sel.addEventListener('change', () => { state[s.key] = sel.value; changed(); });
@@ -248,20 +273,19 @@
                     opts.forEach(o => {
                         if (o.group && o.group !== lastGroup) {
                             lastGroup = o.group; dropBox = null;
-                            if (o.drop) {
+                            if (o.drop || s.list) {
                                 // a group marked `drop` is a collapsible dropdown: a summary line with the group name (and an optional note), the chips inside.
-                                // It starts open when it holds the current choice or when the reader opened it earlier.
+                                // In a list every group is one of these. The group with the current choice is open, and opening another closes it.
                                 const d = document.createElement('details');
                                 d.className = 'mv-drop';
-                                d.open = openGroups.has(o.group) || opts.some(x => x.group === o.group && x.value === state[s.key]);
+                                d.open = opts.some(x => x.group === o.group && x.value === state[s.key]);
                                 const sm = document.createElement('summary');
                                 sm.innerHTML = `${esc(o.group)}${o.groupNote ? ` <small>${esc(o.groupNote)}</small>` : ''}`;
                                 d.appendChild(sm);
                                 dropBox = document.createElement('div');
                                 dropBox.className = 'mv-drop-chips';
                                 d.appendChild(dropBox);
-                                const name = o.group;
-                                d.addEventListener('toggle', () => { if (d.open) openGroups.add(name); else openGroups.delete(name); });
+                                d.addEventListener('toggle', () => { if (d.open) chips.querySelectorAll('.mv-drop[open]').forEach(x => { if (x !== d) x.open = false; }); });
                                 chips.appendChild(d);
                             } else {          // an option can carry a group name: shown as a small heading above its chips
                                 const h = document.createElement('span');
@@ -278,7 +302,7 @@
                             a.href = o.href;
                             a.target = '_blank';
                             a.rel = 'noopener noreferrer';
-                            (o.group && o.drop && dropBox ? dropBox : chips).appendChild(a);
+                            (dropBox || chips).appendChild(a);
                             return;
                         }
                         const b = document.createElement('button');
@@ -287,14 +311,48 @@
                         b.textContent = o.label;
                         b.setAttribute('role', 'radio');
                         b.setAttribute('aria-checked', o.value === state[s.key] ? 'true' : 'false');
-                        b.addEventListener('click', () => { state[s.key] = o.value; changed(); });
-                        (o.group && o.drop && dropBox ? dropBox : chips).appendChild(b);
+                        b.dataset.pick = s.key + '=' + o.value;
+                        b.addEventListener('click', () => { if (o.head) state[s.within] = o.head; state[s.key] = o.value; changed(); });
+                        (dropBox || chips).appendChild(b);
                     });
                 }
                 g.appendChild(chips);
                 selBox.appendChild(g);
             });
+            const again = had && [...selBox.querySelectorAll('[data-pick]')].find(x => x.dataset.pick === had);
+            if (again) again.focus({ preventScroll: true });
         }
+
+        // The sidebar: "Hide" folds it away (remembered on this device). On a small screen it is a panel that opens from the bottom.
+        const wide = window.matchMedia('(min-width: 900px)');
+        const nowBtn = $('.mv-now'), panel = $('.mv-panel'), mainEl = $('.mv-main'), backdrop = $('.mv-backdrop');
+        const HIDE_KEY = 'cmw-viewer-menu-hidden';
+        function setHidden(on) {
+            root.classList.toggle('mv-side-off', on);
+            nowBtn.setAttribute('aria-expanded', on ? 'false' : 'true');
+            try { if (on) localStorage.setItem(HIDE_KEY, '1'); else localStorage.removeItem(HIDE_KEY); } catch (e) { /* private window */ }
+        }
+        function setSheet(on) {
+            root.classList.toggle('mv-sheet-open', on);
+            document.body.classList.toggle('mv-sheet-body', on);
+            nowBtn.setAttribute('aria-expanded', on ? 'true' : 'false');
+            panel.setAttribute('role', on ? 'dialog' : 'group');
+            backdrop.hidden = !on;
+            mainEl.inert = on;
+            if (on) $('.mv-done').focus({ preventScroll: true });
+        }
+        const closeSheet = () => { if (root.classList.contains('mv-sheet-open')) { setSheet(false); nowBtn.focus({ preventScroll: true }); } };
+        nowBtn.addEventListener('click', () => {
+            if (!wide.matches) return setSheet(true);
+            setHidden(false);
+            $('.mv-hide').focus({ preventScroll: true });
+        });
+        $('.mv-hide').addEventListener('click', () => { setHidden(true); nowBtn.focus({ preventScroll: true }); });
+        $('.mv-done').addEventListener('click', closeSheet);
+        backdrop.addEventListener('click', closeSheet);
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
+        wide.addEventListener('change', () => setSheet(false));
+        try { if (localStorage.getItem(HIDE_KEY)) root.classList.add('mv-side-off'); } catch (e) { /* private window */ }
 
         let playing = false;
         function stop() {
@@ -523,10 +581,11 @@
             }
             const showPair = !!view.pair, framed = !!view.frame;
             setPairZoom(1);
-            stage.classList.toggle('mv-off', showPair || framed);
+            screen.classList.toggle('mv-off', showPair || framed);
             pairEl.classList.toggle('mv-off', !showPair);
             renderFrame();
             titleEl.textContent = view.title;
+            $('.mv-now-title').textContent = view.title;
             renderInfo();
             const extra = $('.mv-extra');
             if (view.extraImg) {
@@ -540,7 +599,7 @@
             controls.hidden = !multi;
             // one-panel figures can be held narrower (the page asks for it); zoom and full screen still work
             const maxW = !showPair && !framed && (view.maxWidth || (!multi && cfg.singleMaxWidth));   // a view can cap its own width (the sounding)
-            [stage, bar].forEach(el => {
+            [screen, bar].forEach(el => {
                 el.style.maxWidth = maxW ? maxW + 'px' : '';
                 el.style.marginLeft = el.style.marginRight = maxW ? 'auto' : '';
             });
@@ -594,7 +653,7 @@
         slider.addEventListener('input', () => { stop(); show(+slider.value); });
 
         // ---- zoom and pan: the image is scaled inside the stage; frames keep the zoom as you step through them ----
-        const stage = $('.mv-stage');
+        const stage = $('.mv-stage'), screen = $('.mv-screen');
         const Z = { s: 1, x: 0, y: 0, baseH: 0 }, MAX_ZOOM = 6, MIN_ZOOM = 0.4;   // below 1 the figure is shrunk to a share of the frame width
         const pointers = new Map();
         let pinch = null, panFrom = null, moved = false;
@@ -631,6 +690,7 @@
         }
         img.addEventListener('load', syncOverlay);
         window.addEventListener('resize', syncOverlay);
+        if (window.ResizeObserver) new ResizeObserver(syncOverlay).observe(img);   // the map also changes size with its shape and the sidebar
         function zoomAt(factor, cx, cy) {
             let ns = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, Z.s * factor));
             if ((Z.s < 1 && ns > 1) || (Z.s > 1 && ns < 1)) ns = 1;   // the default size is always a stop on the way through
@@ -655,6 +715,7 @@
         // too; the map is sized to fit the window from its own aspect ratio (--mv-aspect, set when a frame loads).
         const fullBtn = $('.mv-zfull');
         function setExpanded(on) {
+            if (on) setSheet(false);
             root.classList.toggle('cmw-expanded', on);
             document.body.classList.toggle('cmw-expand-open', on);
             fullBtn.innerHTML = on ? '&#10005; Close' : '&#10530; Expand';

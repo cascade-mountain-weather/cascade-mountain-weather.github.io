@@ -312,8 +312,8 @@
     };
     const mount = () => CMWViewer.mount(document.getElementById('viewer'), {
         selectors: [
-            { key: 'product', label: 'Product', options: productOptions() },
-            { key: 'model', label: 'Model', options: st => modelsOf(st).map(m => ({ value: m, label: modelName(m) })) },
+            { key: 'product', label: 'Product', list: true, options: productOptions() },
+            { key: 'model', label: 'Model', pills: true, options: st => modelsOf(st).map(m => ({ value: m, label: modelName(m) })) },
             { key: 'panel', label: 'Map', options: st => { const ps = PRODUCTS[st.product].panels; return ps ? Object.keys(ps).map(k => ({ value: k, label: ps[k] })) : [{ value: '-', label: '-' }]; } },
             { key: 'layout', label: 'Layout (testing)', options: st => canCompare(st) ? [{ value: 'single', label: 'One map' }, { value: 'compare', label: 'Side by side' }] : [{ value: 'single', label: '-' }] },
             { key: 'vs', label: 'Compare with', options: st => st.layout === 'compare' && canCompare(st) ? vsOptions(st) : [{ value: '-', label: '-' }] },

@@ -10,7 +10,7 @@ What the site looks like now, so new work matches it. This overrides the style a
 - **Data colors** belong to the data. Never recolor a model map, and use one color per model across all charts.
 - **Type:** the system font. Card headings are navy with a thin blue rule. Nothing under 12 px (`--text-min`).
 - **Header:** the Cascades photo with the round logo. The only decorative image on a page.
-- **Controls:** rounded pills for choices, filled navy when chosen; a select when there are more than about eight options.
+- **Controls:** rounded pills for choices, filled navy when chosen; a select when there are more than about eight options. Forecast tools keep their controls in the viewer's sidebar (a panel from the bottom on a phone), never in rows above the map, and the page's intro text goes below the map.
 - **Maps and loops:** the shared viewer (`assets/model-viewer.js`), always: slim control strip under the image, dark expanded view.
 - **Voice:** Danny's posts are informal, funny and use emoji. Tool pages are plain and short, and say what to look for. No emoji in tool controls.
 
