@@ -1242,10 +1242,14 @@ nav a,
     font-size: 0.98rem;
 }
 .dropdown-menu a:hover,
-.dropdown-menu a:focus {
-  background: rgba(37,99,235,0.06);
-  outline: none;
+.dropdown-menu a:focus-visible,
+.nav-item.dropdown .dropdown-menu li a:hover {
+  background: #2a5298;
+  color: #fff;
 }
+.dropdown-menu a:hover .nav-sub,
+.dropdown-menu a:focus-visible .nav-sub { color: #fff; }
+nav a:focus-visible { outline: 3px solid #f59e0b; outline-offset: -3px; }
 
 .nav-item.dropdown {
     position: relative;
@@ -1444,31 +1448,6 @@ nav a,
     width: 100%;
     height: 100%;
     pointer-events: none;
-}
-
-.satellite-overlay .sat-label {
-    fill: #ffffff;
-    stroke: #0f172a;
-    stroke-width: 3px;
-    paint-order: stroke;
-    font-weight: 700;
-    pointer-events: none;
-}
-
-.satellite-overlay .sat-zone-label {
-    font-size: 18px;
-    opacity: 0.9;
-    display: none;
-}
-
-.satellite-overlay .sat-area-label {
-    font-size: 17px;
-    display: none;
-}
-
-.satellite-overlay.show-names .sat-area-label,
-.satellite-overlay.show-names .sat-zone-label {
-    display: inline;
 }
 
 .dot-sep {

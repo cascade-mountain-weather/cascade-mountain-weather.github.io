@@ -1,10 +1,11 @@
-// Satellite and Radar Loop page: two loops in the shared viewer (assets/model-viewer.js), so play, speed, the slider,
+// Satellite and Radar Loop page: three loops in the shared viewer (assets/model-viewer.js), so play, speed, the slider,
 // zoom, swipe and Expand work the same as on the forecast tools pages.
 //
 //   pnw      COD GOES true color + radar, Pacific Northwest (the satellite-data branch root; older copy in the site)
-//   airmass  COD GOES-West air mass RGB, North Pacific (the satellite-data branch, airmass/)
+//   west     COD GOES-West air mass RGB, western US and the water off it, 2 km (airmass-west/ on that branch)
+//   airmass  COD GOES-West air mass RGB, North Pacific, 6 km (airmass/)
 //
-// Both are built by .github/workflows/update_satellite_loop.yml (scripts/build_cod_satellite_loop.py, then
+// All are built by .github/workflows/update_satellite_loop.yml (scripts/build_cod_satellite_loop.py, then
 // scripts/publish_satellite_frames.py): the last 6 hours, a frame about every 10 minutes. Each manifest lists
 // {file, timestamp_utc}; a product whose manifest is missing is left out of the menu.
 (function () {
@@ -42,10 +43,9 @@
     const NS = 'http://www.w3.org/2000/svg';
     const LON0 = -129.0123, PX_PER_LON = 93.2366, LAT0 = 50.1673, PX_PER_LAT = 140.5239;
     const px = (lon, lat) => [(lon - LON0) * PX_PER_LON, (LAT0 - lat) * PX_PER_LAT];
-    function svgEl(tag, attrs, text) {
+    function svgEl(tag, attrs) {
         const e = document.createElementNS(NS, tag);
         Object.keys(attrs).forEach(k => e.setAttribute(k, attrs[k]));
-        if (text != null) e.textContent = text;
         return e;
     }
     const ringPath = ring => ring.map((c, i) => { const p = px(c[0], c[1]); return (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join('') + 'Z';
@@ -59,9 +59,6 @@
             (geo.features || []).forEach(f => {
                 const polys = f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates;
                 polys.forEach(poly => g.appendChild(svgEl('path', { d: poly.map(ringPath).join(''), fill: 'rgba(255,255,255,0.07)', stroke: '#ffffff', 'stroke-width': 2, 'stroke-dasharray': '7 4', 'fill-rule': 'evenodd' })));
-                const ring = polys[0][0];
-                const c = px(ring.reduce((a, q) => a + q[0], 0) / ring.length, ring.reduce((a, q) => a + q[1], 0) / ring.length);
-                g.appendChild(svgEl('text', { x: c[0], y: c[1], 'text-anchor': 'middle', class: 'sat-label sat-zone-label' }, f.properties.zone));
             });
             svg.appendChild(g);
             layers.zones = g;
@@ -72,7 +69,6 @@
                 if (a.lat == null || a.lon == null) return;
                 const p = px(a.lon, a.lat);
                 g.appendChild(svgEl('circle', { cx: p[0], cy: p[1], r: 6, fill: '#f59e0b', stroke: '#0f172a', 'stroke-width': 2 }));
-                g.appendChild(svgEl('text', { x: p[0] + 9, y: p[1] + 5, class: 'sat-label sat-area-label' }, a.name));
             });
             svg.appendChild(g);
             layers.areas = g;
@@ -83,7 +79,6 @@
         if (!L || mode === 'off') return null;
         if (L.zones) L.zones.style.display = '';
         if (L.areas) L.areas.style.display = mode === 'zones' ? 'none' : '';
-        L.svg.classList.toggle('show-names', mode === 'names');
         return L.svg;
     }
 
@@ -92,6 +87,11 @@
             what: 'GOES-West true color imagery (what the eye would see; at night, infrared cloud tops over city lights) with NEXRAD radar on top, for Washington, Oregon and southern British Columbia. A frame about every 10 minutes for the last 6 hours, rebuilt hourly.',
             how: 'Press play to watch clouds and showers move. Low clouds trapped in the Puget Sound and Columbia Basin show up as flat, smooth gray; convective showers as bright, lumpy cells with radar echoes. The dashed outlines are the NWAC forecast zones and the orange dots our forecast areas.',
             source: 'College of DuPage SatRad', sourceUrl: COD + '?parms=subregional-Pac_NW-truecolor-48-1-100-2&checked=radar-ushw-usint-map&colorbar=undefined',
+        },
+        west: {
+            what: 'The GOES-West air mass RGB over the western US, from well offshore to the Rockies: three water vapor and infrared channels combined so the color tells the air mass. It is sharper than the North Pacific view (2 km against 6 km). A frame about every 10 minutes for the last 6 hours.',
+            how: 'Use it for what arrives in the next several hours, and the North Pacific view for what comes after. Red and orange are dry, sinking air from the stratosphere, often just behind a front or near an upper-level low. Green is warm, moist air, blue and purple are cold polar air, and white is thick, high cloud.',
+            source: 'College of DuPage SatRad', sourceUrl: COD + '?parms=regional-w_northwest-airmass-48-1-100-1&checked=map&colorbar=undefined',
         },
         airmass: {
             what: 'The GOES-West air mass RGB over the North Pacific, from Japan&rsquo;s longitude to the West Coast: three water vapor and infrared channels combined so the color tells the air mass. A frame about every 10 minutes for the last 6 hours, the same window as the regional loop.',
@@ -102,10 +102,11 @@
 
     Promise.all([
         REMOTE ? getJSON(`${REMOTE}/manifest.json?v=${bust}`) : null,
+        REMOTE ? getJSON(`${REMOTE}/airmass-west/manifest.json?v=${bust}`) : null,
         REMOTE ? getJSON(`${REMOTE}/airmass/manifest.json?v=${bust}`) : null,
         getJSON(DATA + 'nwac_zones.geojson'),
         getJSON(DATA + 'live_conditions.json'),
-    ]).then(async ([pnwRemote, amRemote, geo, live]) => {
+    ]).then(async ([pnwRemote, westRemote, amRemote, geo, live]) => {
         let pnw = null;
         if (usable(pnwRemote)) {
             pnw = loopView(pnwRemote, f => `${REMOTE}/${f.file}?v=${bust}`);
@@ -114,26 +115,29 @@
             if (m) { const ver = encodeURIComponent(m.updated_utc || Date.now()); pnw = loopView(m, f => `${LOCAL}/frames/${f.file}?v=${ver}`); }
             else pnw = { hours: [null], urlFor: () => `${LOCAL}/latest_frame.webp?v=${Date.now()}`, latestNote: 'The loop is not available right now; this is the latest single frame.' };
         }
+        const west = usable(westRemote) ? loopView(westRemote, f => `${REMOTE}/airmass-west/${f.file}?v=${bust}`) : null;
         const am = usable(amRemote) ? loopView(amRemote, f => `${REMOTE}/airmass/${f.file}?v=${bust}`) : null;
         const layers = buildOverlay(geo, live);
 
         const products = [{ value: 'pnw', label: 'Pacific Northwest: true color + radar' }];
+        if (west) products.push({ value: 'west', label: 'Western US: air mass' });
         if (am) products.push({ value: 'airmass', label: 'North Pacific: air mass' });
         const OVERLAYS = [
             { value: 'areas', label: 'Zones and areas' },
-            { value: 'names', label: 'With names' },
             { value: 'zones', label: 'NWAC zones only' },
             { value: 'off', label: 'Off' },
         ];
 
         root.textContent = '';
         window.CMWViewer.mount(root, {
-            compact: true,
             selectors: [
                 { key: 'product', label: 'Loop', options: products },
                 { key: 'overlay', label: 'Map overlay', options: st => (st.product === 'pnw' && layers ? OVERLAYS : [{ value: 'none', label: 'None' }]) },
             ],
             resolve(st) {
+                if (st.product === 'west' && west) {
+                    return Object.assign({}, west, { title: 'Western US air mass (GOES-West)', observed: 'Satellite observation, not a forecast.', info: INFO.west, fallbackUrl: INFO.west.sourceUrl });
+                }
                 if (st.product === 'airmass' && am) {
                     return Object.assign({}, am, { title: 'North Pacific air mass (GOES-West)', observed: 'Satellite observation, not a forecast.', info: INFO.airmass, fallbackUrl: INFO.airmass.sourceUrl });
                 }

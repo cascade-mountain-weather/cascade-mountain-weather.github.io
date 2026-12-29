@@ -19,9 +19,9 @@
 // 10-minute frames); `overlay` is an SVG element (viewBox matching the image, preserveAspectRatio none) laid over the
 // image that follows it through zoom and pan.
 //
-// Compact (`cfg.compact`, the satellite loop): the play controls become a slim strip under the image like a video
-// player, the time is a stamp on the image, a tap on the image expands it (dark background), and on a phone held
-// upright the expanded loop fills the height left on screen and is dragged sideways instead of shrunk to the screen width.
+// Look: a video player. The controls are a slim strip under the image, a tap on the image expands it (dark background), and
+// on a phone held upright the expanded map fills the height left on screen and is dragged sideways instead of shrunk to
+// the screen width. The valid time and model run are in the strip; only a `clock` loop stamps its time on the image.
 //
 // Cropped page: a view may carry `frame: {url, width, height, crop: {x, y, w, h}}` instead of images. Another site's page is
 // loaded at that fixed size (so its layout never changes), then clipped to the crop box and scaled to fit the column.
@@ -131,19 +131,7 @@
         root.innerHTML = `
             <div class="mv-selectors"></div>
             <h2 class="mv-title" aria-live="polite"></h2>
-            <div class="mv-bar">
-                <div class="mv-controls" hidden>
-                    <button type="button" class="mv-btn mv-prev" aria-label="Previous frame">&#9664;</button>
-                    <button type="button" class="mv-btn mv-play" aria-label="Play">&#9654;</button>
-                    <button type="button" class="mv-btn mv-next" aria-label="Next frame">&#9654;</button>
-                    <div class="mv-sliderwrap">
-                        <input type="range" class="mv-slider" min="0" value="0" step="1" aria-label="Forecast hour" />
-                        <div class="mv-days" aria-hidden="true"></div>
-                    </div>
-                    <button type="button" class="mv-btn mv-speed" aria-label="Playback speed">1×</button>
-                </div>
-                <div class="mv-time" aria-live="polite"></div>
-            </div>
+            <p class="mv-panhint">Drag to pan, or turn your phone for the whole map.</p>
             <div class="mv-stage">
                 <img class="mv-img" alt="" draggable="false" />
                 <div class="mv-overlay" hidden aria-hidden="true"></div>
@@ -169,8 +157,20 @@
                     <figure class="mv-pair-fig"><figcaption></figcaption><div class="mv-pair-view"><img class="mv-pair-img" alt="" draggable="false" /></div></figure>
                 </div>
             </div>
-            <p class="mv-hint">Zoom with the + and &minus; buttons, a pinch, Ctrl + scroll, or a double-click; &minus; also shrinks the figure below its default size. Drag to move around when zoomed.</p>
             <div class="mv-frame mv-off"></div>
+            <div class="mv-bar">
+                <div class="mv-controls" hidden>
+                    <button type="button" class="mv-btn mv-prev" aria-label="Previous frame">&#9664;</button>
+                    <button type="button" class="mv-btn mv-play" aria-label="Play">&#9654;</button>
+                    <button type="button" class="mv-btn mv-next" aria-label="Next frame">&#9654;</button>
+                    <div class="mv-sliderwrap">
+                        <input type="range" class="mv-slider" min="0" value="0" step="1" aria-label="Forecast hour" />
+                        <div class="mv-days" aria-hidden="true"></div>
+                    </div>
+                    <button type="button" class="mv-btn mv-speed" aria-label="Playback speed">1×</button>
+                </div>
+                <div class="mv-time" aria-live="polite"></div>
+            </div>
             <figure class="mv-extra" hidden><img class="mv-extra-img lightbox-img" alt="" /><figcaption></figcaption></figure>
             <details class="mv-info" open>
                 <summary>What this shows</summary>
@@ -186,14 +186,8 @@
         const pairEl = $('.mv-pairwrap'), pairViews = [...root.querySelectorAll('.mv-pair-view')], pairImgs = [...root.querySelectorAll('.mv-pair-img')], pairCaps = [...root.querySelectorAll('.mv-pair-fig figcaption')];
         const loadingEl = $('.mv-loading'), failEl = $('.mv-fail');
         const controls = $('.mv-controls'), slider = $('.mv-slider'), daysEl = $('.mv-days');
-        const playBtn = $('.mv-play'), speedBtn = $('.mv-speed'), timeEl = $('.mv-time');
+        const bar = $('.mv-bar'), playBtn = $('.mv-play'), speedBtn = $('.mv-speed'), timeEl = $('.mv-time');
         const infoBody = $('.mv-info-body'), guideBody = $('.mv-timeguide-body');
-        if (cfg.compact) {   // controls under the image, the time on it
-            root.classList.add('mv-compact');
-            $('.mv-stage').after($('.mv-bar'));
-            $('.mv-stage').appendChild(timeEl);
-            $('.mv-stage').insertAdjacentHTML('beforebegin', '<p class="mv-panhint">Drag to pan, or turn your phone for the whole map.</p>');
-        }
 
         let view = null, run = null, idx = 0, timer = null, token = 0, lastTitle = null;
         const overlayEl = $('.mv-overlay');
@@ -295,7 +289,6 @@
             if (view.observed && view.clock && run && h != null && !view.pair) {
                 const v = validTime(idx);
                 lines.push(`<div class="mv-valid"><strong>${esc(fmtPacMin.format(v).replace(/,/g, ''))}</strong><span class="mv-z">${pad(v.getUTCHours())}:${pad(v.getUTCMinutes())}Z</span></div>`);
-                lines.push(`<div class="mv-run">${esc(view.observed)}</div>`);
             } else if (view.observed && run && h != null && !view.pair) {
                 const v = validTime(idx);
                 lines.push(`<div class="mv-valid"><strong>${esc(fmtObsDay.format(v))}</strong></div>`);
@@ -328,7 +321,9 @@
         const fmtWd = new Intl.DateTimeFormat('en-US', { timeZone: PAC, weekday: 'short' });
         function renderDays() {
             daysEl.innerHTML = '';
-            if (!run || view.hours.length < 2) return;
+            const labeled = !!run && view.hours.length > 1 && view.hours[view.hours.length - 1] - view.hours[0] >= 24;   // a loop of a few hours needs none
+            daysEl.parentNode.classList.toggle('has-days', labeled);
+            if (!labeled) return;
             const n = view.hours.length - 1;
             const width = daysEl.parentNode.clientWidth || 200;
             let prev = null, lastX = -1e9;
@@ -387,8 +382,7 @@
             const urls = P ? P.sides.map(s => s.view.urlFor(s.run, s.byValid.get(P.common[idx]))) : [view.urlFor(run, view.hours[idx])];
             const targets = P ? pairImgs : [img];
             failEl.hidden = true;
-            targets.forEach(x => x.classList.add('is-loading'));
-            if (!opts.quiet) loadingEl.hidden = false;
+            if (!opts.quiet) { targets.forEach(x => x.classList.add('is-loading')); loadingEl.hidden = false; }   // no dimming between frames while playing
             let left = urls.length, bad = false;
             const ok = () => {
                 if (t !== token || bad || --left) return;
@@ -442,6 +436,7 @@
             infoBody.innerHTML =
                 (i.what ? `<h3>What is this?</h3><p>${i.what}</p>` : '') +
                 (i.how ? `<h3>How to use it</h3><p>${i.how}</p>` : '') +
+                (view.frame ? '' : '<p>Tap the map to expand it. Zoom with the + and &minus; buttons, a pinch or Ctrl + scroll, then drag to move around.</p>') +
                 (i.source ? `<p class="mv-source">Source: ${i.sourceUrl ? `<a href="${esc(i.sourceUrl)}" target="_blank" rel="noopener noreferrer">${esc(i.source)}</a>` : esc(i.source)}</p>` : '');
         }
 
@@ -490,7 +485,6 @@
             setPairZoom(1);
             stage.classList.toggle('mv-off', showPair || framed);
             pairEl.classList.toggle('mv-off', !showPair);
-            $('.mv-hint').classList.toggle('mv-off', showPair || framed);
             renderFrame();
             titleEl.textContent = view.title;
             renderInfo();
@@ -506,8 +500,12 @@
             controls.hidden = !multi;
             // one-panel figures can be held narrower (the page asks for it); zoom and full screen still work
             const maxW = !showPair && (view.maxWidth || (!multi && cfg.singleMaxWidth));   // a view can cap its own width (the sounding)
-            stage.style.maxWidth = maxW ? maxW + 'px' : '';
-            stage.style.marginLeft = stage.style.marginRight = maxW ? 'auto' : '';
+            [stage, bar].forEach(el => {
+                el.style.maxWidth = maxW ? maxW + 'px' : '';
+                el.style.marginLeft = el.style.marginRight = maxW ? 'auto' : '';
+            });
+            // an observed loop keeps its time on the image; forecast maps have titles and color scales there, so theirs is in the strip
+            (view.clock && !showPair && !framed ? stage : bar).appendChild(timeEl);
             slider.max = view.hours.length - 1;
             if (view.startAtEnd && view.title !== lastTitle) idx = view.hours.length - 1;   // a new loop opens on its newest frame
             lastTitle = view.title;
@@ -624,18 +622,18 @@
             resetZoom();
             if (on) requestAnimationFrame(() => { fitExpanded(); requestAnimationFrame(tallOnPhone); });
         }
-        // room left under the title and time bar (and, compact, the strip under the map), so the whole map fits without scrolling
+        // room left under the title and above the control strip, so the whole map fits without scrolling
         function fitExpanded() {
             if (!root.classList.contains('cmw-expanded')) return;
             const top = stage.getBoundingClientRect().top - root.getBoundingClientRect().top + root.scrollTop;
-            const below = cfg.compact ? $('.mv-bar').offsetHeight + 8 : 0;
+            const below = bar.offsetHeight + 8;
             root.style.setProperty('--mv-avail', Math.max(240, window.innerHeight - top - below - 16) + 'px');
         }
-        // compact, phone held upright: a wide loop fitted to the screen width is no bigger than before, so make it as tall as the
+        // phone held upright: a wide map fitted to the screen width is no bigger than before, so make it as tall as the
         // screen allows and let it be dragged sideways (it is zoomed in, so a drag pans), starting a little left of centre
         const portraitPhone = window.matchMedia('(orientation: portrait) and (max-width: 700px)');
         function tallOnPhone() {
-            if (!cfg.compact || !root.classList.contains('cmw-expanded') || !portraitPhone.matches) return;
+            if (!root.classList.contains('cmw-expanded') || !portraitPhone.matches) return;
             const ih = img.offsetHeight, iw = img.offsetWidth, H = Math.min(parseFloat(root.style.getPropertyValue('--mv-avail')) || window.innerHeight * 0.58, 720);   // all the height left above the control strip
             if (!ih || H < ih * 1.15) return;
             stage.style.height = H + 'px';
@@ -648,9 +646,9 @@
             resetZoom(); fitExpanded();
             requestAnimationFrame(tallOnPhone);
         });
-        // compact: a tap on the image (not a drag, not on a button) expands it
+        // a tap on the image (not a drag, not on a button) expands it
         stage.addEventListener('click', e => {
-            if (!cfg.compact || root.classList.contains('cmw-expanded') || moved || Z.s !== 1) return;
+            if (root.classList.contains('cmw-expanded') || moved || Z.s !== 1) return;
             if (e.target.closest('.mv-zoom, .mv-fail, button, a')) return;
             setExpanded(true);
         });
