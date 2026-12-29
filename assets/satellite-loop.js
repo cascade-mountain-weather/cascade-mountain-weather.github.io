@@ -122,7 +122,7 @@
         root.textContent = '';
         window.CMWViewer.mount(root, {
             selectors: [
-                { key: 'product', label: 'Loop', options: products },
+                { key: 'product', label: 'Loop', list: true, options: products },
                 { key: 'overlay', label: 'Map overlay', options: st => (st.product === 'pnw' && layers ? OVERLAYS : [{ value: 'none', label: 'None' }]) },
             ],
             resolve(st) {

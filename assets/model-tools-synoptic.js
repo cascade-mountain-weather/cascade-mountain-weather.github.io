@@ -59,6 +59,7 @@
     // The Utah figure is four maps, each with its own color scale. We show one at a time (or all four), with the scale enlarged and always on
     // the right so two maps line up side by side. Pixels are measured on their 1875x1249 figure; if the size changes, the whole figure is shown.
     const UTAH_PANELS = { z500: '500 mb height and vorticity', slp: 'Sea level pressure and precipitation', t700: '700 mb temperature, humidity and wind', ivt: 'Water vapor transport (IVT)', all: 'All four' };
+    const PANEL_SHORT = { z500: '500 mb', slp: 'SLP + precip', t700: '700 mb', ivt: 'IVT', all: 'All four' };   // on the buttons above the map
     const UTAH_BAR = { z500: [22, 64, 436], slp: [1798, 102, 400], t700: [22, 744, 356], ivt: [1798, 690, 410] };   // x, y, height of the scale and its label
     function utahCrop(which) {
         const right = which === 'slp' || which === 'ivt', low = which === 't700' || which === 'ivt';
@@ -312,9 +313,9 @@
     };
     const mount = () => CMWViewer.mount(document.getElementById('viewer'), {
         selectors: [
-            { key: 'product', label: 'Product', options: productOptions() },
-            { key: 'model', label: 'Model', options: st => modelsOf(st).map(m => ({ value: m, label: modelName(m) })) },
-            { key: 'panel', label: 'Map', options: st => { const ps = PRODUCTS[st.product].panels; return ps ? Object.keys(ps).map(k => ({ value: k, label: ps[k] })) : [{ value: '-', label: '-' }]; } },
+            { key: 'product', label: 'Product', list: true, options: productOptions() },
+            { key: 'model', label: 'Model', top: true, options: st => modelsOf(st).map(m => ({ value: m, label: modelName(m) })) },
+            { key: 'panel', label: 'Map', top: true, options: st => { const ps = PRODUCTS[st.product].panels; return ps ? Object.keys(ps).map(k => ({ value: k, label: ps[k], short: PANEL_SHORT[k] })) : [{ value: '-', label: '-' }]; } },
             { key: 'layout', label: 'Layout (testing)', options: st => canCompare(st) ? [{ value: 'single', label: 'One map' }, { value: 'compare', label: 'Side by side' }] : [{ value: 'single', label: '-' }] },
             { key: 'vs', label: 'Compare with', options: st => st.layout === 'compare' && canCompare(st) ? vsOptions(st) : [{ value: '-', label: '-' }] },
         ],
