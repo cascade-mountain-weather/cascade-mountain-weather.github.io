@@ -8,6 +8,7 @@ og_description: "Snow, precipitation and cloud forecast models for Washington Ca
 <link rel="stylesheet" href="{{ '/assets/model-viewer.css' | relative_url }}">
 <section class="hero">
     <h1 class="PlotTitle">Precipitation, Snow & Cloud Tools</h1>
+    <div id="viewer" data-page="precip"></div>
     <p>Choose an area and a product. The default Northwest 
         region view has maps of snow, precipitation and clouds from the HRRR, RRFS, 
         <a href="https://a.atmos.washington.edu/wrfrt/" target="_blank" rel="noopener noreferrer">UW WRF</a>, the <a href="https://cw3e.ucsd.edu/" target="_blank" rel="noopener noreferrer">CW3E West-WRF</a> 3 km runs and the <a href="https://weather.utah.edu/" target="_blank" rel="noopener noreferrer">Utah ensemble</a>, as totals or in 6-hour windows. Under Type, pick Precipitation, Snow or Cloud Cover; any two snow maps, or any two precipitation maps, can be played side by side with Layout. Refine
@@ -16,7 +17,6 @@ og_description: "Snow, precipitation and cloud forecast models for Washington Ca
         confidence: close alignment means the models agree, wide means they do not. 
         For rain versus snow partitioning, 
         see the <a href="{{ '/tools/model-tools-freezing-level.html' | relative_url }}">Freezing &amp; Snow Level tools</a>.</p>
-    <div id="viewer" data-page="precip"></div>
 </section>
 <script src="{{ '/assets/model-viewer.js' | relative_url }}"></script>
 <script src="{{ '/assets/uw-soundings.js' | relative_url }}"></script>
