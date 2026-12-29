@@ -34,6 +34,8 @@
      Commit and push the post, the fx folder (web/, plume_data.json and ours.json included) and
      data/forecasts/nbm_snapshot_FRIDAY.json. Without the snapshot there is nothing to score.
 
+  THEN, once it is live: type /instagram-post for the week's slides, caption and script (it never runs or posts by itself).
+
   MONDAY, automatic: the "Weekly forecast evaluation" workflow scores the weekend (10 am Pacific). If the
   snapshot was not pushed it opens a GitHub issue; push it and rerun from the Actions tab, or run
   python scripts/weekly_evaluation.py (/run-evaluation).
@@ -244,4 +246,5 @@ thumbnail_caption: "[UPDATE: caption under the thumbnail]"
         <li><strong>Roads and passes:</strong> check <a href="https://wsdot.wa.gov/travel" target="_blank" rel="noopener noreferrer">WSDOT</a>.</li>
         <li><strong>Next forecast:</strong> {{ page.date | date: "%s" | plus: 648000 | date: "%A, %-d %B %Y" }}.</li>
     </ul>
+    <p>Our forecasts are free. If they help you find good snow, <a href="{{ '/merch.html' | relative_url }}">stickers, hats and hoodies</a> help keep them that way.</p>
 </section>
