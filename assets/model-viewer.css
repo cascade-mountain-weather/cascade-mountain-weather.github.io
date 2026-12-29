@@ -42,6 +42,12 @@
 .mv-list .mv-chip, .mv-list a.mv-chip-link { display: block; width: 100%; min-height: 32px; padding: 0.35rem 0.6rem; border: 0; border-left: 3px solid transparent; border-radius: 0; background: none; color: #0f172a; font-size: 0.85rem; font-weight: 500; line-height: 1.35; text-align: left; }
 .mv-list .mv-chip:hover { background: #eef4fb; }
 .mv-list .mv-chip[aria-checked="true"] { border-left-color: var(--navy); background: #e3ecf8; color: var(--navy); font-weight: 700; }
+/* the row right above the map: the model, and which map of a set */
+.mv-top { display: flex; flex-wrap: wrap; gap: 0.35rem 1.2rem; margin: 0 0 0.5rem; }
+.mv-top:empty { display: none; }
+.mv-top .mv-group { flex-direction: row; align-items: center; gap: 0.5rem; }
+.mv-top .mv-select { width: auto; max-width: 100%; }
+.mv.cmw-expanded .mv-top .mv-label { color: #cbd5e1; }
 .mv-title { font-size: 1rem; color: var(--navy); margin: 0.1rem 0 0.4rem; text-align: left; }
 
 /* the dark box around the map; the stage inside it is only as wide as the map needs (see the 900 px rules at the end) */
@@ -195,7 +201,8 @@ a.mv-chip-link { display: inline-flex; align-items: center; text-decoration: non
     .mv-side-off .mv-side { float: left; margin: -0.3rem 0.8rem 0 0; }   /* the button shares the title's row */
     .mv-side-off .mv-now { display: block; }
     .mv:not(.cmw-expanded) .mv-bar .mv-time { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.9rem; }   /* valid time and run on one line */
-    .mv:not(.cmw-expanded) .mv-stage { width: min(100%, max(520px, calc((100dvh - 25.75rem) * var(--mv-aspect, 1.33)))); margin: 0 auto; }
+    .mv:not(.cmw-expanded) .mv-stage { width: min(100%, max(520px, calc((100dvh - var(--mv-around, 25.75rem)) * var(--mv-aspect, 1.33)))); margin: 0 auto; }
+    .mv-has-top { --mv-around: 28.3rem; }   /* room for the row above the map */
 }
 
 /* small screens: one button with the name of the map, which opens the controls from the bottom of the screen */
@@ -204,6 +211,13 @@ a.mv-chip-link { display: inline-flex; align-items: center; text-decoration: non
     .mv-now::after { content: '\25BE'; flex: 0 0 auto; }
     .mv-now-show, .mv-hide { display: none; }
     .mv:not(.cmw-expanded) .mv-title { position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); }   /* the button already says it */
+    .mv-top { gap: 0.3rem; }
+    .mv-top .mv-label { display: none; }
+    .mv-top .mv-group { width: 100%; }
+    .mv-top .mv-chips { flex-wrap: nowrap; overflow-x: auto; padding: 4px; margin: -4px; scrollbar-width: none; }   /* one line each, swiped sideways if it is long */
+    .mv-top .mv-chip { flex: 0 0 auto; min-height: 36px; }
+    .mv-top .mv-select-wrap, .mv-top .mv-select { width: 100%; }
+    .mv.cmw-expanded .mv-top { display: none; }
     .mv-panel { display: none; }
     .mv-sheet-open .mv-panel { display: block; position: fixed; left: 0; right: 0; bottom: 0; z-index: 10001; max-height: 62dvh; overflow-y: auto; overscroll-behavior: contain; padding: 0 1rem calc(1rem + env(safe-area-inset-bottom)); background: #fff; border-radius: 16px 16px 0 0; box-shadow: 0 -6px 24px rgba(15, 23, 42, 0.35); }
     .mv-panel-head { position: sticky; top: 0; z-index: 1; margin: 0 -1rem 0.5rem; padding: 0.6rem 1rem; background: #fff; border-bottom: 1px solid #e2e8f0; font-size: 1rem; }

@@ -92,7 +92,7 @@
     CMWViewer.mount(document.getElementById('viewer'), {
         selectors: [
             { key: 'product', label: 'Product', list: true, options: Object.keys(PRODUCTS).map(k => ({ value: k, label: PRODUCTS[k].label })) },
-            { key: 'model', label: 'Option', options: st => PRODUCTS[st.product].models.map(m => ({ value: m, label: PRODUCTS[st.product].modelLabels[m] })) },
+            { key: 'model', label: 'Option', top: true, options: st => PRODUCTS[st.product].models.map(m => ({ value: m, label: PRODUCTS[st.product].modelLabels[m] })) },
         ],
         resolve(st) {
             const p = PRODUCTS[st.product];

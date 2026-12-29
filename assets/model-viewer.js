@@ -25,8 +25,9 @@
 // side too. If `fits` says the source has changed its layout, the whole figure is shown instead of a wrong crop.
 //
 // Controls: a sidebar on the left. The selector marked `list: true` (the product) is a list with one group open at a time; give
-// it `within: '<key>'` to group it by another selector (the type), which then has no control of its own. `pills: true` keeps
-// buttons (the model); every other selector is a dropdown. "Hide" folds the sidebar away. Below 900 px one button under the
+// it `within: '<key>'` to group it by another selector (the type), which then has no control of its own. `top: true` (the
+// model, which map of a set) goes in a row right above the map, as buttons, or a dropdown when the labels are long (an option can
+// carry a `short` label for its button). Every other selector is a dropdown in the sidebar. "Hide" folds the sidebar away. Below 900 px one button under the
 // page title opens the same controls in a panel at the bottom of the screen, with the map still showing above it.
 //
 // Look: a video player. The controls are a slim strip under the image, a tap on the image expands it (dark background), and
@@ -163,6 +164,7 @@
             </div>
             <div class="mv-main">
             <h2 class="mv-title" aria-live="polite"></h2>
+            <div class="mv-top"></div>
             <p class="mv-panhint">Drag to pan, or turn your phone for the whole map.</p>
             <div class="mv-screen">
             <div class="mv-stage">
@@ -217,7 +219,7 @@
             </div>`;
 
         const $ = sel => root.querySelector(sel);
-        const selBox = $('.mv-selectors'), titleEl = $('.mv-title'), img = $('.mv-img');
+        const selBox = $('.mv-selectors'), topBox = $('.mv-top'), titleEl = $('.mv-title'), img = $('.mv-img');
         const pairEl = $('.mv-pairwrap'), pairViews = [...root.querySelectorAll('.mv-pair-view')], pairImgs = [...root.querySelectorAll('.mv-pair-img')], pairCaps = [...root.querySelectorAll('.mv-pair-fig figcaption')];
         const loadingEl = $('.mv-loading'), failEl = $('.mv-fail');
         const controls = $('.mv-controls'), slider = $('.mv-slider'), daysEl = $('.mv-days');
@@ -242,8 +244,9 @@
         const parentKeys = new Set(cfg.selectors.map(s => s.within).filter(Boolean));   // selectors shown as the headings of a list
 
         function renderSelectors() {
-            const had = selBox.contains(document.activeElement) ? document.activeElement.dataset.pick : null;   // keep the keyboard's place
+            const had = selBox.contains(document.activeElement) || topBox.contains(document.activeElement) ? document.activeElement.dataset.pick : null;   // keep the keyboard's place
             selBox.innerHTML = '';
+            topBox.innerHTML = '';
             cfg.selectors.forEach(s => {
                 let opts = optionsOf(s, state);
                 if (!opts.find(o => o.value === state[s.key])) state[s.key] = opts[0].value;
@@ -252,7 +255,7 @@
                 const heads = parent ? optionsOf(parent, state) : [];
                 if (heads.length > 1) opts = heads.flatMap(h => optionsOf(s, Object.assign({}, state, { [s.within]: h.value })).map(o => Object.assign({}, o, { group: h.label, head: h.value })));
                 if (opts.length < 2 && !s.alwaysShow) return;
-                const asSelect = !s.list && !s.pills;
+                const asSelect = s.top ? opts.map(o => o.short || o.label).join('').length > 62 : !s.list;
                 const g = document.createElement('div');
                 g.className = 'mv-group';
                 g.innerHTML = `<span class="mv-label" id="mvl-${s.key}">${esc(typeof s.label === 'function' ? s.label(state) : s.label)}</span>`;
@@ -308,7 +311,8 @@
                         const b = document.createElement('button');
                         b.type = 'button';
                         b.className = 'mv-chip';
-                        b.textContent = o.label;
+                        b.textContent = o.short || o.label;
+                        if (o.short) { b.title = o.label; b.setAttribute('aria-label', o.label); }
                         b.setAttribute('role', 'radio');
                         b.setAttribute('aria-checked', o.value === state[s.key] ? 'true' : 'false');
                         b.dataset.pick = s.key + '=' + o.value;
@@ -317,9 +321,11 @@
                     });
                 }
                 g.appendChild(chips);
-                selBox.appendChild(g);
+                (s.top ? topBox : selBox).appendChild(g);
             });
-            const again = had && [...selBox.querySelectorAll('[data-pick]')].find(x => x.dataset.pick === had);
+            root.classList.toggle('mv-has-top', !!topBox.children.length);
+            topBox.querySelectorAll('[aria-checked="true"]').forEach(x => { const r = x.parentElement; r.scrollLeft = x.offsetLeft - r.offsetLeft - (r.clientWidth - x.offsetWidth) / 2; });   // on a phone the row may run off the side
+            const again = had && [...root.querySelectorAll('[data-pick]')].find(x => x.dataset.pick === had);
             if (again) again.focus({ preventScroll: true });
         }
 
