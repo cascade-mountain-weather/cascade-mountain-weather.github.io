@@ -25,7 +25,7 @@
     // CW3E map products: /{prod}/v1/{model}/{region}/{run}/1/{prod}__v1__{model}__{region}__{run}__1__F###.png
     function cw3eMap(prod, model, region, cycleH, hours, probeHour) {
         return {
-            hours, probeHour, runs: runs(cycleH, 8), runExact: true,
+            area: region, hours, probeHour, runs: runs(cycleH, 8), runExact: true,
             urlFor: (r, h) => `${CW3E}/${prod}/v1/${model}/${region}/${ymdh(r)}/1/${prod}__v1__${model}__${region}__${ymdh(r)}__1__F${pad(h, 3)}.png`,
             fallbackUrl: CW3E_HOME,
         };
@@ -34,7 +34,7 @@
     const season = d => { const y = d.getUTCFullYear(), s = d.getUTCMonth() >= 6 ? y : y - 1; return `${s}-${s + 1}`; };
     function wwrfMap(prod, model, region, cycleH, hours, probeHour) {
         return {
-            hours, probeHour, runs: runs(cycleH, 8), runExact: true,
+            area: 'wwrf' + region, hours, probeHour, runs: runs(cycleH, 8), runExact: true,
             urlFor: (r, h) => `${CW3E}/${prod}/${season(r)}/${model}/${region}/${ymdh(r)}/1/${prod}__${season(r)}__${model}__${region}__${ymdh(r)}__1__F${pad(h, 3)}.png`,
             fallbackUrl: CW3E_HOME,
         };
@@ -50,16 +50,15 @@
     // Utah synoptic panels: /{YYYYMMDD}/images/models/{dir}/{prefix}{YYYYMMDDHH}F###.png
     function utah(dir, prefix, cycleH) {
         return {
-            hours: range(0, 240, 6), runs: runs(cycleH, 8), runExact: true,
+            area: 'utah', hours: range(0, 240, 6), runs: runs(cycleH, 8), runExact: true,
             urlFor: (r, h) => `${UTAH}/${ymd(r)}/images/models/${dir}/${prefix}${ymdh(r)}F${pad(h, 3)}.png`,
             fallbackUrl: UTAH + '/',
         };
     }
 
     // The Utah figure is four maps, each with its own color scale. We show one at a time (or all four), with the scale enlarged and always on
-    // the right so two maps line up side by side. Pixels are measured on their 1875x1249 figure; if the size changes, the whole figure is shown.
-    const UTAH_PANELS = { z500: '500 mb height and vorticity', slp: 'Sea level pressure and precipitation', t700: '700 mb temperature, humidity and wind', ivt: 'Water vapor transport (IVT)', all: 'All four' };
-    const PANEL_SHORT = { z500: '500 mb', slp: 'SLP + precip', t700: '700 mb', ivt: 'IVT', all: 'All four' };   // on the buttons above the map
+    // the right so two maps line up next to each other. Pixels are measured on their 1875x1249 figure; if the size changes, the whole figure is shown.
+    const UTAH_PANELS = { z500: '500 mb height and vorticity', slp: 'Sea level pressure and precipitation', t700: '700 mb temperature, humidity and wind', ivt: 'Water vapor transport (IVT)', all: 'All four synoptic maps' };
     const UTAH_BAR = { z500: [22, 64, 436], slp: [1798, 102, 400], t700: [22, 744, 356], ivt: [1798, 690, 410] };   // x, y, height of the scale and its label
     function utahCrop(which) {
         const right = which === 'slp' || which === 'ivt', low = which === 't700' || which === 'ivt';
@@ -83,7 +82,7 @@
     const UW = 'https://a.atmos.washington.edu/wrfrt/data';
     function uwT850() {
         return {
-            hours: range(0, 120, 3), probeHour: 3, runs: runs(12, 6), runExact: true,
+            area: 'uwd3', hours: range(0, 120, 3), probeHour: 3, runs: runs(12, 6), runExact: true,
             urlFor: (r, h) => `${UW}/${ymdh(r)}/images_d3/wa_850t.${pad(h, 2)}.0000.gif`,
             fallbackUrl: 'https://a.atmos.washington.edu/wrfrt/',
         };
@@ -92,7 +91,7 @@
     // UW WRF 10 m wind maps (ww_ files over Washington): hourly, 120 h on the 4 km domain (d3), 72 h on the 1.33 km nest (d4), speeds in knots
     function uwWind(v, domain) {
         return {
-            hours: domain === 'd4' ? range(1, 72, 1) : range(1, 120, 1), probeHour: 3, runs: runs(6, 8), runExact: true,
+            area: 'uw' + domain, hours: domain === 'd4' ? range(1, 72, 1) : range(1, 120, 1), probeHour: 3, runs: runs(6, 8), runExact: true,
             urlFor: (r, h) => `${UW}/${ymdh(r)}/images_${domain}/ww_${v}.${pad(h, 2)}.0000.gif`,
             fallbackUrl: 'https://a.atmos.washington.edu/wrfrt/',
         };
@@ -116,14 +115,14 @@
     function albView(prod) {
         const step = 6 * 3600e3, run = new Date(Math.floor((Date.now() - ALB_DELAY_H * 3600e3) / step) * step);
         return {
-            hours: range(0, 192, 6), probeHour: 0, runs: [run], runExact: true,
+            area: 'alb', hours: range(0, 192, 6), probeHour: 0, runs: [run], runExact: true,
             urlFor: (r, h) => `${ALB}/${prod}/${prod}_${ALB_ANALYSIS_FRAME + h / 6}.png?run=${ymdh(r)}`,
             fallbackUrl: ALB_HOME,
         };
     }
     const ALB_NOTE = ' The map file names do not carry the run time, so the times shown assume the newest GFS run; for a few hours after a new run, a map may still be from the previous one.';
     const albProduct = (prod, label, title, what, how) => ({
-        label, models: ['gfs'], noCompare: true,
+        label, models: ['gfs'],
         title: () => title,
         build: () => albView(prod),
         info: Object.assign({ what: what + ALB_NOTE, how }, SRC_ALB),
@@ -153,7 +152,7 @@
         ['Mid and surface level products', ['temp850', 't850anom', 'mslp_jet', 'uw_wind', 'uw_gust', 'uw_gustmax', 'sst']],
         ['Moisture and atmospheric rivers', ['ivt', 'hgt700', 'arlt', 'plume']],
     ];
-    // Groups shown as dropdowns (collapsed unless they hold the current product); the note follows the name in the summary line
+    // A note under the name of a group in the list
     const DROPS = { 'Upper level products': '(height anomaly, vorticity)', 'Mid and surface level products': '(temps, winds, sfc. pres.)', 'Moisture and atmospheric rivers': '(IVT, precipitable water, AR outlooks)' };
     const groupOf = k => { const g = GROUPS.find(x => x[1].includes(k)); return g ? g[0] : 'Other'; };
     function organize() {
@@ -174,10 +173,6 @@
         wwrf_p500: 'West-WRF ensemble: IVT above 500', wwrf_p250: 'West-WRF ensemble: IVT above 250',
     };
     const modelName = m => MODELS[m];
-    // Side by side pairs a model with a sibling from the same family first (West-WRF with West-WRF, the global models together)
-    const family = m => (/^wwrf_p/.test(m) ? 'prob' : /^wwrf/.test(m) ? 'wwrf' : 'global');
-    const partners = (list, m) => list.filter(x => x !== m).sort((a, b) => (family(b) === family(m)) - (family(a) === family(m)));
-
     const PRODUCTS = {
         ivt: {
             label: 'Moisture (IVT)',
@@ -193,11 +188,11 @@
             })[m](),
             info: m => /^wwrf_p/.test(m) ? Object.assign({
                 what: `The chance, from the West-WRF ensemble, that integrated vapor transport (IVT) is above ${m === 'wwrf_p250' ? '250 kg/m/s, a common threshold for an atmospheric river' : '500 kg/m/s, which marks a strong atmospheric river'}. It is issued once a day from the 00Z run and reaches 7 days. Pick the 500 or the 250 threshold.`,
-                how: 'High probabilities over or just upwind of Washington mean many ensemble members bring that much moisture there at that time. Low probabilities do not rule out moisture; they mean few members reach the threshold. The 500 map is the one to watch for heavy, flood-producing rain. Try Side by side to put it next to the model maps.',
+                how: 'High probabilities over or just upwind of Washington mean many ensemble members bring that much moisture there at that time. Low probabilities do not rule out moisture; they mean few members reach the threshold. The 500 map is the one to watch for heavy, flood-producing rain. Add a map to put it next to the model maps.',
             }, SRC_CW3E) : Object.assign({
                 what: 'Integrated vapor transport (IVT) is the total water vapor being carried through the air column, in kg/m/s. It is the standard way to spot atmospheric rivers: long, narrow corridors of IVT aimed at the coast. Values above about 250 are indicative of atmospheric river conditions.'
                     + (/^wwrf/.test(m) ? ' The West-WRF maps come from the regional model run by CW3E at 9 km grid spacing, driven by the ' + (m === 'wwrf_gfs' ? 'GFS' : 'ECMWF') + ', and add sea level pressure.' : ''),
-                how: 'Watch where the plume makes landfall as you step forward. A plume aimed at Washington, especially with high IVT (orange/red), likely means heavy mountain precipitation. Compare models: if they agree on timing and landfall latitude, confidence is higher. Try Side by side to play two at once.',
+                how: 'Watch where the plume makes landfall as you step forward. A plume aimed at Washington, especially with high IVT (orange/red), likely means heavy mountain precipitation. Compare models: if they agree on timing and landfall latitude, confidence is higher. Add a map to play them together.',
             }, SRC_CW3E),
         },
         temp850: {
@@ -239,7 +234,6 @@
             'The GFS mean sea level pressure (lows and highs at the surface), the wind speed at 250 mb (the jet stream, about 34,000 ft), and the 1000 to 500 mb thickness, which is how deep the layer of air between those levels is.',
             'Thickness is a measure of the average temperature of the lower atmosphere: low thickness means cold air, high thickness means warm air. Surface lows tucked under the jet core are the strongest storms. Use it to see where the cold air and the storm centers are, and whether the jet is pointing at Washington.'),
         arlt: {
-            noCompare: true,
             label: 'AR landfall probability',
             models: ['gefs', 'eps', 'diff'],
             title: m => m === 'diff' ? 'AR landfall probability: ECMWF ENS minus GEFS' : `${modelName(m)} AR landfall probability`,
@@ -264,7 +258,6 @@
             }, SRC_CW3E),
         },
         sst: {
-            noCompare: true,
             label: 'North Pacific SST anomaly',
             models: ['oisst'],
             title: () => 'North Pacific sea surface temperature anomaly, Japan to the Washington coast',
@@ -287,7 +280,7 @@
             })[m], panel && panel !== 'all' ? { crop: utahCrop(panel) } : {}),
             info: {
                 what: 'A synoptic overview from the University of Utah in four maps: 500 mb heights and vorticity, sea level pressure and precipitation, 700 mb temperature and humidity, and IVT. Show one at a time or all four. Choose the American GFS, the European HRES, or the European AI model (AIFS).',
-                how: 'Use it to see the large-scale pattern beyond the range of the other products on this page. Treat the longer range forecast with greater caution, and compare the AI model to the physics-based ones: agreement is a good sign. Side by side compares two models on the same map, or two maps from the same model.',
+                how: 'Use it to see the large-scale pattern beyond the range of the other products on this page. Treat the longer range forecast with greater caution, and compare the AI model to the physics-based ones: agreement is a good sign. Add a map to compare models, or to see several maps from the same model.',
                 source: 'University of Utah Atmospheric Sciences', sourceUrl: UTAH + '/',
             },
         },
@@ -295,49 +288,30 @@
 
     // Product chips, plus a link out to AI Weather Guy's WeatherNext 3 maps at the end of the first (synoptic overview) group
     function productOptions() {
-        const opts = Object.keys(PRODUCTS).map(k => ({ value: k, label: PRODUCTS[k].label, group: groupOf(k), drop: groupOf(k) in DROPS, groupNote: DROPS[groupOf(k)] }));
+        // a product with panels is listed panel by panel
+        const opts = Object.keys(PRODUCTS).flatMap(k => Object.entries(PRODUCTS[k].panels || { '': PRODUCTS[k].label }).map(([panel, label]) => Object.assign({ value: k, label, group: groupOf(k), groupNote: DROPS[groupOf(k)] }, panel ? { set: { panel } } : {})));
         const group = GROUPS[0][0], after = opts.map(o => o.group).lastIndexOf(group);
         opts.splice(after + 1, 0, { value: 'wn3-link', label: 'WeatherNext 3 Synoptic Tools (external) ↗', group, href: 'https://aiweatherguy.com/' });
         return opts;
     }
 
-    // Side by side needs a product with a time slider and a second model to pair with
-    const canCompare = st => { const p = PRODUCTS[st.product]; return !p.noCompare && p.models.length > 1 && p.build(p.models[0]).hours.length > 1; };
     const modelsOf = st => PRODUCTS[st.product].models;
     const panelOf = st => { const ps = PRODUCTS[st.product].panels; return ps && (ps[st.panel] ? st.panel : Object.keys(ps)[0]); };   // undefined for products without panels
-    // Side by side partners: the other models on the same map, then the other maps of the same model
-    const vsOptions = st => {
-        const ps = PRODUCTS[st.product].panels, now = panelOf(st), m = modelsOf(st).includes(st.model) ? st.model : modelsOf(st)[0];
-        const own = partners(modelsOf(st), m).map(v => ({ value: v, label: modelName(v) }));
-        return ps && now !== 'all' ? own.concat(Object.keys(ps).filter(k => k !== now && k !== 'all').map(k => ({ value: 'panel:' + k, label: ps[k] }))) : own;
-    };
+    const MODEL_SHORT = { uw4: '4 km (120 h)', uw133: '1.33 km (72 h)', ecmwf: 'HRES', hres: 'HRES', aifs: 'AIFS (AI)', diff: 'Difference', wwrf_ecmwf: 'West-WRF (ECMWF)', wwrf_gfs: 'West-WRF (GFS)', wwrf_p500: 'Chance over 500', wwrf_p250: 'Chance over 250' };
     const mount = () => CMWViewer.mount(document.getElementById('viewer'), {
         selectors: [
             { key: 'product', label: 'Product', list: true, options: productOptions() },
-            { key: 'model', label: 'Model', top: true, options: st => modelsOf(st).map(m => ({ value: m, label: modelName(m) })) },
-            { key: 'panel', label: 'Map', top: true, options: st => { const ps = PRODUCTS[st.product].panels; return ps ? Object.keys(ps).map(k => ({ value: k, label: ps[k], short: PANEL_SHORT[k] })) : [{ value: '-', label: '-' }]; } },
-            { key: 'layout', label: 'Layout (testing)', options: st => canCompare(st) ? [{ value: 'single', label: 'One map' }, { value: 'compare', label: 'Side by side' }] : [{ value: 'single', label: '-' }] },
-            { key: 'vs', label: 'Compare with', options: st => st.layout === 'compare' && canCompare(st) ? vsOptions(st) : [{ value: '-', label: '-' }] },
+            { key: 'model', label: 'Model', top: true, options: st => modelsOf(st).map(m => ({ value: m, label: modelName(m), short: MODEL_SHORT[m] })) },
+            { key: 'panel', label: 'Map', hidden: true, options: st => { const ps = PRODUCTS[st.product].panels; return ps ? Object.keys(ps).map(k => ({ value: k, label: ps[k] })) : [{ value: '-', label: '-' }]; } },
         ],
+        // links made before Dec 2026 (layout=compare&vs=<model> or vs=panel:<map>): the second map
+        old: (st, q) => { const vs = q.get('vs') || ''; return /^panel:/.test(vs) ? { panel: vs.slice(6) } : { model: vs && vs !== '-' ? vs : modelsOf(st).find(m => m !== st.model) }; },
         resolve(st) {
             const p = PRODUCTS[st.product];
             const m = p.models.includes(st.model) ? st.model : p.models[0];
-            const panel = panelOf(st), panel2 = p.panels && /^panel:/.test(st.vs) ? st.vs.slice(6) : null;
+            const panel = panelOf(st);
             const info = typeof p.info === 'function' ? p.info(m) : p.info;
-            const view = Object.assign({ title: p.title(m, panel), info }, p.build(m, panel));
-            if (st.layout === 'compare' && canCompare(st) && panel2 && p.panels[panel2]) {
-                Object.assign(view, {
-                    title: `${modelName(m)}: ${p.panels[panel]} vs ${p.panels[panel2]}`,
-                    compare: [panel, panel2].map(k => ({ label: p.panels[k], view: p.build(m, k) })),
-                });
-            } else if (st.layout === 'compare' && canCompare(st)) {
-                const opts = partners(p.models, m), m2 = opts.includes(st.vs) ? st.vs : opts[0];
-                Object.assign(view, {
-                    title: p.panels && panel !== 'all' ? `${modelName(m)} vs ${modelName(m2)}: ${p.panels[panel]}` : `${p.title(m, panel)} vs ${modelName(m2)}`,
-                    compare: [{ label: modelName(m), view: p.build(m, panel) }, { label: modelName(m2), view: p.build(m2, panel) }],
-                });
-            }
-            return view;
+            return Object.assign({ title: p.title(m, panel), info }, p.build(m, panel));
         },
     });
     // The SST product needs its manifest; without it the rest of the page still works

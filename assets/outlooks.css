@@ -1,36 +1,20 @@
-/* Long-term outlook pages: ECMWF chart comparison (see assets/outlooks.js). Cards, figures and headings use the .lt-* styles in style.css. */
-.ol { margin: 0.5rem 0 0; }
-.ol-ctrl { display: flex; flex-wrap: wrap; gap: 0.7rem 2rem; margin: 0.5rem 0 1rem; }
+/* Long-term outlook pages and the in-house pattern forecast. The charts are in the shared viewer (assets/model-viewer.js, fed by
+   assets/outlooks.js); the buttons and boxes here match the ones in model-viewer.css. Cards and headings use the .lt-* styles in style.css. */
+.ol-ctrl { display: flex; flex-wrap: wrap; gap: 0.6rem 1.5rem; margin: 0.5rem 0 0.8rem; }
 .ol-group { display: flex; flex-direction: column; gap: 0.3rem; min-width: 0; }
-.ol-label { font-size: var(--text-min); font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
-.ol-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; min-width: 0; }
+.ol-label { font-size: 0.8rem; font-weight: 700; color: var(--muted); }
+.ol-chips { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
 .ol-chip {
-    min-height: 40px; padding: 0 0.9rem; border-radius: 999px; border: 1px solid #cbd5e1; background: #fff;
-    color: var(--navy); font: inherit; font-size: 0.9rem; font-weight: 600; cursor: pointer;
+    min-height: 36px; padding: 0 0.75rem; border-radius: 8px; border: 1px solid #cbd5e1; background: #fff;
+    color: var(--navy); font: inherit; font-size: 0.875rem; font-weight: 600; cursor: pointer;
 }
 .ol-chip:hover { background: #eef4fb; }
 .ol-chip[aria-checked="true"] { background: var(--navy); border-color: var(--navy); color: #fff; }
-.ol-chip:focus-visible, .ol-select:focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
-.ol-select {
-    min-height: 44px; padding: 0 0.8rem; border-radius: 10px; border: 1px solid #cbd5e1; background: #fff;
-    color: var(--navy); font: inherit; font-weight: 600; max-width: 100%;
-}
+.ol-chip:focus-visible, .lt-page summary:focus-visible, .lt-page input[type=range]:focus-visible, .tl-rowbtn:focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
 .ol-run { font-size: 0.85rem; color: var(--muted); margin: 0 0 0.6rem; }
-.ol-figs { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1rem; margin: 0.5rem 0; }
-.ol-figs--wide { grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); }
-.ol-fig { margin: 0; min-width: 0; }
-.ol-fig img { display: block; width: 100%; height: auto; border: 1px solid #e2e8f0; border-radius: 6px; background: #fff; cursor: zoom-in; }
-.ol-fig figcaption { font-size: 0.85rem; color: #475569; margin-top: 0.35rem; line-height: 1.45; }
-.ol-fig figcaption strong { color: var(--navy); }
-.ol-how { display: block; color: var(--muted); font-size: 0.8rem; margin-top: 0.15rem; }
-.ol-credit { font-size: 0.8rem; color: var(--muted); margin: 0.6rem 0 0; }
 .ol-fail { padding: 0.8rem 1rem; border-left: 4px solid #f59e0b; background: #fffbeb; color: #475569; border-radius: 4px; }
-.ol-tag { display: inline-block; font-size: var(--text-min); font-weight: 700; letter-spacing: 0.03em; text-transform: uppercase; color: #92400e; background: #fef3c7; border-radius: 999px; padding: 0.05rem 0.55rem; margin-left: 0.4rem; vertical-align: middle; }
-@media (max-width: 480px) {
-    .ol-figs, .ol-figs--wide { grid-template-columns: 1fr; }
-}
-/* single-chart rows on the Teleconnections page: keep a lone chart from stretching across the card, and center it */
-.lt-figs.ol-narrow { grid-template-columns: repeat(auto-fit, minmax(280px, 560px)); justify-content: center; }
+.lt-page input[type=range] { accent-color: var(--navy); cursor: pointer; }
+@media (max-width: 759px) { .ol-chip { min-height: 44px; } }
 
 /* Climate index explorer (see assets/climate-indices.js) */
 .ci-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; margin: 0.5rem 0 0.8rem; }
@@ -47,13 +31,13 @@
 .ci-tip[hidden] { display: none; }
 .ci-dot { display: inline-block; width: 0.6rem; height: 0.6rem; border-radius: 50%; margin-right: 0.3rem; }
 .ci-hint { font-size: 0.8rem; color: var(--muted); margin: 0.4rem 0 0.2rem; }
-.ci-table { margin: 0.4rem 0; }
+.ci-table { margin: 0.6rem 0; }
 .ci-table summary { cursor: pointer; font-weight: 600; color: var(--navy); min-height: 24px; }
 .ci-table table { border-collapse: collapse; margin-top: 0.4rem; font-size: 0.88rem; }
 .ci-table th, .ci-table td { text-align: right; padding: 0.2rem 0.8rem; border-bottom: 1px solid #e2e8f0; }
 .ci-table th:first-child, .ci-table td:first-child { text-align: left; }
 @media (max-width: 480px) { .ci-stat-big { font-size: 1.6rem; } }
-/* CPC figures: two columns (two rows for four charts) on wider screens, one column on phones */
+/* two columns of figures, one on phones (the powder stash page) */
 .lt-figs.lt-figs--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 @media (max-width: 700px) { .lt-figs.lt-figs--2 { grid-template-columns: 1fr; } }
 
@@ -105,8 +89,10 @@
 .lt-card[id] { scroll-margin-top: 70px; }
 html { scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
-.ol-more { margin: 0.8rem 0 0.4rem; }
-.ol-more > summary { cursor: pointer; font-weight: 600; color: var(--navy); min-height: 36px; display: flex; align-items: center; }
+/* fold-out boxes, like the ones under the viewer */
+.ci-table, .pf-how, .pf-all { border: 1px solid #e2e8f0; border-radius: 10px; background: #fff; padding: 0 1rem; }
+:is(.ci-table, .pf-how, .pf-all) > summary { padding: 0.6rem 0; font-weight: 700; }
+:is(.ci-table, .pf-how, .pf-all)[open] { padding-bottom: 0.8rem; }
 
 /* 72-hour pattern forecast (assets/pattern-forecast.js) */
 .pf-layout { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 1.2rem 1.6rem; align-items: start; margin-top: 0.6rem; }
@@ -143,13 +129,13 @@ html { scroll-behavior: smooth; }
 .pf-scale { display: flex; align-items: center; gap: 0.5rem; font-size: 0.75rem; color: var(--muted); margin: 0.6rem 0 0; }
 .pf-scalebar { flex: 0 1 180px; height: 0.6rem; border-radius: 3px; background: linear-gradient(90deg, rgb(234,179,8), #fff, rgb(37,99,235)); border: 1px solid #e2e8f0; }
 .pf-legend { font-size: 0.78rem; color: var(--muted); margin: 0.6rem 0 0; line-height: 1.45; }
-.pf-all { margin-top: 1rem; border-top: 1px solid #e2e8f0; padding-top: 0.6rem; }
+.pf-all { margin-top: 1rem; }
 .pf-all summary { cursor: pointer; font-weight: 600; color: var(--navy); min-height: 32px; }
 .pf-table--all { min-width: 640px; margin-top: 0.5rem; }
 @media (max-width: 860px) { .pf-layout { grid-template-columns: minmax(0, 1fr); } }
 .pf-left, .pf-right { min-width: 0; }
 @media (max-width: 480px) { .pf-table th, .pf-table td { padding: 0.28rem 0.35rem; } .pf-when { white-space: normal; font-size: 0.8rem; } }
-.pf-how { margin-top: 1rem; border-top: 1px solid #e2e8f0; padding-top: 0.6rem; }
+.pf-how { margin-top: 1rem; }
 .pf-how summary { cursor: pointer; font-weight: 600; color: var(--navy); min-height: 32px; }
 .pf-how ol, .pf-how ul { line-height: 1.55; }
 .pf-cell { cursor: pointer; font-size: 0.78rem; }

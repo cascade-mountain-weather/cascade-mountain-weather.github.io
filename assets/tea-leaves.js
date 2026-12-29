@@ -203,8 +203,6 @@
             }
         }
         render();
-        const fig = document.querySelector('.tl-rmm-fig');
-        if (fig) fig.hidden = !useRmm;
     }
 
     const root = document.querySelector('.tl-mount');

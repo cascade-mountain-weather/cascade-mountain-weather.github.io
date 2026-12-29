@@ -3,34 +3,15 @@ layout: page
 title: "Seasonal Outlooks | Cascade Mountain Weather"
 description: "Seasonal temperature and precipitation outlooks for the Pacific Northwest from the Climate Prediction Center, ECMWF and CW3E."
 ---
+<link rel="stylesheet" href="{{ '/assets/model-viewer.css' | relative_url }}">
 <link rel="stylesheet" href="{{ '/assets/outlooks.css' | relative_url }}">
 <div class="lt-page">
 <section class="hero">
     <h1 class="PlotTitle">Seasonal Outlooks</h1>
-    <p>The odds for the next few months as a whole. A seasonal outlook cannot say whether a given storm will deliver, but it can tilt expectations for the winter: a little warmer or colder, a little wetter or drier.</p>
+    <div id="viewer" data-page="seasonal"><p>Loading the outlook charts&hellip;</p></div>
+    <p>The odds for the next few months as a whole. A seasonal outlook cannot say whether a given storm will deliver, but it can tilt expectations for the winter: a little warmer or colder, a little wetter or drier. The page opens on the ECMWF seasonal system (SEAS5): move the slider to step through the three-month seasons, or set a map to one season to compare seasons. The list also has the Climate Prediction Center outlooks for the next three-month season; their <a href="https://www.cpc.ncep.noaa.gov/products/predictions/90day/fxus05.html" target="_blank" rel="noopener noreferrer">written discussion</a> explains the reasoning behind the maps.</p>
+    <p>ECMWF charts: &copy; ECMWF, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>.</p>
 </section>
-
-<div class="lt-card">
-    <h2>ECMWF seasonal (SEAS5)</h2>
-    <p>The ECMWF seasonal system gives the odds for the next few three-month seasons. Pick a season to compare temperature, precipitation and the 500 hPa pattern, or pick a product to compare the seasons.</p>
-    <div class="ol-mount" data-kind="seasonal"><p class="ol-run">Loading the ECMWF charts&hellip;</p></div>
-</div>
-
-<div class="lt-card">
-    <h2>Climate Prediction Center (NOAA)</h2>
-    <p>The CPC three-month outlook for the first lead period (the next three-month season), for temperature and precipitation.</p>
-    <div class="lt-figs lt-figs--2">
-        <figure><img class="PlotFormat" loading="lazy" src="https://www.cpc.ncep.noaa.gov/products/predictions/long_range/lead01/off01_temp.gif" alt="CPC seasonal temperature outlook, first lead"><figcaption>Seasonal temperature outlook</figcaption></figure>
-        <figure><img class="PlotFormat" loading="lazy" src="https://www.cpc.ncep.noaa.gov/products/predictions/long_range/lead01/off01_prcp.gif" alt="CPC seasonal precipitation outlook, first lead"><figcaption>Seasonal precipitation outlook</figcaption></figure>
-    </div>
-    <p>Source: <a href="https://www.cpc.ncep.noaa.gov/products/predictions/long_range/seasonal.php" target="_blank" rel="noopener noreferrer">NOAA Climate Prediction Center</a>. The <a href="https://www.cpc.ncep.noaa.gov/products/predictions/90day/fxus05.html" target="_blank" rel="noopener noreferrer">written discussion</a> explains the reasoning behind the maps.</p>
-</div>
-
-<div class="lt-card">
-    <h2>CW3E (UC San Diego)</h2>
-    <p>CW3E seasonal products for the cold season will appear here when they start up.</p>
-    <div class="ol-cw3e"></div>
-</div>
 
 <div class="lt-card">
     <h2>What we plan to add</h2>
@@ -38,6 +19,11 @@ description: "Seasonal temperature and precipitation outlooks for the Pacific No
         <h3>Our winter outlook</h3>
         <p>A written outlook for the Cascades each season, tied to the <a href="{{ '/outlooks/teleconnections.html' | relative_url }}">teleconnections</a> and to <a href="{{ '/outlooks/tea-leaves.html' | relative_url }}">what these patterns have meant for the Cascades in the past</a>.</p>
     </div>
+    <div class="lt-planned">
+        <h3>CW3E (UC San Diego)</h3>
+        <p>CW3E seasonal products for the cold season will appear here when they start up.</p>
+    </div>
 </div>
 </div>
+<script src="{{ '/assets/model-viewer.js' | relative_url }}"></script>
 <script src="{{ '/assets/outlooks.js' | relative_url }}"></script>

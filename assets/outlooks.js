@@ -1,16 +1,23 @@
-// Long-term outlook pages: ECMWF sub-seasonal (extended range) and seasonal (SEAS5) charts, for comparing products.
-// Data: assets/data/outlook_links.json, written daily by scripts/outlook_links.py (the image addresses; the images load
-// straight from ECMWF, CC BY 4.0). Mount points: <div class="ol-mount" data-kind="extended|seasonal"></div>.
-// Two views: "compare products" (pick a week or season, see precipitation, temperature and 500 hPa side by side) and
-// "compare weeks/seasons" (pick a product, see every week or season next to each other).
+// Long-term outlook pages: the charts, in the shared viewer (assets/model-viewer.js). <div id="viewer" data-page="...">:
+//   extended   sub-seasonal page: ECMWF weekly averages, CPC 6-10 and 8-14 day outlooks, weather regimes
+//   seasonal   seasonal page: ECMWF SEAS5 three-month seasons, CPC three-month outlook
+//   indices    teleconnections and tea leaves pages: MJO and PNA forecasts (data-ours="1" adds our own MJO chart)
+// Data: assets/data/outlook_links.json, written daily by scripts/outlook_links.py (the image addresses; the images load straight
+// from ECMWF, CC BY 4.0), and assets/data/subseasonal/manifest.json (regime figures, saved each Wednesday by
+// scripts/fetch_subseasonal.py). Charts whose data file is missing are left out of the list.
 (function () {
     'use strict';
     const BASE = (document.currentScript && document.currentScript.src || '').replace(/[^/]*$/, '');
+    const root = document.getElementById('viewer');
+    if (!root || !window.CMWViewer) return;
+    const PAGE = root.dataset.page;
     const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
     const WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-    const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
     const dt = s => new Date(s);
     const md = d => `${MON[d.getUTCMonth()]} ${d.getUTCDate()}`;
+    const CPC = 'https://www.cpc.ncep.noaa.gov/products/';
+    const ECMWF = 'https://charts.ecmwf.int/';
+    const CREDIT = '. &copy; ECMWF, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>';
 
     // What each chart shows, in plain language. Written from the charts themselves and ECMWF's descriptions.
     const HOW = {
@@ -20,7 +27,7 @@
             z500: 'The weekly average height of the 500 hPa surface compared with normal. A ridge (higher than normal) tends to bring dry, mild weather to the Northwest; a trough (lower) tends to bring cooler, wetter weather.',
         },
         seasonal: {
-            t850: 'The chance that the three-month average temperature at about 5,000 ft (850 hPa) falls in its most likely third (tercile) of the 1993&ndash;2016 climate. Reds favor warmer than normal, blues colder, white means no clear signal. The map is global; click it to zoom in on the Pacific Northwest.',
+            t850: 'The chance that the three-month average temperature at about 5,000 ft (850 hPa) falls in its most likely third (tercile) of the 1993&ndash;2016 climate. Reds favor warmer than normal, blues colder, white means no clear signal. The map is global; zoom in on the Pacific Northwest.',
             rain: 'The same idea for precipitation: the chance the three-month total falls in its most likely category. See the legend on the chart for which colors mean wetter and which drier.',
             z500: 'The three-month average pattern of 500 hPa heights. Ridges and troughs steer the storm track, so a persistent trough near the coast favors a wetter, cooler Northwest.',
         },
@@ -30,115 +37,143 @@
         seasonal: 'Seasonal forecasts say little about any one storm. They can tilt the odds for a whole season; they cannot say when the snow will fall.',
     };
 
-    // Frame labels
-    function weekLabel(base, f) {
-        const end = dt(f.valid), start = new Date(end.getTime() - 7 * 864e5);
+    // Names of the frames: weeks (sub-seasonal) or three-month seasons
+    function weekLabel(base, valid) {
+        const end = dt(valid), start = new Date(end.getTime() - 7 * 864e5);
         const lead = Math.max(1, Math.ceil((end - dt(base)) / (7 * 864e5)));
-        return { short: `Week ${lead}`, long: `${md(start)}–${md(end)}` };
+        return { tick: `Week ${lead}`, main: `${md(start)}–${md(end)}` };
     }
-    function seasonLabel(f) {
-        const m = dt(f.valid).getUTCMonth(), ms = [0, 1, 2].map(k => (m + k) % 12), y = dt(f.valid).getUTCFullYear();
-        const initials = ms.map(k => 'JFMAMJJASOND'[k]).join('');
-        return { short: initials, long: `${MON[ms[0]]}–${MON[ms[2]]} ${y}${ms[2] < ms[0] ? '/' + String((y + 1) % 100).padStart(2, '0') : ''}` };
+    function seasonLabel(base, valid) {
+        const m = dt(valid).getUTCMonth(), ms = [0, 1, 2].map(k => (m + k) % 12), y = dt(valid).getUTCFullYear();
+        return { tick: ms.map(k => 'JFMAMJJASOND'[k]).join(''), main: `${MON[ms[0]]}–${MON[ms[2]]} ${y}${ms[2] < ms[0] ? '/' + String((y + 1) % 100).padStart(2, '0') : ''}` };
     }
-    const runLabel = (base, noun) => {
-        const d = dt(base);
-        return `${noun} run of ${WD[d.getUTCDay()]} ${md(d)}, ${String(d.getUTCHours()).padStart(2, '0')}Z (UTC).`;
-    };
+    const runLabel = (base, noun) => { const d = dt(base); return `${noun} run of ${WD[d.getUTCDay()]} ${md(d)}, ${String(d.getUTCHours()).padStart(2, '0')}Z.`; };
 
-    function mount(el, data, kind) {
-        const grp = data[kind];
-        const pids = Object.keys((grp && grp.products) || {});
-        if (!grp || !pids.length) { el.innerHTML = '<p class="ol-fail">No charts are available right now.</p>'; return; }
-        const label = kind === 'extended' ? weekLabel.bind(null, grp.base_time) : seasonLabel;
-        const unit = kind === 'extended' ? 'Week' : 'Season';
-        const frames = grp.products[pids[0]].frames;                  // the same valid times for every product
-        const S = { view: 'time', i: 0, product: pids[0] };
-        const hasFrame = (pid, valid) => (grp.products[pid].frames.find(f => f.valid === valid) || null);
+    const PRODUCTS = {};   // key: { label, group, note, options and optionLabel (a second choice, optional), view(choice) }
 
-        function figure(pid, f, cap) {
-            return `<figure class="ol-fig"><img class="PlotFormat" loading="lazy" src="${esc(f.url)}" alt="${esc(grp.products[pid].label + ', ' + cap + ': ' + (f.desc || ''))}">
-                <figcaption><strong>${esc(grp.products[pid].label)}</strong> &middot; ${esc(cap)}<span class="ol-how">${HOW[kind][pid] || ''}</span></figcaption></figure>`;
-        }
-
-        function render() {
-            const chips = (name, items, cur) => `<div class="ol-chips" role="radiogroup" aria-label="${name}">${items.map(it =>
-                `<button type="button" class="ol-chip" role="radio" aria-checked="${it.id === cur}" data-id="${esc(it.id)}">${it.html}</button>`).join('')}</div>`;
-            let pick, figs;
-            if (S.view === 'time') {
-                const f = frames[S.i];
-                pick = `<div class="ol-group"><span class="ol-label">${unit}</span>${chips(unit, frames.map((fr, k) => ({ id: String(k), html: `${esc(label(fr).short)}<span style="font-weight:400"> &middot; ${esc(label(fr).long)}</span>` })), String(S.i))}</div>`;
-                figs = `<div class="ol-figs">${pids.map(pid => { const fr = hasFrame(pid, f.valid); return fr ? figure(pid, fr, `${label(f).short}, ${label(f).long}`) : ''; }).join('')}</div>`;
-            } else {
-                pick = `<div class="ol-group"><span class="ol-label">Product</span>${chips('Product', pids.map(pid => ({ id: pid, html: esc(grp.products[pid].label) })), S.product)}</div>`;
-                figs = `<div class="ol-figs">${grp.products[S.product].frames.map(fr => figure(S.product, fr, `${label(fr).short}, ${label(fr).long}`)).join('')}</div>`;
-            }
-            const viewSel = `<div class="ol-group"><label class="ol-label" for="${kind}-view">View</label><select class="ol-select" id="${kind}-view">
-                <option value="time"${S.view === 'time' ? ' selected' : ''}>Compare products (pick a ${unit.toLowerCase()})</option>
-                <option value="product"${S.view === 'product' ? ' selected' : ''}>Compare ${unit.toLowerCase()}s (pick a product)</option></select></div>`;
-            el.innerHTML = `<div class="ol"><div class="ol-ctrl">${viewSel}${pick}</div>
-                <p class="ol-run">${esc(runLabel(grp.base_time, kind === 'extended' ? 'ECMWF extended-range' : 'ECMWF SEAS5'))} ${WARN[kind]}</p>${figs}
-                <p class="ol-credit">Charts: &copy; ECMWF, <a href="${esc(data.licence_url)}" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>. Click a chart to enlarge it.</p></div>`;
-            if (window.CMWLightbox) el.querySelectorAll('img.PlotFormat').forEach(i => window.CMWLightbox.bind(i));
-            el.querySelector('select').addEventListener('change', e => { S.view = e.target.value; render(); });
-            el.querySelectorAll('.ol-chip').forEach(b => b.addEventListener('click', () => {
-                if (S.view === 'time') S.i = +b.dataset.id; else S.product = b.dataset.id;
-                render();
-                const nb = el.querySelector('.ol-chip[aria-checked="true"]'); if (nb) nb.focus();
-            }));
-        }
-        render();
-    }
-
-    // Weather regime figures: saved each Wednesday by scripts/fetch_subseasonal.py into assets/data/subseasonal/ (manifest.json lists them).
-    const REGIME_GROUPS = [
-        { title: 'Regime forecast (CFSv2, IRI)', ids: ['cfs_regimes'], more: ['wr_precip', 'wr_temp'], moreTitle: 'What each regime means: precipitation and temperature maps', how: {
-            cfs_regimes: 'Each column is a day being forecast and each row is how many days ahead the forecast was made. Colors show which of four large-scale patterns the 48-member CFSv2 ensemble favors (Pacific Ridge, Pacific Trough, Greenland High, West Coast Ridge); darker means more members agree. Read up a column to see how the forecast for one day changes as it gets closer. A Pacific Trough is the stormy, wetter pattern for the Northwest; a West Coast Ridge is the dry, mild one.',
-            wr_precip: 'What each regime tends to do to precipitation: the average departure from normal when that regime is in place (browns drier, greens wetter).',
-            wr_temp: 'The same for temperature: the average departure from normal when each regime is in place.' } },
-        { title: 'West Coast weather patterns (CW3E)', ids: ['wc_precip', 'wc_temp'], how: {
-            wc_precip: 'Each column is one of 16 weather regimes (WR1 to WR16). The small maps on top show the typical precipitation anomaly when that regime occurs, and the shading below is the NCEP ensemble probability of that regime in each week, so a dark block in a column means that regime is likely that week. Match the likely regimes to their maps to see whether the week leans wet or dry.',
-            wc_temp: 'The same weather regimes with the typical temperature anomaly on top and the weekly probability of each regime below.' } },
-    ];
-    function mountRegimes(el) {
-        fetch(BASE + 'data/subseasonal/manifest.json', { cache: 'no-cache' })
-            .then(r => (r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status))))
-            .then(m => {
-                const byId = {}; (m.figures || []).forEach(f => { byId[f.id] = f; });
-                const upd = m.updated ? dt(m.updated.replace('Z', ':00Z')) : null;
-                const fig = (id, g) => {
-                    const f = byId[id];
-                    return `<figure class="ol-fig"><img class="PlotFormat" loading="lazy" src="${esc(BASE + 'data/subseasonal/' + f.file + '?v=' + (f.sha256 || '').slice(0, 8))}" alt="${esc(f.title)}">
-                        <figcaption><strong>${esc(f.title)}</strong> &middot; ${esc(f.source)}<span class="ol-how">${g.how[id] || ''}</span></figcaption></figure>`;
-                };
-                el.innerHTML = REGIME_GROUPS.map(g => `<h3>${esc(g.title)}</h3><div class="ol-figs" style="grid-template-columns:1fr">${g.ids.filter(id => byId[id]).map(id => fig(id, g)).join('')}</div>`
-                    + (g.more && g.more.some(id => byId[id]) ? `<details class="ol-more"><summary>${esc(g.moreTitle)}</summary><div class="ol-figs" style="grid-template-columns:1fr">${g.more.filter(id => byId[id]).map(id => fig(id, g)).join('')}</div></details>` : '')).join('')
-                    + `<p class="ol-credit">Figures are saved every Wednesday${upd ? ` (last checked ${md(upd)})` : ''}; the models behind them update on their own schedules, so the date printed on each figure is the one that counts. Click a figure to enlarge it.</p>`;
-                if (window.CMWLightbox) el.querySelectorAll('img.PlotFormat').forEach(i => window.CMWLightbox.bind(i));
-            })
-            .catch(() => { el.innerHTML = '<p class="ol-fail">The weather regime figures could not be loaded right now.</p>'; });
-    }
-
-    // Single ECMWF charts (the MJO forecast and the PNA outlook) dropped into an existing figure grid on the Teleconnections
-    // page: <figure class="ol-slot" data-index="mjo|pna" data-caption="..."></figure>. The chart address comes from the same JSON.
-    function fillSlots(data) {
-        document.querySelectorAll('[data-index]').forEach(el => {
-            const it = ((data && data.indices) || {})[el.dataset.index];
-            if (!it) { el.hidden = true; return; }
-            const d = dt(it.base_time);
-            el.innerHTML = `<img class="PlotFormat" loading="lazy" src="${esc(it.url)}" alt="${esc(it.label)}">
-                <figcaption><strong>${esc(it.label)}</strong>${el.dataset.caption ? ' &middot; ' + esc(el.dataset.caption) : ''}
-                <span class="ol-how">${esc(runLabel(it.base_time, 'ECMWF'))} &copy; ECMWF, CC BY 4.0.</span></figcaption>`;
-            if (window.CMWLightbox) window.CMWLightbox.bind(el.querySelector('img'));
+    // ---- ECMWF charts: one frame per week or season. Each map follows the slider, or stays on one week or season ----
+    function ecmwf(data, kind) {
+        const grp = data && data[kind];
+        if (!grp || !grp.products) return;
+        const ext = kind === 'extended', name = ext ? weekLabel : seasonLabel;
+        Object.keys(grp.products).forEach(id => {
+            const p = grp.products[id], run = dt(p.base_time || grp.base_time), text = f => name(run, f.valid);
+            if (!p.frames || !p.frames.length) return;
+            const byHour = new Map(p.frames.map(f => [(dt(f.valid) - run) / 3600e3, f]));
+            const options = { slider: 'Follow the slider' };
+            p.frames.forEach(f => { options[f.valid.slice(0, 10)] = `${text(f).tick}, ${text(f).main}`; });
+            PRODUCTS['ec_' + id] = {
+                label: p.label, group: ext ? 'ECMWF weekly averages' : 'ECMWF seasonal (SEAS5)', note: ext ? 'Weeks 1 to 6' : 'Three-month seasons', optionLabel: ext ? 'Week' : 'Season', options,
+                view(which) {
+                    const fixed = p.frames.find(f => f.valid.slice(0, 10) === which);
+                    return {
+                        title: `ECMWF ${ext ? 'extended range' : 'seasonal (SEAS5)'}: ${p.label}${fixed ? ', ' + options[which] : ''}`,
+                        area: 'ec-' + kind, tag: fixed ? options[which] : '', runs: [run], runExact: true,
+                        hours: fixed ? [null] : [...byHour.keys()],
+                        urlFor: (r, h) => (fixed || byHour.get(h)).url,
+                        timeText: h => { const x = text(byHour.get(h)); return { main: `${x.tick}: ${x.main}`, sub: '', tick: x.tick }; },
+                        frameScale: 2,
+                        runText: `${runLabel(run, ext ? 'ECMWF extended-range' : 'ECMWF SEAS5')} ${ext ? 'Experimental; little skill after week 2.' : 'Odds for a season, not for any one storm.'}`,
+                        fallbackUrl: ECMWF,
+                        info: { what: HOW[kind][id] || '', how: WARN[kind], source: 'ECMWF OpenCharts', sourceUrl: ECMWF, credit: CREDIT },
+                    };
+                },
+            };
         });
     }
 
-    document.querySelectorAll('.ol-regimes').forEach(mountRegimes);
-    const mounts = document.querySelectorAll('.ol-mount');
-    const slots = document.querySelectorAll('[data-index]');
-    if (!mounts.length && !slots.length) return;
-    fetch(BASE + 'data/outlook_links.json', { cache: 'no-cache' })
-        .then(r => (r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status))))
-        .then(data => { mounts.forEach(el => mount(el, data, el.dataset.kind)); fillSlots(data); })
-        .catch(() => { slots.forEach(el => { el.hidden = true; }); mounts.forEach(el => { el.innerHTML = '<p class="ol-fail">The ECMWF charts could not be loaded right now. You can still see them at <a href="https://charts.ecmwf.int/" target="_blank" rel="noopener noreferrer">charts.ecmwf.int</a>.</p>'; }); });
+    // ---- one image, always at the same address ----
+    const single = (label, group, url, info, more) => ({
+        label, group,
+        view: () => Object.assign({ title: label, hours: [null], urlFor: () => url, fallbackUrl: info.sourceUrl, latestNote: 'Always the most recent one. The dates are printed on the chart.', info }, more),
+    });
+    const fresh = url => url + '?d=' + Math.floor(Date.now() / 216e5);   // CPC replaces its files in place: ask again every 6 hours
+
+    const NOAA = 'NOAA Climate Prediction Center';
+    function cpcOutlooks() {
+        const DAYS = { 610: '6–10 days', 814: '8–14 days' };
+        [['temp', 'Temperature outlook'], ['prcp', 'Precipitation outlook']].forEach(([v, label]) => {
+            PRODUCTS['cpc_' + v] = {
+                label, group: NOAA, note: '6–10 and 8–14 days, PNA', optionLabel: 'Days ahead', options: DAYS,
+                view: d => ({
+                    title: `CPC ${DAYS[d]}: ${label.toLowerCase()}`, name: 'CPC ' + label.toLowerCase(), tag: DAYS[d], area: 'cpc', hours: [null],
+                    urlFor: () => fresh(`${CPC}predictions/${d}day/${d}${v}.new.gif`),
+                    fallbackUrl: CPC + 'predictions/610day/', latestNote: 'Always the most recent one. The dates are printed on the map.',
+                    info: { what: 'The probability of above or below normal temperature or precipitation. Colors show the favored category and how strongly, not how much.', source: NOAA, sourceUrl: CPC + 'predictions/610day/' },
+                }),
+            };
+        });
+        PRODUCTS.pna_gefs = pnaGefs(NOAA);
+    }
+    const pnaGefs = group => single('PNA forecast (GEFS ensemble)', group, fresh(CPC + 'precip/CWlink/pna/pna.gefs.fcst.png'), {
+        what: 'The observed PNA index over the past months, then the GEFS ensemble forecast.', how: 'A positive PNA favors a ridge over the West, a negative one a trough.',
+        source: NOAA, sourceUrl: CPC + 'precip/CWlink/pna/pna.shtml',
+    });
+    function cpcSeason() {
+        const info = { what: 'The CPC three-month outlook for the first lead period (the next three-month season): the odds of above or below normal.', source: NOAA, sourceUrl: CPC + 'predictions/long_range/seasonal.php' };
+        PRODUCTS.cpc_temp = single('CPC temperature outlook', NOAA, fresh(CPC + 'predictions/long_range/lead01/off01_temp.gif'), info, { area: 'cpc' });
+        PRODUCTS.cpc_prcp = single('CPC precipitation outlook', NOAA, fresh(CPC + 'predictions/long_range/lead01/off01_prcp.gif'), info, { area: 'cpc' });
+    }
+
+    // ---- weather regimes ----
+    const REGIMES = {
+        cfs_regimes: ['Regime forecast (CFSv2)', 'Each column is a day being forecast and each row is how many days ahead the forecast was made. Colors show which of four large-scale patterns the 48-member CFSv2 ensemble favors (Pacific Ridge, Pacific Trough, Greenland High, West Coast Ridge); darker means more members agree. Read up a column to see how the forecast for one day changes as it gets closer. A Pacific Trough is the stormy, wetter pattern for the Northwest; a West Coast Ridge is the dry, mild one.'],
+        wr_precip: ['What each regime means: precipitation', 'What each regime tends to do to precipitation: the average departure from normal when that regime is in place (browns drier, greens wetter).'],
+        wr_temp: ['What each regime means: temperature', 'The average departure from normal temperature when each regime is in place.'],
+        wc_precip: ['West Coast patterns: precipitation', 'Each column is one of 16 weather regimes (WR1 to WR16). The small maps on top show the typical precipitation anomaly when that regime occurs, and the shading below is the NCEP ensemble probability of that regime in each week, so a dark block in a column means that regime is likely that week. Match the likely regimes to their maps to see whether the week leans wet or dry.'],
+        wc_temp: ['West Coast patterns: temperature', 'The same 16 weather regimes with the typical temperature anomaly on top and the weekly probability of each regime below.'],
+    };
+    const REGIME_WHAT = 'Instead of forecasting each storm, regime forecasts ask which large-scale pattern, such as a Pacific trough or a West Coast ridge, is most likely over the coming weeks, and what each pattern usually means for Northwest precipitation and temperature.';
+    function regimes(m) {
+        const upd = m && m.updated ? dt(m.updated.replace('Z', ':00Z')) : null;
+        Object.keys(REGIMES).forEach(id => {
+            const f = ((m && m.figures) || []).find(x => x.id === id);
+            if (!f) return;
+            PRODUCTS[id] = single(REGIMES[id][0], 'Weather regimes (IRI and CW3E)', `${BASE}data/subseasonal/${f.file}?v=${(f.sha256 || '').slice(0, 8)}`,
+                { what: REGIME_WHAT, how: REGIMES[id][1], source: f.source, sourceUrl: f.page },
+                { title: f.title, latestNote: `Saved every Wednesday${upd ? ` (last checked ${md(upd)})` : ''}. The date printed on the figure is the one that counts.` });
+        });
+    }
+
+    // ---- MJO and PNA forecasts ----
+    function indices(data, rmm) {
+        const ix = (data && data.indices) || {};
+        const MJO = 'Inside the small circle the MJO is weak and says little. Outside it, the angle gives the phase (1 to 8), and the farther out the stronger the signal. When the American and European ensembles agree on the phase and strength, the signal is more trustworthy.';
+        const ec = (key, label, group, what, how) => { const it = ix[key]; if (it) PRODUCTS['ec_' + key] = single(label, group, it.url, { what, how, source: 'ECMWF OpenCharts', sourceUrl: ECMWF, credit: CREDIT }, { latestNote: runLabel(it.base_time, 'ECMWF') }); };
+        // ours only while its ECMWF run is recent: three days, the same rule the predictor uses (assets/tea-leaves.js)
+        const day = rmm && /^\d{8}/.test(rmm.run) ? Date.UTC(+rmm.run.slice(0, 4), +rmm.run.slice(4, 6) - 1, +rmm.run.slice(6, 8)) : 0;
+        if ((Date.now() - day) / 864e5 <= 3) {
+            PRODUCTS.rmm = single('Our MJO index (used above)', 'MJO', `${BASE}data/rmm_phase.png?v=${encodeURIComponent(rmm.run)}`,
+                { what: 'Our RMM index from ECMWF open data (CC-BY-4.0): analysed days in black, ensemble members in blue.', how: MJO, source: 'ECMWF open data', sourceUrl: 'https://www.ecmwf.int/en/forecasts/datasets/open-data' }, { latestNote: runLabel(day, 'Computed from the ECMWF').replace('00Z', rmm.run.slice(-3)) });
+        }
+        PRODUCTS.mjo_gefs = single('MJO forecast (NOAA GEFS)', 'MJO', fresh(CPC + 'precip/mjo/img/GEFS_BC.png'),
+            { what: 'MJO forecast for the next two weeks (bias corrected). The thin lines are the ensemble members.', how: MJO, source: NOAA, sourceUrl: CPC + 'precip/CWlink/MJO/mjo.shtml' });
+        ec('mjo', 'MJO forecast (ECMWF)', 'MJO', 'MJO forecast: ensemble members at days 1, 5, 10, 15 and 20, with the ensemble mean.', MJO);
+        PRODUCTS.pna_gefs = pnaGefs('PNA');
+        ec('pna', 'PNA by month (ECMWF SEAS5)', 'PNA', 'Each month shows the forecast ensemble (purple boxes) against the model&rsquo;s own climate (gray) and the observed range (yellow and orange).', 'Purple sitting above the gray favors a positive PNA that month, below it a negative one. Individual months are noisy, so look for a consistent lean.');
+    }
+
+    const getJSON = name => fetch(BASE + 'data/' + name, { cache: 'no-cache' }).then(r => (r.ok ? r.json() : null)).catch(() => null);
+    Promise.all([getJSON('outlook_links.json'), PAGE === 'extended' ? getJSON('subseasonal/manifest.json') : null, root.dataset.ours ? getJSON('rmm_now.json') : null]).then(([data, manifest, rmm]) => {
+        let start;
+        if (PAGE === 'indices') {
+            indices(data, rmm);
+            start = ['rmm', 'mjo_gefs', 'ec_mjo'].filter(k => PRODUCTS[k]).slice(0, 2);
+        } else {
+            ecmwf(data, PAGE);
+            if (PAGE === 'extended') { cpcOutlooks(); regimes(manifest); } else cpcSeason();
+            const at = { '#cpc': ['cpc_temp', 'cpc_prcp'], '#cw3e': ['cfs_regimes'] }[location.hash];   // the page's old section links
+            start = (at || Object.keys(PRODUCTS).filter(k => /^ec_/.test(k))).filter(k => PRODUCTS[k]);
+            if (!start.length) start = ['cpc_temp', 'cpc_prcp'];
+        }
+        root.textContent = '';
+        window.CMWViewer.mount(root, {
+            selectors: [
+                { key: 'product', label: 'Chart', list: true, options: Object.keys(PRODUCTS).map(k => ({ value: k, label: PRODUCTS[k].label, group: PRODUCTS[k].group, groupNote: PRODUCTS[k].note })) },
+                { key: 'show', label: st => PRODUCTS[st.product].optionLabel || '', options: st => { const o = PRODUCTS[st.product].options || { '-': '-' }; return Object.keys(o).map(v => ({ value: v, label: o[v] })); } },
+            ],
+            start: start.map(product => ({ product })),
+            resolve: st => PRODUCTS[st.product].view(st.show),
+        });
+    });
 }());

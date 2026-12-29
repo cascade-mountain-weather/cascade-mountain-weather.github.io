@@ -22,7 +22,7 @@
     };
     // Utah regional map: /{YYYYMMDD}/images/models/{dir}/{prefix}_NW{YYYYMMDDHH}F###.png
     const utahMap = (dir, prefix, hours) => ({
-        hours, runs: utahRuns(12), runExact: true,
+        area: 'utah', hours, runs: utahRuns(12), runExact: true,
         urlFor: (r, h) => `https://weather.utah.edu/${ymd(r)}/images/models/${dir}/${prefix}_NW${ymdh(r)}F${pad(h, 3)}.png`,
         fallbackUrl: 'https://weather.utah.edu/',
     });
@@ -106,6 +106,7 @@
     const UW_SRC = { source: 'UW Atmospheric Sciences', sourceUrl: UW + '/wrfrt/' };
     // domain: 'd4' is the 1.33 km nest (posted out to 72 h; shown to 48 h), 'd3' the 4 km domain, which runs out to 120 h
     const uwDet = (v, hours, probeHour, domain) => ({
+        area: 'uw' + (domain || 'd4'),
         hours, probeHour, runs: uwRuns(6), runExact: true,
         urlFor: (r, h) => `${UW}/wrfrt/data/${ymdh(r)}/images_${domain || 'd4'}/wa_${v}.${pad(h, 2)}.0000.gif`,
         fallbackUrl: UW + '/wrfrt/',
@@ -125,6 +126,7 @@
     const cw3eSeason = d => { const y = d.getUTCFullYear(), s = d.getUTCMonth() >= 6 ? y : y - 1; return `${s}-${s + 1}`; };
     // kind is 'snow' or 'qpf' (precipitation); the 72-hour precipitation total exists only from forecast hour 72 on
     const cw3eMap = (kind, model, w) => ({
+        area: 'wwrf3',
         hours: range(w, 120, 6), probeHour: w, runs: cw3eRuns(8), runExact: true,
         urlFor: (r, h) => `${CW3E_MAIN}/${kind}_${w}h_map/${cw3eSeason(r)}/WWRF_3km_${model}/WCQPF/${ymdh(r)}/1/${kind}_${w}h_map__${cw3eSeason(r)}__WWRF_3km_${model}__WCQPF__${ymdh(r)}__1__F${pad(h, 3)}.png`,
         fallbackUrl: 'https://cw3e.ucsd.edu/',
@@ -170,6 +172,7 @@
     // File names: {HRRR48H|HRRR24H|HRRR6H|HRRR1H|RRFS60H|RRFS24H|RRFS6H|ENSGEFSDS240H|ENSGEFSDS24H|ENSGEFSDS6H}{S snow | P precipitation}_NW{YYYYMMDDHH}F###.png
     // Other maps: {HRRR|RRFS|ENSGEFSDS}{SR snow-liquid ratio | WBZ 0.5 C wet-bulb height}, HRRRPTYPE (precipitation type).
     const ACC_LABELS = { acc: 'Accumulated since the run start', h24: '24-hour total', h6: '6-hour total', h1: '1-hour total' };   // 'h6', not 6: integer keys would sort first
+    const ACC_SHORT = { acc: 'Run total', h24: '24-hour', h6: '6-hour', h1: '1-hour', 6: '6-hour', 24: '24-hour', 48: '48-hour', 72: '72-hour' };
     const accSet = keys => Object.fromEntries(keys.map(k => [k, ACC_LABELS[k]]));
     const UTAH_FAM = {
         hrrr: { dir: 'hrrrqsf', pre: 'HRRR', win: { acc: 'HRRR48H', h24: 'HRRR24H', h6: 'HRRR6H', h1: 'HRRR1H' }, accums: accSet(['acc', 'h24', 'h6', 'h1']), hours: range(1, 48, 1), name: 'HRRR', span: '48 hours',
@@ -202,24 +205,23 @@
     const famTitle = (f, word, accum) => `${f.name} ${word}, ${accum && accum !== 'acc' && f.win[accum] ? ACC_LABELS[accum].replace(' total', '') + ' totals' : 'accumulated through ' + f.span}`;
     const famInfo = (k, snow) => ({
         what: `Map of forecast ${snow ? 'snowfall' : 'precipitation (rain plus the water in snow)'} over the Northwest from ${UTAH_FAM[k].blurb}: either the total accumulated since the start of the run, or the amount that falls in each ${k === 'hrrr' ? '1, 6 or 24-hour' : '6 or 24-hour'} window. Plots are hosted by the University of Utah.`,
-        how: (UTAH_FAM[k].panels ? 'The ensemble mean averages every member, so it is the better guide to the most likely amounts, but it smooths out the extremes. The control run is a single forecast with more detail. The minimum and maximum are the lowest and highest member at each point, so they show the range and not a storm that any one member forecasts. Choose Side by side to compare any two. ' : '')
+        how: (UTAH_FAM[k].panels ? 'The ensemble mean averages every member, so it is the better guide to the most likely amounts, but it smooths out the extremes. The control run is a single forecast with more detail. The minimum and maximum are the lowest and highest member at each point, so they show the range and not a storm that any one member forecasts. Add a map to compare them. ' : '')
             + (k === 'ens' ? `Use it for the longer-range pattern beyond what the HRRR and RRFS cover; totals this far out show where ${snow ? 'snow' : 'precipitation'} is favored, not a point forecast. ` : 'A single run is best in the first day or so. ')
             + 'Use the accumulated map for totals, the 24-hour map for how a storm is split across days, and the shorter windows for timing.'
             + (snow ? '' : ' Compare it with the snow map: where precipitation is high but snow is low, expect rain or a high snow level.')
-            + ' Choose Side by side to put another model next to it.',
+            + ' Add a map to put another model next to it.',
         source: 'University of Utah Atmospheric Sciences', sourceUrl: UTAH,
     });
-    // 'Utah ensemble' already ends in the word, so it takes 'mean' and not 'ensemble mean'. Side by side names both panels.
-    const vsPanel = st => (/^panel:/.test(st.vs) ? st.vs.slice(6) : null);
+    // 'Utah ensemble' already ends in the word, so it takes 'mean' and not 'ensemble mean'.
     const panelWord = (k, st) => {
         if (!UTAH_FAM[k].panels) return '';
         const e = k === 'ens' ? '' : 'ensemble ';
         const word = { mean: e + 'mean', ctrl: 'control run', min: e + 'minimum', max: e + 'maximum' };
-        return word[panelOf(st)] + (vsPanel(st) ? ' and ' + word[vsPanel(st)] : '');
+        return word[panelOf(st)];
     };
     const famProduct = (k, kind, label) => ({
         cat: kind === 'S' ? 'snow' : 'precip', region: true, label, accums: UTAH_FAM[k].accums,
-        subLabel: 'Map', subs: UTAH_FAM[k].panels ? PANELS : undefined, panels: UTAH_FAM[k].panels,
+        subLabel: 'Map', subs: UTAH_FAM[k].panels ? PANELS : undefined,
         title: (a, st) => famTitle(UTAH_FAM[k], (UTAH_FAM[k].panels ? panelWord(k, st) + ' ' : '') + (kind === 'S' ? 'snowfall' : 'precipitation'), st.accum),
         build: (a, st) => utahFam(UTAH_FAM[k], kind, st),
         info: famInfo(k, kind === 'S'),
@@ -338,7 +340,7 @@
         },
         cw3e_snow: {
             cat: 'snow',
-            region: true, compare: true, label: 'West-WRF 3 km snow (CW3E)',
+            region: true, label: 'West-WRF 3 km snow (CW3E)',
             models: { GFS: 'GFS-driven', ECMWF: 'ECMWF-driven' },
             accums: { 6: '6 hours', 24: '24 hours', 48: '48 hours', 72: '72 hours' },
             title: (a, st) => `West-WRF 3 km snowfall, ${st.accum || 24}-hour accumulation (${st.model === 'ECMWF' ? 'ECMWF' : 'GFS'}-driven)`,
@@ -350,7 +352,7 @@
             },
         },
         cw3e_qpf: {
-            cat: 'precip', region: true, compare: true, label: 'West-WRF 3 km precip (CW3E)',
+            cat: 'precip', region: true, label: 'West-WRF 3 km precip (CW3E)',
             models: { GFS: 'GFS-driven', ECMWF: 'ECMWF-driven' },
             accums: { 6: '6 hours', 72: '72 hours' },
             title: (a, st) => `West-WRF 3 km precipitation, ${st.accum || 6}-hour accumulation (${st.model === 'ECMWF' ? 'ECMWF' : 'GFS'}-driven)`,
@@ -416,7 +418,7 @@
         },
         frz: {
             page: 'level',
-            needs: 'basins', compare: true,
+            needs: 'basins',
             label: 'CW3E watershed freezing levels',
             models: { ecmwf: 'ECMWF (European)', gefs: 'GEFS (American)' },
             title: (a, st) => `${(a.basins.find(b => b.id === st.basin) || a.basins[0]).label} freezing level: ${st.model === 'gefs' ? 'GEFS' : 'ECMWF'} ensemble`,
@@ -426,7 +428,7 @@
             },
             info: st => ({
                 what: `The ${st.model === 'gefs' ? 'GEFS (American)' : 'ECMWF (European)'} ensemble forecast of the freezing level over this watershed. Each light gray line is one ensemble member. The bars show 6-hour precipitation averaged over the watershed, colored by the share of the watershed that gets snow versus rain in that period.`,
-                how: 'Tightly spaced lines mean the models agree; widely spaced lines mean more uncertainty. Look at the ensemble mean (light green line) and the &plusmn;1 standard deviation spread (gray shading between the red and blue lines). Where the freezing level sits relative to the pass and base elevations tells you where it rains and where it snows. Choose Side by side to put the two models, or the two watersheds of an area on the crest, next to each other.',
+                how: 'Tightly spaced lines mean the models agree; widely spaced lines mean more uncertainty. Look at the ensemble mean (light green line) and the &plusmn;1 standard deviation spread (gray shading between the red and blue lines). Where the freezing level sits relative to the pass and base elevations tells you where it rains and where it snows. Add a map to put the two models, or the two watersheds of an area on the crest, next to each other.',
                 source: 'CW3E watershed freezing level forecasts', sourceUrl: 'https://cw3e.ucsd.edu/tools/forecasts/freezing-level-plume-diagrams/',
             }),
         },
@@ -478,7 +480,7 @@
             }),
         }),
         cw3e_fzl: {
-            page: 'level', region: true, compare: true, label: 'West-WRF freezing level (CW3E)',
+            page: 'level', region: true, label: 'West-WRF freezing level (CW3E)',
             models: { ECMWF: 'ECMWF-driven', GFS: 'GFS-driven' },
             subLabel: 'Grid',
             subs: { '3km': 'US West Coast, 3 km (5 days)', '9km': 'Northeast Pacific, 9 km (10 days)' },
@@ -486,12 +488,12 @@
             build: (a, st, model) => cw3eFzl(model || (st.model === 'GFS' ? 'GFS' : 'ECMWF'), st.sub),
             info: {
                 what: 'Maps of the forecast freezing level, sea level pressure and 10 m wind from West-WRF, the regional model run by the Center for Western Weather and Water Extremes (CW3E) at UC San Diego. The 3 km grid covers the US West Coast out 5 days; the 9 km grid covers the Northeast Pacific out 10 days, so you can see the storms before they arrive. It is run twice a day, driven either by the ECMWF or by the GFS.',
-                how: 'Step through time and watch the freezing level over the Cascades: when it falls below pass level the precipitation turns to snow. Compare the ECMWF-driven and GFS-driven runs; where they agree on the timing of the drop, confidence is higher. Try Side by side to play both at once.',
+                how: 'Step through time and watch the freezing level over the Cascades: when it falls below pass level the precipitation turns to snow. Compare the ECMWF-driven and GFS-driven runs; where they agree on the timing of the drop, confidence is higher. Add a map to play both at once.',
                 source: 'CW3E West-WRF forecasts', sourceUrl: 'https://cw3e.ucsd.edu/',
             },
         },
         uw_fzl: {
-            page: 'level', region: true, compare: true, label: 'UW WRF freezing level (4 km)',
+            page: 'level', region: true, label: 'UW WRF freezing level (4 km)',
             title: () => 'UW WRF 4 km freezing level over Washington',
             // /wrfrt/data/{YYYYMMDDHH}/images_d3/fzlc.{FF}.0000.gif (no wa_ prefix), runs at 00Z and 12Z, hourly to 120 h; every third hour is shown
             build: () => ({
@@ -501,7 +503,7 @@
             }),
             info: {
                 what: 'The forecast freezing level, the height where the air temperature is 32&deg;F, across Washington from the University of Washington WRF model at 4 km grid spacing, out to 5 days.',
-                how: 'Step through time and compare the freezing level with the elevation of the pass or ski area you care about: where it sits well above you, precipitation falls as rain, and where it drops below you, it turns to snow. The snow level is usually lower than the freezing level, so see the snow level tools above. Try Side by side with the West-WRF freezing level.',
+                how: 'Step through time and compare the freezing level with the elevation of the pass or ski area you care about: where it sits well above you, precipitation falls as rain, and where it drops below you, it turns to snow. The snow level is usually lower than the freezing level, so see the snow level tools above. Add the West-WRF freezing level as a second map to compare.',
                 source: 'University of Washington Atmospheric Sciences WRF', sourceUrl: UW + '/wrfrt/',
             },
         },
@@ -516,21 +518,21 @@
             },
         },
         utah_wbz: {
-            page: 'level', region: true, compare: true, label: 'Wet-bulb 0.5°C height (Utah)',
+            page: 'level', region: true, label: 'Wet-bulb 0.5°C height (Utah)',
             models: { hrrr: 'HRRR (48 h)', rrfs: 'RRFS (60 h)', ens: 'Utah ensemble (10 days)' },
-            subLabel: 'Map', subs: utahSubs('hrrr'), panels: st => utahHas(st, 'hrrr'),
+            subLabel: 'Map', subs: utahSubs('hrrr'),
             title: (a, st) => `${utahName(st, 'hrrr')}: height of the 0.5°C wet-bulb level above ground`,
             build: (a, st, model) => { const f = UTAH_FAM[model || st.model] || UTAH_FAM.hrrr; return utahPanel(f, f.pre + 'WBZ', st); },
             info: {
                 what: 'The height above the ground of the 0.5&deg;C wet-bulb temperature, which roughly tracks the rain-snow line, from the University of Utah&rsquo;s HRRR, RRFS and snow-ensemble maps. Low values mean the snow level is close to the ground; high values mean rain reaches high up the slopes.',
-                how: 'Compare the height with the elevation of the pass or ski area above its valley: a height under a few hundred feet means snow right down to the ground, while thousands of feet means rain. For the RRFS and the Utah ensemble you can choose the mean, the control run, the minimum or the maximum. Try Side by side to compare two of them, or two models, on the timing of the drop.',
+                how: 'Compare the height with the elevation of the pass or ski area above its valley: a height under a few hundred feet means snow right down to the ground, while thousands of feet means rain. For the RRFS and the Utah ensemble you can choose the mean, the control run, the minimum or the maximum. Add a map to compare two of them, or two models, on the timing of the drop.',
                 source: 'University of Utah Atmospheric Sciences', sourceUrl: UTAH,
             },
         },
         utah_slr: {
-            page: 'level', region: true, compare: true, label: 'Snow-liquid ratio (Utah)',
+            page: 'level', region: true, label: 'Snow-liquid ratio (Utah)',
             models: { ens: 'Utah ensemble (10 days)', hrrr: 'HRRR (48 h)', rrfs: 'RRFS (60 h)' },
-            subLabel: 'Map', subs: utahSubs('ens'), panels: st => utahHas(st, 'ens'),
+            subLabel: 'Map', subs: utahSubs('ens'),
             title: (a, st) => `${utahName(st, 'ens')}: snow-to-liquid ratio`,
             build: (a, st, model) => { const f = UTAH_FAM[model || st.model] || UTAH_FAM.ens; return utahPanel(f, f.pre + 'SR', st); },
             info: {
@@ -541,9 +543,8 @@
         },
     };
 
-    // Products are split into "Precipitation Products", "Snow Products" and "Cloud Cover Products" (a Type chip before Product).
-    // Two map products of the same Type (snow or precipitation) can be played side by side: the viewer keeps the forecast times both have.
-    // The freezing-level page has only one kind, so its Type chip is hidden.
+    // Products are split into "Precipitation Products", "Snow Products" and "Cloud Cover Products" (the groups of the map list).
+    // The freezing-level page has only one kind.
     const CATS = [{ value: 'precip', label: 'Precipitation Products' }, { value: 'snow', label: 'Snow Products' }, { value: 'cloud', label: 'Cloud Cover Products' }, { value: 'level', label: 'Levels' }];
     const catOf = p => p.cat || (pageOf(p) === 'level' ? 'level' : 'precip');
     const productsFor = area => Object.keys(PRODUCTS).filter(k => pageOf(PRODUCTS[k]) === PAGE && !!PRODUCTS[k].region === !!AREAS[area].region && (!PRODUCTS[k].needs || AREAS[area][PRODUCTS[k].needs]) && (!/^nbm/.test(k) || (nbmData && NBM_SITE[area] && nbmData.sites[NBM_SITE[area]] && (k !== 'nbm_cloud' || nbmData.cloud_time_utc))) && (!/^plume/.test(k) || (plumeData && window.CMWPlume && NBM_SITE[area] && plumeData.sites[NBM_SITE[area]])));
@@ -553,75 +554,40 @@
         if (h.get('product') && PRODUCTS[h.get('product')] && h.get('cat') !== catOf(PRODUCTS[h.get('product')])) { h.set('cat', catOf(PRODUCTS[h.get('product')])); history.replaceState(null, '', '#' + h.toString()); }
     })();
 
-    // Other map products of the same Type that this one can be compared with (snow with snow, precipitation with precipitation)
-    const partnersOf = st => (['snow', 'precip'].includes(catOf(PRODUCTS[st.product])) && PRODUCTS[st.product].region)
-        ? productsFor(st.area).filter(k => k !== st.product && PRODUCTS[k].region && catOf(PRODUCTS[k]) === catOf(PRODUCTS[st.product])) : [];
-    const hasPanels = (p, st) => (typeof p.panels === 'function' ? p.panels(st) : !!p.panels);
     const subsOf = (p, st) => (typeof p.subs === 'function' ? p.subs(st) : p.subs);
-    const canCompare = st => !!PRODUCTS[st.product].compare || hasPanels(PRODUCTS[st.product], st) || partnersOf(st).length > 0;
     const firstKey = o => (o ? Object.keys(o)[0] : undefined);
     // the same accumulation in the other product where it has one (6-hour is 'h6' for the Utah-hosted maps and '6' for West-WRF)
     const matchAccum = (q, want) => {
         const norm = k => String(k).replace(/^h/, '');
         return Object.keys(q.accums).find(k => norm(k) === norm(want)) || firstKey(q.accums);
     };
-    const panelText = (q, st) => (hasPanels(q, st) ? ', ' + PANELS[panelOf(st)].toLowerCase() : '');
-    const accumText = (q, ac) => (q.accums && q.accums[ac] ? ` (${q.accums[ac]})` : '');
-
     const mount = () => {
         CMWViewer.mount(document.getElementById('viewer'), {
-            singleMaxWidth: 760,
             selectors: [
-                { key: 'area', label: 'Area', select: true, alwaysShow: true, options: Object.keys(AREAS).map(k => ({ value: k, label: AREAS[k].label })) },
+                { key: 'area', label: 'Area', first: true, alwaysShow: true, options: Object.keys(AREAS).map(k => ({ value: k, label: AREAS[k].label })) },
                 { key: 'cat', label: 'Type', options: st => CATS.filter(c => productsFor(st.area).some(k => catOf(PRODUCTS[k]) === c.value)) },
                 { key: 'product', label: 'Product', list: true, within: 'cat', options: st => productsFor(st.area).filter(k => catOf(PRODUCTS[k]) === st.cat).map(k => ({ value: k, label: PRODUCTS[k].label })) },
                 { key: 'basin', label: 'Watershed', top: true, options: st => st.product === 'frz' && AREAS[st.area].basins ? AREAS[st.area].basins.map(b => ({ value: b.id, label: b.label })) : [{ value: '-', label: '-' }] },
                 { key: 'model', label: 'Model', top: true, options: st => PRODUCTS[st.product].models ? Object.keys(PRODUCTS[st.product].models).map(m => ({ value: m, label: PRODUCTS[st.product].models[m] })) : [{ value: '-', label: '-' }] },
                 { key: 'sub', label: st => PRODUCTS[st.product].subLabel || '', top: true, options: st => { const subs = subsOf(PRODUCTS[st.product], st); return subs ? Object.keys(subs).map(m => ({ value: m, label: subs[m] })) : [{ value: '-', label: '-' }]; } },
-                { key: 'accum', label: 'Accumulation', options: st => PRODUCTS[st.product].accums ? Object.keys(PRODUCTS[st.product].accums).map(m => ({ value: m, label: PRODUCTS[st.product].accums[m] })) : [{ value: '-', label: '-' }] },
-                { key: 'layout', label: 'Layout', options: st => canCompare(st) ? [{ value: 'single', label: 'One map' }, { value: 'compare', label: 'Side by side' }] : [{ value: 'single', label: '-' }] },
-                { key: 'vs', label: 'Compare with', options: st => {
-                    const p = PRODUCTS[st.product];
-                    if (st.layout !== 'compare') return [{ value: '-', label: '-' }];
-                    const own = p.compare ? Object.keys(p.models).filter(m => m !== st.model).map(m => ({ value: m, label: p.models[m] })) : [];
-                    const other = partnersOf(st).map(k => ({ value: 'p:' + k, label: PRODUCTS[k].label }));
-                    if (hasPanels(p, st)) own.unshift(...Object.keys(PANELS).filter(m => m !== panelOf(st)).map(m => ({ value: 'panel:' + m, label: PANELS[m] })));   // the other panels of the same figure
-                    if (st.product === 'frz') own.push(...AREAS[st.area].basins.filter(b => b.id !== st.basin).map(b => ({ value: 'basin:' + b.id, label: b.label })));   // the same model over the area's other watershed
-                    return own.concat(other).length ? own.concat(other) : [{ value: '-', label: '-' }];
-                } },
+                { key: 'accum', label: 'Accumulation', top: true, options: st => PRODUCTS[st.product].accums ? Object.keys(PRODUCTS[st.product].accums).map(m => ({ value: m, label: PRODUCTS[st.product].accums[m] , short: ACC_SHORT[m] })) : [{ value: '-', label: '-' }] },
             ],
+            // links made before Dec 2026 (layout=compare&vs=...): the second map
+            old(st, q) {
+                const p = PRODUCTS[st.product], vs = q.get('vs') || '';
+                if (/^panel:/.test(vs)) return { sub: vs.slice(6) };
+                if (/^basin:/.test(vs)) return { basin: vs.slice(6) };
+                if (/^p:/.test(vs)) {   // another product of the same type, at the same accumulation where it has one
+                    const k = vs.slice(2), to = PRODUCTS[k];
+                    return to ? { product: k, model: firstKey(to.models), accum: to.accums ? matchAccum(to, st.accum) : undefined } : null;
+                }
+                return { model: vs && vs !== '-' ? vs : Object.keys(p.models || {}).find(m => m !== st.model) };
+            },
             resolve(st) {
                 const a = AREAS[st.area], p = PRODUCTS[st.product];
                 const info = typeof p.info === 'function' ? p.info(st.product === 'uw_snd' || st.product === 'uw_lvl' ? a : st) : p.info;
-                const view = Object.assign({ hours: [null], runs: null, runExact: false, title: p.title(a, st), info,
+                return Object.assign({ hours: [null], runs: null, runExact: false, title: p.title(a, st), info, name: (a.region ? '' : a.label.replace(/ \(.*/, '') + ': ') + p.label,
                     latestNote: 'Always the most recent run. The run and valid times are printed on the figure, in Z (UTC).' }, p.build(a, st));
-                if (st.layout === 'compare' && st.vs && st.vs !== '-') {
-                    if (vsPanel(st) && hasPanels(p, st)) {
-                        view.compare = [panelOf(st), vsPanel(st)].map(m => ({ label: PANELS[m], view: p.build(a, Object.assign({}, st, { sub: m }), st.model) }));
-                    } else if (/^basin:/.test(st.vs) && p.compare) {
-                        const ids = [st.basin, st.vs.slice(6)], name = id => (a.basins.find(b => b.id === id) || a.basins[0]).label;
-                        view.title = `${ids.map(name).join(' vs ')} freezing level: ${p.models[st.model]} ensemble`;
-                        view.compare = ids.map(id => ({ label: name(id), view: p.build(a, Object.assign({}, st, { basin: id })) }));
-                    } else if (/^p:/.test(st.vs) && PRODUCTS[st.vs.slice(2)]) {
-                        // another product of the same Type: its first model and, where it has the same accumulation, the same accumulation
-                        const qk = st.vs.slice(2), q = PRODUCTS[qk];
-                        const st2 = Object.assign({}, st, { product: qk, model: firstKey(q.models), sub: hasPanels(p, st) && hasPanels(q, st) ? st.sub : firstKey(subsOf(q, st)),
-                            accum: q.accums ? matchAccum(q, st.accum) : undefined });
-                        const lab1 = (p.compare && p.models ? p.models[st.model] + ' ' : '') + p.label + panelText(p, st) + accumText(p, st.accum);
-                        const lab2 = (q.compare && q.models ? q.models[st2.model] + ' ' : '') + q.label + panelText(q, st2) + accumText(q, st2.accum);
-                        view.title = `${lab1} vs ${lab2}`;
-                        view.compare = [{ label: lab1, view: p.build(a, st, st.model) }, { label: lab2, view: q.build(a, st2, st2.model) }];
-                    } else if (p.compare && p.models[st.vs] && st.vs !== st.model) {
-                        // one view per model; for the freezing-level maps the model key is also the build argument
-                        const ids = [st.model, st.vs];
-                        view.title = `${p.title(a, st).replace(/ \((?:GFS|ECMWF)-driven\)$|: (?:GEFS|ECMWF) ensemble$/, '')}: ${p.models[st.model]} vs ${p.models[st.vs]}`;
-                        view.compare = ids.map(m => {
-                            const s2 = Object.assign({}, st, { model: m });
-                            return { label: p.models[m] + panelText(p, s2), view: p.build(a, s2, m) };
-                        });
-                    }
-                }
-                return view;
             },
         });
     };
