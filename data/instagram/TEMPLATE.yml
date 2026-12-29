@@ -1,0 +1,21 @@
+# Words for one week's Instagram slides. Copy to YYYY-MM-DD.yml (the post's Thursday date) and fill it in FROM THE POST:
+# no number, place or claim that the post does not make. Snow totals are not typed here; the map reads ours.json.
+# Then: python scripts/instagram_slides.py YYYY-MM-DD
+hook: "Where to ski in WA this weekend?"
+hook_sub: "[UPDATE: the weekend in under 10 words]"
+photo: newest     # the newest photo or ski clip in data/instagram/photos/; or a path; or empty for plain navy
+video:            # or the path of one particular clip (vertical, 6 s or more)
+video_start: 0    # seconds into the clip to start
+where_title: "Where to go"
+best: "[UPDATE: the post's best bet, 20 words at most]"
+watch: "[UPDATE: the main hazard or bust risk, 20 words at most]"
+figures:          # one or two at most, from assets/images/YYYYMMDD_fx/
+  - file: "[UPDATE: name.png]"
+    title: "[UPDATE: what it shows, 6 words]"
+    say: "[UPDATE: what to notice, 15 words]"
+    credit: ""    # source and valid time
+    # crop: [0, 0.12, 1, 0.92]   # optional: left, top, right, bottom, as fractions of the image
+script: |         # read aloud, 60 to 65 words
+  [UPDATE]
+caption: |        # first line is the hook; name the areas in plain words so search finds the post
+  [UPDATE]

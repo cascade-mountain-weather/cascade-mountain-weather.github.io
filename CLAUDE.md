@@ -65,4 +65,5 @@ Ruby/Jekyll are installed locally. From the repo root: `jekyll build` (or `bundl
 
 - `/new-forecast-post`: scaffold a weekly post as a new `_posts/` file from the template.
 - `/run-evaluation`: score the latest weekend and refresh the evaluation page data.
+- `/instagram-post`: the week's Instagram slides, caption and script from the forecast post, the Monday recap map, or a storm alert (`scripts/instagram_slides.py`, words in `data/instagram/`).
 - `/site-check`: sanity-check front matter, leftover template markers, and image references before pushing; optionally run a Jekyll build to catch Liquid errors.
