@@ -4,6 +4,7 @@ title: "Reading the Tea Leaves | Cascade Mountain Weather"
 description: "Feed in the outlook for ENSO, the PNA and the MJO and get the likely Cascades pattern: warmer or cooler, snowier or drier, or no clear signal, from 35 winters of SNOTEL data."
 under_development: true
 ---
+<link rel="stylesheet" href="{{ '/assets/model-viewer.css' | relative_url }}">
 <link rel="stylesheet" href="{{ '/assets/outlooks.css' | relative_url }}">
 <div class="lt-page">
 <section class="hero">
@@ -22,17 +23,9 @@ under_development: true
 
 <div class="lt-card">
     <h2>Check the outlook yourself</h2>
-    <p>The predictor above uses our MJO forecast from ECMWF and the GEFS PNA forecast. Compare it with the other MJO forecasts below; to try a different phase, choose &ldquo;Your own values&rdquo; above. The MJO matters about eight days after the phase it is in. The SEAS5 PNA chart is a monthly outlook, so it is only a tilt.</p>
-    <div class="lt-figs ol-narrow tl-rmm-fig" hidden>
-        <figure><img class="PlotFormat" loading="lazy" src="{{ '/assets/data/rmm_phase.png' | relative_url }}" alt="MJO phase diagram computed from ECMWF open data: analysed days and the ensemble forecast"><figcaption><strong>Used above</strong> &middot; our RMM index from ECMWF open data (CC-BY-4.0): analysed days in black, ensemble members in blue.</figcaption></figure>
-    </div>
-    <div class="lt-figs">
-        <figure><img class="PlotFormat" loading="lazy" src="https://www.cpc.ncep.noaa.gov/products/precip/mjo/img/GEFS_BC.png" alt="NOAA GEFS forecast of the MJO RMM phase diagram"><figcaption><strong>NOAA GEFS</strong> &middot; MJO forecast, next two weeks (bias corrected). The thin lines are the ensemble members.</figcaption></figure>
-        <figure class="ol-slot" data-index="mjo" data-caption="MJO forecast, ensemble members at days 1, 5, 10, 15 and 20, with the ensemble mean"></figure>
-    </div>
-    <div class="lt-figs ol-narrow">
-        <figure class="ol-slot" data-index="pna" data-caption="monthly forecast, SEAS5"></figure>
-    </div>
+    <p>The predictor above uses our MJO forecast from ECMWF and the GEFS PNA forecast. Compare it with the other MJO forecasts here; to try a different phase, choose &ldquo;Your own values&rdquo; above. The MJO matters about eight days after the phase it is in. The SEAS5 PNA chart is a monthly outlook, so it is only a tilt.</p>
+    <div id="viewer" data-page="indices" data-ours="1"><p>Loading the forecast charts&hellip;</p></div>
+    <p>ECMWF charts: &copy; ECMWF, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>.</p>
 </div>
 
 <div class="lt-card">
@@ -48,5 +41,6 @@ under_development: true
     </ul>
 </div>
 </div>
+<script src="{{ '/assets/model-viewer.js' | relative_url }}"></script>
 <script src="{{ '/assets/outlooks.js' | relative_url }}"></script>
 <script src="{{ '/assets/tea-leaves.js' | relative_url }}"></script>
