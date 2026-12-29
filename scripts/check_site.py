@@ -15,6 +15,7 @@ Needs: Jekyll, and Python with playwright, pillow and beautifulsoup4 (uses the i
 import argparse
 import asyncio
 import functools
+import hashlib
 import http.server
 import io
 import json
@@ -26,12 +27,13 @@ import sys
 import tempfile
 import threading
 import time
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parent.parent
 WORK = Path(tempfile.gettempdir()) / "cmw-check"
-SITE, BASE, NOW, DATA = WORK / "site", WORK / "baseline", WORK / "current", WORK / "data"
+SITE, BASE, NOW, DATA, IMG = (WORK / d for d in ("site", "baseline", "current", "data", "img"))
 CDNS = ("cdn.jsdelivr.net", "unpkg.com", "cdnjs.cloudflare.com", "cdn.plot.ly")
 VIEWS = {"phone": (390, 844), "desktop": (1280, 900)}
 PAGES = {
@@ -160,7 +162,52 @@ def links():
     blank = [i.get("src") for i in pages[latest].select(".post-content img") if not (i.get("alt") or "").strip()]
     if blank:
         fails.append(f"{latest.name}: {len(blank)} figures with blank alt text, e.g. {blank[0]}")
-    return fails, notes, latest
+    return fails, notes
+
+
+def shrink(f, out):
+    """A GIF becomes its first frame, so animations do not count as differences, and an image over 1600 px wide is shrunk."""
+    from PIL import Image, ImageOps
+    im = Image.open(f)
+    if f.suffix.lower() != ".gif" and im.width <= 1600:
+        shutil.copyfile(f, out)
+        return
+    im = ImageOps.exif_transpose(im)
+    im = im.convert("RGBA" if "A" in im.mode or "transparency" in im.info else "RGB")
+    if im.width > 1600:
+        im = im.resize((1600, round(im.height * 1600 / im.width)))
+    im.save(out, "PNG", compress_level=1)
+
+
+def prepare():
+    """Shrunken copies of the figures on the checked pages, made once and kept: decoding the originals took most of the run."""
+    IMG.mkdir(exist_ok=True)
+    latest = max(SITE.glob("posts/20*.html"), key=lambda p: p.name).relative_to(SITE).as_posix()
+    todo = {}
+    for rel in PAGES.values():
+        for ref in re.findall(r'(?:src|data-full)="([^"]*assets/images/[^"]+)"', (SITE / (rel or latest)).read_text(encoding="utf-8")):
+            f = find("assets/images/" + unquote(ref.split("assets/images/", 1)[1].split("?")[0]))
+            if f and f.stat().st_size > 60_000 and not shrunk(f).exists():
+                todo[f] = shrunk(f)
+    with ProcessPoolExecutor(6) as pool:
+        list(pool.map(shrink, todo.keys(), todo.values()))
+
+
+def shrunk(f):
+    st = f.stat()
+    return IMG / f"{hashlib.md5(f'{f}{st.st_mtime_ns}{st.st_size}'.encode()).hexdigest()}{f.suffix.lower()}"
+
+
+@functools.lru_cache(None)
+def load(f):
+    kind = mimetypes.guess_type(f.name)[0] or "application/octet-stream"
+    if kind.startswith("image/") and "svg" not in kind:
+        if f.suffix.lower() == ".gif" and not shrunk(f).exists():
+            shrink(f, shrunk(f))
+        if shrunk(f).exists():
+            f = shrunk(f)
+            kind = "image/png"   # browsers go by the bytes, so a plain copy is fine under this type too
+    return f.read_bytes(), kind
 
 
 class Handler(http.server.BaseHTTPRequestHandler):
@@ -174,12 +221,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if f is None:
             self.send_error(404)
             return
-        body, kind = f.read_bytes(), mimetypes.guess_type(f.name)[0] or "application/octet-stream"
-        if f.suffix.lower() == ".gif":   # first frame only, so animations do not count as differences
-            from PIL import Image
-            buf = io.BytesIO()
-            Image.open(io.BytesIO(body)).convert("RGBA").save(buf, "PNG")
-            body, kind = buf.getvalue(), "image/png"
+        body, kind = load(f)
         try:
             self.send_response(200)
             self.send_header("Content-Type", kind)
@@ -202,10 +244,6 @@ async def render(names, latest, out, clock):
     out.mkdir(parents=True, exist_ok=True)
     results, gate = {}, asyncio.Semaphore(8)
 
-    async def block(route):
-        h = urlsplit(route.request.url).hostname or ""
-        await (route.continue_() if h == "127.0.0.1" or h in CDNS or not route.request.url.startswith("http") else route.abort())
-
     async def one(browser, name, view):
         async with gate:
             w, h = VIEWS[view]
@@ -215,11 +253,14 @@ async def render(names, latest, out, clock):
             errors = []
             page.on("pageerror", lambda e: errors.append(str(e).splitlines()[0]))
             await page.clock.set_fixed_time(clock)
-            await page.route("**/*", block)
             rel = PAGES[name] or latest.relative_to(SITE).as_posix()
             try:
                 await page.goto(host + rel, wait_until="load", timeout=45000)
-                await page.wait_for_timeout(1800)
+                await page.wait_for_timeout(1500)
+                # a model viewer tries older runs before it gives up on a blocked image: wait for it to finish
+                await page.wait_for_function("""() => { const v = document.querySelector('#viewer'); return !v ||
+                    (v.querySelector('.mv-loading') && v.querySelector('.mv-loading').hidden); }""", timeout=20000)
+                await page.wait_for_timeout(200)
                 # lazy images are loaded too, so adding loading="lazy" is not seen as a visual change
                 await page.evaluate("""() => Promise.race([Promise.all([...document.images].map(i => { i.loading = 'eager';
                     return i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; }); })), new Promise(r => setTimeout(r, 8000))])""")
@@ -234,9 +275,12 @@ async def render(names, latest, out, clock):
             await ctx.close()
 
     async with async_playwright() as p:
-        browser = await p.chromium.launch(channel="chrome")
-        await asyncio.gather(*(one(browser, n, v) for n in names for v in VIEWS))
-        await browser.close()
+        # outside hosts do not resolve, except the script CDNs (done in Chrome: routing every request through Python was slow)
+        rules = "MAP * ~NOTFOUND, EXCLUDE 127.0.0.1, " + ", ".join(f"EXCLUDE {h}" for h in CDNS)
+        browsers = await asyncio.gather(*(p.chromium.launch(channel="chrome", args=[f"--host-resolver-rules={rules}"]) for _ in range(4)))
+        jobs = [(n, v) for n in names for v in VIEWS]
+        await asyncio.gather(*(one(browsers[i % 4], n, v) for i, (n, v) in enumerate(jobs)))
+        await asyncio.gather(*(b.close() for b in browsers))
     server.shutdown()
     return results
 
@@ -275,7 +319,21 @@ def main():
         print("     ", b)
     if bad and not (SITE / "index.html").exists():
         sys.exit(1)
-    fails, notes, latest = links()
+    latest = max(SITE.glob("posts/20*.html"), key=lambda p: p.name)
+    pool = ProcessPoolExecutor(1)
+    checking = pool.submit(links)   # runs beside the renders
+    res = {}
+    if not args.quick:
+        if args.baseline or not DATA.exists():
+            shutil.rmtree(DATA, ignore_errors=True)
+            DATA.mkdir(parents=True)
+            for f in (ROOT / "assets/data").glob("*.*json"):
+                shutil.copy(f, DATA)
+            (WORK / "clock.txt").write_text(str(int(time.time() * 1000)))
+        clock = int((WORK / "clock.txt").read_text())
+        prepare()
+        res = asyncio.run(render(names, latest, BASE if args.baseline else NOW, clock))
+    fails, notes = checking.result()
     print(f"{'FAIL' if fails else 'ok  '} links, alt text and structured data ({len(fails)} problems, {len(notes)} notes)")
     for x in fails[:40]:
         print("     ", x)
@@ -285,14 +343,6 @@ def main():
     failed = bool(bad or fails)
 
     if not args.quick:
-        if args.baseline or not DATA.exists():
-            shutil.rmtree(DATA, ignore_errors=True)
-            DATA.mkdir(parents=True)
-            for f in (ROOT / "assets/data").glob("*.*json"):
-                shutil.copy(f, DATA)
-            (WORK / "clock.txt").write_text(str(int(time.time() * 1000)))
-        clock = int((WORK / "clock.txt").read_text())
-        res = asyncio.run(render(names, latest, BASE if args.baseline else NOW, clock))
         broken = {k: m for k, m in res.items() if m["errors"] or m["overflow"] > 0}
         print(f"{'FAIL' if broken else 'ok  '} render, {len(res)} views")
         for k, m in sorted(broken.items()):
@@ -314,7 +364,8 @@ def main():
         if args.baseline:
             print(f"baseline saved in {BASE}")
         else:
-            diffs = {k: compare(k) for k in sorted(res)}
+            with ProcessPoolExecutor(6) as p6:
+                diffs = dict(zip(sorted(res), p6.map(compare, sorted(res))))
             changed = {k: d for k, d in diffs.items() if d}
             print(f"info {len(changed)} of {len(res)} views changed from the baseline ({BASE} and {NOW})")
             for k, (pct, note) in changed.items():
