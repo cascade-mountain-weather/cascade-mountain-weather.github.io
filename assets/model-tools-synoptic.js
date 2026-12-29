@@ -56,6 +56,28 @@
         };
     }
 
+    // The Utah figure is four maps, each with its own color scale. We show one at a time (or all four), with the scale enlarged and always on
+    // the right so two maps line up side by side. Pixels are measured on their 1875x1249 figure; if the size changes, the whole figure is shown.
+    const UTAH_PANELS = { z500: '500 mb height and vorticity', slp: 'Sea level pressure and precipitation', t700: '700 mb temperature, humidity and wind', ivt: 'Water vapor transport (IVT)', all: 'All four' };
+    const UTAH_BAR = { z500: [22, 64, 436], slp: [1798, 102, 400], t700: [22, 744, 356], ivt: [1798, 690, 410] };   // x, y, height of the scale and its label
+    function utahCrop(which) {
+        const right = which === 'slp' || which === 'ivt', low = which === 't700' || which === 'ivt';
+        const x = right ? 942 : 78, tx = right ? 1097 : 78, dy = low ? 598 : 0;   // titles on the right are right-aligned: moved left, clear of the zoom buttons
+        const [bx, by, bh] = UTAH_BAR[which], k = 1.28;
+        return {
+            w: 930, h: 607,
+            fits: im => im.naturalWidth === 1875 && im.naturalHeight === 1249,
+            parts: [
+                [tx, 22, 700, 21, 0, 0, 700, 21],                       // run time (left) or valid time (right), printed over the top maps only
+                ...(which === 'ivt'
+                    ? [[942, 641, 158, 19, 0, 21, 158, 19], [1480, 641, 317, 19, 383, 21, 317, 19]]   // the arrow key, then the title
+                    : [[tx, 43 + dy, 700, 19, 0, 21, 700, 19]]),
+                [x, low ? 659 : 63, 855, 567, 0, 40, 855, 567],         // the map
+                [bx, by, 54, bh, 859, 40 + (567 - bh * k) / 2, 54 * k, bh * k],
+            ],
+        };
+    }
+
     // UW WRF 4 km (d3) 850 hPa temperature: /wrfrt/data/{YYYYMMDDHH}/images_d3/wa_850t.##.0000.gif, hourly to 120 h, runs every 12 h
     const UW = 'https://a.atmos.washington.edu/wrfrt/data';
     function uwT850() {
@@ -255,15 +277,16 @@
         utah: {
             label: 'Utah synoptic panels',
             models: ['gfs', 'hres', 'aifs'],
-            title: m => `${modelName(m)} Synoptic Panels`,
-            build: m => ({
+            panels: UTAH_PANELS,
+            title: (m, panel) => (panel === 'all' ? `${modelName(m)} Synoptic Panels` : `${modelName(m)}: ${UTAH_PANELS[panel]}`),
+            build: (m, panel) => Object.assign(({
                 gfs: utah('gfs0p25', 'GFSSY_WS', 6),
                 hres: utah('hres', 'HRESSY_WS', 12),
                 aifs: utah('aifs', 'AIFSSY_WS', 6),
-            })[m],
+            })[m], panel && panel !== 'all' ? { crop: utahCrop(panel) } : {}),
             info: {
-                what: 'A four-panel synoptic overview from the University of Utah: 500 mb heights and vorticity, sea level pressure and precipitation, 700 mb temperature and humidity, and IVT. Choose the American GFS, the European HRES, or the European AI model (AIFS).',
-                how: 'Use it to see the large-scale pattern beyond the range of the other products on this page. Treat the longer range forecast with greater caution, and compare the AI model to the physics-based ones: agreement is a good sign.',
+                what: 'A synoptic overview from the University of Utah in four maps: 500 mb heights and vorticity, sea level pressure and precipitation, 700 mb temperature and humidity, and IVT. Show one at a time or all four. Choose the American GFS, the European HRES, or the European AI model (AIFS).',
+                how: 'Use it to see the large-scale pattern beyond the range of the other products on this page. Treat the longer range forecast with greater caution, and compare the AI model to the physics-based ones: agreement is a good sign. Side by side compares two models on the same map, or two maps from the same model.',
                 source: 'University of Utah Atmospheric Sciences', sourceUrl: UTAH + '/',
             },
         },
@@ -280,23 +303,37 @@
     // Side by side needs a product with a time slider and a second model to pair with
     const canCompare = st => { const p = PRODUCTS[st.product]; return !p.noCompare && p.models.length > 1 && p.build(p.models[0]).hours.length > 1; };
     const modelsOf = st => PRODUCTS[st.product].models;
+    const panelOf = st => { const ps = PRODUCTS[st.product].panels; return ps && (ps[st.panel] ? st.panel : Object.keys(ps)[0]); };   // undefined for products without panels
+    // Side by side partners: the other models on the same map, then the other maps of the same model
+    const vsOptions = st => {
+        const ps = PRODUCTS[st.product].panels, now = panelOf(st), m = modelsOf(st).includes(st.model) ? st.model : modelsOf(st)[0];
+        const own = partners(modelsOf(st), m).map(v => ({ value: v, label: modelName(v) }));
+        return ps && now !== 'all' ? own.concat(Object.keys(ps).filter(k => k !== now && k !== 'all').map(k => ({ value: 'panel:' + k, label: ps[k] }))) : own;
+    };
     const mount = () => CMWViewer.mount(document.getElementById('viewer'), {
         selectors: [
             { key: 'product', label: 'Product', options: productOptions() },
             { key: 'model', label: 'Model', options: st => modelsOf(st).map(m => ({ value: m, label: modelName(m) })) },
+            { key: 'panel', label: 'Map', options: st => { const ps = PRODUCTS[st.product].panels; return ps ? Object.keys(ps).map(k => ({ value: k, label: ps[k] })) : [{ value: '-', label: '-' }]; } },
             { key: 'layout', label: 'Layout (testing)', options: st => canCompare(st) ? [{ value: 'single', label: 'One map' }, { value: 'compare', label: 'Side by side' }] : [{ value: 'single', label: '-' }] },
-            { key: 'vs', label: 'Compare with', options: st => st.layout === 'compare' && canCompare(st) ? partners(modelsOf(st), modelsOf(st).includes(st.model) ? st.model : modelsOf(st)[0]).map(m => ({ value: m, label: modelName(m) })) : [{ value: '-', label: '-' }] },
+            { key: 'vs', label: 'Compare with', options: st => st.layout === 'compare' && canCompare(st) ? vsOptions(st) : [{ value: '-', label: '-' }] },
         ],
         resolve(st) {
             const p = PRODUCTS[st.product];
             const m = p.models.includes(st.model) ? st.model : p.models[0];
+            const panel = panelOf(st), panel2 = p.panels && /^panel:/.test(st.vs) ? st.vs.slice(6) : null;
             const info = typeof p.info === 'function' ? p.info(m) : p.info;
-            const view = Object.assign({ title: p.title(m), info }, p.build(m));
-            if (st.layout === 'compare' && canCompare(st)) {
+            const view = Object.assign({ title: p.title(m, panel), info }, p.build(m, panel));
+            if (st.layout === 'compare' && canCompare(st) && panel2 && p.panels[panel2]) {
+                Object.assign(view, {
+                    title: `${modelName(m)}: ${p.panels[panel]} vs ${p.panels[panel2]}`,
+                    compare: [panel, panel2].map(k => ({ label: p.panels[k], view: p.build(m, k) })),
+                });
+            } else if (st.layout === 'compare' && canCompare(st)) {
                 const opts = partners(p.models, m), m2 = opts.includes(st.vs) ? st.vs : opts[0];
                 Object.assign(view, {
-                    title: `${p.title(m)} vs ${modelName(m2)}`,
-                    compare: [{ label: modelName(m), view: p.build(m) }, { label: modelName(m2), view: p.build(m2) }],
+                    title: p.panels && panel !== 'all' ? `${modelName(m)} vs ${modelName(m2)}: ${p.panels[panel]}` : `${p.title(m, panel)} vs ${modelName(m2)}`,
+                    compare: [{ label: modelName(m), view: p.build(m, panel) }, { label: modelName(m2), view: p.build(m2, panel) }],
                 });
             }
             return view;
