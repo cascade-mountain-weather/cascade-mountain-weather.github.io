@@ -4,20 +4,20 @@ title: "Forecast Tools | Cascade Mountain Weather - Weather Forecast Tools"
 description: "Access weather forecast tools and analysis for Cascade Mountain Weather. Explore synoptic charts, precipitation models, and current conditions for Washington ski areas."
 keywords: "Cascade Mountain Weather models, weather model tools, ski forecast models, GFS ECMWF analysis, Washington mountain weather, precipitation forecasts, synoptic weather"
 og_title: "Forecast Tools | Cascade Mountain Weather"
-og_description: "weather forecast tools and analysis for Washington Cascade Range ski areas."
-main_class: "container content"
+og_description: "Weather forecast tools and analysis for Washington Cascade Range ski areas."
 ---
-<section class="page-intro">
-      <h2>Forecast tools</h2>
-      <p class="muted">A curated list of model utilities for exploring, evaluating, and visualizing avalanche model outputs. Click a card for details or an external link to the tool.</p>
-    </section>
-
-    <div class="tools-controls">
-      <input id="tools-search" type="search" placeholder="Search tools (name, tag, description)" aria-label="Search tools" />
-    </div>
-
-
-
-    </section>
-
-<script src="scripts/model-tools.js" defer></script>
+<div class="lt-page">
+<section class="hero">
+    <h1 class="PlotTitle">Forecast Tools</h1>
+    <p>Model maps, ensembles and our own in-house tools for planning a weekend in the Cascades.</p>
+</section>
+<div class="lt-hub">
+    <a href="{{ '/tools/model-tools-synoptic.html' | relative_url }}"><strong>Upper Air and Surface Weather</strong><span>The big picture: jet stream, pressure, wind and moisture.</span></a>
+    <a href="{{ '/tools/model-tools-precipitation.html' | relative_url }}"><strong>Precipitation</strong><span>Rain, snowfall and cloud cover, by region or by area.</span></a>
+    <a href="{{ '/tools/model-tools-freezing-level.html' | relative_url }}"><strong>Freezing &amp; Snow Level</strong><span>How high the rain goes, and how fluffy the snow is.</span></a>
+    <a href="{{ '/tools/model-tools-lowland-snow.html' | relative_url }}"><strong>Lowland Snow</strong><span>Whether it snows in Seattle.</span></a>
+    <a href="{{ '/in-house/corn-model.html' | relative_url }}"><strong>{{ site.corn_model_name }}</strong><span>In development. When spring snow softens into corn.</span></a>
+    <a href="{{ '/in-house/ski-model.html' | relative_url }}"><strong>{{ site.ski_model_name }}</strong><span>In development. Where to go and when.</span></a>
+    <a href="{{ '/in-house/powder-stash.html' | relative_url }}"><strong>{{ site.powder_model_name }}</strong><span>In development. Which zones a storm pattern favors.</span></a>
+</div>
+</div>

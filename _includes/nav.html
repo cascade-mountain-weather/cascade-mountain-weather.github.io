@@ -24,6 +24,7 @@
         <li class="nav-item dropdown">
             <a href="{{ '/areas.html' | relative_url }}" class="dropdown-toggle" role="button" aria-expanded="false">Areas We Cover <span class="dropdown-caret">▾</span></a>
             <ul class="dropdown-menu" aria-label="Forecast pages for each area">
+                <li><a href="{{ '/areas.html' | relative_url }}">All Areas</a></li>
                 {% for ar in site.data.area_pages.areas %}<li><a href="{{ '/tools/' | append: ar.slug | append: '.html' | relative_url }}">{{ ar.name }}</a></li>
                 {% endfor %}
             </ul>
@@ -39,6 +40,7 @@
         <li class="nav-item dropdown">
             <a href="{{ '/model-tools.html' | relative_url }}" class="dropdown-toggle" role="button" aria-expanded="false">Forecast Tools <span class="dropdown-caret">▾</span></a>
             <ul class="dropdown-menu" aria-label="Model tools and in-house model subpages">
+                <li><a href="{{ '/model-tools.html' | relative_url }}">All Forecast Tools</a></li>
                 <li><a href="{{ '/tools/model-tools-synoptic.html' | relative_url }}">Upper Air and Surface Weather</a></li>
                 <li><a href="{{ '/tools/model-tools-precipitation.html' | relative_url }}">Precipitation</a></li>
                 <li><a href="{{ '/tools/model-tools-freezing-level.html' | relative_url }}">Freezing &amp; Snow Level</a></li>
@@ -51,6 +53,7 @@
         <li class="nav-item dropdown">
             <a href="{{ '/outlooks/index.html' | relative_url }}" class="dropdown-toggle" role="button" aria-expanded="false">Long-term Outlooks <span class="dropdown-caret">▾</span></a>
             <ul class="dropdown-menu" aria-label="Long-term outlook subpages">
+                <li><a href="{{ '/outlooks/index.html' | relative_url }}">All Outlooks</a></li>
                 <li><a href="{{ '/outlooks/subseasonal.html' | relative_url }}">Sub-seasonal</a></li>
                 <li><a href="{{ '/outlooks/seasonal.html' | relative_url }}">Seasonal</a></li>
                 <li><a href="{{ '/outlooks/teleconnections.html' | relative_url }}">Teleconnections<small class="nav-sub">(El Ni&ntilde;o, ENSO, PNA, MJO)</small></a></li>

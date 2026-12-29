@@ -270,7 +270,7 @@ nav a {
 
 nav a:hover,
 nav a.active {
-    background-color: #2a5298;
+    background-color: var(--blue);
     color: white;
 }
 
@@ -381,6 +381,10 @@ nav.open .nav-toggle-bar:nth-child(3) {
     --card-pad: 1.5rem;    /* padding inside a card */
     --card-gap: 1.25rem;   /* space between cards */
     --radius: 8px;
+    --navy: #1e3c72;       /* headings, primary buttons */
+    --blue: #2a5298;       /* links, hover */
+    --muted: #55637a;      /* secondary text: readable on white and on the light gray panels */
+    --text-min: 0.75rem;   /* nothing on the page is smaller than 12 px */
     --shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
 }
 @media (max-width: 600px) {
@@ -410,15 +414,15 @@ section section, .lt-card section, .mg-card section {
 }
 
 h2 {
-    color: #1e3c72;
+    color: var(--navy);
     margin-bottom: 1.5rem;
     font-size: 2rem;
-    border-bottom: 3px solid #2a5298;
+    border-bottom: 3px solid var(--blue);
     padding-bottom: 0.5rem;
 }
 
 h3 {
-    color: #2a5298;
+    color: var(--blue);
     margin-bottom: 1rem;
 }
 
@@ -449,12 +453,12 @@ main > .hero > p {
 }
 
 .post-preview h3 a {
-    color: #1e3c72;
+    color: var(--navy);
     text-decoration: none;
 }
 
 .post-preview h3 a:hover {
-    color: #2a5298;
+    color: var(--blue);
     text-decoration: underline;
 }
 
@@ -500,7 +504,7 @@ main > .hero > p {
     display: inline-block;
     margin-top: 1rem;
     padding: 0.75rem 1.5rem;
-    background-color: #2a5298;
+    background-color: var(--blue);
     color: white;
     text-decoration: none;
     border-radius: 4px;
@@ -509,7 +513,7 @@ main > .hero > p {
 }
 
 .read-more:hover {
-    background-color: #1e3c72;
+    background-color: var(--navy);
 }
 
 /* Homepage split: live conditions map on the left, forecast card on the right.
@@ -578,7 +582,7 @@ main > .hero > p {
     align-items: center;
     gap: 0.5rem;
     font-weight: 600;
-    color: #1e3c72;
+    color: var(--navy);
 }
 
 .archive-picker select {
@@ -601,7 +605,7 @@ main > .hero > p {
 
 .archive-picker select:focus {
     outline: none;
-    border-color: #1e3c72;
+    border-color: var(--navy);
     box-shadow: 0 0 0 3px rgba(30,60,114,0.15);
 }
 
@@ -691,7 +695,7 @@ main > .hero > p {
     background: linear-gradient(135deg, #f5f7fa 0%, #e3f2fd 100%);
     padding: 1.5rem;
     border-radius: 8px;
-    border-left: 4px solid #2a5298;
+    border-left: 4px solid var(--blue);
     transition: transform 0.3s, box-shadow 0.3s;
 }
 
@@ -751,13 +755,13 @@ main > .hero > p {
 }
 
 .post-list a:hover {
-    color: #2a5298;
+    color: var(--blue);
 }
 
 .post-list .post-date {
     flex-shrink: 0;
     font-weight: 600;
-    color: #2a5298;
+    color: var(--blue);
 }
 
 /* Make post dates larger and more legible; include a slightly smaller size on narrow screens */
@@ -778,7 +782,7 @@ main > .hero > p {
 
 /* Footer */
 footer {
-    background-color: #1e3c72;
+    background-color: var(--navy);
     color: white;
     text-align: center;
     padding: 2rem 1rem;
@@ -942,12 +946,9 @@ figure img {
     margin: 0.75rem auto;
 }
 
-/* Responsive figure sizing: make large figures occupy ~80% of the viewport width
-     but clamp to reasonable min/max sizes so they remain legible. Images are
-     centered and keep their aspect ratio. */
+/* General figure styling */
 .UtahSnowEnsemble,
 .PlotFormat,
-/* General figure styling */
 figure { margin: 0; }
 figure img {
     display: block;
@@ -1019,7 +1020,7 @@ figure img {
 figcaption { margin: 0; padding: 0; }
 .tool-card .tool-title {
     font-weight: 700;
-    color: #1e3c72;
+    color: var(--navy);
     margin: 0;
     padding: 0.15rem 0;
 }
@@ -1032,7 +1033,7 @@ figcaption { margin: 0; padding: 0; }
 }
 .tool-row-selector label {
     font-weight: 600;
-    color: #1e3c72;
+    color: var(--navy);
 }
 .tool-row-selector select {
     appearance: none;
@@ -1052,7 +1053,7 @@ figcaption { margin: 0; padding: 0; }
 }
 .tool-row-selector select:focus {
     outline: none;
-    border-color: #1e3c72;
+    border-color: var(--navy);
     box-shadow: 0 0 0 3px rgba(30,60,114,0.15);
 }
 
@@ -1100,9 +1101,9 @@ figcaption { margin: 0; padding: 0; }
 }
 
 .ivt-controls button {
-    border: 1px solid #1e3c72;
+    border: 1px solid var(--navy);
     background: #f8fbff;
-    color: #1e3c72;
+    color: var(--navy);
     border-radius: 999px;
     padding: 0.3rem 0.72rem;
     min-height: 30px;
@@ -1114,7 +1115,7 @@ figcaption { margin: 0; padding: 0; }
 }
 
 .ivt-controls button:hover {
-    background: #1e3c72;
+    background: var(--navy);
     color: #ffffff;
     box-shadow: 0 2px 8px rgba(30, 60, 114, 0.25);
 }
@@ -1244,7 +1245,7 @@ nav a,
 .dropdown-menu a:hover,
 .dropdown-menu a:focus-visible,
 .nav-item.dropdown .dropdown-menu li a:hover {
-  background: #2a5298;
+  background: var(--blue);
   color: #fff;
 }
 .dropdown-menu a:hover .nav-sub,
@@ -1309,7 +1310,7 @@ nav a:focus-visible { outline: 3px solid #f59e0b; outline-offset: -3px; }
     /* Opened sub-menu: a darker, indented panel so sub-items read as belonging to the section above */
     .nav-item.dropdown .dropdown-menu {
         background: #e3eaf5;
-        border-left: 4px solid #2a5298;
+        border-left: 4px solid var(--blue);
         box-shadow: inset 0 2px 4px rgba(30, 60, 114, 0.12);
         margin-top: 0;
     }
@@ -1319,7 +1320,7 @@ nav a:focus-visible { outline: 3px solid #f59e0b; outline-offset: -3px; }
     .nav-item.dropdown .dropdown-menu li a {
         font-size: 0.92rem;
         font-weight: 400;
-        color: #1e3c72;
+        color: var(--navy);
     }
     .nav-item.dropdown.open > .dropdown-toggle {
         background: #d3dff2;
@@ -1359,7 +1360,7 @@ nav a:focus-visible { outline: 3px solid #f59e0b; outline-offset: -3px; }
     cursor: pointer;
     margin-left: 6px;
     font-weight: bold;
-    color: #0074D9;
+    color: #0062b8;
     border-radius: 50%;
     background: #eaf6ff;
     width: 18px;
@@ -1452,7 +1453,7 @@ nav a:focus-visible { outline: 3px solid #f59e0b; outline-offset: -3px; }
 
 .dot-sep {
     margin: 0 0.4rem;
-    color: #64748b;
+    color: var(--muted);
 }
 
 @media (max-width: 768px) {
@@ -1481,7 +1482,7 @@ nav a:focus-visible { outline: 3px solid #f59e0b; outline-offset: -3px; }
     border: 1px solid #f59e0b;
     border-radius: 999px;
     color: #78350f;
-    font-size: 0.7rem;
+    font-size: var(--text-min);
     font-weight: 700;
     vertical-align: 1px;
     white-space: nowrap;
@@ -1499,12 +1500,12 @@ nav a:focus-visible { outline: 3px solid #f59e0b; outline-offset: -3px; }
     margin: 0 0 var(--card-gap);
 }
 .lt-card h2 {
-    color: #1e3c72;
+    color: var(--navy);
     font-size: 1.25rem;
     margin: 0 0 0.5rem;
 }
 .lt-card h3 {
-    color: #1e3c72;
+    color: var(--navy);
     font-size: 1.05rem;
     margin: 1rem 0 0.4rem;
 }
@@ -1560,14 +1561,14 @@ nav a:focus-visible { outline: 3px solid #f59e0b; outline-offset: -3px; }
     padding: 1rem 1.25rem;
     color: inherit;
     text-decoration: none;
-    border-top: 4px solid #2a5298;
+    border-top: 4px solid var(--blue);
 }
 .lt-hub a:hover {
     box-shadow: 0 4px 12px rgba(30, 60, 114, 0.18);
 }
 .lt-hub strong {
     display: block;
-    color: #1e3c72;
+    color: var(--navy);
     font-size: 1.05rem;
     margin-bottom: 0.25rem;
 }
@@ -1605,7 +1606,7 @@ nav a:focus-visible { outline: 3px solid #f59e0b; outline-offset: -3px; }
 @media (prefers-reduced-motion: reduce) { .cmw-flake { display: none; } }
 
 /* small second line under a menu item, e.g. the terms a page covers */
-.dropdown-menu .nav-sub { display: block; margin-top: 0.1rem; font-size: 0.72rem; font-weight: 400; line-height: 1.2; color: #64748b; }
+.dropdown-menu .nav-sub { display: block; margin-top: 0.1rem; font-size: var(--text-min); font-weight: 400; line-height: 1.2; color: var(--muted); }
 
 /* Top menu spacing. The side padding of each top-level item shrinks with the window so all the items stay on one row on
    a laptop, down to a minimum (0.55rem, so about 18px between items). Below that width the items wrap onto a second row,

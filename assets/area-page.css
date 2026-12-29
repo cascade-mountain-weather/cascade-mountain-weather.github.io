@@ -6,7 +6,7 @@
 .area-sec > summary { display: flex; align-items: center; justify-content: flex-start; gap: 0.4rem; cursor: pointer; list-style: none; padding: 0.15rem 0; }
 .area-sec > summary::-webkit-details-marker { display: none; }
 /* chevron drawn with borders: points down when open, right when closed */
-.area-sec > summary::after { content: ''; width: 0.5rem; height: 0.5rem; border-right: 2px solid #2a5298; border-bottom: 2px solid #2a5298; transform: translateY(-0.12rem) rotate(45deg); transition: transform 0.15s; flex: none; }
+.area-sec > summary::after { content: ''; width: 0.5rem; height: 0.5rem; border-right: 2px solid var(--blue); border-bottom: 2px solid var(--blue); transform: translateY(-0.12rem) rotate(45deg); transition: transform 0.15s; flex: none; }
 .area-sec:not([open]) > summary::after { transform: rotate(-45deg); }
 .area-sec[open] > summary { margin-bottom: 0.6rem; border-bottom: 2px solid #dbe4f3; padding-bottom: 0.4rem; }
 .area-charts .area-sec + .area-sec { margin-top: 0.9rem; }
@@ -16,7 +16,7 @@
 .area-fig { margin: 0 0 1rem; }
 .area-fig img { width: 100%; height: auto; display: block; border: 1px solid #e2e8f0; border-radius: var(--radius); background: #fff; }
 .area-fig figcaption { font-size: 0.85rem; color: #475569; margin-top: 0.3rem; }
-.area-loading { padding: 2rem 1rem; text-align: center; color: #64748b; background: #f1f5f9; border-radius: var(--radius); }
+.area-loading { padding: 2rem 1rem; text-align: center; color: var(--muted); background: #f1f5f9; border-radius: var(--radius); }
 .area-howto { font-size: 0.9rem; color: #475569; }
 .area-more ul { padding-left: 1.2rem; }
 .area-all { font-size: 0.9rem; color: #475569; }
