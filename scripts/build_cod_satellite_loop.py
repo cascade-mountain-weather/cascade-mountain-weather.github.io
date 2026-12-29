@@ -156,7 +156,7 @@ def main() -> None:
         product_frames.append(ProductFrame(url=src, dt=dt))
 
     radar_frames: list[RadarFrame] = []
-    for overlay in soup.find_all("img", {"class": "overlay", "id": "radar"}):
+    for overlay in soup.find_all("img", {"class": "overlay", "id": "radar"}) if "radar" in checked else []:
         data_url = overlay.get("data-url", "")
         if "/overlays/radar/" not in data_url:
             continue

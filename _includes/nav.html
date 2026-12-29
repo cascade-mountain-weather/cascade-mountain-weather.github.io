@@ -6,55 +6,55 @@
     </button>
     <ul id="primary-nav">
         <li class="nav-item dropdown">
-            <a href="{{ '/index.html' | relative_url }}" class="dropdown-toggle" aria-haspopup="true" aria-expanded="false">Home <span class="dropdown-caret">▾</span></a>
-            <ul class="dropdown-menu" role="menu" aria-label="Home subpages">
-                <li role="none"><a role="menuitem" href="{{ '/index.html' | relative_url }}">Home</a></li>
-                <li role="none"><a role="menuitem" href="{{ '/dendritic-growth-zone.html' | relative_url }}">What's the Dendritic Growth Zone?</a></li>
-                <li role="none"><a role="menuitem" href="{{ '/about.html' | relative_url }}">About Us</a></li>
+            <a href="{{ '/index.html' | relative_url }}" class="dropdown-toggle" role="button" aria-expanded="false">Home <span class="dropdown-caret">▾</span></a>
+            <ul class="dropdown-menu" aria-label="Home subpages">
+                <li><a href="{{ '/index.html' | relative_url }}">Home</a></li>
+                <li><a href="{{ '/dendritic-growth-zone.html' | relative_url }}">What's the Dendritic Growth Zone?</a></li>
+                <li><a href="{{ '/about.html' | relative_url }}">About Us</a></li>
             </ul>
         </li>
         <li class="nav-item dropdown">
-            <a href="{{ '/posts/archive.html' | relative_url }}" class="dropdown-toggle" aria-haspopup="true" aria-expanded="false">Forecast Blog <span class="dropdown-caret">▾</span></a>
-            <ul class="dropdown-menu" role="menu" aria-label="Forecast blog subpages">
-                <li role="none"><a role="menuitem" href="{{ site.posts.first.url | relative_url }}">Latest Forecast</a></li>
-                <li role="none"><a role="menuitem" href="{{ '/posts/archive.html' | relative_url }}">Previous Forecasts</a></li>
-                <li role="none"><a role="menuitem" href="{{ '/evaluation.html' | relative_url }}"><img class="nav-cmw" src="{{ '/assets/images/cmw_logo-256.png' | relative_url }}" alt="" title="Built in-house by Cascade Mountain Weather" width="20" height="20" loading="lazy"> Evaluation</a></li>
+            <a href="{{ '/posts/archive.html' | relative_url }}" class="dropdown-toggle" role="button" aria-expanded="false">Forecast Blog <span class="dropdown-caret">▾</span></a>
+            <ul class="dropdown-menu" aria-label="Forecast blog subpages">
+                <li><a href="{{ site.posts.first.url | relative_url }}">Latest Forecast</a></li>
+                <li><a href="{{ '/posts/archive.html' | relative_url }}">Previous Forecasts</a></li>
+                <li><a href="{{ '/evaluation.html' | relative_url }}"><img class="nav-cmw" src="{{ '/assets/images/cmw_logo-256.png' | relative_url }}" alt="" title="Built in-house by Cascade Mountain Weather" width="20" height="20" loading="lazy"> Evaluation</a></li>
             </ul>
         </li>
         <li class="nav-item dropdown">
-            <a href="{{ '/areas.html' | relative_url }}" class="dropdown-toggle" aria-haspopup="true" aria-expanded="false">Areas We Cover <span class="dropdown-caret">▾</span></a>
-            <ul class="dropdown-menu" role="menu" aria-label="Forecast pages for each area">
-                {% for ar in site.data.area_pages.areas %}<li role="none"><a role="menuitem" href="{{ '/tools/' | append: ar.slug | append: '.html' | relative_url }}">{{ ar.name }}</a></li>
+            <a href="{{ '/areas.html' | relative_url }}" class="dropdown-toggle" role="button" aria-expanded="false">Areas We Cover <span class="dropdown-caret">▾</span></a>
+            <ul class="dropdown-menu" aria-label="Forecast pages for each area">
+                {% for ar in site.data.area_pages.areas %}<li><a href="{{ '/tools/' | append: ar.slug | append: '.html' | relative_url }}">{{ ar.name }}</a></li>
                 {% endfor %}
             </ul>
         </li>
         <li class="nav-item dropdown">
-            <a href="{{ '/tools/conditions-map.html' | relative_url }}" class="dropdown-toggle" aria-haspopup="true" aria-expanded="false">Current Weather &amp; Observations <span class="dropdown-caret">▾</span></a>
-            <ul class="dropdown-menu" role="menu" aria-label="Current weather and observations subpages">
-                <li role="none"><a role="menuitem" href="{{ '/tools/conditions-map.html' | relative_url }}">Live Conditions Map</a></li>
-                <li role="none"><a role="menuitem" href="{{ '/tools/satellite-loop.html' | relative_url }}">Satellite and Radar Loop</a></li>
-                <li role="none"><a role="menuitem" href="{{ '/tools/radiosonde.html' | relative_url }}">Skew-T / Soundings</a></li>
+            <a href="{{ '/tools/conditions-map.html' | relative_url }}" class="dropdown-toggle" role="button" aria-expanded="false">Current Weather &amp; Observations <span class="dropdown-caret">▾</span></a>
+            <ul class="dropdown-menu" aria-label="Current weather and observations subpages">
+                <li><a href="{{ '/tools/conditions-map.html' | relative_url }}">Live Conditions Map</a></li>
+                <li><a href="{{ '/tools/satellite-loop.html' | relative_url }}">Satellite and Radar Loop</a></li>
+                <li><a href="{{ '/tools/radiosonde.html' | relative_url }}">Skew-T / Soundings</a></li>
             </ul>
         </li>
         <li class="nav-item dropdown">
-            <a href="{{ '/model-tools.html' | relative_url }}" class="dropdown-toggle" aria-haspopup="true" aria-expanded="false">Forecast Tools <span class="dropdown-caret">▾</span></a>
-            <ul class="dropdown-menu" role="menu" aria-label="Model tools and in-house model subpages">
-                <li role="none"><a role="menuitem" href="{{ '/tools/model-tools-synoptic.html' | relative_url }}">Upper Air and Surface Weather</a></li>
-                <li role="none"><a role="menuitem" href="{{ '/tools/model-tools-precipitation.html' | relative_url }}">Precipitation</a></li>
-                <li role="none"><a role="menuitem" href="{{ '/tools/model-tools-freezing-level.html' | relative_url }}">Freezing &amp; Snow Level</a></li>
-                <li role="none"><a role="menuitem" href="{{ '/tools/model-tools-lowland-snow.html' | relative_url }}">Lowland Snow</a></li>
-                <li role="none"><a role="menuitem" href="{{ '/in-house/corn-model.html' | relative_url }}"><img class="nav-cmw" src="{{ '/assets/images/cmw_logo-256.png' | relative_url }}" alt="" title="Built in-house by Cascade Mountain Weather" width="20" height="20" loading="lazy"> {{ site.corn_model_name }} <span class="dev-tag">in development</span></a></li>
-                <li role="none"><a role="menuitem" href="{{ '/in-house/ski-model.html' | relative_url }}"><img class="nav-cmw" src="{{ '/assets/images/cmw_logo-256.png' | relative_url }}" alt="" title="Built in-house by Cascade Mountain Weather" width="20" height="20" loading="lazy"> {{ site.ski_model_name }} <span class="dev-tag">in development</span></a></li>
-                <li role="none"><a role="menuitem" href="{{ '/in-house/powder-stash.html' | relative_url }}"><img class="nav-cmw" src="{{ '/assets/images/cmw_logo-256.png' | relative_url }}" alt="" title="Built in-house by Cascade Mountain Weather" width="20" height="20" loading="lazy"> {{ site.powder_model_name }} <span class="dev-tag">in development</span></a></li>
+            <a href="{{ '/model-tools.html' | relative_url }}" class="dropdown-toggle" role="button" aria-expanded="false">Forecast Tools <span class="dropdown-caret">▾</span></a>
+            <ul class="dropdown-menu" aria-label="Model tools and in-house model subpages">
+                <li><a href="{{ '/tools/model-tools-synoptic.html' | relative_url }}">Upper Air and Surface Weather</a></li>
+                <li><a href="{{ '/tools/model-tools-precipitation.html' | relative_url }}">Precipitation</a></li>
+                <li><a href="{{ '/tools/model-tools-freezing-level.html' | relative_url }}">Freezing &amp; Snow Level</a></li>
+                <li><a href="{{ '/tools/model-tools-lowland-snow.html' | relative_url }}">Lowland Snow</a></li>
+                <li><a href="{{ '/in-house/corn-model.html' | relative_url }}"><img class="nav-cmw" src="{{ '/assets/images/cmw_logo-256.png' | relative_url }}" alt="" title="Built in-house by Cascade Mountain Weather" width="20" height="20" loading="lazy"> {{ site.corn_model_name }} <span class="dev-tag">in development</span></a></li>
+                <li><a href="{{ '/in-house/ski-model.html' | relative_url }}"><img class="nav-cmw" src="{{ '/assets/images/cmw_logo-256.png' | relative_url }}" alt="" title="Built in-house by Cascade Mountain Weather" width="20" height="20" loading="lazy"> {{ site.ski_model_name }} <span class="dev-tag">in development</span></a></li>
+                <li><a href="{{ '/in-house/powder-stash.html' | relative_url }}"><img class="nav-cmw" src="{{ '/assets/images/cmw_logo-256.png' | relative_url }}" alt="" title="Built in-house by Cascade Mountain Weather" width="20" height="20" loading="lazy"> {{ site.powder_model_name }} <span class="dev-tag">in development</span></a></li>
             </ul>
         </li>
         <li class="nav-item dropdown">
-            <a href="{{ '/outlooks/index.html' | relative_url }}" class="dropdown-toggle" aria-haspopup="true" aria-expanded="false">Long-term Outlooks <span class="dropdown-caret">▾</span></a>
-            <ul class="dropdown-menu" role="menu" aria-label="Long-term outlook subpages">
-                <li role="none"><a role="menuitem" href="{{ '/outlooks/subseasonal.html' | relative_url }}">Sub-seasonal</a></li>
-                <li role="none"><a role="menuitem" href="{{ '/outlooks/seasonal.html' | relative_url }}">Seasonal</a></li>
-                <li role="none"><a role="menuitem" href="{{ '/outlooks/teleconnections.html' | relative_url }}">Teleconnections<small class="nav-sub">(El Ni&ntilde;o, ENSO, PNA, MJO)</small></a></li>
-                <li role="none"><a role="menuitem" href="{{ '/outlooks/tea-leaves.html' | relative_url }}"><img class="nav-cmw" src="{{ '/assets/images/cmw_logo-256.png' | relative_url }}" alt="" title="Built in-house by Cascade Mountain Weather" width="20" height="20" loading="lazy"> {{ site.analogs_name }} <span class="dev-tag">in development</span></a></li>
+            <a href="{{ '/outlooks/index.html' | relative_url }}" class="dropdown-toggle" role="button" aria-expanded="false">Long-term Outlooks <span class="dropdown-caret">▾</span></a>
+            <ul class="dropdown-menu" aria-label="Long-term outlook subpages">
+                <li><a href="{{ '/outlooks/subseasonal.html' | relative_url }}">Sub-seasonal</a></li>
+                <li><a href="{{ '/outlooks/seasonal.html' | relative_url }}">Seasonal</a></li>
+                <li><a href="{{ '/outlooks/teleconnections.html' | relative_url }}">Teleconnections<small class="nav-sub">(El Ni&ntilde;o, ENSO, PNA, MJO)</small></a></li>
+                <li><a href="{{ '/outlooks/tea-leaves.html' | relative_url }}"><img class="nav-cmw" src="{{ '/assets/images/cmw_logo-256.png' | relative_url }}" alt="" title="Built in-house by Cascade Mountain Weather" width="20" height="20" loading="lazy"> {{ site.analogs_name }} <span class="dev-tag">in development</span></a></li>
             </ul>
         </li>
         <li><a href="{{ '/merch.html' | relative_url }}">Merch</a></li>

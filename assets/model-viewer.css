@@ -27,7 +27,7 @@
 
 .mv-stage {
     position: relative; background: #0f172a; border: 1px solid #cbd5e1; border-radius: 10px 10px 0 0; cursor: zoom-in;
-    min-height: 220px; display: flex; align-items: center; justify-content: center; overflow: hidden;
+    min-height: 160px; display: flex; align-items: center; justify-content: center; overflow: hidden;
 }
 .mv-img { display: block; background: #fff; width: 100%; max-width: 100%; height: auto; margin: 0 !important; transform-origin: 0 0; transition: opacity 0.12s; user-select: none; -webkit-user-drag: none; }
 .mv-stage.is-zoomed { cursor: grab; }
@@ -149,6 +149,8 @@ a.mv-chip-link { display: inline-flex; align-items: center; text-decoration: non
 
 /* expanded: dark, like a video player */
 .mv-panhint { display: none; }
+.mv-stage:has(.mv-fail:not([hidden])) { min-height: 220px; }
+@media (max-width: 700px) { .mv-bar { position: static; } }   /* on a phone it would cover much of the map */
 .mv.cmw-expanded { background: #0f172a; color: #e2e8f0; }
 .mv.cmw-expanded .mv-title { color: #e2e8f0; padding-right: 6rem; }
 .mv.cmw-expanded .mv-stage { max-width: none !important; cursor: default; border-color: #334155; align-items: flex-start; }   /* top-aligned, so the tall phone view (tallOnPhone) starts at the top */
