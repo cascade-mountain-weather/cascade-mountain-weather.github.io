@@ -12,12 +12,17 @@
 //
 // Side by side: a view may also carry `compare: [{label, view}, {label, view}]` (two ordinary views, each with its
 // own runs, hours and urlFor). The viewer then finds the newest run of each, keeps the forecast times both have a
-// frame for, and steps through them together, with the two maps next to each other (stacked on a narrow screen).
+// frame for, and steps through them together, with the two maps next to each other (stacked on a narrow screen). Two
+// single-image products (hours: [null]) are simply shown together, each at its own newest run.
 //
 // Observations by the clock (the satellite loop): `observed: 'text'` plus `clock: true` shows each frame's Pacific time
 // with minutes and its Z time; `startAtEnd` opens on the newest frame; `frameScale` shortens the play delay (0.35 for
 // 10-minute frames); `overlay` is an SVG element (viewBox matching the image, preserveAspectRatio none) laid over the
 // image that follows it through zoom and pan.
+//
+// Part of a figure: `crop: { w, h, fits(img), parts: [[sx, sy, sw, sh, dx, dy, dw, dh], ...] }` draws those pieces of the source
+// image on a w x h canvas laid over a blank image of that size, so zoom, pan and Expand work as usual. It works in side by
+// side too. If `fits` says the source has changed its layout, the whole figure is shown instead of a wrong crop.
 //
 // Look: a video player. The controls are a slim strip under the image, a tap on the image expands it (dark background), and
 // on a phone held upright the expanded map fills the height left on screen and is dragged sideways instead of shrunk to
@@ -60,6 +65,20 @@
             im.onerror = () => resolve(false);
             im.src = url;
         });
+    }
+
+    // Show a loaded frame: the image itself, or only the pieces a `crop` asks for (drawn on `canvas`, over a blank image of that size)
+    function paint(im, canvas, crop, loaded) {
+        canvas.hidden = !crop || !crop.fits(loaded);
+        if (canvas.hidden) { im.src = loaded.src; return; }
+        canvas.width = crop.w;
+        canvas.height = crop.h;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#fff';
+        ctx.fillRect(0, 0, crop.w, crop.h);
+        ctx.imageSmoothingQuality = 'high';
+        crop.parts.forEach(p => ctx.drawImage(loaded, ...p));
+        im.src = 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${crop.w}" height="${crop.h}"/>`);
     }
 
     // A run counts as usable when at least this share of its frames exist; a run still being posted falls short.
@@ -191,6 +210,14 @@
 
         let view = null, run = null, idx = 0, timer = null, token = 0, lastTitle = null;
         const overlayEl = $('.mv-overlay');
+        const cropCanvas = document.createElement('canvas');   // sits in the overlay, which follows the image through zoom and pan
+        const pairCanvases = pairViews.map(v => {
+            const c = document.createElement('canvas');
+            c.className = 'mv-pair-crop';
+            c.hidden = true;
+            c.setAttribute('aria-hidden', 'true');
+            return v.appendChild(c);
+        });
         const openGroups = new Set();   // names of dropdown option groups the reader has opened
         const missing = new Set();
         const speeds = [1000, 500, 250];
@@ -294,11 +321,14 @@
                 lines.push(`<div class="mv-valid"><strong>${esc(fmtObsDay.format(v))}</strong></div>`);
                 lines.push(`<div class="mv-run">${esc(view.observed)}</div>`);
             } else if (view.pair) {
-                const v = validTime(idx), P = view.pair;
+                const v = view.pair.single ? null : validTime(idx), P = view.pair;
+                if (P.single) lines.push('<div class="mv-run">Side by side, each at its newest run (see the headings). Dates on the figures may be Z (UTC); see &ldquo;Reading the times&rdquo; below.</div>');
+                else {
                 lines.push(`<div class="mv-valid"><strong>${esc(pacific(v))}</strong><span class="mv-z">${esc(zulu(v))}</span></div>`);
                 lines.push(`<div class="mv-run">Side by side: ${P.common.length} forecast times have a map from both runs. Hours shown are each run&rsquo;s own forecast hour.</div>`);
+                }
                 P.sides.forEach((s, k) => {
-                    pairCaps[k].innerHTML = `<strong>${esc(s.label)}</strong> &middot; run ${esc(zulu(s.run))} &middot; F${pad(s.byValid.get(P.common[idx]), 3)}`;
+                    pairCaps[k].innerHTML = `<strong>${esc(s.label)}</strong> &middot; run ${esc(zulu(s.run))}${P.single ? '' : ` &middot; F${pad(s.byValid.get(P.common[idx]), 3)}`}`;
                 });
             } else if (run && h != null) {
                 const v = validTime(idx);
@@ -345,12 +375,15 @@
         window.addEventListener('resize', () => { if (view && run) renderDays(); });
 
         const frameBox = $('.mv-frame');
+        const MIN_FRAME_SCALE = 0.6;
         function sizeFrame() {
-            const f = view && view.frame, el = frameBox.firstChild;
+            const f = view && view.frame, clip = frameBox.firstChild, el = clip && clip.firstChild;
             if (!f || !el) return;
-            const k = Math.min(1, frameBox.parentNode.clientWidth / f.crop.w);
-            frameBox.style.width = f.crop.w * k + 'px';
-            frameBox.style.height = f.crop.h * k + 'px';
+            const avail = frameBox.parentNode.clientWidth;
+            const k = Math.max(MIN_FRAME_SCALE, Math.min(1, avail / f.crop.w));   // on a phone the chart scrolls sideways instead of shrinking until it cannot be read
+            frameBox.style.width = Math.min(avail, f.crop.w * k) + 'px';
+            clip.style.width = f.crop.w * k + 'px';
+            clip.style.height = f.crop.h * k + 'px';
             el.style.transform = `scale(${k}) translate(${-f.crop.x}px, ${-f.crop.y}px)`;
         }
         function renderFrame() {
@@ -365,7 +398,10 @@
             el.setAttribute('scrolling', 'no');
             el.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-popups');
             el.src = f.url;
-            frameBox.appendChild(el);
+            const clip = document.createElement('div');
+            clip.className = 'mv-frame-clip';
+            clip.appendChild(el);
+            frameBox.appendChild(clip);
             sizeFrame();
         }
         window.addEventListener('resize', sizeFrame);
@@ -381,12 +417,13 @@
             const P = view.pair;
             const urls = P ? P.sides.map(s => s.view.urlFor(s.run, s.byValid.get(P.common[idx]))) : [view.urlFor(run, view.hours[idx])];
             const targets = P ? pairImgs : [img];
+            const canvases = P ? pairCanvases : [cropCanvas], crops = P ? P.sides.map(s => s.view.crop) : [view.crop];
             failEl.hidden = true;
             if (!opts.quiet) { targets.forEach(x => x.classList.add('is-loading')); loadingEl.hidden = false; }   // no dimming between frames while playing
             let left = urls.length, bad = false;
             const ok = () => {
                 if (t !== token || bad || --left) return;
-                urls.forEach((u, k) => { targets[k].src = u; targets[k].classList.remove('is-loading'); });
+                pres.forEach((pre, k) => { paint(targets[k], canvases[k], crops[k], pre); targets[k].classList.remove('is-loading'); });
                 if (P) pairImgs.forEach((x, k) => { x.alt = `${P.sides[k].label}, ${view.title}`; });
                 else img.alt = `${view.title}${view.hours[idx] != null ? ', forecast hour ' + view.hours[idx] : ''}`;
                 loadingEl.hidden = true;
@@ -406,7 +443,8 @@
                 loadingEl.hidden = true;
                 fail();
             };
-            urls.forEach(u => { const pre = new Image(); pre.onload = ok; pre.onerror = err; pre.src = u; });
+            const pres = urls.map(() => new Image());
+            pres.forEach((pre, k) => { pre.onload = ok; pre.onerror = err; pre.src = urls[k]; });
         }
 
         function fail() {
@@ -419,6 +457,7 @@
             failEl.hidden = false;
             img.removeAttribute('src');
             pairImgs.forEach(x => x.removeAttribute('src'));
+            [cropCanvas, ...pairCanvases].forEach(c => { c.hidden = true; });
         }
 
         function play() {
@@ -455,16 +494,17 @@
 
         // Side by side: newest working run of each side, then the forecast times (run time plus hour) both have a frame for.
         async function setupPair(sides, stale) {
+            const single = sides.every(s => s.view.hours.length === 1 && s.view.hours[0] == null);
             for (const s of sides) {
                 const v = s.view;
                 const pick = await pickRun(v, stale, () => { loadingEl.textContent = PREV_MSG; });
                 if (!pick) return null;
                 s.run = pick.run;
                 s.fellBack = pick.fellBack;
-                s.byValid = new Map(v.hours.filter(h => pick.have.has(h)).map(h => [s.run.getTime() + h * 3600e3, h]));
+                s.byValid = single ? new Map([[0, null]]) : new Map(v.hours.filter(h => pick.have.has(h)).map(h => [s.run.getTime() + h * 3600e3, h]));
             }
             const common = [...sides[0].byValid.keys()].filter(k => sides[1].byValid.has(k)).sort((x, y) => x - y);
-            return common.length ? { sides, common } : null;
+            return common.length ? { sides, common, single } : null;
         }
 
         async function load() {
@@ -478,7 +518,7 @@
                 const pair = await setupPair(view.compare, () => tk !== token);
                 if (tk !== token) return;
                 view = pair
-                    ? Object.assign({}, view, { pair, compare: null, hours: pair.common.map(k => (k - pair.common[0]) / 3600e3), runs: null, runExact: true })
+                    ? Object.assign({}, view, { pair, compare: null, hours: pair.single ? [null] : pair.common.map(k => (k - pair.common[0]) / 3600e3), runs: null, runExact: true })
                     : Object.assign({}, view, { compare: null, pairFailed: true });
             }
             const showPair = !!view.pair, framed = !!view.frame;
@@ -499,7 +539,7 @@
             const multi = view.hours.length > 1;
             controls.hidden = !multi;
             // one-panel figures can be held narrower (the page asks for it); zoom and full screen still work
-            const maxW = !showPair && (view.maxWidth || (!multi && cfg.singleMaxWidth));   // a view can cap its own width (the sounding)
+            const maxW = !showPair && !framed && (view.maxWidth || (!multi && cfg.singleMaxWidth));   // a view can cap its own width (the sounding)
             [stage, bar].forEach(el => {
                 el.style.maxWidth = maxW ? maxW + 'px' : '';
                 el.style.marginLeft = el.style.marginRight = maxW ? 'auto' : '';
@@ -510,13 +550,14 @@
             if (view.startAtEnd && view.title !== lastTitle) idx = view.hours.length - 1;   // a new loop opens on its newest frame
             lastTitle = view.title;
             idx = Math.min(idx, view.hours.length - 1);
-            overlayEl.replaceChildren(...(view.overlay ? [view.overlay] : []));
-            overlayEl.hidden = !view.overlay || showPair || framed;
+            const over = view.overlay || (view.crop && cropCanvas);
+            overlayEl.replaceChildren(...(over ? [over] : []));
+            overlayEl.hidden = !over || showPair || framed;
             if (!multi) idx = 0;
             img.alt = view.title;
 
             // choose the newest candidate run whose first frame exists
-            run = showPair ? new Date(view.pair.common[0]) : null;
+            run = showPair && !view.pair.single ? new Date(view.pair.common[0]) : null;
             if (!showPair && view.runs && view.runs.length) {
                 const t = ++token;
                 loadingEl.hidden = false;
@@ -628,6 +669,7 @@
             const top = stage.getBoundingClientRect().top - root.getBoundingClientRect().top + root.scrollTop;
             const below = bar.offsetHeight + 8;
             root.style.setProperty('--mv-avail', Math.max(240, window.innerHeight - top - below - 16) + 'px');
+            syncOverlay();   // the map just changed size
         }
         // phone held upright: a wide map fitted to the screen width is no bigger than before, so make it as tall as the
         // screen allows and let it be dragged sideways (it is zoomed in, so a drag pans), starting a little left of centre
@@ -705,7 +747,7 @@
             const fx = v0.scrollWidth ? (v0.scrollLeft + v0.clientWidth / 2) / v0.scrollWidth : 0.5;
             const fy = v0.scrollHeight ? (v0.scrollTop + v0.clientHeight / 2) / v0.scrollHeight : 0.5;
             PZ = Math.min(6, Math.max(1, z));
-            pairImgs.forEach(im => { im.style.maxWidth = PZ > 1 ? 'none' : ''; im.style.setProperty('width', PZ * 100 + '%', 'important'); });
+            [...pairImgs, ...pairCanvases].forEach(im => { im.style.maxWidth = PZ > 1 ? 'none' : ''; im.style.setProperty('width', PZ * 100 + '%', 'important'); });
             pairViews.forEach(v => {
                 v.classList.toggle('is-zoomed', PZ > 1);
                 v.style.maxHeight = PZ > 1 ? '75vh' : '';

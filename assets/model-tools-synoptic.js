@@ -273,7 +273,7 @@
     function productOptions() {
         const opts = Object.keys(PRODUCTS).map(k => ({ value: k, label: PRODUCTS[k].label, group: groupOf(k), drop: groupOf(k) in DROPS, groupNote: DROPS[groupOf(k)] }));
         const group = GROUPS[0][0], after = opts.map(o => o.group).lastIndexOf(group);
-        opts.splice(after + 1, 0, { value: 'wn3-link', label: 'WeatherNext 3 Synoptic Tools (external) ↗', group, href: 'https://ai-weather-guy.com/' });
+        opts.splice(after + 1, 0, { value: 'wn3-link', label: 'WeatherNext 3 Synoptic Tools (external) ↗', group, href: 'https://aiweatherguy.com/' });
         return opts;
     }
 

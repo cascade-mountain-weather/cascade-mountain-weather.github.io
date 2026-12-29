@@ -37,7 +37,11 @@
 /* an SVG laid over the image (view.overlay), kept on it through zoom and pan by syncOverlay() */
 .mv-overlay { position: absolute; left: 0; top: 0; transform-origin: 0 0; pointer-events: none; }
 .mv-overlay[hidden] { display: none; }
-.mv-overlay svg { display: block; width: 100%; height: 100%; }
+.mv-overlay svg, .mv-overlay canvas { display: block; width: 100%; height: 100%; }
+/* pieces of a figure drawn over a blank image of the same size (view.crop) */
+.mv-pair-crop { position: absolute; left: 0; top: 0; display: block; width: 100%; max-width: 100%; height: auto; pointer-events: none; }
+.mv canvas[hidden] { display: none; }
+.mv-img.is-loading ~ .mv-overlay canvas, .mv-pair-img.is-loading ~ .mv-pair-crop { opacity: 0.55; }
 .mv-stage { touch-action: pan-y; }
 /* Expanded (see .cmw-expanded in style.css): only the title, the time bar and the map; the map as large as fits */
 .mv.cmw-expanded .mv-selectors, .mv.cmw-expanded .mv-info,
@@ -127,7 +131,7 @@
 .mv-off { display: none !important; }
 .mv-pair-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; margin: 0 0 0.5rem; font-size: 0.82rem; color: #475569; }
 .mv-pair-tip { color: var(--muted); font-size: 0.78rem; }
-.mv-pair-view { overflow: auto; }
+.mv-pair-view { position: relative; overflow: auto; }
 .mv-pair-view.is-zoomed { cursor: grab; }
 .mv-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; margin: 0 0 0.4rem; }
 .mv-pair-fig { margin: 0; min-width: 0; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; }
@@ -138,7 +142,9 @@
 @media (max-width: 760px) { .mv-pair { grid-template-columns: 1fr; } }
 
 /* another site's page, clipped to its chart (view.frame in model-viewer.js) */
-.mv-frame { position: relative; overflow: hidden; margin: 0 auto; background: #fff; }
+.mv-frame { overflow-x: auto; overflow-y: hidden; margin: 0 auto; background: #fff; }
+.mv-frame-clip { position: relative; overflow: hidden; }
+@media (max-width: 760px) { .mv-frame iframe { pointer-events: none; } }   /* the other page would swallow the swipe that scrolls the chart */
 .mv-frame iframe { position: absolute; left: 0; top: 0; border: 0; max-width: none; transform-origin: 0 0; }
 
 /* a chip that links out to another site */
