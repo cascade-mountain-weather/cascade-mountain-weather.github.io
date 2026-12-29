@@ -95,7 +95,7 @@ html { scroll-behavior: smooth; }
 :is(.ci-table, .pf-how, .pf-all)[open] { padding-bottom: 0.8rem; }
 
 /* 72-hour pattern forecast (assets/pattern-forecast.js) */
-.pf-layout { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 1.2rem 1.6rem; align-items: start; margin-top: 0.6rem; }
+.pf-layout { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 1.2rem 1.6rem; align-items: start; margin-top: 0.6rem; }
 .pf-left .ol-ctrl { margin-top: 0; }
 .pf-fig { margin: 0; }
 .pf-fig img { display: block; width: 100%; height: auto; border: 1px solid #e2e8f0; border-radius: 6px; background: #fff; }
@@ -104,18 +104,27 @@ html { scroll-behavior: smooth; }
 .pf-slider input[type=range] { flex: 1; min-width: 0; min-height: 32px; }
 .pf-when { font-weight: 700; color: var(--navy); font-size: 0.85rem; white-space: nowrap; }
 .pf-h { margin: 0 0 0.5rem; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
-.pf-days { display: flex; flex-direction: column; gap: 0.4rem; }
-.pf-day { text-align: left; font: inherit; border: 1px solid #e2e8f0; border-radius: 8px; padding: 0.5rem 0.7rem; background: #fff; color: #1e293b; cursor: pointer; display: flex; flex-direction: column; gap: 0.35rem; }
-.pf-day:hover { border-color: #94a3b8; }
-.pf-day--on { border-color: var(--navy); box-shadow: inset 3px 0 0 var(--navy); background: #f5f8fc; }
-.pf-day--dry { color: var(--muted); }
-.pf-daytop { display: flex; justify-content: space-between; gap: 0.6rem; align-items: baseline; font-size: 0.9rem; }
+.pf-days { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
+.pf-day { font: inherit; border: 1px solid #cbd5e1; border-radius: var(--radius); padding: 0.35rem 0.8rem; min-height: 44px; background: #fff; color: var(--navy); cursor: pointer; display: flex; flex-direction: column; align-items: flex-start; line-height: 1.3; }
+.pf-day:hover { background: #eef4fb; }
+.pf-day:focus-visible, .pf-home:focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
+.pf-day--on, .pf-day--on:hover { background: var(--navy); border-color: var(--navy); color: #fff; }
+.pf-home { min-height: 44px; padding: 0 0.8rem; border-radius: var(--radius); border: 1px solid #cbd5e1; background: #fff; color: var(--navy); font: inherit; font-weight: 600; max-width: 100%; }
+.lt-card .pf-head { font-size: 1.4rem; line-height: 1.25; margin: 0 0 0.6rem; padding: 0; border: 0; }
+.pf-answer { min-width: 0; }
+.pf-answer p { margin: 0 0 0.4rem; }
+.pf-list { border-collapse: collapse; width: 100%; font-size: 0.9rem; margin-top: 0.6rem; }
+.pf-list th, .pf-list td { padding: 0.4rem 0.35rem; text-align: center; border-top: 1px solid #e2e8f0; color: #334155; }
+.pf-list thead th { border-top: 0; vertical-align: bottom; font-size: 0.8rem; }
+.pf-list th:first-child { text-align: left; font-weight: 600; color: var(--navy); }
+.pf-list .pf-snow { font-weight: 700; color: #1e293b; }
+.pf-list th.pf-group { background: #f1f5f9; font-weight: 700; }
+@media (max-width: 480px) { .pf-list { font-size: 0.82rem; } .pf-list th, .pf-list td { padding: 0.4rem 0.2rem; } }
+.pf-next { margin: 1rem 0 0; font-weight: 600; }
 .pf-storm { font-size: 0.78rem; color: var(--muted); }
-.pf-stack { display: flex; height: 1.4rem; border-radius: 4px; overflow: hidden; gap: 1px; }
-.pf-seg { flex-basis: 0; min-width: 2px; color: #fff; font-size: var(--text-min); font-weight: 600; line-height: 1.4rem; padding: 0 0.3rem; white-space: nowrap; overflow: hidden; }
-.pf-seg--none { background: #cbd5e1; color: #334155; }
+.pf-day--on .pf-storm { color: #fff; }
 .pf-msg { font-size: 0.9rem; color: #475569; margin: 0.8rem 0 0; line-height: 1.5; }
-.pf-zones { margin-top: 0.8rem; }
+.pf-zones { min-width: 0; }
 .pf-tablewrap { overflow-x: auto; }
 .pf-table { border-collapse: separate; border-spacing: 0 2px; width: 100%; font-size: 0.85rem; }
 .pf-table th, .pf-table td { padding: 0.28rem 0.5rem; text-align: left; }
@@ -133,7 +142,7 @@ html { scroll-behavior: smooth; }
 .pf-all summary { cursor: pointer; font-weight: 600; color: var(--navy); min-height: 32px; }
 .pf-table--all { min-width: 640px; margin-top: 0.5rem; }
 @media (max-width: 860px) { .pf-layout { grid-template-columns: minmax(0, 1fr); } }
-.pf-left, .pf-right { min-width: 0; }
+.pf-left { min-width: 0; }
 @media (max-width: 480px) { .pf-table th, .pf-table td { padding: 0.28rem 0.35rem; } .pf-when { white-space: normal; font-size: 0.8rem; } }
 .pf-how { margin-top: 1rem; }
 .pf-how summary { cursor: pointer; font-weight: 600; color: var(--navy); min-height: 32px; }

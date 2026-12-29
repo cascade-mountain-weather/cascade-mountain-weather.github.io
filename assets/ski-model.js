@@ -338,72 +338,192 @@
         return `run of ${WD[d.getUTCDay()]} ${MON[d.getUTCMonth()]} ${d.getUTCDate()}, ${String(d.getUTCHours()).padStart(2, '0')}Z`;
     }
 
+    const pacificTime = iso => new Date(iso.replace(/T(\d\d:\d\d)Z$/, 'T$1:00Z')).toLocaleString('en-US', { timeZone: 'America/Los_Angeles', weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric' }) + ` Pacific (${iso.slice(11, 13)}Z)`;
+
     function dayLabel(iso) {
         const [y, m, dd] = iso.split('-').map(Number);
         const d = new Date(Date.UTC(y, m - 1, dd));
         return `${WD[d.getUTCDay()]} ${MON[d.getUTCMonth()]} ${d.getUTCDate()}`;
     }
 
+    // One-tap goals: each sets every weight (anything not named is 0). "lucky" also picks the day.
+    const GOALS = {
+        snow: { label: 'Deepest snow', skiOnly: true, w: { fresh: 5, quality: 1, wind: 1 } },
+        sun: { label: 'Sunny and calm', w: { vis: 5, wind: 5, fresh: 1, comfort: 1, trail: 2 } },
+        drive: { label: 'Short drive', w: { drive: 5, fresh: 1, quality: 1, comfort: 1, trail: 2 } },
+        dry: { label: 'Stay dry', w: { dry: 5, wind: 1, vis: 1, fresh: 1, trail: 2 } },
+    };
+    const LUCKY = { quality: 5, fresh: 4, wind: 2, vis: 1, vert: 1, drive: 1, dry: 2, comfort: 4, trail: 5 };      // no road weight: areas without a road forecast score a perfect 1 there
+    const weights = w => Object.fromEntries(CRIT.map(c => [c.id, w[c.id] || 0]));
+    const FORECAST_MAX_AGE_H = 18;      // the NBM is read every 6 hours; older than this means updates were missed
+    const HOME_KEY = 'cmw-home';        // the starting area, shared with the Powder Stash Predictor
+
+    // What sets an area apart from the others that fit: its best and worst factor against their average, times the weight. A road score with no
+    // forecast behind it is left out, so an area is never praised for roads we know nothing about.
+    function reasons(r, ok) {
+        const gap = r.parts.filter(p => p.w > 0 && !(p.id === 'road' && r.d.delay_risk == null)).map(p => {
+            const mean = ok.reduce((a, x) => a + x.parts.find(q => q.id === p.id).s, 0) / ok.length;
+            return { id: p.id, v: p.w * (p.s - mean) };
+        }).sort((a, b) => b.v - a.v);
+        const d = r.d, n = x => x == null ? null : x;
+        const say = {
+            fresh: up => (d.new_snow_in || 0) < 0.05 ? 'no new snow' : `${d.new_snow_in.toFixed(1)} in of new snow`,
+            quality: up => d.snow_ratio == null ? null : up ? 'lighter, drier snow' : 'heavier, wetter snow',
+            wind: up => n(d.gust_mph) == null ? null : `gusts to ${d.gust_mph} mph`,
+            vis: up => n(d.cloud_pct) == null ? null : up ? 'better visibility and less cloud' : 'more cloud or poor visibility',
+            vert: up => `about ${Math.round(r.vert / 100) * 100 >= 1000 ? (Math.round(r.vert / 100) * 100).toLocaleString() : Math.round(r.vert)} ft of vertical`,
+            drive: up => r.drive == null ? null : `${r.drive.toFixed(1)} h drive`,
+            comfort: up => n(d.temp_f) == null ? null : `about ${Math.round(d.temp_f)} F`,
+            trail: up => up ? 'little or no snow on the trail' : 'more snow on the trail',
+            dry: up => r.wet == null ? null : up ? 'less rain or wet snow' : 'more rain or wet snow',
+            road: up => `${Math.round(d.delay_risk * 100)}% chance of a pass delay`,
+        };
+        const good = gap.filter(g => g.v > 0.05).map(g => say[g.id](true)).filter(Boolean).slice(0, 2);
+        const bad = gap.slice().reverse().filter(g => g.v < -0.05).map(g => say[g.id](false)).filter(Boolean).slice(0, 1);
+        return { why: good.join(', '), but: bad[0] || '' };
+    }
+
     function mount(el, data) {
         if (!data.origins[S.origin]) S.origin = Object.keys(data.origins)[0];
+        try { const h = localStorage.getItem(HOME_KEY); if (h && data.origins[h]) S.origin = h; } catch (e) {}
         const hp = new URLSearchParams(location.hash.slice(1));              // optional #mode=hike&day=1 (shareable, and handy for testing)
         if (MODES[hp.get('mode')]) S.mode = hp.get('mode');
-        if (hp.get('day') >= 0 && hp.get('day') < data.zones[0].days.length) S.day = +hp.get('day');
         if (WET[hp.get('wet')]) S.wet = hp.get('wet');
         if (hp.get('drive') > 0) S.maxDrive = +hp.get('drive');
+        const allDays = data.zones[0].days;
+        // days still to come (Pacific): a forecast that has not updated must not offer yesterday
+        const daysLeft = () => allDays.map((d, i) => i).filter(i => data.mock || allDays[i].date >= pacificToday());
+        S.day = daysLeft().length ? daysLeft()[0] : 0;
+        if (hp.has('day') && daysLeft().includes(+hp.get('day'))) S.day = +hp.get('day');
+        let goal = null, lucky = null, fine = false;
+        const open = new Set();                    // areas whose details are open, kept across a redraw
+        const dayRows = i => data.zones.map(z => score(z, data.mock ? z.days[i] : withAvalanche(z, z.days[i]), S));
+        const fits = rows => rows.filter(r => !r.why.length).sort((a, b) => b.total - a.total);
+        // The best score on any day left. In backcountry mode only days NWAC has rated count: a surprise pick must have been screened.
+        function feelLucky() {
+            S.w = weights(LUCKY);
+            let best = null;
+            daysLeft().forEach(i => fits(dayRows(i)).forEach(r => {
+                if (S.mode === 'backcountry' && r.d.avy && r.d.avy.future) return;
+                if (!best || r.total > best.r.total) best = { r, i };
+            }));
+            lucky = best ? { id: best.r.z.id, day: best.i } : { none: true };
+            if (best) S.day = best.i;
+        }
+
         function render() {
-            const rows = data.zones.map(z => score(z, data.mock ? z.days[S.day] : withAvalanche(z, z.days[S.day]), S));
-            const ok = rows.filter(r => !r.why.length).sort((a, b) => b.total - a.total);
-            const out = rows.filter(r => r.why.length);
+            const left = daysLeft();
+            if (!left.length) {
+                el.innerHTML = `<div class="sk-banner" role="alert"><strong>No current forecast.</strong> The last update${data.forecast ? ' (' + cycleLabel(data.forecast.cycle_utc) + ')' : ''} only covers days that have passed. Please check back later.</div>`;
+                return;
+            }
+            if (!left.includes(S.day)) { S.day = left[0]; lucky = null; }
+            const low = LOW.includes(S.mode);
+            const rows = dayRows(S.day), ok = fits(rows), out = rows.filter(r => r.why.length);
             const modeCrit = CRIT.filter(c => !c.modes || c.modes.includes(S.mode));
             const chips = (items, cur, name) => `<div class="sk-chips" role="radiogroup" aria-label="${name}">${items.map(([id, label]) =>
                 `<button type="button" class="sk-chip" role="radio" aria-checked="${String(id) === String(cur)}" data-k="${name}" data-v="${esc(id)}">${esc(label)}</button>`).join('')}</div>`;
+            const ageH = data.forecast ? (Date.now() - Date.parse(data.forecast.cycle_utc)) / 3600e3 : 0;
+            const windowLine = r => r.win ? `<p class="sk-window"><span class="sk-wlabel">Ideal window</span> <strong>${hh(r.win.start)} &ndash; ${hh(r.win.end)}</strong><small>because conditions are <span class="sk-trend sk-trend-${r.win.trend}">${r.win.trend === 'deteriorating' ? '&#8600; ' : r.win.trend === 'improving' ? '&#8599; ' : '&rarr; '}${r.win.trend}</span>${r.win.trend === 'stable' ? ': ' : ', '}${esc(r.win.why)}</small>${r.win.corn ? `<small class="sk-corn"><strong>Corn clock:</strong> sunny and ${r.win.corn.allDay ? 'above freezing all day' : 'thawing through freezing around ' + hh(r.win.corn.thaw)}. If it froze overnight, the surface softens ${hh(r.win.corn.thaw + 1)}&ndash;${hh(r.win.corn.thaw + 3)}: east and southeast slopes first, south around midday, west in the afternoon${r.win.corn.mush != null ? '; by ' + hh(r.win.corn.mush) + ' it is likely mush, so be off steep sunny slopes' : ''}. Timing shifts with elevation and a cloudy or windy night (no refreeze, no corn).</small>` : ''}${r.win.fuzzy ? '<small class="sk-fuzzy">Timing is approximate: more than 48 hours out, the forecast only gives rain in 6-hour blocks, so the window could shift by a few hours.</small>' : ''}</p>` : '';
+            const facts = r => { const d = r.d; return `<ul class="sk-facts">
+                        ${low ? `<li><strong>${d.temp_f == null ? '?' : d.temp_f + ' F'}</strong></li>` : ''}<li><strong>${d.new_snow_in == null ? '?' : d.new_snow_in.toFixed(1)} in</strong> new snow${d.new_snow_lo_in != null && d.new_snow_hi_in != null ? ` (${d.new_snow_lo_in.toFixed(1)}&ndash;${d.new_snow_hi_in.toFixed(1)})` : ''}${d.prior_snow_in != null ? ', 24 h to 4 PM' : ''}</li>${d.prior_snow_in != null && !low ? `<li><strong>${d.prior_snow_in.toFixed(1)} in</strong>${d.prior_snow_lo_in != null && d.prior_snow_hi_in != null ? ` (${d.prior_snow_lo_in.toFixed(1)}&ndash;${d.prior_snow_hi_in.toFixed(1)})` : ''} in the 24 h to ${priorEnd(d.date)}</li>` : ''}<li>snow level <strong>${d.snow_level_ft == null ? '?' : d.snow_level_ft.toLocaleString() + ' ft'}</strong></li>
+                        <li>gusts <strong>${d.gust_mph == null ? '?' : d.gust_mph + ' mph'}</strong></li>${low ? (d.liquid_in != null ? `<li>precip, past 24 h <strong>${d.liquid_in.toFixed(2)} in</strong></li>` : '') : (r.wet != null ? `<li>wet <strong>${r.wet.toFixed(2)} in</strong></li>` : '')}<li><strong>${r.drive == null ? '?' : r.drive.toFixed(1)} h</strong> drive</li>${d.delay_risk != null ? `<li>pass delay chance <strong>${Math.round(d.delay_risk * 100)}%</strong></li>` : ''}
+                        ${low ? '' : `<li>about <strong>${Math.round(r.vert).toLocaleString()} ft</strong> of vert</li>`}
+                    </ul>
+                    <div class="sk-bars" role="img" aria-label="Score breakdown: ${esc(r.parts.map(p => `${p.label} ${Math.round(p.s * 100)}%`).join(', '))}">${r.parts.map(p => `<div class="sk-bar" title="${esc(p.label)}: ${Math.round(p.s * 100)}% (weight ${p.w})"><span style="height:${Math.round(p.s * 100)}%"></span><em>${esc(SHORT[p.id] || p.label.split(' ')[0])}</em></div>`).join('')}</div>
+                    ${r.notes.map(t => `<p class="sk-note">${esc(t)}</p>`).join('')}`; };
+            const avyShort = r => r.z.nwac_zone && !low ? `<span class="sk-avy">Avalanche danger: <strong>${esc(AVY[r.d.avy_danger] || (r.d.avy && r.d.avy.future ? 'not released yet' : 'not available'))}</strong></span>` : '';
             const card = (r, i) => {
-                const top = r.parts.slice().sort((a, b) => b.w * b.s - a.w * a.s).slice(0, 2).map(p => p.label.toLowerCase());
-                const d = r.d;
+                const t = reasons(r, ok), pick = lucky && lucky.id === r.z.id && lucky.day === S.day;
                 return `<article class="sk-card${i === 0 ? ' sk-best' : ''}">
                     <div class="sk-head"><span class="sk-rank">${i + 1}</span><h3>${esc(r.z.name)}</h3><span class="sk-score">${Math.round(r.total)}<small>/100</small></span></div>
-                    <p class="sk-why">Leads on ${top.join(' and ')}.</p>
-                    ${r.win ? `<p class="sk-window"><span class="sk-wlabel">Ideal window</span> <strong>${hh(r.win.start)} &ndash; ${hh(r.win.end)}</strong><small>because conditions are <span class="sk-trend sk-trend-${r.win.trend}">${r.win.trend === 'deteriorating' ? '&#8600; ' : r.win.trend === 'improving' ? '&#8599; ' : '&rarr; '}${r.win.trend}</span>${r.win.trend === 'stable' ? ': ' : ', '}${esc(r.win.why)}</small>${r.win.corn ? `<small class="sk-corn"><strong>Corn clock:</strong> sunny and ${r.win.corn.allDay ? 'above freezing all day' : 'thawing through freezing around ' + hh(r.win.corn.thaw)}. If it froze overnight, the surface softens ${hh(r.win.corn.thaw + 1)}&ndash;${hh(r.win.corn.thaw + 3)}: east and southeast slopes first, south around midday, west in the afternoon${r.win.corn.mush != null ? '; by ' + hh(r.win.corn.mush) + ' it is likely mush, so be off steep sunny slopes' : ''}. Timing shifts with elevation and a cloudy or windy night (no refreeze, no corn).</small>` : ''}${r.win.fuzzy ? '<small class="sk-fuzzy">Timing is approximate: more than 48 hours out, the forecast only gives rain in 6-hour blocks, so the window could shift by a few hours.</small>' : ''}</p>` : ''}
-                    <ul class="sk-facts">
-                        ${LOW.includes(S.mode) ? `<li><strong>${d.temp_f == null ? '?' : d.temp_f + ' F'}</strong></li>` : ''}<li><strong>${d.new_snow_in == null ? '?' : d.new_snow_in.toFixed(1)} in</strong> new snow${d.new_snow_lo_in != null && d.new_snow_hi_in != null ? ` (${d.new_snow_lo_in.toFixed(1)}&ndash;${d.new_snow_hi_in.toFixed(1)})` : ''}${d.prior_snow_in != null ? ', 24 h to 4 PM' : ''}</li>${d.prior_snow_in != null && !LOW.includes(S.mode) ? `<li><strong>${d.prior_snow_in.toFixed(1)} in</strong>${d.prior_snow_lo_in != null && d.prior_snow_hi_in != null ? ` (${d.prior_snow_lo_in.toFixed(1)}&ndash;${d.prior_snow_hi_in.toFixed(1)})` : ''} in the 24 h to ${priorEnd(d.date)}</li>` : ''}<li>snow level <strong>${d.snow_level_ft == null ? '?' : d.snow_level_ft.toLocaleString() + ' ft'}</strong></li>
-                        <li>gusts <strong>${d.gust_mph == null ? '?' : d.gust_mph + ' mph'}</strong></li>${LOW.includes(S.mode) ? (d.liquid_in != null ? `<li>precip, past 24 h <strong>${d.liquid_in.toFixed(2)} in</strong></li>` : '') : (r.wet != null ? `<li>wet <strong>${r.wet.toFixed(2)} in</strong></li>` : '')}<li><strong>${r.drive == null ? '?' : r.drive.toFixed(1)} h</strong> drive</li>${d.delay_risk != null ? `<li>pass delay chance <strong>${Math.round(d.delay_risk * 100)}%</strong></li>` : ''}
-                        ${LOW.includes(S.mode) ? '' : `<li>about <strong>${Math.round(r.vert).toLocaleString()} ft</strong> of vert</li>`}
-                        ${r.z.nwac_zone && !LOW.includes(S.mode) ? `<li>avalanche <strong>${esc(AVY[d.avy_danger] || (d.avy && d.avy.future ? 'not released' : 'n/a'))}</strong></li>` : ''}
-                    </ul>
-                    <div class="sk-bars" aria-label="score breakdown">${r.parts.map(p => `<div class="sk-bar" title="${esc(p.label)}: ${Math.round(p.s * 100)}% (weight ${p.w})"><span style="height:${Math.round(p.s * 100)}%"></span><em>${esc(SHORT[p.id] || p.label.split(' ')[0])}</em></div>`).join('')}</div>
-                    ${d.avy && !LOW.includes(S.mode) ? avalancheLine(d.avy) : ''}
-                    ${r.notes.map(n => `<p class="sk-note">${esc(n)}</p>`).join('')}
+                    ${pick ? '<p class="sk-pick">Your lucky pick</p>' : ''}
+                    ${t.why ? `<p class="sk-why"><strong>Why:</strong> ${esc(t.why)}.</p>` : ''}
+                    ${t.but ? `<p class="sk-why"><strong>Catch:</strong> ${esc(t.but)}.</p>` : ''}
+                    ${r.d.avy && !low ? `<p class="sk-why">${avyShort(r)}</p>${avalancheLine(r.d.avy)}` : ''}
+                    <details class="sk-more" data-id="${esc(r.z.id)}"${open.has(r.z.id) ? ' open' : ''}><summary>Timing and full details</summary>${windowLine(r)}${facts(r)}</details>
                 </article>`;
             };
+            const line = (r, i) => {
+                const t = reasons(r, ok);
+                return `<details class="sk-row" data-id="${esc(r.z.id)}"${open.has(r.z.id) ? ' open' : ''}><summary><span class="sk-rname">${i + 4}. ${esc(r.z.name)}</span><span class="sk-rfacts">${low ? (r.d.temp_f == null ? '?' : Math.round(r.d.temp_f) + ' F') : (r.d.new_snow_in == null ? '?' : r.d.new_snow_in.toFixed(1)) + ' in new'} &middot; ${r.drive.toFixed(1)} h drive${avyShort(r) ? ' &middot; ' + avyShort(r) : ''}</span><strong class="sk-rscore">${Math.round(r.total)}</strong></summary>
+                    ${t.why ? `<p class="sk-why"><strong>Why:</strong> ${esc(t.why)}.</p>` : ''}${t.but ? `<p class="sk-why"><strong>Catch:</strong> ${esc(t.but)}.</p>` : ''}${r.d.avy && !low ? avalancheLine(r.d.avy) : ''}${windowLine(r)}${facts(r)}</details>`;
+            };
+            // every area against every day left; an area with no day that fits is left out
+            const byDay = left.map(i => dayRows(i));
+            const grid = data.zones.map((z, k) => ({ z, cells: byDay.map(rs => (rs[k].why.length ? null : Math.round(rs[k].total))), why: byDay.map(rs => rs[k].why[0]) }))
+                .filter(g => g.cells.some(c => c != null)).sort((a, b) => Math.max(...b.cells) - Math.max(...a.cells));
+            const gridHtml = grid.length ? `<h2 class="sk-h">Best day for each area</h2>
+                <p class="sk-small">Scores out of 100 with your settings. The best day for each area is marked &#9733;. A few points either way is about the same. Choose a day to see its list.</p>
+                <div class="sk-scroll"><table class="sk-grid"><thead><tr><th scope="col">Area</th>${left.map(i => `<th scope="col"><button type="button" class="sk-gday" data-k="day" data-v="${i}" aria-pressed="${i === S.day}">${esc(dayLabel(allDays[i].date)).replace(' ', '<br>')}</button></th>`).join('')}</tr></thead>
+                <tbody>${grid.map(g => { const m = Math.max(...g.cells.filter(c => c != null)); return `<tr><th scope="row">${esc(g.z.name)}</th>${g.cells.map((c, j) => c == null ? `<td class="sk-gno" title="${esc(g.why[j])}">out</td>` : `<td${c === m ? ' class="sk-gbest"' : ''}>${c === m ? '&#9733; ' : ''}${c}</td>`).join('')}</tr>`; }).join('')}</tbody></table></div>
+                ${S.mode === 'backcountry' ? '<p class="sk-small">Days without a released NWAC forecast have not been screened for avalanche danger.</p>' : ''}` : '';
+            const goals = Object.entries(GOALS).filter(([, g]) => !(g.skiOnly && low));
+
             el.innerHTML = `
-            ${data.mock ? '<div class="sk-banner" role="note"><strong>Sample data.</strong> This is a first draft: the numbers below are made up to test the scoring and layout. They are not a forecast and not for planning a trip.</div>'
-                : `<div class="sk-banner" role="note"><strong>Beta test.</strong> Snow, snow level, wind, cloud and visibility are the National Blend of Models forecast${data.forecast ? ' (' + cycleLabel(data.forecast.cycle_utc) + ')' : ''} at one point near each area, not corrected for elevation. Avalanche danger is the Northwest Avalanche Center&rsquo;s rating, which covers only the next day or two; later days are listed without an avalanche screen and say so. Drive times are estimates using Google Maps Routes API.</div>`}
+            ${data.mock ? '<div class="sk-banner" role="note"><strong>Sample data.</strong> This is a first draft: the numbers below are made up to test the scoring and layout. They are not a forecast and not for planning a trip.</div>' : ''}
+            ${ageH > FORECAST_MAX_AGE_H ? `<div class="sk-banner sk-old" role="alert"><strong>This forecast is out of date.</strong> It is from ${esc(pacificTime(data.forecast.cycle_utc))}, about ${Math.round(ageH)} hours ago. Newer forecasts may look different.</div>` : ''}
             <div class="sk-ctrl">
-                <div class="sk-group"><span class="sk-label">Mode</span>${chips(Object.entries(MODES), S.mode, 'mode')}</div>
-                <div class="sk-group"><span class="sk-label">Getting wet</span>${chips(Object.entries(WET), S.wet, 'wet')}</div>
-                <div class="sk-group"><span class="sk-label">Day</span>${chips(data.zones[0].days.map((d, i) => [i, dayLabel(d.date)]), S.day, 'day')}</div>
-                <div class="sk-group"><label class="sk-label" for="sk-origin">Starting from</label>
+                <div class="sk-group sk-home"><label class="sk-label" for="sk-origin">Where are you driving from?</label>
                     <select id="sk-origin" class="sk-select">${Object.entries(data.origins).map(([k, v]) => `<option value="${k}"${k === S.origin ? ' selected' : ''}>${esc(v)}</option>`).join('')}</select></div>
-                ${(data.leave_times || []).length ? `<div class="sk-group"><label class="sk-label"><input type="checkbox" id="sk-traffic"${S.traffic ? ' checked' : ''}> Estimate traffic</label>${S.traffic ? `<label class="sk-label" for="sk-leave">Leave at</label><input id="sk-leave" class="sk-select" type="time" step="900" value="${S.leave}"><small class="sk-small">Typical Saturday-morning drive from Google, ${clock(data.leave_times[0])} to ${clock(data.leave_times[data.leave_times.length - 1])}; times outside that use the nearest. It does not know about storms or closures.</small>` : ''}</div>` : ''}
-                <div class="sk-group"><label class="sk-label" for="sk-drive">Longest drive: <b>${S.maxDrive} h</b></label><input id="sk-drive" type="range" min="1" max="6" step="0.5" value="${S.maxDrive}"></div>
-                ${LOW.includes(S.mode) ? '' : `<div class="sk-group"><label class="sk-label" for="sk-elev">Lowest elevation you will ski: <b>${S.minElev.toLocaleString()} ft</b></label><input id="sk-elev" type="range" min="1500" max="6500" step="250" value="${S.minElev}"></div>`}
+                <div class="sk-group"><span class="sk-label">What are you doing?</span>${chips(Object.entries(MODES), S.mode, 'mode')}</div>
+                <div class="sk-group"><span class="sk-label">Which day?</span>${chips(left.map(i => [i, dayLabel(allDays[i].date)]), S.day, 'day')}</div>
+                <div class="sk-group"><span class="sk-label">What matters most?</span><div class="sk-chips">${goals.map(([id, g]) => `<button type="button" class="sk-chip" aria-pressed="${goal === id}" data-goal="${id}">${g.label}</button>`).join('')}<button type="button" class="sk-chip sk-lucky" aria-pressed="${goal === 'lucky'}" data-goal="lucky">I&rsquo;m feeling lucky</button></div></div>
             </div>
-            <details class="sk-weights"><summary>Rank what conditions matter to you</summary>
-                <div class="sk-wgrid">${modeCrit.map(c => `<label title="${esc(c.tip)}"><span>${esc(c.label)}</span><input type="range" min="0" max="5" step="1" value="${S.w[c.id]}" data-w="${c.id}"><b>${S.w[c.id]}</b></label>`).join('')}</div>
-                <p class="sk-small">Slide to 0 to ignore a factor. Scores are a weighted average of each factor from 0 to 1, so the bars on each card show exactly where its score comes from.</p></details>
-            ${ok.length ? `<h2 class="sk-h">Areas that fit your criteria for ${esc(dayLabel(data.zones[0].days[S.day].date))}</h2><div class="sk-list">${ok.map(card).join('')}</div>`
-                : `<div class="sk-null"><strong>Nothing fits your criteria today.</strong> Every area was ruled out; the reasons are listed below. ${LOW.includes(S.mode) ? '<br>Stay in town. ' + TOWN_DAY : 'Loosen the drive limit or minimum elevation, or try another day. Not enough snow to ski? Try <button type="button" class="sk-link" data-k="mode" data-v="hike">Hike / run</button> or <button type="button" class="sk-link" data-k="mode" data-v="bike">Bike</button>.'}</div>`}
-            ${ok.length && LOW.includes(S.mode) && ok[0].total < STAY_IN_TOWN ? `<div class="sk-null"><strong>Nothing looks great.</strong> The best option scores under ${STAY_IN_TOWN}, so staying in town may be the better day. ${TOWN_DAY}</div>` : ''}
+            <details class="sk-weights"${fine ? ' open' : ''}><summary>Fine-tune</summary>
+                <div class="sk-ctrl">
+                <div class="sk-group"><label class="sk-label" for="sk-drive">Longest drive: <b>${S.maxDrive} h</b></label><input id="sk-drive" type="range" min="1" max="6" step="0.5" value="${S.maxDrive}"></div>
+                ${low ? '' : `<div class="sk-group"><label class="sk-label" for="sk-elev">Lowest elevation you will ski: <b>${S.minElev.toLocaleString()} ft</b></label><input id="sk-elev" type="range" min="1500" max="6500" step="250" value="${S.minElev}"></div>`}
+                <div class="sk-group"><span class="sk-label">Getting wet</span>${chips(Object.entries(WET), S.wet, 'wet')}</div>
+                ${(data.leave_times || []).length ? `<div class="sk-group"><label class="sk-check"><input type="checkbox" id="sk-traffic"${S.traffic ? ' checked' : ''}> Estimate traffic</label>${S.traffic ? `<label class="sk-label" for="sk-leave">Leave at</label><input id="sk-leave" class="sk-select" type="time" step="900" value="${S.leave}"><small class="sk-small">Typical Saturday-morning drive from Google, ${clock(data.leave_times[0])} to ${clock(data.leave_times[data.leave_times.length - 1])}; times outside that use the nearest. It does not know about storms or closures.</small>` : ''}</div>` : ''}
+                </div>
+                <div class="sk-wgrid">${modeCrit.map(c => `<label title="${esc(c.tip)}"><span>${esc(c.label)}</span><input type="range" id="sk-w-${c.id}" min="0" max="5" step="1" value="${S.w[c.id]}" data-w="${c.id}"><b>${S.w[c.id]}</b></label>`).join('')}</div>
+                <p class="sk-small">Slide to 0 to ignore a factor. Scores are a weighted average of each factor from 0 to 1. <button type="button" class="sk-link" id="sk-reset">Reset the sliders</button></p></details>
+            <div id="sk-results" tabindex="-1">
+            ${goal === 'lucky' ? `<p class="sk-luck">${lucky && lucky.none ? (S.mode === 'backcountry' ? 'No luck this time: nothing on the days NWAC has rated fits your settings.' : 'No luck this time: nothing fits your settings on any day.') : lucky ? `<strong>${esc(data.zones.find(z => z.id === lucky.id).name)} on ${esc(dayLabel(allDays[lucky.day].date))}</strong> has the best score of any day left, with ${low ? 'a clear trail and a comfortable temperature' : 'snow quality'} counted most.${S.mode === 'backcountry' ? ' Only days with a released NWAC forecast were considered.' : ''}` : `Scores still count ${low ? 'trail and temperature' : 'snow quality'} most.`}</p>` : ''}
+            ${ok.length ? `<h2 class="sk-h">Top ${Math.min(3, ok.length) > 1 ? Math.min(3, ok.length) + ' areas' : 'area'} for ${esc(dayLabel(allDays[S.day].date))}</h2><div class="sk-list">${ok.slice(0, 3).map(card).join('')}</div>
+                ${ok.length > 3 ? `<h3 class="sk-h3">Also fits</h3><div class="sk-rows">${ok.slice(3).map(line).join('')}</div>` : ''}`
+                : `<div class="sk-null"><strong>Nothing fits your criteria that day.</strong> Every area was ruled out; the reasons are listed below. ${low ? '<br>Stay in town. ' + TOWN_DAY : 'Loosen the drive limit or minimum elevation, or try another day. Not enough snow to ski? Try <button type="button" class="sk-link" data-k="mode" data-v="hike">Hike / run</button> or <button type="button" class="sk-link" data-k="mode" data-v="bike">Bike</button>.'}</div>`}
+            ${ok.length && low && ok[0].total < STAY_IN_TOWN ? `<div class="sk-null"><strong>Nothing looks great.</strong> The best option scores under ${STAY_IN_TOWN}, so staying in town may be the better day. ${TOWN_DAY}</div>` : ''}
             ${out.length ? `<details class="sk-out" ${ok.length ? '' : 'open'}><summary>Ruled out (${out.length})</summary><ul>${out.map(r => `<li><strong>${esc(r.z.name)}</strong>: ${r.why.map(esc).join('; ')}${S.mode === 'backcountry' && r.d.avy ? ` (<a href="${esc(r.d.avy.url)}" target="_blank" rel="noopener noreferrer">NWAC forecast</a>)` : ''}</li>`).join('')}</ul></details>` : ''}
-            <p class="sk-small"><strong>This is by no means a recommendation.</strong> It lists general regions that fit the criteria you set. &ldquo;Fits your criteria&rdquo; is not &ldquo;safe&rdquo;. Specific planning (route planning, the <a href="https://nwac.us" target="_blank" rel="noopener noreferrer">NWAC avalanche forecast</a>, your own assessment and the right gear) is essential for safe travel in the winter backcountry.</p>`;
-            el.querySelectorAll('.sk-chip, .sk-link').forEach(b => b.addEventListener('click', () => { S[b.dataset.k] = b.dataset.k === 'day' ? +b.dataset.v : b.dataset.v; render(); }));
-            if (el.querySelector('#sk-traffic')) el.querySelector('#sk-traffic').addEventListener('change', e => { S.traffic = e.target.checked; render(); });
-            if (el.querySelector('#sk-leave')) el.querySelector('#sk-leave').addEventListener('change', e => { if (e.target.value) { S.leave = e.target.value; render(); } });
-            el.querySelector('#sk-origin').addEventListener('change', e => { S.origin = e.target.value; render(); });
-            el.querySelector('#sk-drive').addEventListener('input', e => { S.maxDrive = +e.target.value; render(); });
-            if (el.querySelector('#sk-elev')) el.querySelector('#sk-elev').addEventListener('input', e => { S.minElev = +e.target.value; render(); });
-            el.querySelectorAll('[data-w]').forEach(i => i.addEventListener('input', e => { S.w[i.dataset.w] = +e.target.value; render(); el.querySelector('.sk-weights').open = true; }));
+            ${gridHtml}</div>
+            <p class="sk-small"><strong>This is by no means a recommendation.</strong> It lists general regions that fit the criteria you set. &ldquo;Fits your criteria&rdquo; is not &ldquo;safe&rdquo;. Specific planning (route planning, the <a href="https://nwac.us" target="_blank" rel="noopener noreferrer">NWAC avalanche forecast</a>, your own assessment and the right gear) is essential for safe travel in the winter backcountry.</p>
+            ${data.forecast && !data.mock ? `<p class="sk-small">Beta test. Forecast: National Blend of Models from ${esc(pacificTime(data.forecast.cycle_utc))}, at one point near each area, not corrected for elevation.</p>` : ''}`;
+
+            // redraw, then put the keyboard focus back on the control that was used
+            const redraw = key => { render(); const f = key && el.querySelector(key); if (f) f.focus(); };
+            const rescore = () => { if (goal === 'lucky') feelLucky(); };
+            el.querySelectorAll('[data-k]').forEach(b => b.addEventListener('click', () => {
+                const k = b.dataset.k, v = b.dataset.v;
+                S[k] = k === 'day' ? +v : v;
+                if (k === 'day') lucky = lucky && lucky.day === S.day ? lucky : null;
+                else rescore();
+                if (k === 'mode' && goal === 'snow' && LOW.includes(S.mode)) { goal = null; S.w = weights(Object.fromEntries(CRIT.map(c => [c.id, c.w]))); }
+                redraw(`${b.classList.contains('sk-gday') ? '.sk-gday' : '.sk-chip'}[data-k="${k}"][data-v="${v}"]`);
+            }));
+            el.querySelectorAll('[data-goal]').forEach(b => b.addEventListener('click', () => {
+                const g = b.dataset.goal;
+                if (goal === g && g !== 'lucky') { goal = null; S.w = Object.fromEntries(CRIT.map(c => [c.id, c.w])); } else { goal = g; if (g !== 'lucky') S.w = weights(GOALS[g].w); }
+                lucky = null;
+                rescore();
+                redraw(`[data-goal="${g}"]`);
+                if (g === 'lucky') { const t = el.querySelector('#sk-results'); t.focus({ preventScroll: true }); t.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }
+            }));
+            el.querySelectorAll('details[data-id]').forEach(d => d.addEventListener('toggle', () => { if (d.open) open.add(d.dataset.id); else open.delete(d.dataset.id); }));
+            el.querySelector('.sk-weights').addEventListener('toggle', e => { fine = e.target.open; });
+            el.querySelector('#sk-reset').addEventListener('click', () => { goal = null; lucky = null; S.w = Object.fromEntries(CRIT.map(c => [c.id, c.w])); redraw('#sk-reset'); });
+            if (el.querySelector('#sk-traffic')) el.querySelector('#sk-traffic').addEventListener('change', e => { S.traffic = e.target.checked; rescore(); redraw('#sk-traffic'); });
+            if (el.querySelector('#sk-leave')) el.querySelector('#sk-leave').addEventListener('change', e => { if (e.target.value) { S.leave = e.target.value; rescore(); redraw('#sk-leave'); } });
+            el.querySelector('#sk-origin').addEventListener('change', e => { S.origin = e.target.value; try { localStorage.setItem(HOME_KEY, S.origin); } catch (x) {} rescore(); redraw('#sk-origin'); });
+            // "change", not "input": redrawing mid-drag would drop the slider. The number beside it follows the drag.
+            el.querySelectorAll('.sk-weights input[type=range]').forEach(i => {
+                const b = i.closest('label, .sk-group').querySelector('b');
+                i.addEventListener('input', () => { b.textContent = i.id === 'sk-drive' ? i.value + ' h' : i.id === 'sk-elev' ? (+i.value).toLocaleString() + ' ft' : i.value; });
+                i.addEventListener('change', () => {
+                    if (i.id === 'sk-drive') { S.maxDrive = +i.value; rescore(); } else if (i.id === 'sk-elev') { S.minElev = +i.value; rescore(); } else { S.w[i.dataset.w] = +i.value; goal = null; lucky = null; }
+                    redraw('#' + i.id);
+                });
+            });
         }
         render();
         document.addEventListener('visibilitychange', () => { if (!document.hidden) render(); });      // a tab left open must not keep an expired rating
