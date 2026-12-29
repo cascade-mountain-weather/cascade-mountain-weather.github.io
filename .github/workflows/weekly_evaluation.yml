@@ -72,15 +72,47 @@ jobs:
             python scripts/weekly_evaluation.py
           fi
 
+      # HRRR, RRFS and HRDPS weekend totals from more than one run (scripts/weekend_runs.py). Extra: if any of this fails, the scores
+      # above are still committed. Also runs when the weekend was scored by hand but has no totals yet.
+      - name: Check for model weekend totals
+        id: runs
+        if: steps.score.outputs.status == 'scored' || steps.score.outputs.status == 'already-scored'
+        env:
+          FIRST_DAY: ${{ steps.score.outputs.first_day }}
+        run: |
+          if [ -f "data/forecasts/weekend_runs_${FIRST_DAY}.json" ]; then echo "needed=false"; else echo "needed=true"; fi >> "$GITHUB_OUTPUT"
+
+      - name: Set up ecCodes (Herbie reads GRIB2)
+        if: steps.runs.outputs.needed == 'true'
+        continue-on-error: true
+        uses: conda-incubator/setup-miniconda@v3
+        with:
+          python-version: "3.11"
+          channels: conda-forge
+          channel-priority: strict
+          miniforge-version: latest
+          activate-environment: models
+
+      - name: Build model weekend totals
+        if: steps.runs.outputs.needed == 'true'
+        continue-on-error: true
+        shell: bash -el {0}
+        env:
+          FIRST_DAY: ${{ steps.score.outputs.first_day }}
+        run: |
+          mamba install -y -n models herbie-data cfgrib eccodes xarray pandas numpy pyyaml
+          python scripts/weekend_runs.py --first-day "$FIRST_DAY"
+          python scripts/build_evaluation_json.py
+
       - name: Commit and push
-        if: steps.score.outputs.status == 'scored'
+        if: steps.score.outputs.status == 'scored' || steps.runs.outputs.needed == 'true'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
           git remote set-url origin https://x-access-token:${GITHUB_TOKEN}@github.com/${{ github.repository }}
-          git add data/evaluation assets/data/evaluation.json
+          git add data/evaluation data/forecasts assets/data/evaluation.json
           git commit -m "Score weekend ${{ steps.score.outputs.first_day }} [skip ci]" || echo "No changes to commit"
           git pull --rebase origin main
           git push origin main

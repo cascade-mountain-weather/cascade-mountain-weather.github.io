@@ -13,7 +13,8 @@ Run from the repo root in the `cmw-herbie` conda env (Herbie, cfgrib, eccodes; s
    `python scripts/draft_forecast_tables.py` drafts the post's snowfall and snow-level tables from it.
 2. **Monday, after the weekend:** `python scripts/score_forecast.py data/forecasts/nbm_snapshot_<first-day>.json` scores it against SNOTEL snowfall and precipitation (`scripts/snotel_obs.py`) and the radiosonde freezing level, and reads your ranges from the post's `ours.json` (or the older post tables, `scripts/ours_from_posts.py`). The snow level is still computed for the backfill but is no longer shown. Output: `data/evaluation/score_<first-day>.json`.
    `score_forecast.py` also adds HRRR/HRDPS (saved in the snapshot by `nbm_snapshot.py`) and the CoCoRaHS cross-check.
-3. `python scripts/build_evaluation_json.py` rebuilds `assets/data/evaluation.json`, which `evaluation.html` reads in the browser. The weekend's season comes from its date.
+3. `python scripts/weekend_runs.py --first-day <first-day>` (needs Herbie) builds the HRRR, RRFS and HRDPS weekend totals from more than one run. The Monday workflow does it if you skip it.
+4. `python scripts/build_evaluation_json.py` rebuilds `assets/data/evaluation.json`, which `evaluation.html` reads in the browser. The weekend's season comes from its date.
 
 ## Notes
 

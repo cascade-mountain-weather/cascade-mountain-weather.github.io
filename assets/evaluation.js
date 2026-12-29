@@ -8,8 +8,8 @@
 // an estimate from SNOTEL stations and is itself a range (new-snow density is unknown), so it is drawn as a
 // band and only its midpoint is used for errors and hits.
 //
-// Two ways to compare: the weekend total (NBM and our forecast), or Friday only, which adds HRRR and HRDPS. Those
-// two models run 48 hours, so they cannot give a weekend total; Friday (day 1) is the window they all cover.
+// Two ways to compare: the weekend total, or Friday only. One HRRR, RRFS or HRDPS run seldom covers the weekend, so their totals
+// add later runs (scripts/weekend_runs.py) and have an easier job than the NBM and our forecast; Friday (day 1) uses one run each.
 
 (function () {
     'use strict';
@@ -137,7 +137,7 @@
 
         $('eval-trackers').innerHTML = D.products.map(p => {
             if (!live.some(l => l.id === p.id)) {
-                const why = POINT.includes(p.id) ? (S.win === 'total' ? 'Choose the Friday view to compare' : isPeriod() ? 'Not archived for 12-hour periods yet' : p.id === 'hrdps' ? 'Not archived: starts when the 2026&ndash;27 forecasts begin' : p.id === 'rrfs' ? 'Starts when the 2026&ndash;27 forecasts begin' : 'No data for this season yet')
+                const why = POINT.includes(p.id) ? (isPeriod() ? 'Not archived for 12-hour periods yet' : p.id === 'hrdps' ? 'Not archived: starts when the 2026&ndash;27 forecasts begin' : p.id === 'rrfs' ? 'Starts when the 2026&ndash;27 forecasts begin' : 'No data for this season yet')
                     : p.id === 'ours' && S.win !== 'total' ? (isPeriod() ? 'Our forecast is the weekend total only' : 'No day-level forecast saved yet') : 'Coming soon';
                 return `<div class="eval-card eval-card--off"><h4>${esc(p.label)}</h4><div class="eval-note">${why}</div></div>`;
             }
@@ -150,7 +150,9 @@
                     <li>Observed value inside the range ${pct(m.hit)}</li>
                     <li class="eval-ci">${m.n} area-weekends</li>
                 </ul></div>`;
-        }).join('');
+        }).join('') + (S.win === 'total' && live.some(p => POINT.includes(p.id)) ? `<p class="eval-sub" style="grid-column:1/-1"><strong>Not an even contest:</strong>
+            HRRR, RRFS and HRDPS weekend totals add newer runs from later in the weekend, so they have an edge over our forecast and the NBM. Choose Friday only to compare one run each.
+            The ranks use only the area-weekends every product has.</p>` : '');
     }
 
     // ---- heatmap and map ----------------------------------------------------------------------
@@ -317,6 +319,14 @@
 
     const dayName = (first, k) => { const d = new Date(`${first}T12:00:00Z`); d.setUTCDate(d.getUTCDate() + k); return d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }); };
 
+    // Which runs a model's weekend total was built from: " (Fri: Thu 18Z run; Sat to Sun: Sat 12Z run)"
+    function runsText(wk, pid) {
+        const day = d => d.toLocaleDateString('en-US', { weekday: 'short', timeZone: 'UTC' });
+        const nth = k => day(new Date(Date.parse(`${wk.id}T12:00:00Z`) + (k - 1) * 864e5));
+        const runs = (wk.runs || {})[pid];
+        return runs ? ` (${runs.map(([c, a, b]) => `${nth(a)}${b > a ? ` to ${nth(b)}` : ''}: ${day(new Date(c))} ${c.slice(11, 13)}Z run`).join('; ')})` : '';
+    }
+
     function renderDetail() {
         const box = $('eval-detail');
         if (S.weekend === null || !D.weekends[S.weekend]) { box.hidden = true; return; }
@@ -349,7 +359,7 @@
         box.hidden = false;
         box.innerHTML = `<button type="button" class="ed-close" aria-label="Close">&times;</button>
             <h4>${esc(wk.label)} &middot; ${S.area === 'ALL' ? 'average of the 9 areas' : esc(S.area)}</h4>
-            <ul class="eval-lines">${line(`Observed, ${winName()}`, tot.obs)}${line('NBM', tot.nbm)}${line('Our forecast', tot.ours)}${POINT.map(pid => (tot[pid] ? `<li>${pid.toUpperCase()}: <strong>${fmt(tot[pid][1])} in</strong></li>` : '')).join('')}</ul>
+            <ul class="eval-lines">${line(`Observed, ${winName()}`, tot.obs)}${line('NBM', tot.nbm)}${line('Our forecast', tot.ours)}${POINT.map(pid => (tot[pid] ? `<li>${pid.toUpperCase()}: <strong>${fmt(tot[pid][1])} in</strong>${S.win === 'total' ? runsText(wk, pid) : ''}</li>` : '')).join('')}</ul>
             <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Day by day, observed and NBM">${g}</svg>
             <p class="eval-note">Grey = observed. Blue = NBM.${dayVals.some(d => d.ours) ? ' Orange = our forecast.' : ' Our forecast was only a weekend total.'}</p>`;
     }
@@ -400,7 +410,7 @@
     const COCO_ROWS = 12;
 
     function renderCocoControls() {
-        const opts = ['<option value="all">All weekends</option>'].concat(D.weekends.map((w, i) => `<option value="${i}">${esc(w.label)}</option>`));
+        const opts = ['<option value="all">All weekends</option>'].concat(D.weekends.map((w, i) => `<option value="${i}">${esc(w.label)}</option>`).reverse());   // newest first
         $('eval-cococontrols').innerHTML = `
             <label>Weekend <select id="coco-weekend">${opts.join('')}</select></label>
             <label>Station elevation <select id="coco-elev"><option value="0">Any</option><option value="1000">1,000 ft or higher</option><option value="2000">2,000 ft or higher</option><option value="3000">3,000 ft or higher</option></select></label>
@@ -431,7 +441,7 @@
             if (COCO.snowOnly && !(vals[m - 1] > 0 || r.obs[1] >= 0.5)) return;
             out.push({ r, n: use.length, full: full.length > 0, med, max: vals[m - 1], top });
         });
-        return out.sort((p, q) => p.r.w - q.r.w || p.r.a.localeCompare(q.r.a));
+        return out.sort((p, q) => q.r.w - p.r.w || p.r.a.localeCompare(q.r.a));
     }
 
     function renderCoco() {
@@ -495,7 +505,7 @@
         $('eval-method').innerHTML = `
         <ul>
         <li><strong>Our forecast and the NBM.</strong> The NBM (National Blend of Models) median and 25&ndash;75% range for the weekend total, and our range from each post. For 2025&ndash;26 the NBM was rebuilt from the model archive using the Thursday 19Z run, not the exact numbers seen at the time.</li>
-        <li><strong>HRRR, RRFS, and HRDPS</strong> snowfall values. HRRR and HRDPS run 48 hours, so they are compared starting on Friday; RRFS runs out to 84 hours. HRRR and RRFS snowfall is direct model output; HRDPS snowfall is an estimate from its precipitation times 10, an assumed snow-liquid ratio.</li>
+        <li><strong>HRRR, RRFS, and HRDPS</strong> snowfall values. HRRR and HRDPS run 48 hours and RRFS 84, so one run seldom covers the weekend. For the weekend total, each uses the run available when the forecast was written for every full day it reaches, then a newer run started at 12Z on the first missing day. Those later runs have less lead time, which helps these models. The Friday view uses one run each. HRDPS runs are kept only a few weeks, so its totals start with December 4&ndash;6, 2026. HRRR and RRFS snowfall is direct model output; HRDPS snowfall is an estimate from its precipitation times 10, an assumed snow-liquid ratio.</li>
         <li><strong>Observed snowfall</strong> is an estimate from nearby SNOTEL stations (snow water equivalent and depth). Precipitation increases while temperatures were above 35&deg;F are treated as rain. The estimate is a range because new-snow density is unknown. The range uses new-snow densities of 8% to 14%, with 10% as the typical value.</li>
         <li><strong>Precipitation</strong> is liquid water: the SNOTEL stations&rsquo; precipitation gain against each forecast&rsquo;s estimated total.</li>
         <li><strong>Freezing level</strong> is compared at the Quillayute and Salem soundings sites: the sounding&rsquo;s freezing level against the 0&deg;C isotherm HRRR and RRFS forecast at that time.</li>

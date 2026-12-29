@@ -18,6 +18,8 @@ Record fields (inches), per weekend and area:
                                present when it differs, i.e. when the author's forecast was saved
   nbm       [p25, p50, p75]
   ours      [low, high] or null
+  hrrr|rrfs|hrdps  x   weekend total built from more than one run (scripts/weekend_runs.py); each weekend's `runs` lists them:
+            {model: [[cycle, first day, last day], ...]}, days counted from 1
   days      {day1|day2|day3: {obs: [...], nbm: [...], hrrr: x, hrdps: x, coco: {...}}}  for the per-day view and the
             Friday comparison (HRRR and HRDPS run 48 hours, so they have a value for day1 only; HRDPS only for weekends
             scored live, since it is not archived)
@@ -40,6 +42,7 @@ import yaml
 ROOT = Path(__file__).resolve().parent.parent
 SCORE_DIRS = [ROOT / "data" / "evaluation" / "backfill", ROOT / "data" / "evaluation"]
 SITES = ROOT / "data" / "nbm" / "sites.yml"
+RUNS_DIR = ROOT / "data" / "forecasts"      # weekend_runs_<first-day>.json
 OUT = ROOT / "assets" / "data" / "evaluation.json"
 
 SEASONS = [
@@ -141,10 +144,13 @@ def main():
         s = json.loads(path.read_text(encoding="utf-8"))
         first = date.fromisoformat(first_day)
         wi = len(weekends)
+        runs_path = RUNS_DIR / f"weekend_runs_{first_day}.json"
+        multi = json.loads(runs_path.read_text(encoding="utf-8"))["models"] if runs_path.exists() else {}
         weekends.append({"id": first_day, "season": season_of(first_day), "label": f"{first:%b} {first.day}–{(first + timedelta(days=2)).day}",
                          "thursday": (first - timedelta(days=1)).isoformat(), "nbm_cycle": s["nbm_cycle_utc"],
                          "has_ours": bool(s.get("our_forecast_found")),
-                         **({"note": "Scored against the center of the observed range."} if first_day in OBS_CENTER else {})})
+                         **({"note": "Scored against the center of the observed range."} if first_day in OBS_CENTER else {}),
+                         **({"runs": {m: [[r["cycle_utc"], int(r["days"][0][3:]), int(r["days"][-1][3:])] for r in v["runs"]] for m, v in multi.items()}} if multi else {})})
         for name, a in s["areas"].items():
             areas.setdefault(name, {"id": name, "name": name, "lat": coords.get(name, (None, None))[0], "lon": coords.get(name, (None, None))[1],
                                     "obs_stations": a.get("obs_stations"), "forecast_elev_ft": a.get("forecast_elev_ft")})
@@ -155,6 +161,9 @@ def main():
                    "obs": triple(tot.get("observed"), ("low", "mid", "high")),
                    "nbm": triple(tot.get("nbm"), ("p25", "p50", "p75")),
                    "ours": tot.get("ours")}
+            for m, v in multi.items():
+                if name in v["sites"]:
+                    rec[m] = v["sites"][name]["snowfall_in"]
             if tot.get("observed_for_ours"):
                 rec["obs_ours"] = triple(tot["observed_for_ours"], ("low", "mid", "high"))
             days = {}
@@ -190,6 +199,7 @@ def main():
             prec = {}
             if precip_entry(tot):
                 prec["total"] = precip_entry(tot)
+                prec["total"].update({m: v["sites"][name]["liquid_in"] for m, v in multi.items() if name in v["sites"]})
             pdays = {wid: precip_entry(w) for wid, w in a["windows"].items() if wid.startswith("day") and precip_entry(w)}
             pper = {wid: precip_entry(w) for wid, w in a["windows"].items() if wid in PERIOD_IDS and precip_entry(w)}
             if pdays:
@@ -218,9 +228,9 @@ def main():
         "products": [
             {"id": "nbm", "label": "NBM", "long": "NBM median, with the 25th–75th percentile range", "kind": "range", "available": True},
             {"id": "ours", "label": "Our forecast", "long": "Our forecast range (weekend total)", "kind": "range", "available": True},
-            {"id": "hrrr", "label": "HRRR", "long": "HRRR (single value, first 48 hours: Friday)", "kind": "point", "available": True},
-            {"id": "rrfs", "label": "RRFS", "long": "RRFS (single value, first 84 hours: Friday and Saturday)", "kind": "point", "available": True},
-            {"id": "hrdps", "label": "HRDPS", "long": "HRDPS (single value, first 48 hours: Friday; assumes 10:1 snow ratio)", "kind": "point", "available": True},
+            {"id": "hrrr", "label": "HRRR", "long": "HRRR (single value; 48-hour runs, so weekend totals add later runs)", "kind": "point", "available": True},
+            {"id": "rrfs", "label": "RRFS", "long": "RRFS (single value; 84-hour runs, so most weekend totals add a later run)", "kind": "point", "available": True},
+            {"id": "hrdps", "label": "HRDPS", "long": "HRDPS (single value; 48-hour runs, so weekend totals add later runs; assumes 10:1 snow ratio)", "kind": "point", "available": True},
         ],
         "periods": PERIODS,
         "areas": list(areas.values()),
