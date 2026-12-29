@@ -1,61 +1,54 @@
-// Shared model-image viewer for the synoptic and precipitation tool pages.
+// Shared map viewer for the forecast tools, the satellite loop and the long-term outlooks: one to four maps at once.
 //
-//   CMWViewer.mount(rootEl, { selectors: [...], resolve(state) { ... } })
+//   CMWViewer.mount(rootEl, { selectors: [...], resolve(state) { ... }, start: [state, ...], old(state, params) { ... } })
 //
-// `selectors` are chip groups ({key, label, options: [{value,label}] or a
-// function of the state}). `resolve(state)` returns the current product:
+// Every map has its own state, one value per selector. `selectors` are {key, label, options: [{value, label}] or a function of the
+// state}. `resolve(state)` returns the view for one map:
 //   { title, hours: [0, 6, ...] | [null], urlFor(run, hour), runs: [Date, ...],
 //     runExact: bool, info: { what, how, source, sourceUrl }, fallbackUrl }
-// `runs` are candidate model runs, newest first; the viewer loads the first
-// frame of each until one works, so a missing newest run falls back to the
-// previous one. Single-image products use hours: [null].
+// `runs` are candidate model runs, newest first; each map finds its own newest usable run. Single-image products use hours: [null].
+// `start` is the set of maps a page opens with (default one). `old` turns a link made before Dec 2026 (layout=compare&vs=...) into
+// the state of its second map.
 //
-// Side by side: a view may also carry `compare: [{label, view}, {label, view}]` (two ordinary views, each with its
-// own runs, hours and urlFor). The viewer then finds the newest run of each, keeps the forecast times both have a
-// frame for, and steps through them together, with the two maps next to each other (stacked on a narrow screen). Two
-// single-image products (hours: [null]) are simply shown together, each at its own newest run.
+// Selectors: the one marked `list: true` (the product) is a dropdown of groups that stay folded; an option can carry `group`,
+// `groupNote`, `set` (values for other selectors, so a set of maps can be listed one by one) or `href` (a link out). `within: '<key>'`
+// groups the list by another selector (the type), which then has no control of its own. `top: true` (the model, which map of a set)
+// shows as buttons, or a dropdown when the labels are long; `short` is a shorter label. Everything else is a dropdown. `hidden: true`
+// has no control. The slim title over a map is the product's label and the `top` choices, unless the view gives `name` and `tag`.
 //
-// Observations by the clock (the satellite loop): `observed: 'text'` plus `clock: true` shows each frame's Pacific time
-// with minutes and its Z time; `startAtEnd` opens on the newest frame; `frameScale` shortens the play delay (0.35 for
-// 10-minute frames); `overlay` is an SVG element (viewBox matching the image, preserveAspectRatio none) laid over the
-// image that follows it through zoom and pan.
+// One clock: the slider covers every time that any map has. A map without a frame at that time shows its last one and says which
+// time it is; after its last frame it fades and says when it ended. Observed maps (`observed: 'text'`) follow the clock only when
+// every map is observed; beside a forecast they stay on their newest frame.
 //
-// Part of a figure: `crop: { w, h, fits(img), parts: [[sx, sy, sw, sh, dx, dy, dw, dh], ...] }` draws those pieces of the source
-// image on a w x h canvas laid over a blank image of that size, so zoom, pan and Expand work as usual. It works in side by
-// side too. If `fits` says the source has changed its layout, the whole figure is shown instead of a wrong crop.
+// Other view options: `clock: true` shows minutes and stamps the time on the image (the satellite loop); `startAtEnd` opens on the
+// newest frame; `frameScale` shortens the play delay; `maxWidth` caps the width; `overlay` is an SVG element laid over the image;
+// `area` names what the map covers, and maps of the same area and shape zoom and move together; `timeText(hour)` gives
+// {main, sub, tick} for frames that are weeks or seasons; `runLabel` and `latestNote` word the line about the run.
 //
-// Controls: a sidebar on the left. The selector marked `list: true` (the product) is a list with one group open at a time; give
-// it `within: '<key>'` to group it by another selector (the type), which then has no control of its own. `top: true` (the
-// model, which map of a set) goes in a row right above the map, as buttons, or a dropdown when the labels are long (an option can
-// carry a `short` label for its button). Every other selector is a dropdown in the sidebar. "Hide" folds the sidebar away. Below 900 px one button under the
-// page title opens the same controls in a panel at the bottom of the screen, with the map still showing above it.
+// Part of a figure: `crop: { w, h, fits(img), parts: [[sx, sy, sw, sh, dx, dy, dw, dh], ...] }` draws those pieces of the source image
+// on a w x h canvas. If `fits` says the source has changed its layout, the whole figure is shown instead of a wrong crop.
+// Cropped page: `frame: {url, width, height, crop: {x, y, w, h}}` loads another site's page at that size and clips it to the crop box.
 //
-// Look: a video player. The controls are a slim strip under the image, a tap on the image expands it (dark background), and
-// on a phone held upright the expanded map fills the height left on screen and is dragged sideways instead of shrunk to
-// the screen width. The valid time and model run are in the strip; only a `clock` loop stamps its time on the image.
-//
-// Cropped page: a view may carry `frame: {url, width, height, crop: {x, y, w, h}}` instead of images. Another site's page is
-// loaded at that fixed size (so its layout never changes), then clipped to the crop box and scaled to fit the column.
+// Layout: on a wide screen the controls are a panel on the left with an edge to pull, and the maps are the largest size that shows
+// every one of them whole. Under 760 px the maps stack, and a map's title opens its controls from the bottom of the screen.
 (function () {
     'use strict';
 
-    const PAC = 'America/Los_Angeles';
-    const fmtPac = new Intl.DateTimeFormat('en-US', {
-        timeZone: PAC, weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', timeZoneName: 'short',
-    });
-    const fmtDay = new Intl.DateTimeFormat('en-US', { timeZone: PAC, weekday: 'short', month: 'numeric', day: 'numeric' });
+    const PAC = 'America/Los_Angeles', MAX_MAPS = 4, GAP = 8, STRIP = 32, MIN_PANEL = 236, MAX_PANEL = 560, GRIP = 16;
+    const fmt = o => new Intl.DateTimeFormat('en-US', Object.assign({ timeZone: PAC }, o));
+    const fmtPac = fmt({ weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', timeZoneName: 'short' });
+    const fmtPacMin = fmt({ weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' });
+    const fmtDay = fmt({ weekday: 'short', month: 'numeric', day: 'numeric' });
+    const fmtWd = fmt({ weekday: 'short' }), fmtMd = fmt({ month: 'numeric', day: 'numeric' });
     const fmtDayKey = new Intl.DateTimeFormat('en-CA', { timeZone: PAC });
-    const fmtOnlyHour = new Intl.DateTimeFormat('en-US', { timeZone: PAC, hour: 'numeric', hour12: false });
-    const fmtPacMin = new Intl.DateTimeFormat('en-US', {
-        timeZone: PAC, weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short',
-    });
     const fmtObsDay = new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
     const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
     const pad = (n, w) => String(n).padStart(w || 2, '0');
     const zulu = d => `${pad(d.getUTCHours())}Z ${DOW[d.getUTCDay()]} ${d.getUTCMonth() + 1}/${d.getUTCDate()}`;
-    const pacific = d => fmtPac.format(d).replace(',', '').replace(/,/g, '');
+    const pacific = d => fmtPac.format(d).replace(/,/g, '');
     const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
     // "PDT (UTC-7)" or "PST (UTC-8)" for right now, so the explainer is never stale.
     function pacificNow() {
@@ -64,28 +57,12 @@
         return { abbr, offset: abbr === 'PDT' ? 7 : 8 };
     }
 
-    function probe(url) {
-        return new Promise(resolve => {
-            const im = new Image();
-            im.onload = () => resolve(true);
-            im.onerror = () => resolve(false);
-            im.src = url;
-        });
-    }
-
-    // Show a loaded frame: the image itself, or only the pieces a `crop` asks for (drawn on `canvas`, over a blank image of that size)
-    function paint(im, canvas, crop, loaded) {
-        canvas.hidden = !crop || !crop.fits(loaded);
-        if (canvas.hidden) { im.src = loaded.src; return; }
-        canvas.width = crop.w;
-        canvas.height = crop.h;
-        const ctx = canvas.getContext('2d');
-        ctx.fillStyle = '#fff';
-        ctx.fillRect(0, 0, crop.w, crop.h);
-        ctx.imageSmoothingQuality = 'high';
-        crop.parts.forEach(p => ctx.drawImage(loaded, ...p));
-        im.src = 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${crop.w}" height="${crop.h}"/>`);
-    }
+    const loadImage = url => new Promise(resolve => {
+        const im = new Image();
+        im.onload = () => resolve(im);
+        im.onerror = () => resolve(null);
+        im.src = url;
+    });
 
     // A run counts as usable when at least this share of its frames exist; a run still being posted falls short.
     const MIN_SHARE = 0.75;
@@ -98,7 +75,7 @@
         const worker = async () => {
             while (next < hours.length && !stale()) {
                 const h = hours[next++];
-                if (await probe(v.urlFor(r, h))) have.add(h);
+                if (await loadImage(v.urlFor(r, h))) have.add(h);
             }
         };
         await Promise.all(Array.from({ length: Math.min(6, hours.length) }, worker));
@@ -109,7 +86,7 @@
     // A run with many frames is judged from a sample (first, middle and last forecast hour) instead of every frame:
     // the sources post a run in order, so the last frame existing means the run is whole, and the frames are large
     // (a Utah map is over 1 MB), so asking for all of them just to pick a run made the page slow or time out.
-    // Any individual frame that is still missing is skipped when playing (see show()).
+    // Any individual frame that is still missing is dropped when it fails to load (see show()).
     // Single-image products (and views with one candidate run) only need the one frame to exist.
     // Returns { run, have: Set of hours, fellBack } or null.
     const SAMPLE_OVER = 8;
@@ -143,745 +120,744 @@
     }
 
     function mount(root, cfg) {
-        const state = {};
-        // restore from the URL hash so a view can be shared
-        const hash = new URLSearchParams(location.hash.slice(1));
-        cfg.selectors.forEach(s => {
-            const opts = typeof s.options === 'function' ? s.options(state) : s.options;
-            const want = hash.get(s.key);
-            state[s.key] = (opts.find(o => o.value === want && !o.href) || opts[0]).value;
-        });
+        const optionsOf = (s, st) => (typeof s.options === 'function' ? s.options(st) : s.options);
+        const listSel = cfg.selectors.find(s => s.list), parentKeys = new Set(cfg.selectors.map(s => s.within).filter(Boolean));
+        // Give every selector a value that exists, in order (later options depend on earlier choices)
+        function fix(st) {
+            cfg.selectors.forEach(s => {
+                const opts = optionsOf(s, st).filter(o => !o.href);
+                if (!opts.some(o => o.value === st[s.key])) st[s.key] = opts[0].value;
+            });
+            return st;
+        }
+
+        // ---- the set of maps: from the address (so a view can be shared), else what this device had last, else what the page opens with ----
+        const MEM = 'cmw-viewer-maps:' + location.pathname;
+        const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* private window */ } } };
+        const hash = new URLSearchParams(location.hash.includes('=') ? location.hash.slice(1) : store.get(MEM) || '');
+        const readState = pre => { const st = {}; cfg.selectors.forEach(s => { const v = hash.get(pre + s.key); if (v != null) st[s.key] = v; }); return st; };
+        let maps = [];
+        const first = readState('');
+        if (Object.keys(first).length) {
+            maps.push(fix(first));
+            for (let i = 2; i <= MAX_MAPS; i++) { const st = readState(i + '.'); if (Object.keys(st).length) maps.push(fix(st)); }
+            const second = maps.length === 1 && cfg.old && hash.get('layout') === 'compare' ? cfg.old(maps[0], hash) : null;
+            if (second) maps.push(fix(Object.assign({}, maps[0], second)));
+        } else maps = (cfg.start || [{}]).map(s => fix(Object.assign({}, s)));
+
+        let sel = 0, one = hash.get('view') === 'one', sheet = false, menu = false, openGroup = -1, undo = [];
+        let side = true, panelW = 0;   // panelW 0: the width the maps leave over
+        panelW = +store.get('cmw-viewer-panel-width') || 0;
+        side = !store.get('cmw-viewer-menu-hidden');
 
         root.classList.add('mv');
         root.innerHTML = `
-            <div class="mv-side">
-                <button type="button" class="mv-now" aria-expanded="false" aria-controls="mv-panel"><span class="mv-now-title"></span><span class="mv-now-show">Show menu</span></button>
-                <div class="mv-backdrop" hidden></div>
-                <div class="mv-panel" id="mv-panel" role="group" aria-label="Choose a map">
-                    <div class="mv-panel-head"><strong>Choose a map</strong><button type="button" class="mv-hide">Hide</button><button type="button" class="mv-done">Done</button></div>
-                    <div class="mv-selectors"></div>
-                </div>
+            <div class="mv-work">
+                <div class="mv-side" role="group" aria-label="Map controls"></div>
+                <button type="button" class="mv-grip" role="separator" aria-orientation="vertical" aria-label="Width of the controls. Drag, or use the arrow keys" title="Drag to resize. Double-click to reset."></button>
+                <div class="mv-grid"></div>
             </div>
-            <div class="mv-main">
+            <div class="mv-foot"></div>
+            <div class="mv-sheet" role="group" aria-label="Change this map" hidden></div>
+            <button type="button" class="mv-close" hidden>&#10005; Close</button>
             <h2 class="mv-title" aria-live="polite"></h2>
-            <div class="mv-top"></div>
-            <p class="mv-panhint">Drag to pan, or turn your phone for the whole map.</p>
-            <div class="mv-screen">
-            <div class="mv-stage">
-                <img class="mv-img" alt="" draggable="false" />
-                <div class="mv-overlay" hidden aria-hidden="true"></div>
-                <div class="mv-zoom" role="group" aria-label="Zoom">
-                    <button type="button" class="mv-zbtn mv-zin" aria-label="Zoom in">+</button>
-                    <button type="button" class="mv-zbtn mv-zout" aria-label="Zoom out">&minus;</button>
-                    <button type="button" class="mv-zbtn mv-zreset" aria-label="Fit to width">Fit</button>
-                    <button type="button" class="mv-zbtn mv-zfull" aria-pressed="false" aria-label="Expand the map to fill the screen">&#10530; Expand</button>
-                </div>
-                <div class="mv-loading" hidden>Loading…</div>
-                <div class="mv-fail" hidden></div>
-            </div>
-            </div>
-            <div class="mv-pairwrap mv-off">
-                <div class="mv-pair-tools" role="group" aria-label="Zoom both maps">
-                    <span>Zoom both:</span>
-                    <button type="button" class="mv-zbtn mv-pzin" aria-label="Zoom both in">+</button>
-                    <button type="button" class="mv-zbtn mv-pzout" aria-label="Zoom both out">&minus;</button>
-                    <button type="button" class="mv-zbtn mv-pzreset" aria-label="Fit both to width">Fit</button>
-                    <span class="mv-pair-tip">When zoomed, scroll or drag either map and the other follows.</span>
-                </div>
-                <div class="mv-pair">
-                    <figure class="mv-pair-fig"><figcaption></figcaption><div class="mv-pair-view"><img class="mv-pair-img" alt="" draggable="false" /></div></figure>
-                    <figure class="mv-pair-fig"><figcaption></figcaption><div class="mv-pair-view"><img class="mv-pair-img" alt="" draggable="false" /></div></figure>
-                </div>
-            </div>
-            <div class="mv-frame mv-off"></div>
-            <div class="mv-bar">
-                <div class="mv-controls" hidden>
-                    <button type="button" class="mv-btn mv-prev" aria-label="Previous frame">&#9664;</button>
-                    <button type="button" class="mv-btn mv-play" aria-label="Play">&#9654;</button>
-                    <button type="button" class="mv-btn mv-next" aria-label="Next frame">&#9654;</button>
-                    <div class="mv-sliderwrap">
-                        <input type="range" class="mv-slider" min="0" value="0" step="1" aria-label="Forecast hour" />
-                        <div class="mv-days" aria-hidden="true"></div>
-                    </div>
-                    <button type="button" class="mv-btn mv-speed" aria-label="Playback speed">1×</button>
-                </div>
-                <div class="mv-time" aria-live="polite"></div>
-            </div>
-            <figure class="mv-extra" hidden><img class="mv-extra-img lightbox-img" alt="" /><figcaption></figcaption></figure>
-            <details class="mv-info" open>
+            <details class="mv-info">
                 <summary>What this shows</summary>
                 <div class="mv-info-body"></div>
             </details>
             <details class="mv-timeguide">
                 <summary>Reading the times (Z = UTC)</summary>
                 <div class="mv-timeguide-body"></div>
-            </details>
+            </details>`;
+        const $ = q => root.querySelector(q);
+        const work = $('.mv-work'), sideEl = $('.mv-side'), grip = $('.mv-grip'), grid = $('.mv-grid'), foot = $('.mv-foot'), sheetEl = $('.mv-sheet'), closeBtn = $('.mv-close');
+
+        // the player and the view buttons move between the panel, the bar under the maps and the phone layout
+        const player = document.createElement('div');
+        player.className = 'mv-player';
+        player.innerHTML = `
+            <div class="mv-controls">
+                <button type="button" class="mv-btn mv-prev" aria-label="Previous frame">&#9664;</button>
+                <button type="button" class="mv-btn mv-play" aria-label="Play">&#9654;</button>
+                <button type="button" class="mv-btn mv-next" aria-label="Next frame">&#9654;</button>
+                <button type="button" class="mv-btn mv-speed" aria-label="Playback speed">1×</button>
+            </div>
+            <div class="mv-when"></div>
+            <div class="mv-sliderwrap">
+                <input type="range" class="mv-slider" min="0" value="0" step="1" aria-label="Time shown" />
+                <div class="mv-days" aria-hidden="true"></div>
             </div>`;
+        const P = q => player.querySelector(q);
+        const slider = P('.mv-slider'), daysEl = P('.mv-days'), whenEl = P('.mv-when'), playBtn = P('.mv-play'), speedBtn = P('.mv-speed');
+        const top = document.createElement('div');
+        top.className = 'mv-ctl';
 
-        const $ = sel => root.querySelector(sel);
-        const selBox = $('.mv-selectors'), topBox = $('.mv-top'), titleEl = $('.mv-title'), img = $('.mv-img');
-        const pairEl = $('.mv-pairwrap'), pairViews = [...root.querySelectorAll('.mv-pair-view')], pairImgs = [...root.querySelectorAll('.mv-pair-img')], pairCaps = [...root.querySelectorAll('.mv-pair-fig figcaption')];
-        const loadingEl = $('.mv-loading'), failEl = $('.mv-fail');
-        const controls = $('.mv-controls'), slider = $('.mv-slider'), daysEl = $('.mv-days');
-        const bar = $('.mv-bar'), playBtn = $('.mv-play'), speedBtn = $('.mv-speed'), timeEl = $('.mv-time');
-        const infoBody = $('.mv-info-body'), guideBody = $('.mv-timeguide-body');
+        const phone = () => window.innerWidth < 760;
+        const full = () => root.classList.contains('cmw-expanded');
+        const single = () => maps.length === 1;
+        const oneUp = () => !single() && (one || (full() && phone()));   // expanded on a phone, one map fills the screen
+        const visible = () => (oneUp() ? [panes[sel]] : panes);
 
-        let view = null, run = null, idx = 0, timer = null, token = 0, lastTitle = null;
-        const overlayEl = $('.mv-overlay');
-        const cropCanvas = document.createElement('canvas');   // sits in the overlay, which follows the image through zoom and pan
-        const pairCanvases = pairViews.map(v => {
-            const c = document.createElement('canvas');
-            c.className = 'mv-pair-crop';
-            c.hidden = true;
-            c.setAttribute('aria-hidden', 'true');
-            return v.appendChild(c);
-        });
-        const missing = new Set();
-        const speeds = [1000, 500, 250];
-        let speedI = 0;
+        // ================================================================ one map
+        function makePane() {
+            const el = document.createElement('figure');
+            el.className = 'mv-pane';
+            el.innerHTML = `
+                <button type="button" class="mv-strip"></button>
+                <div class="mv-stage">
+                    <div class="mv-layer"><img class="mv-img" alt="" draggable="false" /><div class="mv-overlay" aria-hidden="true"></div></div>
+                    <div class="mv-frame" hidden></div>
+                    <div class="mv-stamp" hidden></div>
+                    <div class="mv-loading">Loading…</div>
+                    <div class="mv-fail" hidden></div>
+                </div>`;
+            const q = s => el.querySelector(s);
+            const img = q('.mv-img'), layer = q('.mv-layer'), overlay = q('.mv-overlay'), stage = q('.mv-stage'), frameBox = q('.mv-frame'), stamp = q('.mv-stamp'), loading = q('.mv-loading'), failEl = q('.mv-fail');
+            const canvas = document.createElement('canvas');
+            const p = { el, stage, strip: q('.mv-strip'), view: null, key: '', run: null, asp: 1.33, times: new Map(), shown: null, ready: false, failed: false, z: { s: 1, x: 0.5, y: 0.5 }, tok: 0 };
 
-        const optionsOf = (s, st) => (typeof s.options === 'function' ? s.options(st) : s.options);
-        const parentKeys = new Set(cfg.selectors.map(s => s.within).filter(Boolean));   // selectors shown as the headings of a list
-
-        function renderSelectors() {
-            const had = selBox.contains(document.activeElement) || topBox.contains(document.activeElement) ? document.activeElement.dataset.pick : null;   // keep the keyboard's place
-            selBox.innerHTML = '';
-            topBox.innerHTML = '';
-            cfg.selectors.forEach(s => {
-                let opts = optionsOf(s, state);
-                if (!opts.find(o => o.value === state[s.key])) state[s.key] = opts[0].value;
-                if (parentKeys.has(s.key)) return;
-                const parent = s.within && cfg.selectors.find(x => x.key === s.within);
-                const heads = parent ? optionsOf(parent, state) : [];
-                if (heads.length > 1) opts = heads.flatMap(h => optionsOf(s, Object.assign({}, state, { [s.within]: h.value })).map(o => Object.assign({}, o, { group: h.label, head: h.value })));
-                if (opts.length < 2 && !s.alwaysShow) return;
-                const asSelect = s.top ? opts.map(o => o.short || o.label).join('').length > 62 : !s.list;
-                const g = document.createElement('div');
-                g.className = 'mv-group';
-                g.innerHTML = `<span class="mv-label" id="mvl-${s.key}">${esc(typeof s.label === 'function' ? s.label(state) : s.label)}</span>`;
-                const chips = document.createElement('div');
-                chips.className = asSelect ? 'mv-select-wrap' : s.list ? 'mv-chips mv-list' : 'mv-chips';
-                chips.setAttribute('role', asSelect ? 'group' : 'radiogroup');
-                chips.setAttribute('aria-labelledby', 'mvl-' + s.key);
-                if (asSelect) {
-                    const sel = document.createElement('select');
-                    sel.className = 'mv-select';
-                    sel.dataset.pick = s.key;
-                    sel.setAttribute('aria-labelledby', 'mvl-' + s.key);
-                    sel.innerHTML = opts.map(o => `<option value="${esc(o.value)}"${o.value === state[s.key] ? ' selected' : ''}>${esc(o.label)}</option>`).join('');
-                    sel.addEventListener('change', () => { state[s.key] = sel.value; changed(); });
-                    chips.appendChild(sel);
-                } else {
-                    let lastGroup = null, dropBox = null;
-                    opts.forEach(o => {
-                        if (o.group && o.group !== lastGroup) {
-                            lastGroup = o.group; dropBox = null;
-                            if (o.drop || s.list) {
-                                // a group marked `drop` is a collapsible dropdown: a summary line with the group name (and an optional note), the chips inside.
-                                // In a list every group is one of these. The group with the current choice is open, and opening another closes it.
-                                const d = document.createElement('details');
-                                d.className = 'mv-drop';
-                                d.open = opts.some(x => x.group === o.group && x.value === state[s.key]);
-                                const sm = document.createElement('summary');
-                                sm.innerHTML = `${esc(o.group)}${o.groupNote ? ` <small>${esc(o.groupNote)}</small>` : ''}`;
-                                d.appendChild(sm);
-                                dropBox = document.createElement('div');
-                                dropBox.className = 'mv-drop-chips';
-                                d.appendChild(dropBox);
-                                d.addEventListener('toggle', () => { if (d.open) chips.querySelectorAll('.mv-drop[open]').forEach(x => { if (x !== d) x.open = false; }); });
-                                chips.appendChild(d);
-                            } else {          // an option can carry a group name: shown as a small heading above its chips
-                                const h = document.createElement('span');
-                                h.className = 'mv-sub';
-                                h.textContent = o.group;
-                                chips.appendChild(h);
-                            }
-                        }
-                        // an option with an href is a link out to another site (opens in a new tab), not a product
-                        if (o.href) {
-                            const a = document.createElement('a');
-                            a.className = 'mv-chip mv-chip-link';
-                            a.textContent = o.label;
-                            a.href = o.href;
-                            a.target = '_blank';
-                            a.rel = 'noopener noreferrer';
-                            (dropBox || chips).appendChild(a);
-                            return;
-                        }
-                        const b = document.createElement('button');
-                        b.type = 'button';
-                        b.className = 'mv-chip';
-                        b.textContent = o.short || o.label;
-                        if (o.short) { b.title = o.label; b.setAttribute('aria-label', o.label); }
-                        b.setAttribute('role', 'radio');
-                        b.setAttribute('aria-checked', o.value === state[s.key] ? 'true' : 'false');
-                        b.dataset.pick = s.key + '=' + o.value;
-                        b.addEventListener('click', () => { if (o.head) state[s.within] = o.head; state[s.key] = o.value; changed(); });
-                        (dropBox || chips).appendChild(b);
-                    });
+            // load a view: find its newest run and the times it has a frame for
+            p.load = function (state) {   // the same choice again joins the load that is under way
+                const key = JSON.stringify(state);
+                if (key !== p.key) { p.key = key; p.job = p.start(state); }
+                return p.job;
+            };
+            p.start = async function (state) {
+                const t = ++p.tok, stale = () => t !== p.tok;
+                const v = p.view = cfg.resolve(state);
+                p.ready = p.failed = p.fellBack = false;
+                p.shown = null; p.run = null; p.times = new Map(); p.z = { s: 1, x: 0.5, y: 0.5 };
+                failEl.hidden = true; stamp.hidden = true;
+                loading.textContent = 'Loading…'; loading.hidden = false;
+                img.classList.add('is-loading');
+                overlay.replaceChildren(...(v.overlay ? [v.overlay.cloneNode(true)] : v.crop ? [canvas] : []));
+                if (v.crop) p.asp = v.crop.w / v.crop.h;
+                if (v.frame) p.asp = v.frame.crop.w / v.frame.crop.h;
+                frameBox.hidden = !v.frame; layer.hidden = !!v.frame;
+                frameBox.innerHTML = '';   // removing the iframe stops the other page
+                if (v.frame) {
+                    const f = document.createElement('iframe'), clip = document.createElement('div');
+                    f.title = v.title; f.width = v.frame.width; f.height = v.frame.height;
+                    f.setAttribute('scrolling', 'no');
+                    f.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-popups');
+                    f.src = v.frame.url;
+                    clip.className = 'mv-frame-clip';
+                    clip.appendChild(f); frameBox.appendChild(clip);
+                    img.removeAttribute('src');
+                    p.ready = true; loading.hidden = true;
+                    return;
                 }
-                g.appendChild(chips);
-                (s.top ? topBox : selBox).appendChild(g);
+                let have = new Set(v.hours);
+                if (v.runs && v.runs.length) {
+                    const pick = await pickRun(v, stale, () => { loading.textContent = PREV_MSG; });
+                    if (stale()) return;
+                    if (!pick) return p.fail();
+                    p.run = pick.run; p.fellBack = pick.fellBack; have = pick.have;
+                }
+                if (v.hours.length > 1) v.hours.filter(h => have.has(h)).forEach(h => p.times.set(p.run.getTime() + h * 3600e3, h));
+                p.ready = true;
+            };
+            p.fail = function () {
+                const v = p.view, link = v.fallbackUrl || (v.info && v.info.sourceUrl);
+                p.failed = true; p.ready = false; p.times = new Map();
+                failEl.innerHTML = `<p><strong>This image isn't loading right now.</strong></p>
+                    <p>The source site may be down, or may have moved this product.</p>
+                    ${link ? `<p><a href="${esc(link)}" target="_blank" rel="noopener noreferrer">Open the source page &rarr;</a></p>` : ''}
+                    <p><button type="button" class="mv-b mv-retry">Try again</button></p>`;
+                failEl.querySelector('.mv-retry').addEventListener('click', () => { p.key = ''; refresh(); });
+                failEl.hidden = false; loading.hidden = true; stamp.hidden = true;
+                img.removeAttribute('src'); canvas.hidden = true;
+            };
+            p.follows = () => p.times.size > 0;
+            // the frame for clock time t: the last one at or before it
+            p.at = t => {
+                const ts = [...p.times.keys()];
+                if (!ts.length) return null;
+                if (p.view.observed && !clockObserved) return ts[ts.length - 1];
+                let best = ts[0];
+                for (const x of ts) { if (x <= t) best = x; else break; }
+                return best;
+            };
+            // draw the frame for time t. Resolves to 'missing' when the source does not have it (the caller then rebuilds the clock).
+            p.draw = async function (t, quiet, stale) {
+                if (!p.ready || p.view.frame) return;
+                const v = p.view, valid = p.at(t), h = valid == null ? v.hours[0] : p.times.get(valid), id = valid == null ? 'one' : valid;
+                if (p.shown !== id) {
+                    if (!quiet) { img.classList.add('is-loading'); loading.textContent = 'Loading…'; loading.hidden = false; }
+                    const tok = p.tok, im = await loadImage(v.urlFor(p.run, h));
+                    if (tok !== p.tok || stale()) return;
+                    if (!im) {
+                        if (p.times.size > 1) { p.times.delete(valid); return 'missing'; }
+                        p.fail();
+                        return 'missing';
+                    }
+                    paint(im);
+                    p.shown = id;
+                    img.alt = `${v.title}${h != null ? ', ' + (v.timeText ? v.timeText(h).main : v.observed ? '' : 'forecast hour ' + h) : ''}`;
+                }
+                loading.hidden = true;
+                img.classList.remove('is-loading');
+                // say so when this map is not at the time on the clock
+                const ts = [...p.times.keys()], last = ts[ts.length - 1];
+                const name = x => (v.timeText ? v.timeText(p.times.get(x)).main : v.observed && !v.clock ? fmtObsDay.format(x) : v.clock ? fmtPacMin.format(x).replace(/,/g, '') : pacific(new Date(x)));
+                let note = '';
+                const pinned = valid != null && v.observed && !clockObserved;
+                if (valid != null && !pinned && valid !== t) note = t > last ? `Ends ${name(last)}` : t < ts[0] ? `Starts ${name(ts[0])}` : `Showing ${name(valid)}`;
+                else if (pinned) note = `Observed ${name(valid)}`;
+                else if (v.clock && valid != null) { const d = new Date(valid); note = `${fmtPacMin.format(d).replace(/,/g, '')} (${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}Z)`; }
+                stamp.textContent = note; stamp.hidden = !note;
+                el.classList.toggle('is-out', valid != null && !pinned && t > last);
+            };
+            // show a loaded frame: the image itself, or only the pieces a `crop` asks for (drawn on `canvas`, over a blank image of that size)
+            function paint(im) {
+                const crop = p.view.crop, cropped = !!crop && crop.fits(im);
+                canvas.hidden = !cropped;
+                if (cropped) {
+                    canvas.width = crop.w; canvas.height = crop.h;
+                    const ctx = canvas.getContext('2d');
+                    ctx.fillStyle = '#fff';
+                    ctx.fillRect(0, 0, crop.w, crop.h);
+                    ctx.imageSmoothingQuality = 'high';
+                    crop.parts.forEach(a => ctx.drawImage(im, ...a));
+                    img.src = 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${crop.w}" height="${crop.h}"/>`);
+                } else img.src = im.src;
+                const asp = cropped ? crop.w / crop.h : im.naturalWidth / im.naturalHeight;
+                if (asp && Math.abs(asp - p.asp) > 0.005) { p.asp = asp; layout(); }
+            }
+
+            // ---- size, zoom and pan. z: scale, and the point of the map (0 to 1) in the middle of the stage ----
+            p.size = function (w, h) {
+                stage.style.width = w ? w + 'px' : ''; stage.style.height = h + 'px';
+                p.place();
+            };
+            p.box = function () {
+                const W = stage.clientWidth, H = stage.clientHeight;
+                let w = W, h = W / p.asp;
+                if (h > H + 1) { h = H; w = H * p.asp; }
+                return { W, H, w, h };
+            };
+            p.place = function () {
+                const f = p.view && p.view.frame;
+                if (f) {   // on a phone the chart scrolls sideways instead of shrinking until it cannot be read
+                    const k = Math.max(phone() ? 0.6 : 0, stage.clientWidth / f.crop.w), clip = frameBox.firstChild;
+                    if (!clip) return;
+                    clip.style.width = f.crop.w * k + 'px'; clip.style.height = f.crop.h * k + 'px';
+                    clip.firstChild.style.transform = `scale(${k}) translate(${-f.crop.x}px, ${-f.crop.y}px)`;
+                    return;
+                }
+                const b = p.box(), z = p.z;
+                const pos = (W, w, c) => { const s = w * z.s; return s <= W + 1 ? (W - s) / 2 : clamp(W / 2 - c * s, W - s, 0); };
+                const x = pos(b.W, b.w, z.x), y = pos(b.H, b.h, z.y);
+                layer.style.width = b.w + 'px'; layer.style.height = b.h + 'px';
+                layer.style.transform = `translate(${x}px, ${y}px) scale(${z.s})`;
+                z.x = (b.W / 2 - x) / (b.w * z.s); z.y = (b.H / 2 - y) / (b.h * z.s);
+                stage.classList.toggle('is-zoomed', z.s > 1);
+            };
+            const linkKey = o => (o.view && !o.view.frame && !o.failed ? `${o.view.area || ''}|${o.asp.toFixed(2)}` : null);
+            p.sync = function () { const k = linkKey(p); panes.forEach(o => { if (o === p || (k && linkKey(o) === k)) { o.z = Object.assign({}, p.z); o.place(); } }); };
+            p.zoom = function (factor, cx, cy) {   // keep the point under (cx, cy) where it is
+                const b = p.box(), z = p.z, s = clamp(z.s * factor, 1, 6);
+                if (cx == null) { cx = b.W / 2; cy = b.H / 2; }
+                const px = z.x + (cx - b.W / 2) / (b.w * z.s), py = z.y + (cy - b.H / 2) / (b.h * z.s);
+                p.z = s === 1 ? { s: 1, x: 0.5, y: 0.5 } : { s, x: px - (cx - b.W / 2) / (b.w * s), y: py - (cy - b.H / 2) / (b.h * s) };
+                p.sync();
+            };
+            const local = (x, y) => { const r = stage.getBoundingClientRect(); return [x - r.left, y - r.top]; };
+            const pts = new Map();
+            let pan = null, pinch = 0, moved = false, swipe = null;
+            stage.addEventListener('wheel', e => {
+                if (!(e.ctrlKey || e.metaKey) || p.view.frame) return;   // plain scrolling still scrolls the page
+                e.preventDefault();
+                p.zoom(Math.exp(-e.deltaY * 0.01), ...local(e.clientX, e.clientY));
+            }, { passive: false });
+            stage.addEventListener('dblclick', e => { if (!p.view.frame && !e.target.closest('.mv-fail')) p.zoom(p.z.s > 1 ? 1e-3 : 2.5, ...local(e.clientX, e.clientY)); });
+            stage.addEventListener('pointerdown', e => {
+                pts.set(e.pointerId, [e.clientX, e.clientY]);
+                moved = false;
+                if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = Math.hypot(a[0] - b[0], a[1] - b[1]); pan = null; swipe = null; }
+                else if (p.z.s > 1) { pan = [e.clientX, e.clientY]; try { stage.setPointerCapture(e.pointerId); } catch (err) { /* not capturable */ } }
+                else swipe = e.pointerType === 'touch' ? e.clientX : null;
             });
-            root.classList.toggle('mv-has-top', !!topBox.children.length);
-            topBox.querySelectorAll('[aria-checked="true"]').forEach(x => { const r = x.parentElement; r.scrollLeft = x.offsetLeft - r.offsetLeft - (r.clientWidth - x.offsetWidth) / 2; });   // on a phone the row may run off the side
-            const again = had && [...root.querySelectorAll('[data-pick]')].find(x => x.dataset.pick === had);
-            if (again) again.focus({ preventScroll: true });
+            stage.addEventListener('pointermove', e => {
+                if (!pts.has(e.pointerId)) return;
+                pts.set(e.pointerId, [e.clientX, e.clientY]);
+                if (pts.size === 2 && pinch) {
+                    const [a, b] = [...pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]);
+                    p.zoom(d / pinch, ...local((a[0] + b[0]) / 2, (a[1] + b[1]) / 2));
+                    pinch = d; moved = true;
+                } else if (pan) {
+                    const b = p.box(), dx = e.clientX - pan[0], dy = e.clientY - pan[1];
+                    if (Math.abs(dx) + Math.abs(dy) > 3) moved = true;
+                    p.z.x -= dx / (b.w * p.z.s); p.z.y -= dy / (b.h * p.z.s);
+                    pan = [e.clientX, e.clientY];
+                    p.place(); p.sync();
+                }
+            });
+            const end = e => {
+                if (e.type === 'pointerup' && swipe != null && pts.size === 1) {   // swipe: left = next, right = previous (zoomed, a drag moves the map)
+                    const dx = e.clientX - swipe;
+                    if (Math.abs(dx) > 50) { moved = true; step(dx < 0 ? 1 : -1); }
+                }
+                pts.delete(e.pointerId);
+                if (pts.size < 2) pinch = 0;
+                if (!pts.size) { pan = null; swipe = null; }
+            };
+            stage.addEventListener('pointerup', end);
+            stage.addEventListener('pointercancel', end);
+            // a tap picks the map; on a phone it fills the screen
+            stage.addEventListener('click', e => {
+                if (moved || e.target.closest('button, a')) return;
+                const i = panes.indexOf(p), was = sel;
+                if (phone()) { if (!full() && !p.view.frame) { sel = i; setFull(true); } return; }
+                sel = i;
+                if (was !== i) { menu = false; render(); }
+            });
+            return p;
         }
+        let panes = maps.map(makePane);
+        panes.forEach(p => grid.appendChild(p.el));
 
-        // The sidebar: "Hide" folds it away (remembered on this device). On a small screen it is a panel that opens from the bottom.
-        const wide = window.matchMedia('(min-width: 900px)');
-        const nowBtn = $('.mv-now'), panel = $('.mv-panel'), mainEl = $('.mv-main'), backdrop = $('.mv-backdrop');
-        const HIDE_KEY = 'cmw-viewer-menu-hidden';
-        function setHidden(on) {
-            root.classList.toggle('mv-side-off', on);
-            nowBtn.setAttribute('aria-expanded', on ? 'false' : 'true');
-            try { if (on) localStorage.setItem(HIDE_KEY, '1'); else localStorage.removeItem(HIDE_KEY); } catch (e) { /* private window */ }
+        // ================================================================ the clock
+        let tl = [], t = null, picked = false, clockObserved = false, gen = 0, loads = 0, playing = false, timer = null, speedI = 0;
+        const speeds = [1000, 500, 250];
+        function buildClock(dir) {
+            const f = panes.filter(p => p.follows()), fc = f.filter(p => !p.view.observed);
+            clockObserved = !fc.length && f.length > 0;
+            const src = fc.length ? fc : f, set = new Set();
+            src.forEach(p => p.times.forEach((h, k) => set.add(k)));
+            tl = [...set].sort((a, b) => a - b);
+            if (!tl.length) { t = null; return; }
+            if (!picked || t < tl[0] || t > tl[tl.length - 1]) {
+                const from = Math.max(...src.map(p => Math.min(...p.times.keys())));   // open at the first time that every map has
+                t = src.some(p => p.view.startAtEnd) ? tl[tl.length - 1] : tl.find(x => x >= from);
+            }
+            else if (!set.has(t)) t = dir < 0 ? [...tl].reverse().find(x => x <= t) : tl.find(x => x >= t);
         }
-        function setSheet(on) {
-            root.classList.toggle('mv-sheet-open', on);
-            document.body.classList.toggle('mv-sheet-body', on);
-            nowBtn.setAttribute('aria-expanded', on ? 'true' : 'false');
-            panel.setAttribute('role', on ? 'dialog' : 'group');
-            backdrop.hidden = !on;
-            mainEl.inert = on;
-            if (on) $('.mv-done').focus({ preventScroll: true });
-        }
-        const closeSheet = () => { if (root.classList.contains('mv-sheet-open')) { setSheet(false); nowBtn.focus({ preventScroll: true }); } };
-        nowBtn.addEventListener('click', () => {
-            if (!wide.matches) return setSheet(true);
-            setHidden(false);
-            $('.mv-hide').focus({ preventScroll: true });
-        });
-        $('.mv-hide').addEventListener('click', () => { setHidden(true); nowBtn.focus({ preventScroll: true }); });
-        $('.mv-done').addEventListener('click', closeSheet);
-        backdrop.addEventListener('click', closeSheet);
-        document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
-        wide.addEventListener('change', () => setSheet(false));
-        try { if (localStorage.getItem(HIDE_KEY)) root.classList.add('mv-side-off'); } catch (e) { /* private window */ }
+        const lead = () => { const a = panes[sel]; return a.follows() ? a : panes.find(p => p.follows() && (clockObserved || !p.view.observed)); };   // the map that names the time
 
-        let playing = false;
+        async function show(dir, quiet) {
+            const g = ++gen, stale = () => g !== gen;
+            for (;;) {
+                const draws = (quiet || phone() ? visible() : panes).map(p => p.draw(t, quiet, stale));   // hidden maps are kept up to date too, so flipping is instant (not on a phone, to save data)
+                renderTime();
+                const missing = (await Promise.all(draws)).includes('missing');
+                if (stale()) return false;
+                if (!missing) break;
+                buildClock(dir || 1); renderDays();
+            }
+            renderTime();
+            return true;
+        }
+        function step(d) {
+            stop();
+            if (tl.length < 2) return;
+            picked = true;
+            t = tl[(tl.indexOf(t) + d + tl.length) % tl.length];
+            show(d);
+        }
         function stop() {
             playing = false;
-            if (timer) { clearTimeout(timer); timer = null; }
+            clearTimeout(timer);
             playBtn.innerHTML = '&#9654;';
             playBtn.setAttribute('aria-label', 'Play');
-            playBtn.classList.remove('is-playing');
         }
-
-        function validTime(i) {
-            const h = view.hours[i];
-            return h == null || !run ? null : new Date(run.getTime() + h * 3600e3);
-        }
-
-        function renderTimes() {
-            const h = view.hours[idx];
-            const lines = [];
-            if (view.observed && view.clock && run && h != null && !view.pair) {
-                const v = validTime(idx);
-                lines.push(`<div class="mv-valid"><strong>${esc(fmtPacMin.format(v).replace(/,/g, ''))}</strong><span class="mv-z">${pad(v.getUTCHours())}:${pad(v.getUTCMinutes())}Z</span></div>`);
-            } else if (view.observed && run && h != null && !view.pair) {
-                const v = validTime(idx);
-                lines.push(`<div class="mv-valid"><strong>${esc(fmtObsDay.format(v))}</strong></div>`);
-                lines.push(`<div class="mv-run">${esc(view.observed)}</div>`);
-            } else if (view.pair) {
-                const v = view.pair.single ? null : validTime(idx), P = view.pair;
-                if (P.single) lines.push('<div class="mv-run">Side by side, each at its newest run (see the headings). Dates on the figures may be Z (UTC); see &ldquo;Reading the times&rdquo; below.</div>');
-                else {
-                lines.push(`<div class="mv-valid"><strong>${esc(pacific(v))}</strong><span class="mv-z">${esc(zulu(v))}</span></div>`);
-                lines.push(`<div class="mv-run">Side by side: ${P.common.length} forecast times have a map from both runs. Hours shown are each run&rsquo;s own forecast hour.</div>`);
-                }
-                P.sides.forEach((s, k) => {
-                    pairCaps[k].innerHTML = `<strong>${esc(s.label)}</strong> &middot; run ${esc(zulu(s.run))}${P.single ? '' : ` &middot; F${pad(s.byValid.get(P.common[idx]), 3)}`}`;
-                });
-            } else if (run && h != null) {
-                const v = validTime(idx);
-                lines.push(`<div class="mv-valid"><strong>${esc(pacific(v))}</strong><span class="mv-z">${esc(zulu(v))}</span></div>`);
-                lines.push(`<div class="mv-run">Forecast hour F${pad(h, 3)} &middot; ${esc((view.runLabel || 'model run').toLowerCase())} ${esc(zulu(run))} (${esc(pacific(run))})${view.runExact ? '' : ' &mdash; estimated, the image file does not say which run it is'}</div>`);
-            } else if (h != null) {
-                lines.push(`<div class="mv-run">Forecast hour F${pad(h, 3)}</div>`);
-            } else if (run) {
-                lines.push(`<div class="mv-run">${esc(view.runLabel || 'Model run')} ${esc(zulu(run))} (${esc(pacific(run))}). Dates on the figure may be Z (UTC); see &ldquo;Reading the times&rdquo; below.</div>`);
-            } else {
-                const note = view.latestNote || 'Always the most recent run available. The image itself carries the run and valid times.';
-                lines.push(`<div class="mv-run">${esc(note)}</div>`);
-            }
-            if (view.usedPrevRun) lines.push('<div class="mv-run">The newest run is still being posted, so this is the previous run.</div>');
-            if (view.pair && view.pair.sides.some(s => s.fellBack)) lines.push('<div class="mv-run">A newer run is still being posted for one of these models, so it shows its previous run.</div>');
-            if (view.pairFailed) lines.push('<div class="mv-run">Side by side is not available right now (the two runs share no forecast times yet, or one is missing), so one model is shown.</div>');
-            timeEl.innerHTML = lines.join('');
-        }
-
-        const fmtWd = new Intl.DateTimeFormat('en-US', { timeZone: PAC, weekday: 'short' });
-        function renderDays() {
-            daysEl.innerHTML = '';
-            const labeled = !!run && view.hours.length > 1 && view.hours[view.hours.length - 1] - view.hours[0] >= 24;   // a loop of a few hours needs none
-            daysEl.parentNode.classList.toggle('has-days', labeled);
-            if (!labeled) return;
-            const n = view.hours.length - 1;
-            const width = daysEl.parentNode.clientWidth || 200;
-            let prev = null, lastX = -1e9;
-            view.hours.forEach((_, i) => {
-                const v = validTime(i);
-                const key = fmtDayKey.format(v);
-                if (key === prev) return;
-                prev = key;
-                const x = i / n * width;
-                if (x - lastX < 36) return; // skip a label that would crowd the previous one
-                lastX = x;
-                const s = document.createElement('span');
-                s.style.left = (i / n * 100) + '%';
-                s.textContent = fmtWd.format(v);
-                s.title = fmtDay.format(v);
-                daysEl.appendChild(s);
-            });
-        }
-        window.addEventListener('resize', () => { if (view && run) renderDays(); });
-
-        const frameBox = $('.mv-frame');
-        const MIN_FRAME_SCALE = 0.6;
-        function sizeFrame() {
-            const f = view && view.frame, clip = frameBox.firstChild, el = clip && clip.firstChild;
-            if (!f || !el) return;
-            const avail = frameBox.parentNode.clientWidth;
-            const k = Math.max(MIN_FRAME_SCALE, Math.min(1, avail / f.crop.w));   // on a phone the chart scrolls sideways instead of shrinking until it cannot be read
-            frameBox.style.width = Math.min(avail, f.crop.w * k) + 'px';
-            clip.style.width = f.crop.w * k + 'px';
-            clip.style.height = f.crop.h * k + 'px';
-            el.style.transform = `scale(${k}) translate(${-f.crop.x}px, ${-f.crop.y}px)`;
-        }
-        function renderFrame() {
-            const f = view.frame;
-            frameBox.classList.toggle('mv-off', !f);
-            frameBox.innerHTML = '';   // removing the iframe stops the other page when you leave the product
-            if (!f) return;
-            const el = document.createElement('iframe');
-            el.title = view.title;
-            el.width = f.width;
-            el.height = f.height;
-            el.setAttribute('scrolling', 'no');
-            el.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-popups');
-            el.src = f.url;
-            const clip = document.createElement('div');
-            clip.className = 'mv-frame-clip';
-            clip.appendChild(el);
-            frameBox.appendChild(clip);
-            sizeFrame();
-        }
-        window.addEventListener('resize', sizeFrame);
-
-        function show(i, opts) {
-            opts = opts || {};
-            const dir = opts.dir || 1, n = view.hours.length;
-            const t = ++token;
-            idx = (i % n + n) % n;
-            // step past frames already known to be missing
-            for (let k = 0; k < n && missing.has(idx); k++) idx = (idx + dir + n) % n;
-            slider.value = idx;
-            const P = view.pair;
-            const urls = P ? P.sides.map(s => s.view.urlFor(s.run, s.byValid.get(P.common[idx]))) : [view.urlFor(run, view.hours[idx])];
-            const targets = P ? pairImgs : [img];
-            const canvases = P ? pairCanvases : [cropCanvas], crops = P ? P.sides.map(s => s.view.crop) : [view.crop];
-            failEl.hidden = true;
-            if (!opts.quiet) { targets.forEach(x => x.classList.add('is-loading')); loadingEl.hidden = false; }   // no dimming between frames while playing
-            let left = urls.length, bad = false;
-            const ok = () => {
-                if (t !== token || bad || --left) return;
-                pres.forEach((pre, k) => { paint(targets[k], canvases[k], crops[k], pre); targets[k].classList.remove('is-loading'); });
-                if (P) pairImgs.forEach((x, k) => { x.alt = `${P.sides[k].label}, ${view.title}`; });
-                else img.alt = `${view.title}${view.hours[idx] != null ? ', forecast hour ' + view.hours[idx] : ''}`;
-                loadingEl.hidden = true;
-                renderTimes();
-                if (opts.then) opts.then();
-            };
-            const err = () => {
-                if (t !== token || bad) return;
-                bad = true;
-                // a frame the source does not have: remember it and move on to the next one
-                if (n > 1 && missing.size < n - 1) {
-                    missing.add(idx);
-                    return show(idx + dir, Object.assign({}, opts));
-                }
-                stop();
-                targets.forEach(x => x.classList.remove('is-loading'));
-                loadingEl.hidden = true;
-                fail();
-            };
-            const pres = urls.map(() => new Image());
-            pres.forEach((pre, k) => { pre.onload = ok; pre.onerror = err; pre.src = urls[k]; });
-        }
-
-        function fail() {
-            const link = view.fallbackUrl || (view.info && view.info.sourceUrl);
-            failEl.innerHTML = `<p><strong>This image isn't loading right now.</strong></p>
-                <p>The source site may be down, or may have moved this product.</p>
-                ${link ? `<p><a href="${esc(link)}" target="_blank" rel="noopener noreferrer">Open the source page &rarr;</a></p>` : ''}
-                <p><button type="button" class="mv-chip mv-retry">Try again</button></p>`;
-            failEl.querySelector('.mv-retry').addEventListener('click', () => load());
-            failEl.hidden = false;
-            img.removeAttribute('src');
-            pairImgs.forEach(x => x.removeAttribute('src'));
-            [cropCanvas, ...pairCanvases].forEach(c => { c.hidden = true; });
-        }
-
         function play() {
             if (playing) return stop();
-            playing = true;
+            playing = picked = true;
             playBtn.innerHTML = '&#10074;&#10074;';
             playBtn.setAttribute('aria-label', 'Pause');
-            playBtn.classList.add('is-playing');
-            const tick = () => show(idx + 1, { quiet: true, then: () => { if (playing) timer = setTimeout(tick, speeds[speedI] * (view.frameScale || 1)); } });
+            const tick = async () => {
+                if (!playing || tl.length < 2) return stop();
+                t = tl[(tl.indexOf(t) + 1) % tl.length];
+                const l = lead(), wait = speeds[speedI] * ((l && l.view.frameScale) || 1);
+                if (await show(1, true) && playing) timer = setTimeout(tick, wait);
+            };
             tick();
         }
 
-        function renderInfo() {
-            const i = view.info || {};
-            infoBody.innerHTML =
-                (i.what ? `<h3>What is this?</h3><p>${i.what}</p>` : '') +
-                (i.how ? `<h3>How to use it</h3><p>${i.how}</p>` : '') +
-                (view.frame ? '' : '<p>Tap the map to expand it. Zoom with the + and &minus; buttons, a pinch or Ctrl + scroll, then drag to move around.</p>') +
-                (i.source ? `<p class="mv-source">Source: ${i.sourceUrl ? `<a href="${esc(i.sourceUrl)}" target="_blank" rel="noopener noreferrer">${esc(i.source)}</a>` : esc(i.source)}</p>` : '');
+        function renderTime() {
+            const a = panes[sel], v = a.view, l = lead(), multi = tl.length > 1, lines = [];
+            player.classList.toggle('mv-still', !multi);
+            slider.max = Math.max(0, tl.length - 1);
+            slider.value = Math.max(0, tl.indexOf(t));
+            if (multi && l) {
+                const d = new Date(t), h = l.times.get(t);
+                let main = pacific(d), sub = zulu(d);
+                if (l.view.timeText && h != null) ({ main, sub } = l.view.timeText(h));
+                else if (l.view.clock) { main = fmtPacMin.format(d).replace(/,/g, ''); sub = `${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}Z`; }
+                else if (l.view.observed) { main = fmtObsDay.format(d); sub = ''; }
+                lines.push(`<div class="mv-valid"><strong>${esc(main)}</strong> <span class="mv-z">${esc(sub || '')}</span></div>`);
+                slider.setAttribute('aria-valuetext', main);
+            }
+            // the run behind the selected map
+            const who = single() ? '' : `Map ${sel + 1}: `, at = a.follows() ? a.times.get(a.at(t)) : null, runName = (v && v.runLabel) || 'Model run';
+            if (v && a.failed) lines.push(`<div class="mv-run">${who}not available right now.</div>`);
+            else if (v && a.follows() && v.observed) lines.push(`<div class="mv-run">${who}${esc(v.observed)}</div>`);
+            else if (v && a.run && v.runText) lines.push(`<div class="mv-run">${who}${esc(v.runText)}</div>`);
+            else if (v && a.run) lines.push(`<div class="mv-run">${who}${esc(who ? runName.toLowerCase() : runName)} ${esc(zulu(a.run))} (${esc(pacific(a.run))})${at != null ? `, hour ${at}` : ''}${v.runExact ? '' : ', estimated: the image file does not say which run it is'}</div>`);
+            else if (v && a.ready) lines.push(`<div class="mv-run">${who}${esc(v.latestNote || 'Always the most recent run available. The image itself carries the run and valid times.')}</div>`);
+            if (a.fellBack) lines.push('<div class="mv-run">Previous run: the newest is still being posted.</div>');
+            whenEl.innerHTML = lines.join('');
         }
 
+        function renderDays() {
+            const n = tl.length - 1, l = lead(), text = l && l.view.timeText, span = n > 0 ? tl[n] - tl[0] : 0;
+            daysEl.innerHTML = '';
+            const labeled = l && n > 0 && (text || span >= 864e5);   // a loop of a few hours needs none
+            daysEl.parentNode.classList.toggle('has-days', !!labeled);
+            if (!labeled) return;
+            const width = daysEl.parentNode.clientWidth || 200;
+            let prev = null, lastX = -1e9;
+            tl.forEach((x, i) => {
+                const h = l.times.get(x), key = text ? (h == null ? null : text(h).tick) : fmtDayKey.format(x);
+                if (key == null || key === prev) return;
+                prev = key;
+                const px = i / n * width;
+                if (px - lastX < 38 || px > width - 24 && i < n) return;   // skip a label that would crowd the previous one or run off the end
+                if (px > width - 24) return;
+                lastX = px;
+                const s = document.createElement('span');
+                s.style.left = (i / n * 100) + '%';
+                s.textContent = text ? key : (span > 16 * 864e5 ? fmtMd : fmtWd).format(x);
+                s.title = fmtDay.format(x);
+                daysEl.appendChild(s);
+            });
+        }
+
+        // ================================================================ the controls
+        const btn = (a, label, c, x) => `<button type="button" class="${c || 'mv-b'}" data-do="${esc(a)}" ${x || ''}>${label}</button>`;
+        const on = b => `aria-pressed="${!!b}"`;
+        const isOn = (o, st) => o.value === st[listSel.key] && (!o.head || o.head === st[listSel.within]) && Object.entries(o.set || {}).every(([k, v]) => st[k] === v);
+        // the product list as [{label, note, opts}], one entry per group
+        function groupsOf(st) {
+            const parent = listSel.within && cfg.selectors.find(x => x.key === listSel.within);
+            let opts = optionsOf(listSel, st);
+            if (parent) opts = optionsOf(parent, st).flatMap(h => optionsOf(listSel, Object.assign({}, st, { [listSel.within]: h.value })).map(o => Object.assign({}, o, { group: h.label, head: h.value })));
+            const out = [];
+            opts.forEach(o => {
+                let g = out.find(x => x.label === (o.group || ''));
+                if (!g) out.push(g = { label: o.group || '', note: o.groupNote || '', opts: [] });
+                g.opts.push(o);
+            });
+            return out;
+        }
+        const extras = st => cfg.selectors.filter(s => s !== listSel && !s.hidden && !parentKeys.has(s.key)).map(s => ({ s, opts: optionsOf(s, st) })).filter(x => x.opts.length > 1 || x.s.alwaysShow);
+        function nameOf(i) {
+            const st = maps[i], v = panes[i].view || {}, o = groupsOf(st).flatMap(g => g.opts).find(x => !x.href && isOn(x, st));
+            const tags = extras(st).filter(x => x.s.top).map(x => x.opts.find(y => y.value === st[x.s.key])).filter(Boolean).map(y => y.short || y.label);
+            return { name: v.name || (o ? o.label : v.title), tag: v.tag != null ? v.tag : tags.join(', ') };
+        }
+        const label = i => { const n = nameOf(i); return n.name + (n.tag ? ', ' + n.tag : ''); };
+
+        function ctlHtml() {
+            const big = full() && phone();   // one map over the whole phone: only the numbers, beside the Close button
+            const nums = !phone() || oneUp() ? `<div class="mv-nums" role="group" aria-label="Choose a map">${single() ? '' : maps.map((m, i) => btn('num:' + i, i + 1, 'mv-num', `${on(sel === i)} aria-label="Map ${i + 1}, ${esc(label(i))}" title="${esc(label(i))}"`)).join('')}${maps.length < MAX_MAPS && !big ? btn('add', single() ? '+ Add a map' : '+', single() ? 'mv-b' : 'mv-num', 'aria-label="Add a map to compare" title="Add a map to compare"') : ''}</div>` : '';
+            const views = single() || big ? '' : `<div class="mv-seg" role="group" aria-label="View">${btn('view:grid', 'All maps', 'mv-b', on(!one))}${btn('view:one', 'One at a time', 'mv-b', on(one))}</div>`;
+            const zoom = phone() ? '' : `<div class="mv-seg" role="group" aria-label="Zoom">${btn('zoom:out', '&minus;', 'mv-b', 'aria-label="Zoom out"')}${btn('zoom:fit', 'Fit', 'mv-b', 'aria-label="Show the whole map"')}${btn('zoom:in', '+', 'mv-b', 'aria-label="Zoom in"')}</div>`;
+            return `${views}${nums}${undo.length && !big ? btn('undo', 'Undo') : ''}${zoom}${phone() ? '' : btn('full', full() ? 'Exit full screen' : 'Full screen', 'mv-b mv-zfull', on(full()))}${!phone() && canHide ? btn('side', side ? 'Hide' : 'Controls', 'mv-b', `aria-expanded="${side}" aria-label="${side ? 'Hide the controls' : 'Show the controls'}"`) : ''}`;
+        }
+        // the choices for one map: the product dropdown, then the rest
+        function pickHtml(i, flat) {
+            const st = maps[i], groups = groupsOf(st), many = groups.length > 1;
+            const item = o => (o.href ? `<a class="mv-li mv-chip-link" href="${esc(o.href)}" target="_blank" rel="noopener noreferrer">${esc(o.label)}</a>` : btn('pick:' + JSON.stringify([o.head || null, o.value, o.set || null]), esc(o.label), 'mv-li', on(isOn(o, st))));
+            const open = menu || flat;
+            const list = `<div class="mv-menu">${groups.map((g, n) => (many ? btn('group:' + n, `<span>${esc(g.label)}${g.note ? `<small>${esc(g.note)}</small>` : ''}</span>`, 'mv-gr' + (g.opts.some(o => !o.href && isOn(o, st)) ? ' is-now' : ''), `aria-expanded="${openGroup === n}"`) : '') + (!many || openGroup === n ? g.opts.map(item).join('') : '')).join('')}</div>`;
+            const chosen = groups.flatMap(g => g.opts).find(o => !o.href && isOn(o, st));
+            const lab = (s, id) => `<span class="mv-label" id="${id}">${esc(typeof s.label === 'function' ? s.label(st) : s.label)}</span>`;
+            const ctl = ({ s, opts }) => {
+                const id = 'mvl-' + s.key, asSelect = !s.top || opts.map(o => o.short || o.label).join('').length > 90;
+                return lab(s, id) + (asSelect
+                    ? `<select class="mv-select" data-pick="${esc(s.key)}" id="mvs-${s.key}" aria-labelledby="${id}">${opts.map(o => `<option value="${esc(o.value)}"${o.value === st[s.key] ? ' selected' : ''}>${esc(o.label)}</option>`).join('')}</select>`
+                    : `<div class="mv-mods" role="group" aria-labelledby="${id}">${opts.map(o => btn(`set:${s.key}=${o.value}`, esc(o.short || o.label), 'mv-mod', `${on(o.value === st[s.key])}${o.short ? ` title="${esc(o.label)}"` : ''}`)).join('')}</div>`);
+            };
+            const xs = extras(st), before = xs.filter(x => x.s.first), after = xs.filter(x => !x.s.first);
+            return before.map(ctl).join('') + lab(listSel, 'mvl-list') + btn('menu', `<span>${esc(chosen ? chosen.label : nameOf(i).name)}</span>`, 'mv-dd', `aria-expanded="${open}" aria-describedby="mvl-list"`) + (open ? list : '') + after.map(ctl).join('');
+        }
+
+        let canHide = false, want = '';   // want: the control that gets the keyboard focus after the next redraw
+        function render() {
+            const act = document.activeElement, keep = want || (root.contains(act) && (act.dataset.do || act.dataset.pick)) || '';
+            want = '';
+            const ph = phone(), sc = root.querySelector('.mv-sc'), scTop = sc ? sc.scrollTop : 0, shTop = sheetEl.scrollTop;
+            if (sel >= maps.length) sel = maps.length - 1;
+            root.classList.toggle('mv-phone', ph);
+            root.classList.toggle('mv-single', single());
+            if (ph) sideEl.hidden = grip.hidden = true;
+            panes.forEach((p, i) => {
+                const n = nameOf(i), up = oneUp();
+                p.el.hidden = up && i !== sel;
+                p.el.classList.toggle('is-sel', !single() && !up && i === sel && (!ph || sheet));
+                p.strip.dataset.do = 'open:' + i;
+                p.strip.title = p.view ? p.view.title : '';
+                p.strip.innerHTML = `${single() ? '' : `<span class="mv-n">${i + 1}</span>`}<b>${esc(n.name)}</b><i>${esc(n.tag)}</i>${ph ? '<span class="mv-chg">Change</span>' : ''}`;
+            });
+            layout();   // decides whether hiding the panel helps
+            top.innerHTML = ctlHtml();
+            const showSide = !ph && (side || !canHide);
+            if (ph) {
+                sideEl.innerHTML = '';
+                if (top.parentNode !== root || top.nextSibling !== work) root.insertBefore(top, work);
+                foot.replaceChildren(player);
+                if (!full() && maps.length < MAX_MAPS && !oneUp()) grid.appendChild(addTile); else addTile.remove();
+            } else {
+                addTile.remove();
+                if (showSide) {
+                    sideEl.innerHTML = `<div class="mv-head"><strong>${single() ? 'Choose a map' : 'Map ' + (sel + 1)}</strong>${single() ? '' : btn('rm:' + sel, 'Remove')}</div><div class="mv-sc">${pickHtml(sel)}</div>`;
+                    sideEl.prepend(top); sideEl.append(player);
+                    sideEl.querySelector('.mv-sc').scrollTop = scTop;
+                    foot.replaceChildren();
+                } else { sideEl.innerHTML = ''; foot.replaceChildren(player, top); }
+            }
+            const wasOpen = !sheetEl.hidden;
+            sheetEl.hidden = !(ph && sheet);
+            root.classList.toggle('mv-sheet-open', ph && sheet);
+            sheetEl.innerHTML = ph && sheet ? `<div class="mv-sheet-top"><div class="mv-head"><strong>${single() ? 'Change the map' : 'Change map ' + (sel + 1)}</strong>${single() ? '' : btn('rm:' + sel, 'Remove')}${btn('done', 'Done', 'mv-b is-main')}</div>${single() ? '' : `<div class="mv-nums">${maps.map((m, i) => btn('open:' + i, i + 1, 'mv-num', `${on(sel === i)} aria-label="Change map ${i + 1}, ${esc(label(i))}"`)).join('')}${maps.length < MAX_MAPS ? btn('add', '+', 'mv-num', 'aria-label="Add a map to compare"') : ''}</div>`}</div>${pickHtml(sel)}` : '';
+            if (wasOpen) sheetEl.scrollTop = shTop;
+            if (openGroup >= 0) {   // bring the group that was just opened into view
+                const box = ph ? sheetEl : root.querySelector('.mv-sc'), g = box && box.querySelector('.mv-gr[aria-expanded="true"]');
+                if (g) {
+                    const R = box.getBoundingClientRect(), its = [...box.querySelectorAll('.mv-menu .mv-li')], headH = ph ? sheetEl.firstElementChild.offsetHeight : 0;
+                    const low = its[its.length - 1].getBoundingClientRect().bottom - R.bottom + 6, up = g.getBoundingClientRect().top - R.top - headH;
+                    if (low > 0) box.scrollTop += Math.max(0, Math.min(low, up));
+                }
+            }
+            closeBtn.hidden = !(full() && ph);
+            if (keep) { const e = [...root.querySelectorAll('[data-do], [data-pick]')].find(x => (x.dataset.do || x.dataset.pick) === keep && x.offsetParent); if (e) e.focus({ preventScroll: true }); }
+            renderDays(); renderTime(); renderInfo();
+        }
+        const addTile = document.createElement('button');
+        addTile.type = 'button'; addTile.className = 'mv-add'; addTile.dataset.do = 'add'; addTile.textContent = '+ Add a map to compare';
+
+        // ================================================================ layout: the largest size that shows every map whole
+        const nav = document.querySelector('body > nav, body > header + nav, nav');
+        const navH = () => (nav && getComputedStyle(nav).position === 'sticky' ? nav.offsetHeight : 0);   // the site menu stays over the top of the page
+        const viewH = () => (full() ? window.innerHeight - 24
+            : Math.max(420, Math.min(window.innerHeight - navH() - 16, Math.max(760, window.innerHeight - (root.getBoundingClientRect().top + window.scrollY) - 12))));
+        function fit(pw) {
+            const vis = visible(), n = vis.length, W = root.clientWidth - (pw ? pw + GRIP : 0), H = viewH() - (pw ? 0 : 64);
+            let best = null;
+            for (let c = 1; c <= n; c++) {
+                const r = Math.ceil(n / c), cw = (W - GAP * (c - 1)) / c - 2, ch = Math.max(100, (H - GAP * (r - 1)) / r - STRIP - 2);
+                const w = vis.map(p => Math.floor(Math.max(120, Math.min(cw, ch * p.asp, (p.view && (p.view.maxWidth || (p.view.hours && p.view.hours.length < 2 && !p.view.frame && cfg.singleMaxWidth))) || 1e4))));
+                const area = Math.min(...w.map((x, i) => x * x / vis[i].asp));
+                if (!best || area > best.area * 1.01) {
+                    const h = w.map((x, i) => x / vis[i].asp + STRIP + 2);
+                    best = { area, c, w, cw: Math.max(...w) + 2, h: Array.from({ length: r }, (_, k) => Math.max(...h.slice(k * c, k * c + c))).reduce((a, b) => a + b + GAP) };
+                }
+            }
+            return best;
+        }
+        const maxPanel = () => Math.max(MIN_PANEL, Math.min(MAX_PANEL, root.clientWidth - GRIP - 280));
+        const clampPanel = w => Math.round(clamp(w, MIN_PANEL, maxPanel()));
+        function autoPanel() { const f = fit(290); return clamp(root.clientWidth - GRIP - f.c * (f.cw + GAP), 290, 360); }
+        function layout() {
+            if (phone()) {
+                work.style.height = ''; grid.style.gridTemplateColumns = '';
+                panes.forEach(p => {
+                    if (p.el.hidden) return;
+                    const w = p.stage.parentNode.clientWidth;
+                    let h = w / p.asp;
+                    if (p.view && p.view.frame) h = Math.max(w / p.view.frame.crop.w, 0.6) * p.view.frame.crop.h;
+                    if (full()) h = Math.max(200, window.innerHeight - foot.offsetHeight - top.offsetHeight - STRIP - 70);
+                    p.size(0, Math.round(h));
+                });
+                return;
+            }
+            const pw = clampPanel(panelW || autoPanel()), withSide = fit(pw), without = fit(0);
+            canHide = without.area > withSide.area * 1.02;
+            const s = side || !canHide, f = s ? withSide : without;
+            work.style.height = Math.round(s ? Math.min(viewH(), Math.max(560, f.h)) : f.h) + 'px';   // no taller than the maps need, with room for the controls
+            sideEl.hidden = grip.hidden = !s;
+            sideEl.style.width = pw + 'px';
+            grip.setAttribute('aria-valuenow', pw); grip.setAttribute('aria-valuemin', MIN_PANEL); grip.setAttribute('aria-valuemax', maxPanel());
+            grid.style.gridTemplateColumns = `repeat(${f.c}, ${f.cw}px)`;
+            visible().forEach((p, i) => p.size(f.w[i], Math.round(f.w[i] / p.asp)));
+        }
+
+        // ---- the edge of the panel ----
+        const setPanel = w => { panelW = w ? clampPanel(w) : 0; store.set('cmw-viewer-panel-width', panelW || ''); };
+        grip.addEventListener('pointerdown', e => {
+            if (e.button) return;
+            const x0 = e.clientX, w0 = sideEl.offsetWidth;
+            let moved = false;
+            root.classList.add('is-pulling');
+            const mv = v => { if (Math.abs(v.clientX - x0) > 2) moved = true; if (moved) { panelW = clampPanel(w0 + v.clientX - x0); layout(); } };
+            const up = () => {
+                removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
+                root.classList.remove('is-pulling');
+                if (moved) { setPanel(panelW); render(); }
+            };
+            addEventListener('pointermove', mv); addEventListener('pointerup', up); addEventListener('pointercancel', up);
+        });
+        grip.addEventListener('dblclick', () => { setPanel(0); render(); });
+        grip.addEventListener('keydown', e => {
+            if (!/^Arrow(Left|Right)$/.test(e.key)) return;
+            e.preventDefault(); e.stopPropagation();
+            setPanel(sideEl.offsetWidth + (e.key === 'ArrowLeft' ? -24 : 24)); render();
+        });
+
+        // ================================================================ actions
+        const remember = () => { undo.push(JSON.stringify(maps)); if (undo.length > 40) undo.shift(); };
+        function writeHash() {
+            const q = new URLSearchParams();
+            maps.forEach((st, i) => cfg.selectors.forEach(s => q.set((i ? i + 1 + '.' : '') + s.key, st[s.key])));
+            if (one && !single()) q.set('view', 'one');
+            store.set(MEM, q.toString());
+            try { history.replaceState(null, '', '#' + q.toString()); } catch (e) { /* file:// etc. */ }
+        }
+        // after the maps change: load only the ones that did
+        async function refresh() {
+            const n = ++loads;
+            const jobs = panes.map((p, i) => p.load(maps[i]));
+            render();
+            await Promise.all(jobs.map(async j => { await j; if (n !== loads) return; buildClock(1); renderDays(); await show(1); }));   // each map appears as soon as it is found
+        }
+        function changed(st) {
+            stop();
+            maps[sel] = fix(st);
+            writeHash();
+            refresh();
+        }
+        // a new map starts as the selected one with the next choice that is not on screen yet
+        function nextState() {
+            const base = maps[sel], taken = new Set(maps.map(m => JSON.stringify(m)));
+            for (const x of extras(base).filter(y => y.s.top)) for (const o of x.opts) { const st = fix(Object.assign({}, base, { [x.s.key]: o.value })); if (!taken.has(JSON.stringify(st))) return st; }
+            for (const g of groupsOf(base)) for (const o of g.opts) { if (o.href) continue; const st = fix(Object.assign({}, base, o.head ? { [listSel.within]: o.head } : {}, { [listSel.key]: o.value }, o.set)); if (!taken.has(JSON.stringify(st))) return st; }
+            return Object.assign({}, base);
+        }
+        function toMap() {   // on a phone, put the map being changed above the panel
+            if (!phone() || !sheet) return;
+            const y = panes[sel].el.getBoundingClientRect().top;
+            window.scrollBy(0, y - 60);   // clear of the site's menu button
+        }
+        const A = {
+            open(i) { sel = +i; menu = false; openGroup = -1; if (phone()) { if (full()) setFull(false); sheet = true; want = 'open:' + i; render(); toMap(); } else { side = true; store.set('cmw-viewer-menu-hidden', ''); render(); } },
+            num(i) { sel = +i; menu = false; render(); show(1); },
+            done() { sheet = false; want = 'open:' + sel; render(); },
+            menu() { menu = !menu; openGroup = -1; render(); },
+            group(n) { openGroup = openGroup === +n ? -1 : +n; menu = true; render(); },
+            pick(j) { const [head, value, set] = JSON.parse(j); remember(); menu = false; openGroup = -1; want = 'menu'; changed(Object.assign({}, maps[sel], head ? { [listSel.within]: head } : {}, { [listSel.key]: value }, set)); },
+            set(s) { const k = s.indexOf('='); if (maps[sel][s.slice(0, k)] === s.slice(k + 1)) return; remember(); changed(Object.assign({}, maps[sel], { [s.slice(0, k)]: s.slice(k + 1) })); },
+            add() {
+                if (maps.length >= MAX_MAPS) return;
+                stop(); remember();
+                maps.push(nextState());
+                const p = makePane();
+                panes.push(p); grid.appendChild(p.el);
+                sel = maps.length - 1; menu = false; openGroup = -1;
+                if (phone()) sheet = true; else side = true;
+                writeHash(); refresh(); toMap();
+                const r = work.getBoundingClientRect();
+                if (!phone() && !full() && r.bottom > window.innerHeight + 4) window.scrollBy({ top: r.top - navH() - 8, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+            },
+            rm(i) {
+                if (single()) return;
+                stop(); remember();
+                maps.splice(+i, 1); panes.splice(+i, 1)[0].el.remove();
+                sheet = false; menu = false; if (sel >= maps.length) sel = maps.length - 1;
+                want = 'num:' + sel;
+                writeHash(); refresh();
+            },
+            undo() {
+                const u = undo.pop();
+                if (!u) return;
+                stop();
+                maps = JSON.parse(u);
+                while (panes.length > maps.length) panes.pop().el.remove();
+                while (panes.length < maps.length) { const p = makePane(); panes.push(p); grid.appendChild(p.el); }
+                if (sel >= maps.length) sel = maps.length - 1;
+                sheet = false; menu = false;
+                writeHash(); refresh();
+            },
+            view(v) { one = v === 'one'; sheet = false; writeHash(); render(); show(1); },
+            side() { side = !side; store.set('cmw-viewer-menu-hidden', side ? '' : '1'); render(); },
+            zoom(d) { panes[sel].zoom(d === 'in' ? 1.6 : d === 'out' ? 1 / 1.6 : 1e-3); },
+            full() { setFull(!full()); },
+        };
+        // Full screen: the whole viewer over the page, CSS only so it works on an iPhone too (.cmw-expanded in style.css)
+        function setFull(v) {
+            sheet = false;
+            root.classList.toggle('cmw-expanded', v);
+            document.body.classList.toggle('cmw-expand-open', v);
+            panes.forEach(p => { p.z = { s: 1, x: 0.5, y: 0.5 }; });
+            want = v && phone() ? '' : v ? 'full' : phone() ? 'open:' + sel : 'full';
+            render(); layout();
+            if (v && phone()) {
+                closeBtn.focus({ preventScroll: true });
+                // phone held upright: a wide map is no bigger than before, so fill the height and drag it sideways, starting a little left of the middle
+                const p = panes[sel], b = p.box();
+                if (window.innerHeight > window.innerWidth && b.H > b.h * 1.15) { p.z = { s: clamp(b.H / b.h, 1, 6), x: 0.42, y: 0.5 }; p.place(); }
+            }
+        }
+        closeBtn.addEventListener('click', () => setFull(false));
+        root.addEventListener('click', e => {
+            const b = e.target.closest('[data-do]');
+            if (!b || !root.contains(b)) return;
+            const s = b.dataset.do, i = s.indexOf(':');
+            A[i < 0 ? s : s.slice(0, i)](i < 0 ? '' : s.slice(i + 1));
+        });
+        root.addEventListener('change', e => { const k = e.target.dataset.pick; if (k) { remember(); changed(Object.assign({}, maps[sel], { [k]: e.target.value })); } });
+
+        P('.mv-prev').addEventListener('click', () => step(-1));
+        P('.mv-next').addEventListener('click', () => step(1));
+        playBtn.addEventListener('click', play);
+        speedBtn.addEventListener('click', () => { speedI = (speedI + 1) % speeds.length; speedBtn.textContent = ['1×', '2×', '4×'][speedI]; });
+        slider.addEventListener('input', () => { stop(); picked = true; t = tl[+slider.value]; show(1); });
+
+        // keyboard, when focus is inside the viewer: arrows step, 1 to 4 pick a map, + - 0 zoom, Escape closes
+        document.addEventListener('keydown', e => {
+            if (e.key !== 'Escape') return;
+            if (menu) { menu = false; want = 'menu'; render(); } else if (sheet) A.done(); else if (full()) setFull(false);
+        });
+        root.addEventListener('keydown', e => {
+            if (e.ctrlKey || e.metaKey || e.altKey || e.target.tagName === 'SELECT') return;
+            if (/^[1-4]$/.test(e.key) && maps[e.key - 1]) A.num(e.key - 1);
+            else if (e.key === '+' || e.key === '=') A.zoom('in');
+            else if (e.key === '-') A.zoom('out');
+            else if (e.key === '0') A.zoom('fit');
+            else if (e.key === 'ArrowLeft' && e.target !== slider) { e.preventDefault(); step(-1); }
+            else if (e.key === 'ArrowRight' && e.target !== slider) { e.preventDefault(); step(1); }
+        });
+
+        // ================================================================ the text under the maps
+        function renderInfo() {
+            const v = panes[sel].view;
+            if (!v) return;
+            const i = v.info || {};
+            $('.mv-title').textContent = v.title;
+            $('.mv-info-body').innerHTML =
+                (i.what ? `<h3>What is this?</h3><p>${i.what}</p>` : '') +
+                (i.how ? `<h3>How to use it</h3><p>${i.how}</p>` : '') +
+                (v.frame ? '' : '<p>Zoom with a pinch, a double-click or Ctrl + scroll, then drag to move around. Maps of the same area move together.</p>') +
+                (i.source ? `<p class="mv-source">Source: ${i.sourceUrl ? `<a href="${esc(i.sourceUrl)}" target="_blank" rel="noopener noreferrer">${esc(i.source)}</a>` : esc(i.source)}${i.credit || ''}</p>` : '');
+        }
         function renderGuide() {
             const p = pacificNow();
             const clock = h => { const x = ((h % 24) + 24) % 24; return `${x % 12 === 0 ? 12 : x % 12} ${x < 12 ? 'AM' : 'PM'}`; };
-            guideBody.innerHTML = `<p>Forecast models run on <strong>UTC</strong> (&ldquo;Zulu&rdquo;, Z). Pacific time is currently <strong>${p.abbr}</strong>, UTC&minus;${p.offset}, so subtract ${p.offset} hours from a Z time.</p>
+            $('.mv-timeguide-body').innerHTML = `<p>Forecast models run on <strong>UTC</strong> (&ldquo;Zulu&rdquo;, Z). Pacific time is currently <strong>${p.abbr}</strong>, UTC&minus;${p.offset}, so subtract ${p.offset} hours from a Z time.</p>
                 <ul>
                     <li><strong>12Z</strong> = ${clock(12 - p.offset)} ${p.abbr}, same day</li>
                     <li><strong>18Z</strong> = ${clock(18 - p.offset)} ${p.abbr}, same day</li>
                     <li><strong>00Z</strong> = ${clock(-p.offset)} ${p.abbr}, <em>previous</em> calendar day</li>
                     <li><strong>06Z</strong> = ${clock(6 - p.offset)} ${p.abbr}, <em>previous</em> calendar day</li>
                 </ul>
-                <p>This page shows Pacific time first with the Z time beside it, and the day labels under the slider mark where each Pacific day begins. Clocks change on Nov&nbsp;1, 2026 (PDT to PST), which shifts the offset by an hour.</p>`;
+                <p>This page shows Pacific time first with the Z time beside it, and the day labels under the slider mark where each Pacific day begins. Each map finds its own newest model run, so two maps can come from runs hours apart.</p>`;
         }
 
-        // Side by side: newest working run of each side, then the forecast times (run time plus hour) both have a frame for.
-        async function setupPair(sides, stale) {
-            const single = sides.every(s => s.view.hours.length === 1 && s.view.hours[0] == null);
-            for (const s of sides) {
-                const v = s.view;
-                const pick = await pickRun(v, stale, () => { loadingEl.textContent = PREV_MSG; });
-                if (!pick) return null;
-                s.run = pick.run;
-                s.fellBack = pick.fellBack;
-                s.byValid = single ? new Map([[0, null]]) : new Map(v.hours.filter(h => pick.have.has(h)).map(h => [s.run.getTime() + h * 3600e3, h]));
-            }
-            const common = [...sides[0].byValid.keys()].filter(k => sides[1].byValid.has(k)).sort((x, y) => x - y);
-            return common.length ? { sides, common, single } : null;
-        }
-
-        async function load() {
-            stop();
-            view = cfg.resolve(state);
-            missing.clear();
-            const tk = ++token;
-            loadingEl.textContent = 'Loading…';
-            if (view.compare) {
-                loadingEl.hidden = false;
-                const pair = await setupPair(view.compare, () => tk !== token);
-                if (tk !== token) return;
-                view = pair
-                    ? Object.assign({}, view, { pair, compare: null, hours: pair.single ? [null] : pair.common.map(k => (k - pair.common[0]) / 3600e3), runs: null, runExact: true })
-                    : Object.assign({}, view, { compare: null, pairFailed: true });
-            }
-            const showPair = !!view.pair, framed = !!view.frame;
-            setPairZoom(1);
-            screen.classList.toggle('mv-off', showPair || framed);
-            pairEl.classList.toggle('mv-off', !showPair);
-            renderFrame();
-            titleEl.textContent = view.title;
-            $('.mv-now-title').textContent = view.title;
-            renderInfo();
-            const extra = $('.mv-extra');
-            if (view.extraImg) {
-                $('.mv-extra-img').src = view.extraImg.url;
-                $('.mv-extra-img').alt = view.extraImg.caption;
-                if (window.CMWLightbox) window.CMWLightbox.bind($('.mv-extra-img'));   // click to enlarge (the viewer may build after the lightbox scanned the page)
-                extra.querySelector('figcaption').textContent = view.extraImg.caption;
-                extra.hidden = false;
-            } else extra.hidden = true;
-            const multi = view.hours.length > 1;
-            controls.hidden = !multi;
-            // one-panel figures can be held narrower (the page asks for it); zoom and full screen still work
-            const maxW = !showPair && !framed && (view.maxWidth || (!multi && cfg.singleMaxWidth));   // a view can cap its own width (the sounding)
-            [screen, bar].forEach(el => {
-                el.style.maxWidth = maxW ? maxW + 'px' : '';
-                el.style.marginLeft = el.style.marginRight = maxW ? 'auto' : '';
-            });
-            // an observed loop keeps its time on the image; forecast maps have titles and color scales there, so theirs is in the strip
-            (view.clock && !showPair && !framed ? stage : bar).appendChild(timeEl);
-            slider.max = view.hours.length - 1;
-            if (view.startAtEnd && view.title !== lastTitle) idx = view.hours.length - 1;   // a new loop opens on its newest frame
-            lastTitle = view.title;
-            idx = Math.min(idx, view.hours.length - 1);
-            const over = view.overlay || (view.crop && cropCanvas);
-            overlayEl.replaceChildren(...(over ? [over] : []));
-            overlayEl.hidden = !over || showPair || framed;
-            if (!multi) idx = 0;
-            img.alt = view.title;
-
-            // choose the newest candidate run whose first frame exists
-            run = showPair && !view.pair.single ? new Date(view.pair.common[0]) : null;
-            if (!showPair && view.runs && view.runs.length) {
-                const t = ++token;
-                loadingEl.hidden = false;
-                const pick = await pickRun(view, () => t !== token, () => { loadingEl.textContent = PREV_MSG; });
-                if (t !== token) return;
-                if (!pick) { loadingEl.hidden = true; fail(); renderTimes(); renderDays(); return; }
-                run = pick.run;
-                view.usedPrevRun = pick.fellBack;
-                view.hours.forEach((h, i) => { if (!pick.have.has(h)) missing.add(i); });
-            }
-            renderDays();
-            renderTimes();
-            if (framed) loadingEl.hidden = true;
-            else show(idx);
-        }
-
-        function changed() {
-            const p = new URLSearchParams();
-            cfg.selectors.forEach(s => p.set(s.key, state[s.key]));
-            try { history.replaceState(null, '', '#' + p.toString()); } catch (e) { /* file:// etc. */ }
-            renderSelectors();
-            resetZoom();
-            load();
-        }
-
-        // controls
-        $('.mv-prev').addEventListener('click', () => { stop(); show(idx - 1, { dir: -1 }); });
-        $('.mv-next').addEventListener('click', () => { stop(); show(idx + 1); });
-        playBtn.addEventListener('click', play);
-        speedBtn.addEventListener('click', () => {
-            speedI = (speedI + 1) % speeds.length;
-            speedBtn.textContent = ['1\u00d7', '2\u00d7', '4\u00d7'][speedI];
-        });
-        slider.addEventListener('input', () => { stop(); show(+slider.value); });
-
-        // ---- zoom and pan: the image is scaled inside the stage; frames keep the zoom as you step through them ----
-        const stage = $('.mv-stage'), screen = $('.mv-screen');
-        const Z = { s: 1, x: 0, y: 0, baseH: 0 }, MAX_ZOOM = 6, MIN_ZOOM = 0.4;   // below 1 the figure is shrunk to a share of the frame width
-        const pointers = new Map();
-        let pinch = null, panFrom = null, moved = false;
-        function applyZoom() {
-            if (Z.s < 1) {   // smaller than the default: set the width, centered; the frame follows the figure's height
-                Z.x = 0; Z.y = 0;
-                img.style.transform = '';
-                img.style.setProperty('width', `${Z.s * 100}%`, 'important');
-                img.style.setProperty('margin', '0 auto', 'important');
-                stage.classList.remove('is-zoomed');
-                stage.style.touchAction = 'pan-y';
-                syncOverlay();
-                return;
-            }
-            img.style.removeProperty('width');
-            img.style.removeProperty('margin');
-            const sw = stage.clientWidth, sh = stage.clientHeight, iw = img.offsetWidth, ih = img.offsetHeight;
-            Z.x = Math.min(0, Math.max(sw - iw * Z.s, Z.x));
-            Z.y = Math.min(0, Math.max(sh - ih * Z.s, Z.y));
-            if (Z.s === 1) { Z.x = 0; Z.y = 0; }
-            img.style.transform = Z.s === 1 ? '' : `translate(${Z.x}px, ${Z.y}px) scale(${Z.s})`;
-            stage.classList.toggle('is-zoomed', Z.s > 1);
-            stage.style.touchAction = Z.s > 1 ? 'none' : 'pan-y';
-            syncOverlay();
-        }
-        // the overlay sits exactly on the image, with the same zoom transform
-        function syncOverlay() {
-            if (overlayEl.hidden) return;
-            overlayEl.style.left = img.offsetLeft + 'px';
-            overlayEl.style.top = img.offsetTop + 'px';
-            overlayEl.style.width = img.offsetWidth + 'px';
-            overlayEl.style.height = img.offsetHeight + 'px';
-            overlayEl.style.transform = img.style.transform;
-        }
-        img.addEventListener('load', syncOverlay);
-        window.addEventListener('resize', syncOverlay);
-        if (window.ResizeObserver) new ResizeObserver(syncOverlay).observe(img);   // the map also changes size with its shape and the sidebar
-        function zoomAt(factor, cx, cy) {
-            let ns = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, Z.s * factor));
-            if ((Z.s < 1 && ns > 1) || (Z.s > 1 && ns < 1)) ns = 1;   // the default size is always a stop on the way through
-            if (ns === Z.s) return;
-            if (ns < 1) { Z.s = ns; stage.style.height = ''; applyZoom(); return; }
-            if (Z.s < 1) { Z.s = 1; applyZoom(); }                      // leave the shrunk state before zooming in
-            if (ns === 1) { Z.s = 1; stage.style.height = ''; applyZoom(); return; }
-            if (Z.s === 1) { Z.baseH = stage.offsetHeight; stage.style.height = Z.baseH + 'px'; }   // hold the stage height while zoomed
-            const r = ns / Z.s;
-            Z.x = cx - (cx - Z.x) * r;
-            Z.y = cy - (cy - Z.y) * r;
-            Z.s = ns;
-            applyZoom();
-        }
-        function resetZoom() { Z.s = 1; Z.x = 0; Z.y = 0; stage.style.height = ''; applyZoom(); }
-        const centre = () => [stage.clientWidth / 2, stage.clientHeight / 2];
-        const local = e => { const b = stage.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
-        $('.mv-zin').addEventListener('click', () => zoomAt(1.6, ...centre()));
-        $('.mv-zout').addEventListener('click', () => zoomAt(1 / 1.6, ...centre()));
-        $('.mv-zreset').addEventListener('click', resetZoom);
-        // Expand: the whole viewer (title, slider, map) becomes a full-window overlay, CSS only so it works on an iPhone
-        // too; the map is sized to fit the window from its own aspect ratio (--mv-aspect, set when a frame loads).
-        const fullBtn = $('.mv-zfull');
-        function setExpanded(on) {
-            if (on) setSheet(false);
-            root.classList.toggle('cmw-expanded', on);
-            document.body.classList.toggle('cmw-expand-open', on);
-            fullBtn.innerHTML = on ? '&#10005; Close' : '&#10530; Expand';
-            fullBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
-            fullBtn.setAttribute('aria-label', on ? 'Close the expanded view' : 'Expand the map to fill the screen');
-            resetZoom();
-            if (on) requestAnimationFrame(() => { fitExpanded(); requestAnimationFrame(tallOnPhone); });
-        }
-        // room left under the title and above the control strip, so the whole map fits without scrolling
-        function fitExpanded() {
-            if (!root.classList.contains('cmw-expanded')) return;
-            const top = stage.getBoundingClientRect().top - root.getBoundingClientRect().top + root.scrollTop;
-            const below = bar.offsetHeight + 8;
-            root.style.setProperty('--mv-avail', Math.max(240, window.innerHeight - top - below - 16) + 'px');
-            syncOverlay();   // the map just changed size
-        }
-        // phone held upright: a wide map fitted to the screen width is no bigger than before, so make it as tall as the
-        // screen allows and let it be dragged sideways (it is zoomed in, so a drag pans), starting a little left of centre
-        const portraitPhone = window.matchMedia('(orientation: portrait) and (max-width: 700px)');
-        function tallOnPhone() {
-            if (!root.classList.contains('cmw-expanded') || !portraitPhone.matches) return;
-            const ih = img.offsetHeight, iw = img.offsetWidth, H = Math.min(parseFloat(root.style.getPropertyValue('--mv-avail')) || window.innerHeight * 0.58, 720);   // all the height left above the control strip
-            if (!ih || H < ih * 1.15) return;
-            stage.style.height = H + 'px';
-            Z.s = H / ih; Z.y = 0;
-            Z.x = -(iw * Z.s - stage.clientWidth) * 0.42;
-            applyZoom();
-        }
-        window.addEventListener('resize', () => {
-            if (!root.classList.contains('cmw-expanded')) return;
-            resetZoom(); fitExpanded();
-            requestAnimationFrame(tallOnPhone);
-        });
-        // a tap on the image (not a drag, not on a button) expands it
-        stage.addEventListener('click', e => {
-            if (root.classList.contains('cmw-expanded') || moved || Z.s !== 1) return;
-            if (e.target.closest('.mv-zoom, .mv-fail, button, a')) return;
-            setExpanded(true);
-        });
-        fullBtn.addEventListener('click', () => setExpanded(!root.classList.contains('cmw-expanded')));
-        document.addEventListener('keydown', e => { if (e.key === 'Escape' && root.classList.contains('cmw-expanded')) setExpanded(false); });
-        img.addEventListener('load', () => { if (img.naturalWidth && img.naturalHeight) root.style.setProperty('--mv-aspect', (img.naturalWidth / img.naturalHeight).toFixed(3)); });
-        stage.addEventListener('wheel', e => {
-            if (!(e.ctrlKey || e.metaKey)) return;          // plain scrolling still scrolls the page
-            e.preventDefault();
-            zoomAt(Math.exp(-e.deltaY * 0.01), ...local(e));
-        }, { passive: false });
-        stage.addEventListener('dblclick', e => {
-            if (e.target.closest('.mv-zoom')) return;
-            if (Z.s !== 1) resetZoom(); else zoomAt(2.5, ...local(e));
-        });
-        stage.addEventListener('pointerdown', e => {
-            if (e.target.closest('.mv-zoom')) return;
-            pointers.set(e.pointerId, [e.clientX, e.clientY]);
-            moved = false;
-            if (pointers.size === 2) {
-                const [a, b] = [...pointers.values()];
-                pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]) };
-                panFrom = null;
-            } else if (Z.s > 1) {
-                panFrom = { x: e.clientX, y: e.clientY, zx: Z.x, zy: Z.y };
-                try { stage.setPointerCapture(e.pointerId); } catch (err) { /* not capturable */ }
-            }
-        });
-        stage.addEventListener('pointermove', e => {
-            if (!pointers.has(e.pointerId)) return;
-            pointers.set(e.pointerId, [e.clientX, e.clientY]);
-            if (pinch && pointers.size === 2) {
-                const [a, b] = [...pointers.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]);
-                const bb = stage.getBoundingClientRect();
-                zoomAt(d / pinch.d, (a[0] + b[0]) / 2 - bb.left, (a[1] + b[1]) / 2 - bb.top);
-                pinch.d = d;
-                moved = true;
-            } else if (panFrom && Z.s > 1) {
-                if (Math.abs(e.clientX - panFrom.x) + Math.abs(e.clientY - panFrom.y) > 3) moved = true;
-                Z.x = panFrom.zx + (e.clientX - panFrom.x);
-                Z.y = panFrom.zy + (e.clientY - panFrom.y);
-                applyZoom();
-            }
-        });
-        const endPointer = e => { pointers.delete(e.pointerId); if (pointers.size < 2) pinch = null; if (!pointers.size) panFrom = null; };
-        stage.addEventListener('pointerup', endPointer);
-        stage.addEventListener('pointercancel', endPointer);
-        window.addEventListener('resize', applyZoom);
-
-        // ---- side by side: both maps zoom together and scroll together ----
-        let PZ = 1, pairSync = false;
-        function setPairZoom(z) {
-            const v0 = pairViews[0];
-            const fx = v0.scrollWidth ? (v0.scrollLeft + v0.clientWidth / 2) / v0.scrollWidth : 0.5;
-            const fy = v0.scrollHeight ? (v0.scrollTop + v0.clientHeight / 2) / v0.scrollHeight : 0.5;
-            PZ = Math.min(6, Math.max(1, z));
-            [...pairImgs, ...pairCanvases].forEach(im => { im.style.maxWidth = PZ > 1 ? 'none' : ''; im.style.setProperty('width', PZ * 100 + '%', 'important'); });
-            pairViews.forEach(v => {
-                v.classList.toggle('is-zoomed', PZ > 1);
-                v.style.maxHeight = PZ > 1 ? '75vh' : '';
-                v.scrollLeft = fx * v.scrollWidth - v.clientWidth / 2;
-                v.scrollTop = fy * v.scrollHeight - v.clientHeight / 2;
-            });
-        }
-        $('.mv-pzin').addEventListener('click', () => setPairZoom(PZ * 1.6));
-        $('.mv-pzout').addEventListener('click', () => setPairZoom(PZ / 1.6));
-        $('.mv-pzreset').addEventListener('click', () => setPairZoom(1));
-        pairViews.forEach((v, k) => {
-            const o = pairViews[1 - k];
-            v.addEventListener('scroll', () => {
-                if (pairSync) return;
-                pairSync = true;
-                const mx = v.scrollWidth - v.clientWidth, my = v.scrollHeight - v.clientHeight;
-                o.scrollLeft = mx > 0 ? v.scrollLeft / mx * (o.scrollWidth - o.clientWidth) : 0;
-                o.scrollTop = my > 0 ? v.scrollTop / my * (o.scrollHeight - o.clientHeight) : 0;
-                requestAnimationFrame(() => { pairSync = false; });
-            });
-            v.addEventListener('wheel', e => {
-                if (!(e.ctrlKey || e.metaKey)) return;
-                e.preventDefault();
-                setPairZoom(PZ * Math.exp(-e.deltaY * 0.01));
-            }, { passive: false });
-            v.addEventListener('dblclick', () => setPairZoom(PZ > 1 ? 1 : 2.5));
-            let drag = null;   // mouse drag to pan (touch scrolls natively)
-            v.addEventListener('pointerdown', e => {
-                if (e.pointerType !== 'mouse' || PZ <= 1) return;
-                drag = { x: e.clientX, y: e.clientY, l: v.scrollLeft, t: v.scrollTop };
-                try { v.setPointerCapture(e.pointerId); } catch (err) { /* not capturable */ }
-            });
-            v.addEventListener('pointermove', e => {
-                if (!drag) return;
-                v.scrollLeft = drag.l - (e.clientX - drag.x);
-                v.scrollTop = drag.t - (e.clientY - drag.y);
-            });
-            const end = () => { drag = null; };
-            v.addEventListener('pointerup', end);
-            v.addEventListener('pointercancel', end);
-        });
-
-        // swipe on the image: left = next, right = previous (only when not zoomed; zoomed, a drag moves the image)
-        let sx = null;
-        stage.addEventListener('touchstart', e => { sx = e.touches.length === 1 && Z.s === 1 ? e.touches[0].clientX : null; }, { passive: true });
-        stage.addEventListener('touchend', e => {
-            if (sx == null || view.hours.length < 2 || Z.s > 1) return;
-            const dx = e.changedTouches[0].clientX - sx;
-            sx = null;
-            if (Math.abs(dx) > 50) { stop(); const d = dx < 0 ? 1 : -1; show(idx + d, { dir: d }); }
-        }, { passive: true });
-
-        // keyboard: arrows step, space plays, when focus is inside the viewer
-        root.addEventListener('keydown', e => {
-            if (!/^(SELECT|INPUT)$/.test(e.target.tagName)) {
-                if (e.key === '+' || e.key === '=') zoomAt(1.6, ...centre());
-                else if (e.key === '-') zoomAt(1 / 1.6, ...centre());
-                else if (e.key === '0') resetZoom();
-            }
-            if (view.hours.length < 2 || /^(SELECT|INPUT)$/.test(e.target.tagName) && e.key === ' ') return;
-            if (e.key === 'ArrowLeft') { e.preventDefault(); stop(); show(idx - 1, { dir: -1 }); }
-            else if (e.key === 'ArrowRight') { e.preventDefault(); stop(); show(idx + 1); }
-        });
+        let lastW = 0, lastH = 0;
+        const resized = () => {
+            const w = root.clientWidth, h = window.innerHeight, ph = phone();
+            if (w === lastW && (h === lastH || (ph && !full()))) return;   // a phone's address bar coming and going is not a new layout
+            lastW = w; lastH = h;
+            render();
+        };
+        window.addEventListener('resize', resized);
+        if (window.ResizeObserver) new ResizeObserver(resized).observe(root);
+        // a link opened on this page (or edited in the address bar) while it is already open
+        window.addEventListener('hashchange', () => { if (location.hash.includes('=')) location.reload(); });   // not for a plain #section link
 
         renderGuide();
-        renderSelectors();
-        load();
+        refresh();
     }
 
     window.CMWViewer = { mount };
