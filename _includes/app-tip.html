@@ -1,0 +1,61 @@
+<!-- A one-time tip on phones: how to put the site on the home screen as an app. Closing it, or installing, is remembered for good on
+     that device; if it is ignored it comes back at most once per visit. It never appears in the installed app, inside another app's
+     browser (Instagram and others cannot add to the home screen), or in a visit where the sign-up pop-up is due, so keep this
+     include after mailchimp.html. To see it while testing, add ?app=iphone or ?app=android to any address. -->
+<style>
+.app-tip { position: fixed; left: 0.5rem; right: 0.5rem; bottom: calc(0.5rem + env(safe-area-inset-bottom)); z-index: 9000; display: flex; align-items: center; gap: 0.75rem; max-width: 26rem; margin: 0 auto; padding: 0.75rem 0.25rem 0.75rem 0.85rem; background: #fff; color: #0f172a; border: 1px solid #cbd5e1; border-radius: 12px; box-shadow: 0 6px 24px rgba(15, 23, 42, 0.3); font-size: 0.9rem; line-height: 1.4; }
+.app-tip img { flex: 0 0 auto; width: 44px; height: 44px; border-radius: 10px; }
+.app-tip div { flex: 1 1 auto; min-width: 0; }
+.app-tip strong { color: var(--navy); }
+.app-tip p { margin: 0.1rem 0 0; }
+.app-tip svg { width: 1.05em; height: 1.05em; vertical-align: -0.12em; }
+.app-tip button { font: inherit; cursor: pointer; }
+.app-tip button:focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
+.app-tip-add { min-height: 44px; margin-top: 0.4rem; padding: 0 1.1rem; border: 0; border-radius: 8px; background: var(--navy); color: #fff; font-weight: 600 !important; }
+.app-tip-close { flex: 0 0 auto; align-self: flex-start; width: 44px; height: 44px; margin-top: -0.5rem; border: 0; background: none; color: #475569; font-size: 1.5rem !important; line-height: 1; }
+</style>
+<script>
+(function () {
+    var KEY = 'cmw-app-tip', ua = navigator.userAgent, offer = null, tip = null;
+    var test = (location.search.match(/[?&]app=(iphone|android)/) || [])[1];
+    var iphone = test ? test === 'iphone' : /iPhone|iPod/.test(ua);
+    if (!test) {
+        if (!iphone && !/Android.*Mobile/.test(ua)) return;
+        if (navigator.standalone || matchMedia('(display-mode: standalone)').matches) return;
+        if (/Instagram|FBAN|FBAV|FB_IAB|Twitter|LinkedInApp|Snapchat|Pinterest|TikTok|musical_ly|GSA\/|; wv\)/.test(ua) || (iphone && !/Safari/.test(ua))) return;
+        try {
+            if (localStorage.getItem(KEY)) return;
+            // one request per visit: when the sign-up pop-up is due, the tip waits for another day
+            if (!(Date.now() < +localStorage.getItem('cmw-signup-next'))) sessionStorage.setItem(KEY, 'wait');
+            if (sessionStorage.getItem(KEY)) return;
+        } catch (e) { return; }   // no storage: we could not remember the answer, so do not ask
+    }
+    function done() {
+        try { localStorage.setItem(KEY, 'done'); } catch (e) { /* only while testing */ }
+        if (tip) { tip.remove(); tip = null; }
+    }
+    function fill() {
+        var share = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 15V3m-4 4 4-4 4 4M8 10H5v11h14V10h-3"/></svg>';
+        tip.querySelector('p').innerHTML = offer ? 'It opens like an app, and forecasts you have read work offline.<br><button type="button" class="app-tip-add">Add the app</button>'
+            : iphone ? 'Tap ' + share + ' <b>Share</b>, then <b>Add to Home Screen</b>. No Share button? Tap <b>&bull;&bull;&bull;</b> first.'
+            : 'Open your browser&rsquo;s <b>&#8942;</b> menu, then tap <b>Add to Home screen</b> or <b>Install app</b>.';
+    }
+    function show() {
+        try { if (!test) sessionStorage.setItem(KEY, 'shown'); } catch (e) { /* checked above */ }
+        tip = document.createElement('aside');
+        tip.className = 'app-tip';
+        tip.setAttribute('aria-label', 'Get the app');
+        tip.innerHTML = '<img src="{{ "/assets/images/icon-192.png" | relative_url }}" alt="" width="44" height="44"><div><strong>Put CMW on your home screen</strong><p></p></div><button type="button" class="app-tip-close" aria-label="Close and do not show again">&times;</button>';
+        fill();
+        tip.addEventListener('click', function (e) {
+            if (e.target.closest('.app-tip-close')) done();
+            else if (e.target.closest('.app-tip-add')) { var o = offer; done(); o.prompt(); }
+        });
+        document.body.appendChild(tip);
+    }
+    // Android Chrome can add it with one tap; the button replaces the written steps when it offers that
+    addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); offer = e; if (tip) fill(); });
+    addEventListener('appinstalled', done);
+    setTimeout(show, test ? 300 : 6000);
+}());
+</script>

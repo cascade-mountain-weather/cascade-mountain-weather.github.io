@@ -21,6 +21,7 @@ Areas covered: Mt. Baker, Stevens Pass, Snoqualmie Pass, Blewett Pass, Crystal, 
 - PWA: `manifest.json`, `service-worker.js`. Bump the cache version in `service-worker.js` if cached assets change. Always network first; pages people have opened (last 40) are kept only as an offline copy, so live data and avalanche ratings are never served stale to someone online.
 - `sitemap.xml` is now generated at build time by the `jekyll-sitemap` plugin — it is **not** a source file and must not be hand-edited or committed; `scripts/generate_sitemap.py` and its workflow were removed.
 - **Sign-up pop-up**: `_includes/mailchimp.html` loads Mailchimp only on a visitor's second page or after 45 seconds, then not for 60 days (Mailchimp's own settings show it on every visit). `?signup=test` shows it right away.
+- **App tip**: `_includes/app-tip.html` shows phone visitors once how to put the site on their home screen; closing it is remembered for good (localStorage `cmw-app-tip`). It skips any visit where the sign-up pop-up is due, so it reads `cmw-signup-next`. `?app=iphone` or `?app=android` shows it right away.
 
 ## Notes loaded only when needed
 
