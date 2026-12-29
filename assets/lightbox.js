@@ -28,6 +28,9 @@
 
         const overlay = document.createElement('div');
         overlay.id = 'cmw-lightbox';
+        overlay.setAttribute('role', 'dialog');
+        overlay.setAttribute('aria-modal', 'true');
+        overlay.setAttribute('aria-label', 'Enlarged figure');
         overlay.setAttribute('aria-hidden', 'true');
         overlay.innerHTML = `
             <button type="button" class="cmw-lightbox-close" aria-label="Close">&times;</button>
@@ -46,6 +49,7 @@
 
         let gallery = [];
         let index = -1;
+        let opener = null;   // the figure to return focus to on close
 
         function usable(img) {
             return !!(img.currentSrc || img.src) && img.naturalWidth > 0;
@@ -55,7 +59,7 @@
             if (gallery.length === 0) return;
             index = (i + gallery.length) % gallery.length;
             const img = gallery[index];
-            lbImg.src = img.currentSrc || img.src;
+            lbImg.src = img.dataset.full || img.currentSrc || img.src;   // data-full: the original behind a web-sized copy
             lbImg.alt = img.alt || '';
             const fc = img.closest('figure') && img.closest('figure').querySelector('figcaption');
             caption.textContent = (fc && fc.textContent.trim()) || img.alt || '';
@@ -75,13 +79,17 @@
             overlay.classList.add('open');
             overlay.setAttribute('aria-hidden', 'false');
             show(startIndex);
+            opener = clicked;
+            btnClose.focus();
         }
 
         function close() {
             overlay.classList.remove('open');
             overlay.setAttribute('aria-hidden', 'true');
             document.body.classList.remove('cmw-lightbox-open');
-            lbImg.src = '';
+            lbImg.removeAttribute('src');
+            if (opener) opener.focus({ preventScroll: true });
+            opener = null;
         }
 
         function wire(img) {
@@ -112,6 +120,12 @@
             if (e.key === 'Escape') close();
             if (e.key === 'ArrowLeft') show(index - 1);
             if (e.key === 'ArrowRight') show(index + 1);
+            if (e.key === 'Tab') {   // keep focus on the dialog's own buttons
+                const btns = [btnClose, btnPrev, btnNext].filter(b => !b.hidden);
+                const at = btns.indexOf(document.activeElement);
+                e.preventDefault();
+                btns[(at + (e.shiftKey ? -1 : 1) + btns.length) % btns.length].focus();
+            }
         });
 
         // Swipe left/right to step through the gallery on touch devices.

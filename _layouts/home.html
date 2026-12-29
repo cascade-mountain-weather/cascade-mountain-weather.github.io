@@ -3,36 +3,6 @@
 <head>
 {% include head.html %}
 
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "Organization",
-  "name": "Cascade Mountain Weather",
-  "url": "{{ site.url }}",
-  "logo": "{{ '/assets/images/icon-512.png' | absolute_url }}",
-  "description": "{{ site.description }}",
-  "sameAs": [],
-  "contactPoint": {
-    "@type": "ContactPoint",
-    "contactType": "Customer Service",
-    "areaServed": "US-WA"
-  }
-}
-</script>
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "WebSite",
-  "name": "Cascade Mountain Weather",
-  "url": "{{ site.url }}",
-  "potentialAction": {
-    "@type": "SearchAction",
-    "target": "{{ '/posts/archive.html' | absolute_url }}?q={search_term_string}",
-    "query-input": "required name=search_term_string"
-  }
-}
-</script>
-
 <style>
     header {
         position: relative;

@@ -1,4 +1,26 @@
-<!-- Mailchimp connected-site script. Loaded on every page (not just the
-     homepage) so the popup form Mailchimp is configured to show on first
-     visit actually fires no matter which page a visitor lands on. -->
-<script id="mcjs">!function(c,h,i,m,p){m=c.createElement(h),p=c.getElementsByTagName(h)[0],m.async=1,m.src=i,p.parentNode.insertBefore(m,p)}(document,"script","https://chimpstatic.com/mcjs-connected/js/users/2728db0dca375a55c95c27394/8440e70da6816b7eed0edf4c8.js");</script>
+<!-- Mailchimp's sign-up pop-up, held back by our own rule. Mailchimp's settings open it a second or two after a page loads and
+     can do so again on each new visit, so its script is not loaded until a visitor has shown some interest (their second page,
+     or 45 seconds on one), and then not again for 60 days. Anyone arriving from one of our emails is already on the list.
+     To see it while testing, add ?signup=test to any address. -->
+<script>
+(function () {
+    var DAY = 864e5, WAIT = 60 * DAY, MEMBER = 3650 * DAY, KEY = 'cmw-signup-next';
+    var test = /[?&]signup=test/.test(location.search), store, pages;
+    function load() {
+        if (!test) store.setItem(KEY, Date.now() + WAIT);
+        var s = document.createElement('script');
+        s.async = true;
+        s.src = 'https://chimpstatic.com/mcjs-connected/js/users/2728db0dca375a55c95c27394/8440e70da6816b7eed0edf4c8.js';
+        document.body.appendChild(s);
+    }
+    if (test) { load(); return; }
+    try {
+        store = window.localStorage;
+        if (/utm_(medium|source)=(email|mailchimp)|[?&]mc_[ce]id=/i.test(location.search)) store.setItem(KEY, Date.now() + MEMBER);
+        if (Date.now() < +store.getItem(KEY)) return;
+        pages = +sessionStorage.getItem('cmw-pages') + 1;
+        sessionStorage.setItem('cmw-pages', pages);
+    } catch (e) { return; }   // no storage: we could not remember the answer, so do not ask
+    setTimeout(load, pages > 1 ? 8000 : 45000);
+}());
+</script>

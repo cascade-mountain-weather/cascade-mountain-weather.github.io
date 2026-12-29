@@ -10,7 +10,7 @@
 
 .cmap-status {
     font-size: 0.8rem;
-    color: #64748b;
+    color: var(--muted);
     margin: 0.6rem 0 0;
 }
 .cmap-status--warn { color: #b45309; font-weight: 600; }
@@ -35,7 +35,7 @@
 }
 /* Square legend swatch turned into a diamond */
 .cmap-dot--diamond { border-radius: 0; transform: rotate(45deg); width: 9px; height: 9px; margin: 0 0.45rem 0 0.15rem; vertical-align: 0; }
-.cmap-dot--ok { background: #1e3c72; }
+.cmap-dot--ok { background: var(--navy); }
 .cmap-dot--flag { background: #9ca3af; }
 
 /* Map markers: SNOTEL circle, NWAC diamond. Large enough to tap, white outline so overlaps stay readable. */
@@ -45,14 +45,14 @@
     width: 16px;
     height: 16px;
     margin: 1px;
-    background: #1e3c72;
+    background: var(--navy);
     border: 2px solid #fff;
     box-shadow: 0 0 0 1px #475569, 0 1px 3px rgba(0, 0, 0, 0.35);
 }
 .cmap-pin-circle { border-radius: 50%; }
 .cmap-pin-diamond { transform: rotate(45deg) scale(0.85); }
 .cmap-pin--flag { background: #9ca3af !important; }
-.cmap-pin:hover > span { background: #2a5298; }
+.cmap-pin:hover > span { background: var(--blue); }
 
 /* East-flow watch: a flag on the crest (its color is set in the SVG) and a status chip, bottom left */
 .cmap-flag { background: none; border: 0; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.45)); }
@@ -73,7 +73,7 @@
     margin-top: 1rem;
     font-size: 0.9rem;
 }
-.cmap-areas summary { cursor: pointer; color: #1e3c72; font-weight: 600; }
+.cmap-areas summary { cursor: pointer; color: var(--navy); font-weight: 600; }
 .cmap-areas ul {
     list-style: none;
     columns: 2 220px;
@@ -91,7 +91,7 @@
 .cmap-title {
     font-size: 1.05rem;
     font-weight: 700;
-    color: #1e3c72;
+    color: var(--navy);
     margin: 0 0 0.35rem;
 }
 h3.cmap-title { font-size: 1.15rem; margin-bottom: 0.5rem; }
@@ -111,10 +111,10 @@ h3.cmap-title { font-size: 1.15rem; margin-bottom: 0.5rem; }
     border-bottom: 1px solid #e2e8f0;
 }
 .cmap-table thead th {
-    font-size: 0.7rem;
+    font-size: var(--text-min);
     text-transform: uppercase;
     letter-spacing: 0.02em;
-    color: #64748b;
+    color: var(--muted);
     text-align: right;
 }
 .cmap-table thead th:first-child,
@@ -123,8 +123,8 @@ h3.cmap-title { font-size: 1.15rem; margin-bottom: 0.5rem; }
 .cmap-table th small {
     display: block;
     font-weight: 400;
-    font-size: 0.65rem;
-    color: #64748b;
+    font-size: var(--text-min);
+    color: var(--muted);
 }
 .cmap-row--flag td,
 .cmap-row--flag th { background: #fffbeb; }
@@ -148,24 +148,24 @@ h3.cmap-title { font-size: 1.15rem; margin-bottom: 0.5rem; }
     gap: 0.25rem;
 }
 .cmap-check { display: flex; gap: 0.5rem; align-items: baseline; }
-.cmap-check small { color: #64748b; }
+.cmap-check small { color: var(--muted); }
 .cmap-badge {
     flex: 0 0 2.2rem;
     text-align: center;
     border-radius: 999px;
-    font-size: 0.7rem;
+    font-size: var(--text-min);
     font-weight: 700;
     padding: 0.05rem 0;
     background: #e2e8f0;
     color: #475569;
 }
-.cmap-check--yes .cmap-badge { background: #1e3c72; color: #fff; }
+.cmap-check--yes .cmap-badge { background: var(--navy); color: #fff; }
 
 .cmap-more {
     display: inline-block;
     margin-top: 0.7rem;
     font-weight: 600;
-    color: #2a5298;
+    color: var(--blue);
 }
 
 /* Standalone page: every area as a card */
@@ -177,7 +177,7 @@ h3.cmap-title { font-size: 1.15rem; margin-bottom: 0.5rem; }
 }
 .cmap-card {
     border: 1px solid #e2e8f0;
-    border-left: 4px solid #2a5298;
+    border-left: 4px solid var(--blue);
     border-radius: 8px;
     padding: 1rem;
     background: #fff;
@@ -200,7 +200,7 @@ h3.cmap-title { font-size: 1.15rem; margin-bottom: 0.5rem; }
     font-size: 0.8rem;
     color: #475569;
 }
-.cmap-info strong { display: block; color: #1e3c72; font-size: 0.9rem; }
+.cmap-info strong { display: block; color: var(--navy); font-size: 0.9rem; }
 
 .cmap-tabs {
     display: flex;
@@ -211,14 +211,14 @@ h3.cmap-title { font-size: 1.15rem; margin-bottom: 0.5rem; }
 .cmap-tab {
     border: 1px solid #cbd5e1;
     background: #f8fbff;
-    color: #1e3c72;
+    color: var(--navy);
     border-radius: 999px;
     padding: 0.2rem 0.65rem;
     font-size: 0.78rem;
     font-weight: 600;
     cursor: pointer;
 }
-.cmap-tab[aria-selected="true"] { background: #1e3c72; border-color: #1e3c72; color: #fff; }
+.cmap-tab[aria-selected="true"] { background: var(--navy); border-color: var(--navy); color: #fff; }
 .cmap-panel[hidden] { display: none; }
 
 @media (max-width: 600px) {
@@ -231,7 +231,7 @@ h3.cmap-title { font-size: 1.15rem; margin-bottom: 0.5rem; }
 /* Webcam buttons + viewer */
 .cmap-cams { display: flex; flex-wrap: wrap; gap: 0.3rem; align-items: center; margin: 0 0 0.6rem; font-size: 0.78rem; color: #475569; }
 .cmap-cam {
-    border: 1px solid #cbd5e1; background: #f8fbff; color: #1e3c72; border-radius: 999px;
+    border: 1px solid #cbd5e1; background: #f8fbff; color: var(--navy); border-radius: 999px;
     padding: 0.2rem 0.65rem; font-size: 0.78rem; font-weight: 600; cursor: pointer;
 }
 .cmap-cam:hover { background: #e3f2fd; }
@@ -244,7 +244,7 @@ h3.cmap-title { font-size: 1.15rem; margin-bottom: 0.5rem; }
     position: relative; background: #fff; border-radius: 8px; padding: 1rem;
     width: min(900px, 100%); max-height: 100%; overflow: auto;
 }
-.cmap-modal-title { font-weight: 700; color: #1e3c72; margin: 0 2rem 0.6rem 0; }
+.cmap-modal-title { font-weight: 700; color: var(--navy); margin: 0 2rem 0.6rem 0; }
 .cmap-modal-close {
     position: absolute; top: 0.4rem; right: 0.6rem; border: 0; background: none;
     font-size: 1.8rem; line-height: 1; cursor: pointer; color: #475569;
@@ -255,21 +255,21 @@ h3.cmap-title { font-size: 1.15rem; margin-bottom: 0.5rem; }
 /* Decluttered card: headline tiles, quiet chips, details for the rest */
 .cmap-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.35rem; margin: 0.4rem 0 0; }
 .cmap-tile { background: #f1f5f9; border-radius: 6px; padding: 0.35rem 0.2rem; text-align: center; min-width: 0; }
-.cmap-tile span { display: block; font-size: 0.62rem; text-transform: uppercase; letter-spacing: 0.02em; color: #64748b; }
+.cmap-tile span { display: block; font-size: var(--text-min); text-transform: uppercase; letter-spacing: 0.02em; color: var(--muted); }
 .cmap-tile strong { display: block; font-size: 0.9rem; color: #0f172a; white-space: nowrap; }
 .cmap-tile--humid { background: #dbeafe; }
 .cmap-tile--humid span { color: #1e40af; }
-.cmap-from { font-size: 0.72rem; color: #64748b; margin: 0.25rem 0 0; }
+.cmap-from { font-size: var(--text-min); color: var(--muted); margin: 0.25rem 0 0; }
 
 .cmap-chips { list-style: none; display: flex; flex-wrap: wrap; gap: 0.3rem; margin: 0.6rem 0 0; padding: 0; }
 .cmap-chip {
-    font-size: 0.72rem; padding: 0.15rem 0.55rem; border-radius: 999px;
-    background: #f1f5f9; color: #94a3b8; cursor: help;
+    font-size: var(--text-min); padding: 0.15rem 0.55rem; border-radius: 999px;
+    background: #f1f5f9; color: var(--muted); cursor: help;
 }
-.cmap-chip--yes { background: #1e3c72; color: #fff; font-weight: 600; }
+.cmap-chip--yes { background: var(--navy); color: #fff; font-weight: 600; }
 
 .cmap-stations { margin-top: 0.6rem; font-size: 0.8rem; }
-.cmap-stations summary { cursor: pointer; color: #1e3c72; font-weight: 600; }
+.cmap-stations summary { cursor: pointer; color: var(--navy); font-weight: 600; }
 .cmap-stations .cmap-scroll { margin-top: 0.4rem; }
 
 .cmap-cams { margin-top: 0.6rem; }
@@ -282,14 +282,15 @@ h3.cmap-title { font-size: 1.15rem; margin-bottom: 0.5rem; }
 /* Station picker + basin name tooltip */
 .cmap-picks { display: flex; flex-wrap: wrap; gap: 0.25rem; margin: 0.5rem 0 0; }
 .cmap-pick {
-    border: 1px solid #cbd5e1; background: #fff; color: #1e3c72; border-radius: 6px;
-    padding: 0.15rem 0.5rem; font-size: 0.72rem; font-weight: 600; cursor: pointer;
+    border: 1px solid #cbd5e1; background: #fff; color: var(--navy); border-radius: 6px;
+    padding: 0.15rem 0.5rem; font-size: var(--text-min); font-weight: 600; cursor: pointer;
 }
-.cmap-pick small { font-weight: 400; color: #64748b; }
-.cmap-pick[aria-pressed="true"] { background: #1e3c72; border-color: #1e3c72; color: #fff; }
+.cmap-pick small { font-weight: 400; color: var(--muted); }
+.cmap-pick[aria-pressed="true"] { background: var(--navy); border-color: var(--navy); color: #fff; }
 .cmap-pick[aria-pressed="true"] small { color: #cbd5e1; }
-.cmap-tiles--flag .cmap-tile strong { color: #94a3b8; }
-.cmap-basin-tip { font-weight: 700; color: #1e3c72; }
+.cmap-pick[aria-pressed="true"] .cmap-warn { color: #fcd34d; }
+.cmap-tiles--flag .cmap-tile strong { color: var(--muted); font-weight: 400; }
+.cmap-basin-tip { font-weight: 700; color: var(--navy); }
 
 /* Popup stays a fraction of the map: scrolls inside, big close target */
 .cmap-popup .leaflet-popup-content-wrapper { overflow: hidden; }
@@ -308,7 +309,7 @@ h3.cmap-title { font-size: 1.15rem; margin-bottom: 0.5rem; }
 /* NWAC zone outlines are backdrops, never a forecast: say so beside the map and in every popup */
 .cmap-zone-banner { margin: 0.5rem 0 0; padding: 0.55rem 0.75rem; border-left: 4px solid #d97706; background: #fffbeb; color: #78350f; font-size: 0.82rem; line-height: 1.4; }
 .cmap-zone-banner[hidden] { display: none; }
-.cmap-zone-note { margin: 0.7rem 0 0; padding-top: 0.5rem; border-top: 1px solid #e2e8f0; font-size: 0.75rem; line-height: 1.35; color: #64748b; }
+.cmap-zone-note { margin: 0.7rem 0 0; padding-top: 0.5rem; border-top: 1px solid #e2e8f0; font-size: 0.75rem; line-height: 1.35; color: var(--muted); }
 
 /* Touch screens: station chips, camera buttons and the "nearby stations" toggles need room for a finger */
 @media (pointer: coarse) {
@@ -328,24 +329,24 @@ h3.cmap-title { font-size: 1.15rem; margin-bottom: 0.5rem; }
 .cmap-plot text { font-family: Arial, Helvetica, sans-serif; paint-order: stroke; stroke: #fff; stroke-width: 2px; stroke-linejoin: round; }
 .cmap-plot-t { font-size: 10px; font-weight: 800; fill: #111; }
 .cmap-plot-g { font-size: 9px; font-weight: 800; fill: #d11a1a; }
-.cmap-plot-dot { fill: #1e3c72; stroke: #fff; stroke-width: 1.2; }
+.cmap-plot-dot { fill: var(--navy); stroke: #fff; stroke-width: 1.2; }
 .cmap-plot-dot--flag { fill: #9ca3af; }
-.cmap-plot:hover .cmap-plot-dot { fill: #2a5298; }
+.cmap-plot:hover .cmap-plot-dot { fill: var(--blue); }
 .cmap-barb { stroke: #111; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
 .cmap-barb--halo { stroke: #fff; stroke-width: 3.2; }
 .cmap-plotkey { margin: 0.3rem 0 0; font-size: 0.78rem; color: #475569; }
 .cmap-key { margin: 0.3rem 0 0.5rem; font-size: 0.78rem; color: #334155; }
-.cmap-key > summary { cursor: pointer; font-weight: 700; color: #1e3c72; }
+.cmap-key > summary { cursor: pointer; font-weight: 700; color: var(--navy); }
 .cmap-key-body { display: flex; flex-wrap: wrap; gap: 0.8rem 1.4rem; margin-top: 0.5rem; }
 .cmap-key-body figure { flex: 1 1 200px; max-width: 250px; margin: 0; }
 .cmap-key-svg { width: 100%; height: auto; display: block; background: #f1f5f9; border-radius: 8px; }
-.cmap-key-body figcaption { margin-top: 0.3rem; font-size: 0.72rem; line-height: 1.35; color: #475569; }
+.cmap-key-body figcaption { margin-top: 0.3rem; font-size: var(--text-min); line-height: 1.35; color: #475569; }
 .cmap-key-svg .kb { stroke: #111; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; fill: none; }
-.cmap-key-svg .kd { fill: #1e3c72; stroke: #fff; stroke-width: 1.5; }
+.cmap-key-svg .kd { fill: var(--navy); stroke: #fff; stroke-width: 1.5; }
 .cmap-key-svg .kt { font: 800 18px Arial, sans-serif; fill: #111; }
 .cmap-key-svg .kc { font: 700 11px Arial, sans-serif; fill: #334155; }
 .cmap-key-svg .kg { font: 800 18px Arial, sans-serif; fill: #d11a1a; }
-.cmap-key-svg .kn { font: 700 11px Arial, sans-serif; fill: #1e3c72; }
+.cmap-key-svg .kn { font: 700 11px Arial, sans-serif; fill: var(--navy); }
 .cmap-key-svg .kn--g { fill: #d11a1a; }
 .cmap-key-svg .kd { }
 

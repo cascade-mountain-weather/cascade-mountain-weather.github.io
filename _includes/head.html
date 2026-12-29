@@ -17,7 +17,9 @@
   {% endif %}
   {% unless page_title contains "Cascade Mountain Weather" %}{% assign page_title = page_title | append: " | Cascade Mountain Weather" %}{% endunless %}
 {% endif %}
+{% unless page_title contains "Cascade Mountain Weather" %}{% assign page_title = page_title | append: " | Cascade Mountain Weather" %}{% endunless %}
 {% assign og_title = page.og_title | default: page_title %}
+{% assign og_image = page.image | default: '/assets/images/icon-512.png' | absolute_url %}
 
 <title>{{ page_title }}</title>
 <meta name="description" content="{{ page.description | default: site.description }}">
@@ -34,13 +36,16 @@
 <meta property="og:description" content="{{ page.og_description | default: page.description | default: site.description }}">
 <meta property="og:url" content="{{ page.url | absolute_url }}">
 <meta property="og:site_name" content="Cascade Mountain Weather">
-<meta property="og:image" content="{{ '/assets/images/icon-512.png' | absolute_url }}">
+<meta property="og:image" content="{{ og_image }}">
+<meta property="og:image:alt" content="Cascade Mountain Weather logo">
+<meta property="og:locale" content="en_US">
+{% if page.layout == 'post' %}<meta property="article:published_time" content="{{ page.date | date_to_xmlschema }}">{% endif %}
 
 <!-- Twitter Card -->
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="{{ og_title }}">
 <meta name="twitter:description" content="{{ page.og_description | default: page.description | default: site.description }}">
-<meta name="twitter:image" content="{{ '/assets/images/icon-512.png' | absolute_url }}">
+<meta name="twitter:image" content="{{ og_image }}">
 
 {% if page.pwa_meta %}
 <meta name="theme-color" content="#1e3c72">
@@ -65,8 +70,52 @@
     "logo": { "@type": "ImageObject", "url": "{{ '/assets/images/icon-512.png' | absolute_url }}" }
   },
   "mainEntityOfPage": { "@type": "WebPage", "@id": "{{ page.url | absolute_url }}" },
+  "image": "{{ og_image }}",
+  "inLanguage": "en-US",
   "datePublished": "{{ page.date | date_to_xmlschema }}",
-  "dateModified": "{{ page.date | date_to_xmlschema }}"
+  "dateModified": "{{ page.last_modified_at | default: page.date | date_to_xmlschema }}"
+}
+</script>
+{% endif %}
+
+{% if page.layout == 'home' %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "{{ '/#website' | absolute_url }}",
+      "url": "{{ '/' | absolute_url }}",
+      "name": "Cascade Mountain Weather",
+      "description": {{ site.description | normalize_whitespace | jsonify }},
+      "inLanguage": "en-US",
+      "publisher": { "@id": "{{ '/#org' | absolute_url }}" }
+    },
+    {
+      "@type": "Organization",
+      "@id": "{{ '/#org' | absolute_url }}",
+      "name": "Cascade Mountain Weather",
+      "url": "{{ '/' | absolute_url }}",
+      "logo": "{{ '/assets/images/icon-512.png' | absolute_url }}",
+      "areaServed": "Washington Cascades, USA"
+    }
+  ]
+}
+</script>
+{% endif %}
+
+{% if page.layout == 'area' %}
+{% assign ap_ld = site.data.area_pages.areas | where: "slug", page.area | first %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    { "@type": "ListItem", "position": 1, "name": "Home", "item": "{{ '/' | absolute_url }}" },
+    { "@type": "ListItem", "position": 2, "name": "Areas We Cover", "item": "{{ '/areas.html' | absolute_url }}" },
+    { "@type": "ListItem", "position": 3, "name": {{ ap_ld.name | default: page.title | jsonify }}, "item": "{{ page.url | absolute_url }}" }
+  ]
 }
 </script>
 {% endif %}

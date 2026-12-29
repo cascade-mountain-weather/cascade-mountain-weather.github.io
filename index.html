@@ -20,7 +20,7 @@ pwa_meta: true
                 <p class="post-date">Posted: {{ latest.date | date: "%B %-d, %Y" }}</p>
                 {% if latest.thumbnail %}
                 <a href="{{ latest.url | relative_url }}" class="post-thumb">
-                    <img src="{{ latest.thumbnail | relative_url }}" alt="{{ latest.thumbnail_alt | default: latest.title | escape }}" loading="lazy">
+                    <img src="{{ latest.thumbnail_web | default: latest.thumbnail | relative_url }}" alt="{{ latest.thumbnail_alt | default: latest.title | escape }}" loading="lazy">
                 </a>
                 {% if latest.thumbnail_caption %}<p class="post-thumb-caption">{{ latest.thumbnail_caption }}</p>{% endif %}
                 {% endif %}

@@ -136,7 +136,7 @@
                     var seg = el('span', 'pf-seg' + (key === 'none' ? ' pf-seg--none' : ''));
                     var w = d.votes[key] / d.members;
                     seg.style.flexGrow = d.votes[key];
-                    if (key !== 'none') { seg.style.background = COLORS[+key]; if (+key === 3) seg.style.color = '#1e293b'; }
+                    if (key !== 'none') { seg.style.background = COLORS[+key]; if (key === '1' || key === '2' || key === '3' || key === '5') seg.style.color = '#0b1220'; }
                     seg.textContent = w >= 0.2 ? (key === 'none' ? 'No match' : 'P' + key) + (d.members > 1 ? ' ' + pct(w) : '') : '';
                     seg.title = (key === 'none' ? 'No good match' : 'Pattern ' + key + ': ' + NAMES[+key]) + ' · ' + pct(w) + (d.members > 1 ? ' of members' : '');
                     bar.appendChild(seg);

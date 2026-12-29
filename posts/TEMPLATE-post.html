@@ -14,7 +14,7 @@
                                                              It cannot be rebuilt later.)
 
   1. OUTLINE (12 min)   one pass down the funnel, fragments only, in the outline file:
-     recap > obs > synoptic > local > totals > recommendation > mid-range > outlook.
+     snowpack > synoptic > local > totals > recommended spots > mid-range > outlook.
      Put your numbers straight into YYYYMMDD_fx/ours.json ("days": snow for Fri, Sat, Sun, where Friday is Thu 4 pm
      to Fri 4 pm, Saturday Fri 4 pm to Sat 4 pm and Sunday Sat 4 pm to Mon 4 am; "total" snow for Thu 4 pm to Mon 4 am;
      "precip" optional; leave a site as a dash rather than guess). Each is scored over those windows. Save any figure you like into candidates/, unannotated,
@@ -29,8 +29,9 @@
   4. WRITE (13 min)     turn the outline into the paragraphs below. Title and summary last.
 
   5. SHIP (5 min)
+     python scripts/web_figures.py _posts/THURSDAY-weekend-forecast.html   (smaller copies for phones; originals kept)
      No "[UPDATE" left, delete the "published: false" line if there is one, run /site-check.
-     Commit and push the post, the fx folder (plume_data.json and ours.json included) and
+     Commit and push the post, the fx folder (web/, plume_data.json and ours.json included) and
      data/forecasts/nbm_snapshot_FRIDAY.json. Without the snapshot there is nothing to score.
 
   MONDAY, automatic: the "Weekly forecast evaluation" workflow scores the weekend (10 am Pacific). If the
@@ -38,7 +39,7 @@
   python scripts/weekly_evaluation.py (/run-evaluation).
 
   FRONT MATTER
-    summary is written once: it is the Short Version box, the homepage hero and the area pages' default.
+    summary is written once: it is the Summary box, the homepage hero and the area pages' default.
     title is also the homepage hero heading. Optional extra lines if wanted: tagline (a different homepage
     heading), subtitle (a sentence under the headline), seo_title (a different search engine title),
     area_notes (a note per area page; slugs: mt-baker, washington-pass, stevens-pass, snoqualmie-pass,
@@ -67,10 +68,8 @@ thumbnail_caption: "[UPDATE: caption under the thumbnail]"
 ---
 <!-- ============================ SUMMARY ============================ -->
 <section class="summary" id="summary">
-    <h2>🎯 The Short Version</h2>
-    <div class="highlight-box">
-        <p>{{ page.summary }}</p>
-    </div>
+    <h2>Summary</h2>
+    <p>{{ page.summary }}</p>
 </section>
 
 <!-- ============================ CONTENTS ============================ -->
@@ -82,12 +81,11 @@ thumbnail_caption: "[UPDATE: caption under the thumbnail]"
             <button type="button" data-sections="close">Collapse all sections</button>
         </div>
         <ol>
-        <li><a href="#recap">Past week recap</a></li>
-        <li><a href="#obs">Right now: satellite, soundings, observations</a></li>
+        <li><a href="#recap">State of the Snowpack</a></li>
         <li><a href="#synoptic">Synoptic overview</a></li>
         <li><a href="#local">Local forecast</a></li>
         <li><a href="#snow-table">Snow totals</a></li>
-        <li><a href="#winners">Where to go</a></li>
+        <li><a href="#winners">Recommended spots</a></li>
         <li><a href="#mid-range">Mid-range</a></li>
         <li><a href="#long-term">Long-term outlook</a></li>
         <li><a href="#safety">Safety &amp; travel</a></li>
@@ -95,9 +93,9 @@ thumbnail_caption: "[UPDATE: caption under the thumbnail]"
     </div>
 </details>
 
-<!-- ============================ 1. RECAP ============================ -->
+<!-- ============================ 1. SNOWPACK ============================ -->
 <details class="post-section" id="recap" open>
-    <summary><h2>1. Past Week Recap</h2></summary>
+    <summary><h2>1. State of the Snowpack</h2></summary>
     <div class="post-section-body">
         <div class="post-cols">
             <div class="post-text">
@@ -114,28 +112,9 @@ thumbnail_caption: "[UPDATE: caption under the thumbnail]"
     </div>
 </details>
 
-<!-- ============================ 2. OBS ============================ -->
-<details class="post-section" id="obs" open>
-    <summary><h2>2. Right Now: Satellite, Soundings and Observations</h2></summary>
-    <div class="post-section-body">
-        <div class="post-cols">
-            <div class="post-text">
-            <p>[UPDATE: about 3 sentences: what satellite shows offshore, what the soundings say (freezing level, moisture, wind), and what stations are reporting.]</p>
-            </div>
-            <figure class="figure-slot">
-                <div class="figure-placeholder"><p><em>🛰️ [UPDATE: satellite, skew-T or station observations, or delete this figure]</em></p></div>
-                <figcaption>[UPDATE: model, init, valid time (Pacific). What to notice.]</figcaption>
-            </figure>
-        </div>
-
-        <p class="section-tools"><span>🧰 Related tools:</span> <a href="../tools/satellite-loop.html">Satellite loop</a><a href="../tools/radiosonde.html">Skew-T / soundings</a><a href="../tools/conditions-map.html">Live conditions map</a></p>
-        <p class="to-top"><a href="#contents">↑ Back to contents</a></p>
-    </div>
-</details>
-
-<!-- ============================ 3. SYNOPTIC ============================ -->
+<!-- ============================ 2. SYNOPTIC ============================ -->
 <details class="post-section" id="synoptic" open>
-    <summary><h2>3. Synoptic (Large-Scale) Overview</h2></summary>
+    <summary><h2>2. Synoptic (Large-Scale) Overview</h2></summary>
     <div class="post-section-body">
         <div class="post-cols">
             <div class="post-text">
@@ -147,14 +126,14 @@ thumbnail_caption: "[UPDATE: caption under the thumbnail]"
             </figure>
         </div>
 
-        <p class="section-tools"><span>🧰 Related tools:</span> <a href="../tools/model-tools-synoptic.html">Upper Air and Surface Weather</a><a href="../tools/satellite-loop.html">Satellite loop</a></p>
+        <p class="section-tools"><span>🧰 Related tools:</span> <a href="../tools/model-tools-synoptic.html">Upper Air and Surface Weather</a><a href="../tools/satellite-loop.html">Satellite and radar loop</a></p>
         <p class="to-top"><a href="#contents">↑ Back to contents</a></p>
     </div>
 </details>
 
-<!-- ============================ 4. LOCAL ============================ -->
+<!-- ============================ 3. LOCAL ============================ -->
 <details class="post-section" id="local" open>
-    <summary><h2>4. Local Forecast</h2></summary>
+    <summary><h2>3. Local Forecast</h2></summary>
     <div class="post-section-body">
         <div class="post-cols">
             <div class="post-text">
@@ -171,9 +150,9 @@ thumbnail_caption: "[UPDATE: caption under the thumbnail]"
     </div>
 </details>
 
-<!-- ============================ 5. SNOW-TABLE ============================ -->
+<!-- ============================ 4. SNOW-TABLE ============================ -->
 <details class="post-section" id="snow-table" open>
-    <summary><h2>5. Snow Totals</h2></summary>
+    <summary><h2>4. Snow Totals</h2></summary>
     <div class="post-section-body">
         <div class="snow-table-warning" role="note">
             <strong>⚠️ Frozen in time.</strong> These numbers are a snapshot taken when this post was written
@@ -192,9 +171,9 @@ thumbnail_caption: "[UPDATE: caption under the thumbnail]"
     </div>
 </details>
 
-<!-- ============================ 6. WINNERS ============================ -->
+<!-- ============================ 5. WINNERS ============================ -->
 <details class="post-section" id="winners" open>
-    <summary><h2>6. Where to Go</h2></summary>
+    <summary><h2>5. Recommended Spots</h2></summary>
     <div class="post-section-body">
         <div class="post-text">
             <div class="winners-grid">
@@ -219,9 +198,9 @@ thumbnail_caption: "[UPDATE: caption under the thumbnail]"
     </div>
 </details>
 
-<!-- ============================ 7. MID-RANGE ============================ -->
+<!-- ============================ 6. MID-RANGE ============================ -->
 <details class="post-section" id="mid-range" open>
-    <summary><h2>7. Mid-Range (Early Next Week)</h2></summary>
+    <summary><h2>6. Mid-Range (Early Next Week)</h2></summary>
     <div class="post-section-body">
         <div class="post-cols">
             <div class="post-text">
@@ -238,9 +217,9 @@ thumbnail_caption: "[UPDATE: caption under the thumbnail]"
     </div>
 </details>
 
-<!-- ============================ 8. LONG-TERM ============================ -->
+<!-- ============================ 7. LONG-TERM ============================ -->
 <details class="post-section" id="long-term" open>
-    <summary><h2>8. Long-Term Outlook</h2></summary>
+    <summary><h2>7. Long-Term Outlook</h2></summary>
     <div class="post-section-body">
         <div class="post-cols">
             <div class="post-text">

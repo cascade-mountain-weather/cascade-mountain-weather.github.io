@@ -30,6 +30,10 @@
         dropdownToggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
         if(isOpen) closeAll(dropdown);
       });
+      // it acts as a button, so Space works like Enter
+      dropdownToggle.addEventListener('keydown', function(e){
+        if(e.key === ' '){ e.preventDefault(); dropdownToggle.click(); }
+      });
     });
 
     // Close when clicking outside any dropdown (ignore clicks on a toggle itself)
@@ -45,7 +49,10 @@
 
     // Close on Escape
     document.addEventListener('keydown', function(e){
-      if(e.key === 'Escape') closeAll(null);
+      if(e.key !== 'Escape') return;
+      const open = dropdowns.find(function(pair){ return pair.dropdown.classList.contains('open'); });
+      if(open && open.dropdown.contains(document.activeElement)) open.toggle.focus();   // don't leave focus in a hidden menu
+      closeAll(null);
     });
   }catch(err){ console.warn('header behavior error', err); }
 
