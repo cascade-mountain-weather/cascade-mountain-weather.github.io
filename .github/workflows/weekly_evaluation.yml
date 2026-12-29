@@ -1,8 +1,9 @@
 name: Weekly forecast evaluation
 
-# Mondays at 10 am Pacific (SNOTEL stations do not post their overnight values until about 8 am): score the weekend that just ended and refresh the evaluation page.
-# GitHub cron is in UTC and does not follow daylight time, so it fires at both 17:00 and 18:00 UTC and the first step
-# lets through only the run that is 10 am in Los Angeles. Run it by hand from the Actions tab at any time.
+# Mondays, any time from 10 am Pacific (SNOTEL stations do not post their overnight values until about 8 am): score the weekend that just ended and refresh the evaluation page.
+# GitHub cron is in UTC, does not follow daylight time, and often starts hours late, so it is asked for at both 17:00 and
+# 18:00 UTC and the first step stops only a run that starts before 10 am Monday in Los Angeles. A second run the same week
+# finds the weekend already scored and changes nothing. Run it by hand from the Actions tab at any time.
 #
 # It needs the snapshot you save on Thursday (python scripts/nbm_snapshot.py, committed to data/forecasts/), and it uses
 # your call from assets/images/<Thursday>_fx/ours.json. If the snapshot is missing it opens an issue instead, so a
@@ -30,20 +31,22 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - name: Only at 10 am Pacific
+      - name: Not before 10 am Monday Pacific
         id: gate
         run: |
-          hour=$(TZ=America/Los_Angeles date +%H)
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ "$hour" = "10" ]; then
-            echo "run=true" >> "$GITHUB_OUTPUT"
-          else
+          now=$(TZ=America/Los_Angeles date +%u%H)   # weekday (Monday is 1) and hour; a very late run can land on Tuesday
+          if [ "${{ github.event_name }}" != "workflow_dispatch" ] && [ "$now" -lt 110 ]; then
             echo "run=false" >> "$GITHUB_OUTPUT"
-            echo "It is ${hour}:00 in Los Angeles, not 10 am; the other cron entry handles this week."
+            echo "It is before 10 am Monday in Los Angeles; the other cron entry handles this week."
+          else
+            echo "run=true" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Checkout repository
         if: steps.gate.outputs.run == 'true'
         uses: actions/checkout@v4
+        with:
+          ref: main   # the newest commit, so a second run sees what the first one pushed
 
       - name: Set up Python
         if: steps.gate.outputs.run == 'true'
@@ -89,8 +92,10 @@ jobs:
           FIRST_DAY: ${{ steps.score.outputs.first_day }}
         run: |
           gh label create evaluation --color 2a5298 --description "Weekly forecast evaluation" 2>/dev/null || true
+          title="Evaluation skipped: no snapshot for the weekend of ${FIRST_DAY}"
+          if gh issue list --label evaluation --state all --json title --jq '.[].title' | grep -qxF "$title"; then exit 0; fi
           gh issue create --label evaluation \
-            --title "Evaluation skipped: no snapshot for the weekend of ${FIRST_DAY}" \
+            --title "$title" \
             --body "The Monday evaluation looked for data/forecasts/nbm_snapshot_${FIRST_DAY}.json and did not find it, so nothing was scored.
 
           The snapshot is saved on Thursday when the forecast is written (python scripts/nbm_snapshot.py --first-day ${FIRST_DAY}) and has to be committed and pushed. If you still have it locally, push it and run this workflow again from the Actions tab (Run workflow)."
