@@ -459,6 +459,7 @@
 
         // Clicking a zone opens the area listed here first (its tab, and the station it shows by default: Blewett Pass, Alpental Mid-Mountain).
         const ZONE_LEAD = { 'East Slopes Central': 'blewett-pass', 'Snoqualmie Pass': 'alpental' };
+        const alerts = addAlerts(map);
         const openAt = (latlng, areas, preferred, zone) => {
             const ordered = preferred ? [preferred, ...areas.filter(a => a !== preferred)] : areas;
             // Cap the popup at about half the map so there is always map left to drag or tap to close;
@@ -466,7 +467,7 @@
             const popup = L.popup({
                 maxWidth: popupWidth, minWidth: Math.min(300, popupWidth), className: 'cmap-popup', autoPanPadding: [12, 12],
                 maxHeight: Math.max(180, Math.round(map.getSize().y * 0.5)),
-            }).setLatLng(latlng).setContent(popupContent(ordered, zone));
+            }).setLatLng(latlng).setContent(alerts.htmlAt(latlng) + popupContent(ordered, zone));
             openPopupRef = popup;
             popup.openOn(map);
         };
@@ -526,6 +527,114 @@
         map.fitBounds(L.latLngBounds([45.15, lb.getWest()], [49.2, lb.getEast()]), { padding: [8, 8] });
         showPlots();
     }
+
+    // ---- NWS alerts ---------------------------------------------------------
+    // Watches, warnings and advisories, read live in the browser from the NWS map service (outlines and times; marine alerts left out). The full text
+    // comes from api.weather.gov when someone opens an alert. Never shown from an old copy: a feed file more than 2 hours old counts as unavailable,
+    // and an alert that has ended is dropped.
+    const ALERT_URL = 'https://mapservices.weather.noaa.gov/eventdriven/rest/services/WWA/watch_warn_adv/MapServer/1/query?' + new URLSearchParams({
+        where: "msg_type <> 'MWW'", geometry: '-124.8,45.1,-119.6,49.05', geometryType: 'esriGeometryEnvelope', inSR: '4326', outSR: '4326',
+        outFields: 'prod_type,sig,wfo,onset,ends,expiration,url,cap_id,idp_filedate', maxAllowableOffset: '0.01', geometryPrecision: '3', f: 'geojson' });
+    const ALERT_REFRESH_MS = 10 * 60e3, ALERT_MAX_AGE_MS = 2 * 3.6e6;
+    const ALERT_KINDS = {            // by VTEC significance; anything else is drawn like an advisory. Higher order is drawn on top.
+        Y: { order: 0, cls: 'advisory', color: '#a16207', dash: '2 5' },
+        A: { order: 1, cls: 'watch', color: '#c2410c', dash: '9 5' },
+        W: { order: 2, cls: 'warning', color: '#b91c1c', dash: null },
+    };
+    const alertKind = p => ALERT_KINDS[p.sig] || ALERT_KINDS.Y;
+
+    function addAlerts(map) {
+        const listEl = document.getElementById('cmap-alerts');
+        const pane = map.createPane('nws-alerts');
+        pane.style.zIndex = 350;                     // over the tiles, under the zones, so a click on a zone still opens its stations
+        let feats = [], shown = true, layer = null;
+
+        const time = t => pacific.format(new Date(t));
+        const alertHtml = p => {
+            const end = p.ends || p.expiration;
+            const span = (Date.parse(p.onset) > Date.now() ? `${time(p.onset)} to ` : 'Now until ') + (end ? time(end) : 'further notice');
+            return `<details class="cmap-alert cmap-alert--${alertKind(p).cls}" data-url="${esc(p.url || '')}">
+                <summary><strong>${esc(p.prod_type)}</strong> <span>${esc(span)}</span></summary><div class="cmap-alert-text">Loading the full text...</div></details>`;
+        };
+        const unique = list => [...new Map(list.map(f => [f.properties.cap_id, f.properties])).values()]
+            .sort((a, b) => alertKind(b).order - alertKind(a).order || Date.parse(a.onset) - Date.parse(b.onset));
+        const htmlAt = ll => {
+            const here = shown ? unique(feats.filter(f => inGeom(ll.lng, ll.lat, f.geometry))) : [];
+            return here.length ? `<div class="cmap-alerts-here">${here.map(alertHtml).join('')}</div>` : '';
+        };
+
+        const btn = L.DomUtil.create('button', 'cmap-alert-btn');
+        btn.type = 'button';
+        btn.addEventListener('click', () => { shown = !shown; draw(); });
+        const ctl = L.control({ position: 'topright' });
+        ctl.onAdd = () => { L.DomEvent.disableClickPropagation(btn); return btn; };
+
+        function draw() {
+            if (layer) { map.removeLayer(layer); layer = null; }
+            btn.setAttribute('aria-pressed', String(shown));
+            btn.textContent = `NWS alerts (${unique(feats).length})`;
+            if (!shown || !feats.length) return;
+            layer = L.geoJSON({ type: 'FeatureCollection', features: feats }, {
+                pane: 'nws-alerts',
+                style: f => { const k = alertKind(f.properties); return { color: k.color, weight: 1.5, dashArray: k.dash, fillColor: k.color, fillOpacity: 0.22 }; },
+                onEachFeature: (f, lyr) => {
+                    lyr.bindTooltip(esc(f.properties.prod_type), { sticky: true, direction: 'top', className: 'cmap-basin-tip' });
+                    lyr.on('click', e => {
+                        openPopupRef = L.popup({ maxWidth: Math.min(360, window.innerWidth - 60), maxHeight: Math.max(180, Math.round(map.getSize().y * 0.5)), className: 'cmap-popup' })
+                            .setLatLng(e.latlng).setContent(htmlAt(e.latlng) || alertHtml(f.properties)).openOn(map);
+                    });
+                },
+            }).addTo(map);
+        }
+
+        const NWS_LINK = '<a href="https://www.weather.gov" target="_blank" rel="noopener noreferrer">weather.gov</a>';
+        function list(failed) {
+            if (!listEl) return;
+            const all = unique(feats);
+            listEl.hidden = false;
+            if (failed) listEl.innerHTML = `<p>NWS alerts could not be loaded, so none are drawn. This does not mean there are none: check ${NWS_LINK}.</p>`;
+            else if (!all.length) listEl.innerHTML = '<p>No NWS watches, warnings or advisories on this map right now.</p>';
+            else listEl.innerHTML = `<h3>NWS watches, warnings and advisories</h3>${all.map(alertHtml).join('')}
+                <p>Outlined on the map: warnings solid red, watches dashed orange, advisories dotted gold. Checked ${esc(time(Date.now()))}. Official source: ${NWS_LINK}.</p>`;
+        }
+
+        const load = () => fetch(ALERT_URL, { cache: 'no-store' })
+            .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+            .then(d => {
+                if (!Array.isArray(d.features)) throw new Error('no features in the NWS answer');   // the service reports its own errors with status 200
+                const filed = d.features.map(f => f.properties.idp_filedate).filter(isNum);
+                if (filed.length && Date.now() - Math.max(...filed) > ALERT_MAX_AGE_MS) throw new Error('the NWS alert feed is old');
+                const seen = new Set();
+                feats = d.features.filter(f => {
+                    const p = f.properties, end = p.ends || p.expiration, key = p.cap_id + JSON.stringify(f.geometry && f.geometry.coordinates);
+                    if (!f.geometry || (end && Date.parse(end) < Date.now()) || seen.has(key)) return false;   // the service repeats some outlines
+                    seen.add(key);
+                    return true;
+                }).sort((a, b) => alertKind(a.properties).order - alertKind(b.properties).order);
+                if (!btn.isConnected) ctl.addTo(map);
+                draw(); list(false);
+            })
+            .catch(err => { console.error('NWS alerts failed:', err); feats = []; draw(); if (btn.isConnected) ctl.remove(); list(true); });
+        load();
+        setInterval(() => { if (!document.hidden) load(); }, ALERT_REFRESH_MS);
+        return { htmlAt };
+    }
+
+    // Full text, fetched the first time an alert is opened ("toggle" does not bubble, so it is caught on the way down).
+    document.addEventListener('toggle', e => {
+        const d = e.target;
+        if (!d.classList || !d.classList.contains('cmap-alert') || !d.open) return;
+        const box = d.querySelector('.cmap-alert-text');
+        const fit = () => { if (openPopupRef && openPopupRef._updateLayout && d.closest('.leaflet-popup')) { openPopupRef._updateLayout(); openPopupRef._updatePosition(); } };
+        fit();
+        if (d.dataset.loaded || !d.dataset.url.startsWith('https://api.weather.gov/')) return;
+        d.dataset.loaded = '1';
+        getJson(d.dataset.url).then(a => {
+            const p = a.properties;
+            box.textContent = [p.senderName, p.areaDesc, p.description, p.instruction].filter(Boolean).join('\n\n');
+            fit();
+        }).catch(() => { delete d.dataset.loaded; box.textContent = 'The full text could not be loaded. See weather.gov.'; fit(); });
+    }, true);
 
     // ---- east-flow watch ----------------------------------------------------
     // The pressure gradient across the Cascades: Mt. Si High School (NGC81) minus Wenatchee (KEAT), in mb, from Synoptic (scripts/collect_live_conditions.py).

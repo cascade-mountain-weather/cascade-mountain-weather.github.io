@@ -74,6 +74,28 @@ areas:
       - {id: STS48, network: NWAC, label: Grace Lakes}
       - {id: "791:WA:SNTL", network: SNOTEL, label: Stevens Pass}
 
+  # West Slopes Central and East Slopes South have no ski area we cover. These SNOTELs fill in the two NWAC zones on the map
+  # (a zone is drawn only when an area has stations in it).
+  - id: west-slopes-central
+    name: West Slopes Central
+    basin: "17110006"
+    page: null
+    note: No ski area here. Three SNOTEL stations spread along the west side between Mt. Baker and Snoqualmie Pass.
+    stations:
+      - {id: "1319:WA:SNTL", network: SNOTEL, label: Decline Creek, normals: false, primary: true}
+      - {id: "1345:WA:SNTL", network: SNOTEL, label: Deer Pass, normals: false}
+      - {id: "912:WA:SNTL", network: SNOTEL, label: Skookum Creek, normals: false}
+
+  - id: east-slopes-south
+    name: East Slopes South
+    basin: "17030002"
+    page: null
+    note: No ski area here. Three SNOTEL stations spread along the east side from Bumping Lake south toward Mt. Adams.
+    stations:
+      - {id: "375:WA:SNTL", network: SNOTEL, label: Bumping Ridge, normals: false, primary: true}
+      - {id: "502:WA:SNTL", network: SNOTEL, label: Green Lake, normals: false}
+      - {id: "599:WA:SNTL", network: SNOTEL, label: Lost Horse, normals: false}
+
   - id: leavenworth-icicle
     name: Leavenworth / Icicle Creek
     basin: "17020011"
