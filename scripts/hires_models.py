@@ -68,8 +68,13 @@ def available(model, cycle, fxx):
         return False
 
 
-def cumulative(model, cycle, fxx, grid):
-    """Accumulated snowfall (in) and liquid precipitation (in) from the cycle to forecast hour fxx, per site."""
+def cumulative_snow(model, cycle, fxx, grid):
+    """Accumulated snowfall (in) alone, half the download of cumulative()."""
+    return cumulative(model, cycle, fxx, grid, liquid=False)[0]
+
+
+def cumulative(model, cycle, fxx, grid, liquid=True):
+    """Accumulated snowfall (in) and liquid precipitation (in; None without `liquid`) from the cycle to forecast hour fxx, per site."""
     n = len(grid.sites)
     if fxx == 0:
         return np.zeros(n), np.zeros(n)
@@ -82,10 +87,10 @@ def cumulative(model, cycle, fxx, grid):
         # whole days are labelled in days ("0-1 day acc" at F24, "0-2 day acc" at F48)
         span = f"0-{fxx // 24} day" if fxx % 24 == 0 else f"0-{fxx} hour"
         snow = nbm.fetch(H, grid, f":ASNOW:surface:{span} acc fcst:") * M_TO_IN
-        liq = nbm.fetch(H, grid, f":APCP:surface:{span} acc fcst:") * MM_TO_IN
+        liq = nbm.fetch(H, grid, f":APCP:surface:{span} acc fcst:") * MM_TO_IN if liquid else None
         return snow, liq
     out = []
-    for var in ("WEASN", "APCP"):
+    for var in (("WEASN", "APCP") if liquid else ("WEASN",)):
         for attempt in range(3):
             try:
                 H = Herbie(cycle, model="hrdps", product="continental", variable=var, level="Sfc", fxx=fxx, verbose=False)
@@ -99,8 +104,7 @@ def cumulative(model, cycle, fxx, grid):
         else:
             print(f"    gave up on HRDPS {var} F{fxx:03d}: {str(last)[:100]}", file=sys.stderr)
             out.append(np.full(n, np.nan))
-    snow_swe, liq = out
-    return snow_swe * HRDPS_RATIO, liq
+    return out[0] * HRDPS_RATIO, out[1] if liquid else None
 
 
 def _open(model, cycle, fxx):

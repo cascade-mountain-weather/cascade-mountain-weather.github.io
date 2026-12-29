@@ -1,83 +1,62 @@
 ---
 layout: page
 title: "Forecast Evaluation | Cascade Mountain Weather"
-description: "How our weekend snowfall forecasts and the National Blend of Models compare with observed snowfall at Washington Cascade ski areas, by season."
+description: "How our weekend snowfall forecasts, the NBM, HRRR, RRFS and HRDPS compare with observed snowfall at Washington Cascade ski areas, and which storms each one misses."
 keywords: "Cascade Mountain Weather accuracy, ski forecast verification, Washington snow forecast evaluation, mountain weather prediction accuracy, PNW weather forecast skill"
 og_description: "How accurate are our weekend snowfall forecasts for Washington Cascade ski areas?"
 ---
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" integrity="sha384-c6Rcwz4e4CITMbu/NBmnNS8yN2sC3cUElMEMfP3vqqKFp7GOYaaBBCqmaWBjmkjb" crossorigin="anonymous">
 <link rel="stylesheet" href="{{ '/assets/evaluation.css' | relative_url }}">
 
-<section id="eval" class="eval" data-src="{{ '/assets/data/evaluation.json' | relative_url }}">
-
+<section id="eval" class="eval" data-src="{{ '/assets/data/evaluation.json' | relative_url }}" data-zones="{{ '/assets/data/nwac_zones.geojson' | relative_url }}">
     <h2>Forecast Evaluation</h2>
-    <p class="eval-lede">How close were the weekend snowfall forecasts to what fell? Each weekend is scored against an estimate from nearby SNOTEL stations.</p>
-
-    <div class="eval-controls">
-        <label>Season <select id="eval-season" aria-label="Season"></select></label>
-        <label>Area <select id="eval-area" aria-label="Area"></select></label>
-        <label>Measure <select id="eval-measure" aria-label="Snowfall or precipitation"><option value="snow">Snowfall</option><option value="precip">Precipitation (liquid)</option></select></label>
-        <label>Compare <select id="eval-window" aria-label="Window compared"><option value="total">Weekend total</option><option value="day1">Friday only (one run per model)</option><optgroup label="12-hour periods (NBM)"><option value="fri_day">Friday day</option><option value="fri_night">Friday night</option><option value="sat_day">Saturday day</option><option value="sat_night">Saturday night</option><option value="sun_day">Sunday day</option><option value="sun_night">Sunday night</option></optgroup></select></label>
+    <p>How close were the weekend snowfall forecasts to what fell, and which storms does each one miss?</p>
+    <div class="ev-controls">
+        <label>Season <select id="ev-season"><option value="">All seasons</option></select></label>
+        <label>Area <select id="ev-area"><option value="">All areas</option></select></label>
+        <label>Storm type <select id="ev-type"><option value="">All storms</option></select></label>
     </div>
-    <p class="eval-banner" id="eval-seasonnote" hidden></p>
-    <p class="eval-empty" id="eval-empty" hidden>No weekends have been scored this season yet. Each weekend appears here after its forecast is scored the following Monday.</p>
-
-    <div id="eval-main">
-    <div id="eval-trackers" class="eval-trackers" aria-live="polite"><p class="eval-status">Loading&hellip;</p></div>
-
-    <h3>Where each product does best and worst</h3>
-    <div class="eval-controls">
-        <label>Show <select id="eval-metric" aria-label="Metric">
-            <option value="mae">Typical error (inches)</option>
-            <option value="gap">Miss distance from the observed range (inches)</option>
-            <option value="bias">Bias (forecast minus observed)</option>
-            <option value="hit">Observed value inside the range</option>
-        </select></label>
-        <label>Map shows <select id="eval-mapprod" aria-label="Product on the map"></select></label>
-    </div>
-    <div class="eval-region">
-        <div id="eval-heat" class="eval-heat"></div>
-        <div class="eval-mapwrap">
-            <div id="eval-map" role="img" aria-label="Map of the forecast areas, colored by how well the selected product did"></div>
-            <div id="eval-maplegend" class="eval-legend"></div>
-        </div>
-    </div>
-
-    <h3>Weekend by weekend</h3>
-    <div class="eval-controls">
-        <label>Axis <select id="eval-axis" aria-label="Axis scale"><option value="sqrt">Square root (shows small and large storms)</option><option value="linear">Linear</option></select></label>
-        <label>View <select id="eval-view" aria-label="View"><option value="values">Forecast and observed</option><option value="error">Error (forecast minus observed)</option></select></label>
-        <span id="eval-toggles" class="eval-toggles"></span>
-    </div>
-    <p class="eval-sub" id="eval-plotcaption"></p>
-    <div class="eval-scroll"><div id="eval-plot"></div></div>
-    <div id="eval-key" class="eval-key"></div>
-    <div id="eval-detail" class="eval-detail" hidden></div>
-
-    <h3>Statistics</h3>
-    <div class="eval-scroll"><div id="eval-stats"></div></div>
-
-    <h3>Big storms: hits and misses</h3>
-    <div class="eval-controls">
-        <label>Storm size <select id="eval-threshold" aria-label="Storm size"><option value="6">6 inches or more</option><option value="12">12 inches or more</option></select></label>
-    </div>
-    <div id="eval-events" class="eval-events"></div>
-
-    <h3>CoCoRaHS cross-check</h3>
-    <div class="eval-controls" id="eval-cococontrols"></div>
-    <div id="eval-coco" class="eval-coco"></div>
-
-    <h3>Freezing level</h3>
-    <div class="eval-controls">
-        <label>Sounding site <select id="eval-freezesite" aria-label="Sounding site"></select></label>
-    </div>
-    <div id="eval-freezing" class="eval-snow"></div>
-
-    </div>
-
-    <h3>How this is measured</h3>
-    <div class="eval-method" id="eval-method"></div>
+    <p id="ev-best" class="ev-best" aria-live="polite">Loading&hellip;</p>
+    <div class="ev-key" id="ev-sqkey" hidden><span><b class="ev-sq is-low"></b>Storm it forecast too low</span><span><b class="ev-sq is-high"></b>Too high</span></div>
+    <div id="ev-overview"></div>
+    <details><summary>See every storm type in one table</summary>
+        <p class="ev-sub">Average miss in inches: minus is too little snow, plus is too much. Dashed boxes rest on one or two storms.</p>
+        <div class="ev-scroll" id="ev-table"></div>
+    </details>
 </section>
 
-<script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" integrity="sha384-NElt3Op+9NBMCYaef5HxeJmU4Xeard/Lku8ek6hoPTvYkQPh3zLIrJP7KiRocsxO" crossorigin="anonymous"></script>
+<section class="eval">
+    <h3>Storm by storm</h3>
+    <p class="ev-sub">One line per storm, in inches. The gray bar spans the forecasts and the black diamond is what fell.</p>
+    <div class="ev-controls"><label>Sort by <select id="ev-sort"><option value="fz">Freezing level, coldest first</option><option value="dir">Wind direction, south to northwest</option><option value="size">Storm size, biggest first</option><option value="date">Date, newest first</option></select></label></div>
+    <div class="ev-key" id="ev-dotkey"></div>
+    <div id="ev-strips"></div>
+</section>
+
+<section class="eval">
+    <h3>Where each forecast misses</h3>
+    <p class="ev-sub">Average miss in inches at each area. Outlines are the avalanche forecast zones.</p>
+    <div class="ev-key"><span>Too little snow <i class="ev-ramp"></i> Too much</span></div>
+    <div class="ev-maps" id="ev-maps"></div>
+</section>
+
+<section class="eval">
+    <h3>More checks</h3>
+    <details><summary>Freezing level against the soundings</summary><div id="ev-freezing" class="ev-freezing"></div></details>
+    <details><summary>CoCoRaHS volunteer reports</summary><div id="ev-coco"></div></details>
+    <details><summary>How this is measured</summary>
+        <ul class="ev-method">
+        <li><strong>Observed snowfall</strong> is an estimate from nearby SNOTEL stations (snow water equivalent and depth), using a new-snow density of 8% to 14%, with 10% as typical. Precipitation that falls above 35&deg;F is treated as rain.</li>
+        <li><strong>Storms</strong> are weekends with about 1.5 inches or more across the areas. Storm size is halfway between the average forecast and what fell, since sorting by what fell alone would make every forecast look too low in big storms.</li>
+        <li><strong>Freezing level and wind direction</strong> (about 10,000 ft) are at Quillayute on the coast, weighted toward the days when the snow fell. They come from archived GFS model data by <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a>.</li>
+        <li><strong>Average miss</strong> is forecast minus observed, so lows and highs cancel. <strong>Typical miss</strong> ignores the direction.</li>
+        <li><strong>The overview</strong> says "usually" when at least two thirds of five or more storms missed the same way. It points out a storm type when three quarters of at least three storms missed the same way, by an inch or more on average. It names a closest forecast only when it leads by a quarter inch or more over the same storms.</li>
+        <li><strong>Our forecast and the NBM</strong> are the middle of our posted range and the NBM median. For 2025&ndash;26 the NBM was rebuilt from the model archive using the Thursday 19Z run, so it isn't exactly what we saw at the time.</li>
+        <li><strong>HRRR, RRFS and HRDPS</strong> runs that start on Thursday seldom reach 4 am Monday. Each total keeps everything the Thursday run has, then adds the missing hours from the next runs, six hours at a time, using the first run that reaches each hour. HRRR and HRDPS therefore look about two days ahead at most, which gives them an easier job than the NBM and our forecast for the end of the weekend. RRFS starts in November 2026 and HRDPS in December 2026. HRDPS snowfall assumes a 10:1 snow ratio.</li>
+        <li><strong>Elevation.</strong> Forecasts are not adjusted to each station's elevation, so some steady bias is expected.</li>
+        <li><strong>Small numbers.</strong> With this few storms, treat the patterns as leads, not settled facts.</li>
+        </ul>
+    </details>
+</section>
+<div id="ev-tip" class="ev-tip" role="status" hidden></div>
+
 <script defer src="{{ '/assets/evaluation.js' | relative_url }}"></script>

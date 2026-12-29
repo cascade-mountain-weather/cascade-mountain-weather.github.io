@@ -10,7 +10,8 @@ What it does, in order:
      turns that into a GitHub issue so the missed Thursday step is not lost.
   3. Skips a weekend that already has data/evaluation/score_<Friday>.json (a re-run changes nothing).
   4. Scores it (scripts/score_forecast.py: SNOTEL snowfall and precipitation, sounding freezing level, your call from
-     assets/images/<Thursday>_fx/ours.json) and rebuilds assets/data/evaluation.json.
+     assets/images/<Thursday>_fx/ours.json), saves the storm's wind and freezing level (scripts/storm_conditions.py)
+     and rebuilds assets/data/evaluation.json.
 
 Under GitHub Actions it writes `status` (scored, already-scored, missing-snapshot, not-finished) and `first_day` to
 $GITHUB_OUTPUT. Needs only requests, numpy and pyyaml, no Herbie: the model numbers are already in the snapshot.
@@ -25,6 +26,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build_evaluation_json  # noqa: E402
 import score_forecast as sf  # noqa: E402
+import storm_conditions  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 SNAPSHOTS = ROOT / "data" / "forecasts"
@@ -70,6 +72,10 @@ def main():
     score_path.write_text(json.dumps(result, indent=1), encoding="utf-8")
     sf.print_result(result)
     print("our forecast found:", bool(ours))
+    try:                       # wind and freezing level for the storm types; if this fails, the next run fills it in
+        storm_conditions.update()
+    except Exception as exc:   # noqa: BLE001 -- extra information, never a reason to lose the scores
+        print("storm conditions not updated:", exc)
     build_evaluation_json.main()
     emit("scored", first)
 
