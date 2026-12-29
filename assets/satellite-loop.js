@@ -1,11 +1,10 @@
-// Satellite and Radar Loop page: three loops in the shared viewer (assets/model-viewer.js), so play, speed, the slider,
+// Satellite and Radar Loop page: two loops in the shared viewer (assets/model-viewer.js), so play, speed, the slider,
 // zoom, swipe and Expand work the same as on the forecast tools pages.
 //
 //   pnw      COD GOES true color + radar, Pacific Northwest (the satellite-data branch root; older copy in the site)
-//   west     COD GOES-West air mass RGB, western US and the water off it, 2 km (airmass-west/ on that branch)
-//   airmass  COD GOES-West air mass RGB, North Pacific, 6 km (airmass/)
+//   airmass  COD GOES-West air mass RGB, Northeast Pacific (airmass/ on that branch)
 //
-// All are built by .github/workflows/update_satellite_loop.yml (scripts/build_cod_satellite_loop.py, then
+// Both are built by .github/workflows/update_satellite_loop.yml (scripts/build_cod_satellite_loop.py, then
 // scripts/publish_satellite_frames.py): the last 6 hours, a frame about every 10 minutes. Each manifest lists
 // {file, timestamp_utc}; a product whose manifest is missing is left out of the menu.
 (function () {
@@ -88,13 +87,8 @@
             how: 'Press play to watch clouds and showers move. Low clouds trapped in the Puget Sound and Columbia Basin show up as flat, smooth gray; convective showers as bright, lumpy cells with radar echoes. The dashed outlines are the NWAC forecast zones and the orange dots our forecast areas.',
             source: 'College of DuPage SatRad', sourceUrl: COD + '?parms=subregional-Pac_NW-truecolor-48-1-100-2&checked=radar-ushw-usint-map&colorbar=undefined',
         },
-        west: {
-            what: 'The GOES-West air mass RGB over the western US, from well offshore to the Rockies: three water vapor and infrared channels combined so the color tells the air mass. It is sharper than the North Pacific view (2 km against 6 km). A frame about every 10 minutes for the last 6 hours.',
-            how: 'Use it for what arrives in the next several hours, and the North Pacific view for what comes after. Red and orange are dry, sinking air from the stratosphere, often just behind a front or near an upper-level low. Green is warm, moist air, blue and purple are cold polar air, and white is thick, high cloud.',
-            source: 'College of DuPage SatRad', sourceUrl: COD + '?parms=regional-w_northwest-airmass-48-1-100-1&checked=map&colorbar=undefined',
-        },
         airmass: {
-            what: 'The GOES-West air mass RGB over the North Pacific, from Japan&rsquo;s longitude to the West Coast: three water vapor and infrared channels combined so the color tells the air mass. A frame about every 10 minutes for the last 6 hours, the same window as the regional loop.',
+            what: 'The GOES-West air mass RGB over the Northeast Pacific, from the Aleutians and Hawaii to the West Coast: three water vapor and infrared channels combined so the color tells the air mass. A frame about every 10 minutes for the last 6 hours, the same window as the regional loop.',
             how: 'Red and orange are dry, sinking air from the stratosphere: the jet and upper-level lows (a red patch wrapping into a swirl is a strengthening storm). Green is warm, moist tropical air; a green plume reaching toward the coast is an atmospheric river. Blue and purple are cold polar air, and white is thick, high cloud. Watch where the red dry slot and the green moisture meet: that is where the next storm is organizing.',
             source: 'College of DuPage SatRad', sourceUrl: COD + '?parms=global-npacwestlarge-airmass-48-1-100-1&checked=map&colorbar=undefined',
         },
@@ -102,11 +96,10 @@
 
     Promise.all([
         REMOTE ? getJSON(`${REMOTE}/manifest.json?v=${bust}`) : null,
-        REMOTE ? getJSON(`${REMOTE}/airmass-west/manifest.json?v=${bust}`) : null,
         REMOTE ? getJSON(`${REMOTE}/airmass/manifest.json?v=${bust}`) : null,
         getJSON(DATA + 'nwac_zones.geojson'),
         getJSON(DATA + 'live_conditions.json'),
-    ]).then(async ([pnwRemote, westRemote, amRemote, geo, live]) => {
+    ]).then(async ([pnwRemote, amRemote, geo, live]) => {
         let pnw = null;
         if (usable(pnwRemote)) {
             pnw = loopView(pnwRemote, f => `${REMOTE}/${f.file}?v=${bust}`);
@@ -115,13 +108,11 @@
             if (m) { const ver = encodeURIComponent(m.updated_utc || Date.now()); pnw = loopView(m, f => `${LOCAL}/frames/${f.file}?v=${ver}`); }
             else pnw = { hours: [null], urlFor: () => `${LOCAL}/latest_frame.webp?v=${Date.now()}`, latestNote: 'The loop is not available right now; this is the latest single frame.' };
         }
-        const west = usable(westRemote) ? loopView(westRemote, f => `${REMOTE}/airmass-west/${f.file}?v=${bust}`) : null;
         const am = usable(amRemote) ? loopView(amRemote, f => `${REMOTE}/airmass/${f.file}?v=${bust}`) : null;
         const layers = buildOverlay(geo, live);
 
         const products = [{ value: 'pnw', label: 'Pacific Northwest: true color + radar' }];
-        if (west) products.push({ value: 'west', label: 'Western US: air mass' });
-        if (am) products.push({ value: 'airmass', label: 'North Pacific: air mass' });
+        if (am) products.push({ value: 'airmass', label: 'Northeast Pacific: air mass' });
         const OVERLAYS = [
             { value: 'areas', label: 'Zones and areas' },
             { value: 'zones', label: 'NWAC zones only' },
@@ -135,11 +126,8 @@
                 { key: 'overlay', label: 'Map overlay', options: st => (st.product === 'pnw' && layers ? OVERLAYS : [{ value: 'none', label: 'None' }]) },
             ],
             resolve(st) {
-                if (st.product === 'west' && west) {
-                    return Object.assign({}, west, { title: 'Western US air mass (GOES-West)', observed: 'Satellite observation, not a forecast.', info: INFO.west, fallbackUrl: INFO.west.sourceUrl });
-                }
                 if (st.product === 'airmass' && am) {
-                    return Object.assign({}, am, { title: 'North Pacific air mass (GOES-West)', observed: 'Satellite observation, not a forecast.', info: INFO.airmass, fallbackUrl: INFO.airmass.sourceUrl });
+                    return Object.assign({}, am, { title: 'Northeast Pacific air mass (GOES-West)', observed: 'Satellite observation, not a forecast.', info: INFO.airmass, fallbackUrl: INFO.airmass.sourceUrl });
                 }
                 return Object.assign({}, pnw, {
                     title: 'Pacific Northwest true color and radar (GOES-West + NEXRAD)', observed: 'Satellite and radar observation, not a forecast.',
