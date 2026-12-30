@@ -3,31 +3,24 @@ layout: page
 title: "Powder Stash Predictor | Cascade Mountain Weather"
 description: "Which Cascades zones tend to get more or less precipitation than a normal storm, matched to the ECMWF forecast for the next five days."
 under_development: true
-under_development_text: "This tool is experimental. The pattern matching and the numbers it shows are still being tested."
+under_development_text: "This tool is experimental. The storm call and the numbers it shows are still being tested."
 ---
 <link rel="stylesheet" href="{{ '/assets/outlooks.css' | relative_url }}">
 <div class="lt-page">
 <section class="hero">
     <h1 class="PlotTitle">{{ site.powder_model_name }}</h1>
-    <p>This tool matches current deterministic and ensemble-based ECMWF forecasts with
-        characteristic <strong>storm analogs</strong>, characteristic storm signatures that often produce certain precipitation patterns (see further description below). This can help indicate which locations may get more 
-        (or less) precipitation than other places, all things being equal. If no pattern is called out, there either is no storm or the signal is too weak to be meaningful.
-    </p>
-        <p>
-        For example, during a "normal" storm, Mt. Baker gets more precipitation than most places. But when the forecast
-        aligns with, let's say, pattern 0, it suggests that Mt. Baker will get even more precipitation than normal relative to 
-        other sites (a.k.a. a "precipitation bonus"). In other words, the forecast is more favorable for Mt. Baker than it is for other locations.
-    </p>
-    <p>
-        <strong>But remember, these are analogs, meaning that although a given pattern may be similar to an analog, the actual impact could disagree with an overall forecast</strong>. Use it as another tool in the toolbox.
-    </p>
-    
+    <p>Every storm plays favorites. See which areas the next one leans toward, and how much snow is in the forecast.</p>
 </section>
 
 <div class="lt-card" id="pattern-forecast">
-    <div id="pf-viewer" data-remote="{{ site.forecast_data_url }}/" data-local="{{ '/assets/forecast/' | relative_url }}" data-basins="{{ '/assets/data/basins.geojson' | relative_url }}" data-land="{{ '/assets/data/pnw_basemap.json' | relative_url }}"><noscript><p class="ol-fail">The forecast viewer needs JavaScript.</p></noscript></div>
+    <div id="pf-viewer" data-remote="{{ site.forecast_data_url }}/" data-local="{{ '/assets/forecast/' | relative_url }}" data-basins="{{ '/assets/data/basins.geojson' | relative_url }}" data-land="{{ '/assets/data/pnw_basemap.json' | relative_url }}" data-ski="{{ '/assets/data/ski_features.json' | relative_url }}" data-guide="{{ '/assets/data/storm_guide.json' | relative_url }}" data-finder="{{ '/in-house/ski-model.html' | relative_url }}" data-finder-name="{{ site.ski_model_name | escape }}"><noscript><p class="ol-fail">The forecast viewer needs JavaScript.</p></noscript></div>
     <details class="pf-how">
         <summary>How this works, and the six storm patterns</summary>
+        <p><strong>The call.</strong> We read two things from the latest single ECMWF run: the wind over Washington near 18,000 ft (500 hPa) and the temperature near 5,000 ft (850 hPa). A formula fitted to 2,111 past storm days turns them into how much more or less water each area should get than in its own usual storm. On 141 storm days since fall 2024 that it had not seen, adding it to each area's usual amount picked the wetter of two areas with similar forecasts 72% of the time one day ahead, against 65% for always picking the usually wetter one. Most of the storm-to-storm difference is still unexplained.</p>
+        <p><strong>Snow type.</strong> Colder storms bring lighter snow. We estimate the water content of the new snow from the forecast temperature at each area, using a published formula (LaChapelle, 1962) and keeping it between 6% and 20%. "Light" is &minus;3&nbsp;&deg;C or colder. It leaves out humidity and how hard it is snowing, and it has not been checked against measured snow. The best powder chance goes up with cold and with the storm total, then drops above 24 inches, when it can be too deep to ski well for a day or two. Storm totals only count days in the current forecast.</p>
+        <h3>The six storm patterns</h3>
+        <p>This is the earlier version of the tool, kept for background. It compares ECMWF forecasts with six kinds of past storm, and shows which zones tended to get more or less water than usual in each kind. For example, Mt. Baker gets more than most places in a normal storm. In a storm type that favors Mt. Baker, it tends to get even more than its own normal.</p>
+        <p><strong>These are look-alikes, not a forecast of amounts.</strong> A storm can resemble past ones and still behave differently. The snowfall beside each zone is a separate forecast, the National Blend of Models, and the two can disagree.</p>
         <ol>
             <li><strong>Storm days.</strong> We took the 2,111 days from November 15 to April 30, 1992 to 2026 when all SNOTEL sites in the Washington Cascades averaged at least a quarter inch of new water. Mt. Hood is scored against the Washington zones in the same way, but it does not help decide what counts as a storm day.</li>
             <li><strong>Six patterns.</strong> On each of those storm days we found the region's lowest 500 hPa height anomaly in the ERA5 reanalysis, noted how deep it was and where it sat. We clustered each day into six patterns by those three numbers (intensity displacement clustering).</li>
@@ -47,7 +40,6 @@ under_development_text: "This tool is experimental. The pattern matching and the
                 say where a storm may over/underperform, not how much precipitation will fall.</li>
         </ul>
     </details>
-</div>
 </div>
 </div>
 <script src="{{ '/assets/pattern-forecast.js' | relative_url }}"></script>
