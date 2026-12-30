@@ -10,9 +10,10 @@
 
     // ---- palettes: [value, color] stops, blended linearly between stops ----
     const PAL = {
-        t: [[-4, '#5b1a8a'], [4, '#8a3fc0'], [12, '#4a4fd6'], [20, '#3b7cf0'], [26, '#4fb3f2'], [32, '#b9e6fa'], [40, '#7fd6a0'],
-            [50, '#4fbf4a'], [60, '#c9e04a'], [68, '#f6d83a'], [77, '#f7a531'], [86, '#ee5a2a'], [95, '#c81d25']],   // -20 to 35 C
-        td: [[0, '#7b4a1e'], [20, '#b88a4a'], [32, '#e6d29a'], [40, '#bfe0a0'], [50, '#7cc77c'], [60, '#3fae7a'], [65, '#25a0a8'], [70, '#2a7fd0'], [75, '#4b4fc4']],
+        // temperature and dew point cover a Cascades winter; anything past either end keeps the end color
+        t: [[0, '#5b1a8a'], [7, '#8a3fc0'], [13, '#4a4fd6'], [20, '#3b7cf0'], [26, '#4fb3f2'], [32, '#b9e6fa'], [36, '#7fd6a0'],
+            [41, '#4fbf4a'], [46, '#c9e04a'], [50, '#f6d83a'], [55, '#f7a531']],
+        td: [[-10, '#7b4a1e'], [5, '#b88a4a'], [15, '#e6d29a'], [22, '#bfe0a0'], [28, '#7cc77c'], [32, '#3fae7a'], [36, '#25a0a8'], [40, '#2a7fd0'], [45, '#4b4fc4']],
         rh: [[0, '#8c5a2b'], [20, '#c8a063'], [40, '#e8dca0'], [60, '#a8d89a'], [80, '#4fb87a'], [100, '#1f8f6a']],
         wind: [[0, '#ffffff'], [4, '#d6eefa'], [8, '#9ad3f2'], [12, '#5fb4ea'], [16, '#4fc58a'], [20, '#a6d94a'], [24, '#f0d83a'],
             [27, '#f59a2e'], [30, '#e8402a']],
@@ -145,7 +146,7 @@
             const field = typeof s.field === 'function' ? s.field() : s.field;
             const stops = palFor(s);
             const lo = stops[0][0], hi = stops[stops.length - 1][0];
-            const legend = `<span class="mt-legend"><span>${lo}</span><span class="mt-legend-bar" style="background:${gradient(stops)}"></span><span>${hi}${s.key === 'pcp' || s.key === 'wind' ? '+' : ''}</span><span>${s.key === 'temp' || (s.key === 'dew' && state.humid === 'td') ? '\u00b0F' : s.key === 'wind' ? 'mph' : s.key === 'pcp' ? 'in per 3 h' : '%'} scale</span></span>`;
+            const legend = `<span class="mt-legend"><span>${lo}</span><span class="mt-legend-bar" style="background:${gradient(stops)}"></span><span>${hi}${stops === PAL.rh ? '' : '+'}</span><span>${s.key === 'temp' || (s.key === 'dew' && state.humid === 'td') ? '\u00b0F' : s.key === 'wind' ? 'mph' : s.key === 'pcp' ? 'in per 3 h' : '%'} scale</span></span>`;
             body += `<tr class="mt-section"><th class="mt-sec" colspan="${cols.length + 1}"><div class="mt-sec-in">${s.title()}${legend}</div></th></tr>${head(s.key === 'pcp')}`;
             ms.forEach(m => {
                 const vals = series(m, siteName, field, cols, step) || [];

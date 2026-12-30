@@ -171,13 +171,20 @@ def latest_completed_cycle(now: datetime) -> datetime:
     return now.replace(hour=hour, minute=0, second=0, microsecond=0)
 
 
+unreachable = 0  # requests in a row that IEM did not answer
+MAX_UNREACHABLE = 3
+
+
 def fetch_profile(station: str, cycle_dt: datetime):
+    global unreachable
     ts = cycle_dt.strftime("%Y%m%d%H%M")
     try:
         resp = requests.get(IEM_RAOB_BASE, params={"ts": ts, "station": station}, timeout=20)
         resp.raise_for_status()
         data = resp.json()
+        unreachable = 0
     except Exception as exc:  # noqa: BLE001 -- one bad cycle shouldn't kill the whole run
+        unreachable = unreachable + 1 if isinstance(exc, (requests.ConnectionError, requests.Timeout)) else 0
         print(f"  {station} {ts}: fetch failed ({exc})")
         return None
 
@@ -224,6 +231,9 @@ def main() -> None:
         for _ in range(lookback_cycles):
             ts = cycle.strftime("%Y%m%d%H%M")
             profile = fetch_profile(station, cycle)
+            if unreachable >= MAX_UNREACHABLE:
+                print("IEM is not answering; leaving the history as it was")
+                return
             if profile is not None:
                 heights, temps, dewpoints = profile
                 diagnostics = compute_melting_layer(heights, temps, dewpoints)

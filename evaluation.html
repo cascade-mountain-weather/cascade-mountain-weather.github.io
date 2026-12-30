@@ -7,36 +7,56 @@ og_description: "How accurate are our weekend snowfall forecasts for Washington 
 ---
 <link rel="stylesheet" href="{{ '/assets/evaluation.css' | relative_url }}">
 
-<section id="eval" class="eval" data-src="{{ '/assets/data/evaluation.json' | relative_url }}" data-zones="{{ '/assets/data/nwac_zones.geojson' | relative_url }}">
+<section id="eval" class="eval" data-src="{{ '/assets/data/evaluation.json' | relative_url }}" data-basemap="{{ '/assets/data/pnw_basemap.json' | relative_url }}">
     <h2>Forecast Evaluation</h2>
     <p>How close were the weekend snowfall forecasts to what fell, and which storms does each one miss?</p>
-    <div class="ev-controls">
-        <label>Season <select id="ev-season"><option value="">All seasons</option></select></label>
-        <label>Area <select id="ev-area"><option value="">All areas</option></select></label>
-        <label>Storm type <select id="ev-type"><option value="">All storms</option></select></label>
-    </div>
-    <p id="ev-best" class="ev-best" aria-live="polite">Loading&hellip;</p>
-    <div class="ev-key" id="ev-sqkey" hidden><span><b class="ev-sq is-low"></b>Storm it forecast too low</span><span><b class="ev-sq is-high"></b>Too high</span></div>
-    <div id="ev-overview"></div>
-    <details><summary>See every storm type in one table</summary>
-        <p class="ev-sub">Average miss in inches: minus is too little snow, plus is too much. Dashed boxes rest on one or two storms.</p>
-        <div class="ev-scroll" id="ev-table"></div>
-    </details>
+    <h3>Typical forecast error by storm size</h3>
+    <p class="ev-sub">Grouped by how much snow was forecast. Tap a forecast to add or remove it.</p>
+    <div class="ev-pick" id="ev-on"></div>
+    <div class="ev-key"><span><i class="ev-iqr"></i>Middle half of misses (IQR)</span><span><i class="ev-med"></i>Median miss</span></div>
+    <div id="ev-errors" aria-live="polite"><p>Loading&hellip;</p></div>
+    <p class="ev-sub">A bar centered on zero means no lean either way. A shorter bar means a more consistent forecast. One miss in 4 falls past each end of the bar. &ldquo;Off by&rdquo; is the average size of the miss, high or low, and &ldquo;fell&rdquo; is the middle half of what fell.</p>
 </section>
 
 <section class="eval">
-    <h3>Storm by storm</h3>
-    <p class="ev-sub">One line per storm, in inches. The gray bar spans the forecasts and the black diamond is what fell.</p>
-    <div class="ev-controls"><label>Sort by <select id="ev-sort"><option value="fz">Freezing level, coldest first</option><option value="dir">Wind direction, south to northwest</option><option value="size">Storm size, biggest first</option><option value="date">Date, newest first</option></select></label></div>
-    <div class="ev-key" id="ev-dotkey"></div>
-    <div id="ev-strips"></div>
+    <h3>Pick the storms</h3>
+    <p class="ev-sub">Sets the standings, the map and the storm list.</p>
+    <div class="ev-controls">
+        <label>Season <select id="ev-season"><option value="">All seasons</option></select></label>
+        <label>Storm type <select id="ev-type"><option value="">All storms</option></select></label>
+    </div>
+</section>
+
+<section class="eval">
+    <h3>Season standings</h3>
+    <p class="ev-sub">Each storm is a game. A forecast wins if it was close at more areas than it missed. Close means within 2 inches, or within 25% of what fell in bigger storms. In a close game, such as 4-5, it still wins if its average over all the areas was close.</p>
+    <table class="ev-standings"><thead><tr><th scope="col">Team</th><th scope="col">W-L</th><th scope="col">Over</th><th scope="col">Under</th><th scope="col">Diff</th><th scope="col">Streak</th></tr></thead><tbody id="ev-standings"></tbody></table>
+    <p class="ev-sub">Over and Under are points for and against: average inches too high and too low. A Diff near zero means the misses cancel out, not that they were small.</p>
 </section>
 
 <section class="eval">
     <h3>Where each forecast misses</h3>
-    <p class="ev-sub">Average miss in inches at each area. Outlines are the avalanche forecast zones.</p>
-    <div class="ev-key"><span>Too little snow <i class="ev-ramp"></i> Too much</span></div>
-    <div class="ev-maps" id="ev-maps"></div>
+    <div class="ev-pick" id="ev-mapmodel"></div>
+    <div class="ev-where">
+        <svg id="ev-map" role="group" aria-label="Average miss at each ski area"></svg>
+        <div>
+            <p class="ev-sub">Average miss in inches. Tap an area for its numbers.</p>
+            <div id="ev-spot" aria-live="polite"></div>
+            <p class="ev-sub">Too little snow <i class="ev-ramp"></i> Too much</p>
+        </div>
+    </div>
+</section>
+
+<section class="eval">
+    <h3>Storm by storm</h3>
+    <p class="ev-sub">Weekend totals in inches, newest first. W or L is the result, with the number of areas that were close and not close. A star marks a close game won on the average over all areas.</p>
+    <div class="ev-controls"><label>Area <select id="ev-area"><option value="">Average of all areas</option></select></label></div>
+    <div class="ev-cards" id="ev-cards"></div>
+    <button type="button" class="ev-more" id="ev-cardsmore" hidden></button>
+    <details><summary>See every storm type in one table</summary>
+        <p class="ev-sub">Average miss in inches: minus is too little snow, plus is too much. Dashed boxes rest on one or two storms. Follows the season only.</p>
+        <div class="ev-scroll" id="ev-table"></div>
+    </details>
 </section>
 
 <section class="eval">
@@ -48,8 +68,10 @@ og_description: "How accurate are our weekend snowfall forecasts for Washington 
         <li><strong>Observed snowfall</strong> is an estimate from nearby SNOTEL stations (snow water equivalent and depth), using a new-snow density of 8% to 14%, with 10% as typical. Precipitation that falls above 35&deg;F is treated as rain.</li>
         <li><strong>Storms</strong> are weekends with about 1.5 inches or more across the areas. Storm size is halfway between the average forecast and what fell, since sorting by what fell alone would make every forecast look too low in big storms.</li>
         <li><strong>Freezing level and wind direction</strong> (about 10,000 ft) are at Quillayute on the coast, weighted toward the days when the snow fell. They come from archived GFS model data by <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a>.</li>
-        <li><strong>Average miss</strong> is forecast minus observed, so lows and highs cancel. <strong>Typical miss</strong> ignores the direction.</li>
-        <li><strong>The overview</strong> says "usually" when at least two thirds of five or more storms missed the same way. It points out a storm type when three quarters of at least three storms missed the same way, by an inch or more on average. It names a closest forecast only when it leads by a quarter inch or more over the same storms.</li>
+        <li><strong>Average miss</strong> is forecast minus observed, so lows and highs cancel. <strong>Off by</strong> ignores the direction.</li>
+        <li><strong>The error chart</strong> uses every scored weekend in every season, nearly dry ones included, and needs 10 forecasts for a bar. It counts each area separately, and areas in the same storm are not independent. The standings, map and storm list use storms only.</li>
+        <li><strong>The standings</strong> put ties in order by the share of areas that were close. A forecast is ranked once it has 5 storms, and at least half as many as the busiest forecast.</li>
+        <li><strong>Our time window</strong> can start and end at different times from the models' window. Where the snowfall differs, the storm list shows the amount for our window under our name, and our miss uses that.</li>
         <li><strong>Our forecast and the NBM</strong> are the middle of our posted range and the NBM median. For 2025&ndash;26 the NBM was rebuilt from the model archive using the Thursday 19Z run, so it isn't exactly what we saw at the time.</li>
         <li><strong>HRRR, RRFS and HRDPS</strong> runs that start on Thursday seldom reach 4 am Monday. Each total keeps everything the Thursday run has, then adds the missing hours from the next runs, six hours at a time, using the first run that reaches each hour. HRRR and HRDPS therefore look about two days ahead at most, which gives them an easier job than the NBM and our forecast for the end of the weekend. RRFS starts in November 2026 and HRDPS in December 2026. HRDPS snowfall assumes a 10:1 snow ratio.</li>
         <li><strong>Elevation.</strong> Forecasts are not adjusted to each station's elevation, so some steady bias is expected.</li>
@@ -57,6 +79,5 @@ og_description: "How accurate are our weekend snowfall forecasts for Washington 
         </ul>
     </details>
 </section>
-<div id="ev-tip" class="ev-tip" role="status" hidden></div>
 
 <script defer src="{{ '/assets/evaluation.js' | relative_url }}"></script>

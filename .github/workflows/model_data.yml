@@ -36,7 +36,8 @@ jobs:
           activate-environment: models
 
       - name: Install dependencies
-        run: mamba install -y -n models herbie-data cfgrib eccodes xarray pandas numpy pyyaml
+        # jasper 4.3 (Dec 28, 2026) renamed the library file that ecCodes 2.50 loads, so `import herbie` fails with it
+        run: mamba install -y -n models herbie-data cfgrib eccodes "jasper<4.3" xarray pandas numpy pyyaml
 
       - name: Build NBM plumes
         id: nbm
