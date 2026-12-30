@@ -10,7 +10,7 @@
     var SHORT = ['Deep, offshore SW', 'Deep, Gulf of Alaska', 'Far SW', 'South (California)', 'Just to the north', 'Weak, Gulf of Alaska'];
     var COLORS = ['#1e3c72', '#2f80ed', '#0f9d8a', '#e0a100', '#8b5cf6', '#d6457a'];
     var ZONES = ['Mt. Baker', 'Washington Pass', 'Stevens Pass', 'Hurricane Ridge', 'Blewett Pass', 'Snoqualmie Pass', 'Crystal', 'Paradise', 'White Pass', 'Mt. Hood'];
-    var state = { view: 'map', mapPat: 0, fmode: 'blend', basins: null, land: null, selA: null, selF: null, model: 'eps', call: 'eps', left: [], ski: null, home: null, kind: 'height_anom', i: 0, day: 0, fc: null, zones: null, base: '', timer: null };
+    var state = { view: 'map', mapPat: 0, fmode: 'blend', basins: null, land: null, selA: null, selF: null, model: 'eps', call: 'eps', left: [], ski: null, guide: null, home: null, kind: 'height_anom', i: 0, day: 0, fc: null, zones: null, base: '', timer: null };
     var ui = {};
 
     function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
@@ -67,12 +67,42 @@
     function driveTo(z) { var q = skiZone(z); return q && q.drive_hours ? q.drive_hours[state.home] : null; }
     function names(a) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; }
 
+    // ---- the call: water above or below each area's usual storm, from the day's 500 hPa wind and 850 hPa temperature (scripts/storm_guide.py).
+    var LEAN = 10, CAP = 60, SIDE = { S: 'South', SW: 'Southwest', W: 'West', NW: 'Northwest' };
+    function guided(d) { return state.guide && state.guide.formula && d.flow ? d.flow : null; }
+    function bonus(d, z) {
+        var f = state.guide.formula, a = f.areas[z], x = [d.flow.sn_m, d.flow.ew_m, d.flow.t850_c].map(function (q, i) { return (q - f.mean[i]) / f.sd[i]; });
+        var X = [1, x[0], x[1], x[2], x[0] * x[0], x[1] * x[1], x[0] * x[1], x[0] * x[2], x[1] * x[2], x[2] * x[2]], inches = -a.base_in;
+        X.forEach(function (q, i) { inches += q * a.coef[i]; });
+        var p = Math.max(-CAP, Math.min(CAP, 100 * inches / a.usual_in));
+        return { pct: p, sig: Math.abs(p) >= LEAN };
+    }
+    function sector(dir) { return Object.keys(state.guide.sectors).filter(function (k) { return dir >= state.guide.sectors[k][0] && dir < state.guide.sectors[k][1]; })[0] || null; }
+    function cellKey(d) { var s = sector(d.flow.dir); if (!s) return null; var k = s + (d.flow.t850_c < state.guide.cold_c ? '_cold' : '_mild'); return state.guide.cells[k] ? k : s + '_all'; }
+    function compass(deg) { return ['north', 'northeast', 'east', 'southeast', 'south', 'southwest', 'west', 'northwest'][Math.round(deg / 45) % 8]; }
+    function degC(t) { return (t < 0 ? '\u2212' : '') + Math.abs(t).toFixed(0) + ' \u00B0C'; }
+
+    // ---- powder: new-snow density from the area's temperature, the LaChapelle (1962) fit as given by
+    // Helfricht et al. (2018), kept between 6% and 20% water. Storm total: this day and the snowy days just before it.
+    var DEEP_IN = 24, DEEP_FACTOR = 0.6;
+    function density(tF) {
+        var t = (tF - 32) / 1.8; if (t > 0.5) return 20;
+        return Math.max(6, Math.min(20, (50 + 1.7 * Math.pow(Math.max(t + 15, 0), 1.5)) / 10));
+    }
+    function powder(z, date) {
+        var q = skiZone(z), s = snowOn(z, date); if (!s || s.new_snow_in == null || s.temp_f == null) return null;
+        var t = (s.temp_f - 32) / 1.8, total = 0;
+        for (var i = q.days.indexOf(s); i >= 0 && q.days[i].new_snow_in >= 1; i--) total += q.days[i].new_snow_in;
+        var cold = Math.max(0, Math.min(1, -t / 3)), amount = total > DEEP_IN ? DEEP_FACTOR : Math.min(total / 6, 1);
+        return { water: density(s.temp_f), label: s.new_snow_in < 0.5 ? null : t <= -3 ? 'Light' : t <= -1 ? 'Medium' : t <= 0.5 ? 'Heavy' : 'Wet', total: total, score: s.new_snow_in < 1 ? 0 : cold * amount };
+    }
+
     function renderAnswer() {
-        var box = ui.answer, d = days()[state.day], w = wetness(d), cs = called(d);
+        var box = ui.answer, d = days()[state.day], w = wetness(d), cs = called(d), flow = guided(d), known = flow || cs.length;
         box.textContent = '';
         var rows = ZONES.map(function (z) {
-            var v = cs.length && !w.dry ? forecastValue(d, cs.length > 1 ? 'blend' : cs[0], z) : null, s = snowOn(z, d.date);
-            return { z: z, v: v, group: !v ? 'all' : v.sig && v.pct > 0 ? 'more' : v.sig && v.pct < 0 ? 'less' : 'usual', snow: s ? s.new_snow_in : null, level: s ? s.snow_level_ft : null, drive: driveTo(z) };
+            var v = w.dry || !known ? null : flow ? bonus(d, z) : forecastValue(d, cs.length > 1 ? 'blend' : cs[0], z), s = snowOn(z, d.date);
+            return { z: z, v: v, group: !v ? 'all' : v.sig && v.pct > 0 ? 'more' : v.sig && v.pct < 0 ? 'less' : 'usual', snow: s ? s.new_snow_in : null, level: s ? s.snow_level_ft : null, powder: powder(z, d.date), drive: driveTo(z) };
         });
         var of = function (g) { return rows.filter(function (r) { return r.group === g; }); };
         var bySnow = function (a, b) { return (b.snow == null ? -1 : b.snow) - (a.snow == null ? -1 : a.snow); };
@@ -81,19 +111,28 @@
         var amount = w.label + ': about ' + w.inches.toFixed(2) + ' in of water across the Cascades.';
 
         var top = Math.max.apply(null, cs.map(function (k) { return d.votes[k]; }).concat([0])), share = top / d.members;
-        box.appendChild(el('h2', 'pf-head', w.dry ? 'Mostly dry, so no storm to call.' : !cs.length ? 'Wet, but this storm has no clear favorite.'
-            : more.length ? 'This storm ' + (share >= 0.4 ? 'leans' : 'may lean') + ' toward ' + names(more.slice(0, 3).map(function (r) { return r.z; })) + '.' : 'No area stands out in this storm.'));
-        if (!w.dry && cs.length) {
+        box.appendChild(el('h2', 'pf-head', w.dry ? 'Mostly dry, so no storm to call.' : !known ? 'Wet, but this storm has no clear favorite.'
+            : more.length ? 'This storm ' + (flow || share >= 0.4 ? 'leans' : 'may lean') + ' toward ' + names(more.slice(0, 3).map(function (r) { return r.z; })) + '.' : 'No area stands out in this storm.'));
+        if (!w.dry && known) {
             if (less.length) box.appendChild(el('p', null, names(less.slice(0, 2).map(function (r) { return r.z; })) + (less.length > 1 ? ' tend' : ' tends') + ' to get less than usual.'));
-            var c = el('p'); c.appendChild(el('strong', null, (share >= 0.8 ? 'High' : share >= 0.4 ? 'Medium' : 'Low') + ' confidence: '));
-            c.appendChild(document.createTextNode(d.members > 1 ? top + ' of ' + d.members + ' forecasts match ' + (cs.length > 1 ? 'the leading storm type.' : 'this storm type.') : 'from a single forecast.'));
+            var c = el('p');
+            if (flow) {
+                c.appendChild(el('strong', null, 'Why: '));
+                c.appendChild(document.createTextNode(compass(flow.dir) + ' wind near 18,000 ft (' + flow.kt + ' kt) and ' + degC(flow.t850_c) + ' near 5,000 ft, a ' + (flow.t850_c < state.guide.cold_c ? 'cold' : 'mild') + ' storm for the Cascades.'));
+            } else c.appendChild(el('strong', null, (share >= 0.8 ? 'High' : share >= 0.4 ? 'Medium' : 'Low') + ' confidence: '));
+            if (!flow) c.appendChild(document.createTextNode(d.members > 1 ? top + ' of ' + d.members + ' forecasts match ' + (cs.length > 1 ? 'the leading storm type.' : 'this storm type.') : 'from a single forecast.'));
             box.appendChild(c);
         } else if (!w.dry) box.appendChild(el('p', null, 'The forecasts do not match any of our six storm types, so go by the forecast snow below.'));
         if (deepest) box.appendChild(el('p', null, 'Most snow in the forecast: ' + deepest.z + ', ' + deepest.snow.toFixed(1) + ' in.'));
+        var oldSnow = !state.ski || !state.ski.forecast || hoursOld(Date.parse(state.ski.forecast.cycle_utc.replace(/Z$/, ':00Z'))) > SNOW_MAX_AGE_H;
+        var best = oldSnow ? null : rows.filter(function (r) { return r.powder && r.powder.score >= 0.25; }).sort(function (a, b) { return b.powder.score - a.powder.score || b.snow - a.snow; })[0];
+        if (best) box.appendChild(el('p', null, 'Best powder chance: ' + best.z + ', ' + best.snow.toFixed(1) + ' in of ' + best.powder.label.toLowerCase() + ' snow.'));
+        var deep = oldSnow ? [] : rows.filter(function (r) { return r.powder && r.powder.total > DEEP_IN; });
+        if (deep.length) box.appendChild(el('p', null, 'Over 24 in from this storm: ' + names(deep.map(function (r) { return r.z + ' (' + r.powder.total.toFixed(0) + ' in)'; })) + '. That can be too deep to ski well right away, and great a few days later.'));
         box.appendChild(el('p', 'pf-legend', amount));
 
         var t = el('table', 'pf-list'), th = el('thead'), hr = el('tr');
-        ['Area', 'New snow', 'Snow level', 'Vs. usual storm', 'Drive'].forEach(function (h) { var x = el('th', null, h); x.scope = 'col'; hr.appendChild(x); });
+        ['Area', 'New snow', 'Snow type', 'Vs. usual storm', 'Drive'].forEach(function (h) { var x = el('th', null, h); x.scope = 'col'; hr.appendChild(x); });
         th.appendChild(hr); t.appendChild(th);
         [['more', '\u25B2 More than usual'], ['usual', 'About usual'], ['less', '\u25BC Less than usual'], ['all', null]].forEach(function (g) {
             var rs = of(g[0]).sort(bySnow); if (!rs.length) return;
@@ -101,8 +140,9 @@
             if (g[1]) { var gr = el('tr'), gh = el('th', 'pf-group pf-group--' + g[0], g[1]); gh.colSpan = 5; gh.scope = 'rowgroup'; gr.appendChild(gh); tb.appendChild(gr); }
             rs.forEach(function (r) {
                 var tr = el('tr'), n = el('th', null, r.z + (r.z === 'Mt. Hood' ? ' (Timberline)' : '')); n.scope = 'row'; tr.appendChild(n);
+                if (r.level != null) n.appendChild(el('small', null, 'Snow level ' + r.level.toLocaleString('en-US') + '\u00A0ft'));
                 tr.appendChild(el('td', 'pf-snow', r.snow == null ? '–' : r.snow.toFixed(1) + ' in'));
-                tr.appendChild(el('td', null, r.level == null ? '–' : r.level.toLocaleString('en-US') + '\u00A0ft'));
+                var k = el('td', null, r.powder && r.powder.label || '–'); if (r.powder && r.powder.label) k.appendChild(el('small', null, r.powder.water.toFixed(0) + '% water')); tr.appendChild(k);
                 var b = el('td', null, r.v ? spct(r.v.pct) : '–'); if (r.v) { b.style.background = shade(r.v.pct); b.style.color = Math.abs(r.v.pct) / SCALE > 0.75 && r.v.pct > 0 ? '#fff' : '#1e293b'; } tr.appendChild(b);
                 tr.appendChild(el('td', null, r.drive == null ? '–' : r.drive.toFixed(1) + ' h'));
                 tb.appendChild(tr);
@@ -112,7 +152,7 @@
         var wrap = el('div', 'pf-tablewrap'); wrap.appendChild(t); box.appendChild(wrap);
         var noSnow = rows.every(function (r) { return r.snow == null; });
         box.appendChild(el('p', 'pf-legend', noSnow ? 'Forecast snowfall is not available for this day.' : 'New snow is the National Blend of Models forecast for the 24 hours ending 4 PM' + (state.ski.forecast ? ', from ' + pacific(Date.parse(state.ski.forecast.cycle_utc.replace(/Z$/, ':00Z'))) : '') + '. “Vs. usual storm” is water compared with what that area normally gets, not with other areas: a small bonus somewhere snowy can still beat a big one somewhere dry.'));
-        if (!noSnow && state.ski.forecast && hoursOld(Date.parse(state.ski.forecast.cycle_utc.replace(/Z$/, ':00Z'))) > SNOW_MAX_AGE_H) box.appendChild(el('p', 'ol-fail', 'The snowfall forecast has not updated on schedule, so these amounts may be out of date.'));
+        if (!noSnow && oldSnow) box.appendChild(el('p', 'ol-fail', 'The snowfall forecast has not updated on schedule, so these amounts may be out of date.'));
     }
 
     function build() {
@@ -180,6 +220,11 @@
         more.appendChild(left); root.appendChild(more);
         ui.maps = more;
         more.addEventListener('toggle', function () { if (more.open) renderMap(); else stop(); });      // the frames are only fetched when someone opens this
+
+        if (state.guide) {
+            var gd = el('details', 'pf-all'); gd.appendChild(el('summary', null, 'Storm guide: which winds favor which areas'));
+            ui.guide = el('div'); gd.appendChild(ui.guide); root.appendChild(gd);
+        }
 
         ui.all = el('details', 'pf-all');
         ui.all.appendChild(el('summary', null, 'What the six storm types mean for each zone'));
@@ -409,14 +454,26 @@
     }
 
     function renderZones() {
-        renderMatrix();
+        renderMatrix(); renderGuide();
         if (!ui.zones || !state.zones) return;
         ui.zones.textContent = '';
         renderAnswer();
         var d = days()[state.day], cs = called(d);
         var w = wetness(d);
-        if (w.dry || !cs.length) return;                    // the answer beside this already says why there is no map
+        if (w.dry || !(cs.length || guided(d))) return;                    // the answer beside this already says why there is no map
         if (!state.basins) { ui.zones.appendChild(el('p', 'pf-msg', 'The zone map is not available right now; see the table under “What the six storm types mean for each zone”.')); return; }
+        if (guided(d)) {
+            ui.zones.appendChild(el('p', 'pf-maptitle', d.label + ': ' + compass(d.flow.dir) + ' wind, ' + w.label.toLowerCase() + ' (' + w.inches.toFixed(2) + ' in)'));
+            ui.zones.appendChild(mapView({ sel: 'selF', value: function (z) { return bonus(d, z); }, onPick: function (z) { state.selF = state.selF && state.selF.z === z ? null : { z: z }; renderZones(); } }));
+            ui.zones.appendChild(scaleLegend());
+            ui.zones.appendChild(el('p', 'pf-legend', 'More (+) or less (−) water than that zone’s usual storm. A dark outline marks a lean of 10% or more. Choose a zone for its past storms.'));
+            if (state.selF) {
+                var ck = cellKey(d), cz = state.selF.z, note = el('p', 'pf-cellnote'); note.setAttribute('role', 'status');
+                note.textContent = cz + ' usually gets ' + state.guide.formula.areas[cz].usual_in.toFixed(2) + ' in of water on a storm day. ' + (ck ? 'On ' + state.guide.cells[ck].days + ' past days like this (' + rowName(ck).toLowerCase() + ') it averaged ' + spct(state.guide.cells[ck].areas[cz].pct) + '.' : 'Few past storms came from this direction.');
+                ui.zones.appendChild(note);
+            }
+            return;
+        }
         if (state.fmode !== 'blend' && cs.indexOf(state.fmode) < 0) state.fmode = 'blend';
         if (cs.length > 1) {
             var opts = [['blend', 'Blend of members', 'Weighted by how many members chose each pattern']].concat(cs.map(function (p) { return [p, 'Pattern ' + p, NAMES[+p]]; }));
@@ -433,6 +490,27 @@
         ui.zones.appendChild(el('p', 'pf-legend', 'More (+) or less (−) water than that zone’s usual storm. A dark outline means the difference is unlikely to be chance. Choose a zone for its history.'));
         var pn = cellPanel('selF', renderZones);
         if (pn) ui.zones.appendChild(pn);
+    }
+
+    // ---- the reference table: average storms by wind direction and temperature, with the selected day's row marked
+    function rowName(k) { var p = k.split('_'); return SIDE[p[0]] + ' wind, ' + (p[1] === 'cold' ? 'cold' : p[1] === 'mild' ? 'mild' : 'all'); }
+    function renderGuide() {
+        if (!ui.guide) return;
+        ui.guide.textContent = '';
+        var g = state.guide, d = state.left.length ? days()[state.day] : null, now = d && guided(d) && !wetness(d).dry ? cellKey(d) : null;
+        ui.guide.appendChild(el('p', null, 'How each area’s share of the water changes with the wind near 18,000 ft (500 mb) and the temperature near 5,000 ft (850 mb), against its average storm. Cold means below ' + degC(g.cold_c) + ' at 850 mb.'));
+        var t = el('table', 'pf-table pf-table--all'), h = el('tr'); h.appendChild(el('th', null, 'Storm'));
+        ZONES.forEach(function (z) { var x = el('th', 'pf-colhead', z); x.scope = 'col'; h.appendChild(x); }); t.appendChild(h);
+        Object.keys(g.cells).forEach(function (k) {
+            var tr = el('tr', k === now ? 'pf-now' : null), n = el('th', 'pf-zone', rowName(k)); n.scope = 'row'; n.appendChild(el('small', null, g.cells[k].days + ' days' + (k === now ? ', like ' + d.label : ''))); tr.appendChild(n);
+            ZONES.forEach(function (z) {
+                var c = g.cells[k].areas[z], td = el('td', c.sig ? 'pf-sig' : null, spct(c.pct)); td.style.background = shade(c.pct); td.style.color = c.pct / SCALE > 0.75 ? '#fff' : '#1e293b';
+                td.title = 'Likely range ' + spct(c.lo) + ' to ' + spct(c.hi); tr.appendChild(td);
+            });
+            t.appendChild(tr);
+        });
+        var wr = el('div', 'pf-tablewrap'); wr.tabIndex = 0; wr.setAttribute('role', 'region'); wr.setAttribute('aria-label', 'Storm guide table'); wr.appendChild(t); ui.guide.appendChild(wr);
+        ui.guide.appendChild(el('p', 'pf-legend', g.storm_days.toLocaleString('en-US') + ' storm days, ' + g.first.slice(0, 4) + '–' + g.last.slice(0, 4) + '. A dark outline means the difference is unlikely to be chance and shows up in both halves of the record. These are averages: single storms vary a lot, and the call at the top can differ from its row because it also uses the exact temperature and wind speed. To adjust a forecast, apply them to a regional average, not to a model that already accounts for terrain.'));
     }
 
     // ---- the dropdown: every pattern, as a map or a table
@@ -485,9 +563,9 @@
     }
     function optional(attr) { var u = root.getAttribute(attr); return u ? get(u).catch(function () { return null; }) : Promise.resolve(null); }
     var remote = root.getAttribute('data-remote'), local = root.getAttribute('data-local');
-    var extras = Promise.all([optional('data-basins'), optional('data-land'), optional('data-ski')]);
+    var extras = Promise.all([optional('data-basins'), optional('data-land'), optional('data-ski'), optional('data-guide')]);
     load(remote).catch(function () { return load(local); })
-        .then(function (r) { return extras.then(function (x) { state.basins = x[0]; state.land = x[1]; state.ski = x[2]; if (!x[0]) state.view = 'table'; return r; }); })
+        .then(function (r) { return extras.then(function (x) { state.basins = x[0]; state.land = x[1]; state.ski = x[2]; state.guide = x[3]; if (!x[0]) state.view = 'table'; return r; }); })
         .then(function (r) { state.fc = r[0]; state.zones = r[1]; build(); },
               function () { root.appendChild(el('p', 'ol-fail', 'The forecast frames are not available right now.')); });
 })();
