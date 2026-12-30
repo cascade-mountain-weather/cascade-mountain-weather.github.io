@@ -9,7 +9,7 @@
     const pageOf = p => p.page || 'precip';
     let nbmData = null; // assets/data/nbm_plumes.json, written by scripts/nbm_plume.py
     let soundings = {}; // assets/data/uw_soundings/<site>.json (UW WRF forecast soundings), written by scripts/uw_soundings.py
-    let plumeData = null; // assets/data/plume_live.json (NBM, HRRR, RRFS, HRDPS on shared windows), written by scripts/plume_live.py
+    let plumeData = null; // assets/data/plume_live.json (NBM, HRRR, RRFS, HRDPS, UW WRF snowfall on shared windows), written by scripts/plume_live.py
     const pad = (n, w) => String(n).padStart(w, '0');
     const ymd = d => `${d.getUTCFullYear()}${pad(d.getUTCMonth() + 1, 2)}${pad(d.getUTCDate(), 2)}`;
     const ymdh = d => ymd(d) + pad(d.getUTCHours(), 2);
@@ -58,10 +58,10 @@
         const out = window.CMWPlume && plumeData && window.CMWPlume.chartSvg(plumeData, NBM_SITE[areaId], product);
         return out ? 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(out.svg) : '';
     }
-    const plumeInfo = what => ({
-        what: `The forecast ${what} for this area from four models on one set of 6-hour windows for the next four forecast days: the National Blend of Models (bars are the median, whiskers the 25th to 75th percentile), HRRR, RRFS and HRDPS (dots). The lines below the bars are the running total.`,
-        how: 'Where the dots and bars line up, the models agree. A dot far from the NBM range means one model is an outlier. HRRR and HRDPS only run 48 hours, so their dots stop early. HRDPS snowfall assumes a 10:1 ratio and values are at the nearest grid point, not corrected for elevation. This is the same plot used in the forecast posts, but live.',
-        source: 'NBM, HRRR, RRFS and HRDPS, via Herbie', sourceUrl: 'https://www.weather.gov/mdl/nbm_home',
+    const plumeInfo = (what, uw) => ({
+        what: `The forecast ${what} for this area from ${uw ? 'five' : 'four'} models on one set of 6-hour windows for the next four forecast days: the National Blend of Models (bars are the median, whiskers the 25th to 75th percentile), HRRR, RRFS${uw ? ', HRDPS and the University of Washington WRF' : ' and HRDPS'} (dots). The lines below the bars are the running total.`,
+        how: 'Where the dots and bars line up, the models agree. A dot far from the NBM range means one model is an outlier. HRRR and HRDPS only run 48 hours, so their dots stop early. ' + (uw ? 'UW WRF runs 72 hours; its amounts are read from the colors on its snow maps, so they are approximate, and like HRDPS it assumes a 10:1 ratio. Values' : 'Values') + ' are at the nearest grid point, not corrected for elevation. This is the same plot used in the forecast posts, but live.',
+        source: uw ? 'NBM, HRRR, RRFS and HRDPS, via Herbie; UW Atmospheric Sciences snow maps' : 'NBM, HRRR, RRFS and HRDPS, via Herbie', sourceUrl: 'https://www.weather.gov/mdl/nbm_home',
     });
 
     function cloudChart(areaId) {
@@ -380,13 +380,13 @@
         plume_snow: {
             cat: 'snow',
             label: 'Model plume (snow)',
-            title: a => `${a.label}: snowfall plume, NBM, HRRR, RRFS and HRDPS`,
+            title: a => `${a.label}: snowfall plume, NBM, HRRR, RRFS, HRDPS and UW WRF`,
             build: (a, st) => ({
                 hours: [null], runs: plumeData ? [new Date(Date.parse(plumeData.cycles.nbm))] : null, runExact: true,
                 urlFor: () => plumeChart(st.area, 'snow'),
                 fallbackUrl: 'https://www.weather.gov/mdl/nbm_home',
             }),
-            info: plumeInfo('snowfall'),
+            info: plumeInfo('snowfall', true),
         },
         plume_precip: {
             cat: 'precip',

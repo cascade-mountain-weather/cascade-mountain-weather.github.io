@@ -5,7 +5,7 @@
 
 Output: assets/data/plume_live.json (bot-generated, do not hand-edit). Same format as the frozen plume_data.json that
 scripts/post_plume.py writes for a forecast post (assets/post-plume-map.js draws both), but rebuilt from the current
-assets/data/nbm_plumes.json and assets/data/hires_plumes.json every time model_data.yml runs. A forecast day runs
+assets/data/nbm_plumes.json, assets/data/hires_plumes.json and assets/data/uw_snow.json every time model_data.yml runs. A forecast day runs
 12Z to 12Z (4 am Pacific), so the window starts at the latest 12Z at or before now. Needs only pandas and PyYAML.
 """
 import argparse
@@ -19,9 +19,11 @@ import yaml
 ROOT = Path(__file__).resolve().parent.parent
 NBM = ROOT / "assets" / "data" / "nbm_plumes.json"
 HIRES = ROOT / "assets" / "data" / "hires_plumes.json"
+UW = ROOT / "assets" / "data" / "uw_snow.json"       # scripts/uw_snow_maps.py (snowfall only)
 OUT = ROOT / "assets" / "data" / "plume_live.json"
 TZ = "America/Los_Angeles"
-MODELS = ("hrrr", "rrfs", "hrdps")
+MODELS = ("hrrr", "rrfs", "hrdps", "uw_wrf")
+UW_MAX_H = 36   # UW runs every 12 h and posts about 9 h later; an older run than this is left out, not shown as current
 
 
 def rnd(v):
@@ -70,7 +72,15 @@ def main():
     args = ap.parse_args()
     nbm = json.loads(NBM.read_text(encoding="utf-8"))
     hires = json.loads(HIRES.read_text(encoding="utf-8"))
-    data = build(nbm, hires, args.days, pd.Timestamp(datetime.now(timezone.utc)))
+    now = pd.Timestamp(datetime.now(timezone.utc))
+    if UW.exists():
+        uw = json.loads(UW.read_text(encoding="utf-8"))["models"]["uw_wrf"]
+        age = (now - pd.Timestamp(uw["cycle_utc"])) / pd.Timedelta(hours=1)
+        if age <= UW_MAX_H:
+            hires["models"]["uw_wrf"] = uw
+        else:
+            print(f"UW WRF run is {age:.0f} hours old, left out")
+    data = build(nbm, hires, args.days, now)
     OUT.write_text(json.dumps(data, separators=(",", ":")), encoding="utf-8")
     print("wrote", OUT, f"({len(data['sites'])} sites, {len(data['ends_utc'])} windows)")
 

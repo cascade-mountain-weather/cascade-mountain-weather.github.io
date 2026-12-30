@@ -31,3 +31,12 @@ Olympex DOW forecast minus Quillayute observed, 4 to 8 pairs per lead, warm dry 
 - Precipitable water is about 10% dry and IVT is low in every lead. Model top, sonde humidity noise and a 60 km offset are possible causes; not resolved.
 - Wet-bulb-zero and snow level have a mean absolute error of 500 to 800 ft. In dry air they are not meaningful (the radiosonde tool only trusts them near saturation), so this period says nothing about snow level in storms.
 - Limits: tiny sample, one pair of sites, no storm, so no verdict on snow level, growth zone or IVT in wet weather. Score every 00Z and 12Z launch through the season, once the runs are archived (see `docs/forecast-cycles-design.md`).
+
+# UW WRF snowfall read from the maps
+
+Script: `scripts/uw_snow_maps.py` (Dec 2026), which writes `assets/data/uw_snow.json` in the `hires_plumes.json` format. Its header explains the method. `model_data.yml` runs it, and `scripts/plume_live.py` adds it to `plume_live.json` as `uw_wrf`, so it is drawn on the snowfall plumes of the area pages and the precipitation tools page (`RUNS` in `assets/post-plume-map.js`). A run over 36 hours old is left out. Forecast posts (`scripts/post_plume.py`) do not include it.
+
+- UW's 1.33 km snowfall was only found as images. For the 4 km grid, plain CSVs per station exist: `a.atmos.washington.edu/mm5rt/ensembles/{run}/WRFd3{station}{run}snow.csv` (hourly to 72 h, every ensemble member; `WRFRT` matches the maps). Station list: the source of `/wrfrt/ensembles/plumes.html`. Paradise, Stevens and Blewett have a station within 2 km.
+- `python scripts/uw_snow_maps.py --check` scores the pixel method against those CSVs. It tests the 4 km maps; the 1.33 km ones have nothing exact to compare with.
+- The 24-hour maps (`snow24`) agreed less well with the CSVs, for a reason not found, so they are not used.
+- Snowfall is 10:1. Compare it with HRDPS, or with other models' liquid snow times 10, not directly with HRRR's ASNOW.
