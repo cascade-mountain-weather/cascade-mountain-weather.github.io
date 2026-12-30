@@ -3,9 +3,9 @@
     python scripts/post_plume.py --start 2026-11-06 --days 3 --out assets/images/20261105_fx
     python scripts/post_plume.py --start 2026-11-06 --days 3 --out DIR --areas "Mt. Baker" "Crystal"
 
-Reads assets/data/nbm_plumes.json and assets/data/hires_plumes.json (the same files the precipitation
-tools page draws live) and writes two PNGs into --out:
-    plume_snow.png     snowfall: NBM median bars with 25th-75th whiskers, HRRR, RRFS and HRDPS dots joined by
+Reads assets/data/nbm_plumes.json, assets/data/hires_plumes.json and assets/data/uw_snow.json (the same files the
+precipitation tools page draws live) and writes two PNGs into --out:
+    plume_snow.png     snowfall: NBM median bars with 25th-75th whiskers, HRRR, RRFS, HRDPS and UW WRF dots joined by
                        light dashed lines, and
                        accumulation lines for the window
     plume_precip.png   liquid precipitation: NBM bars, HRRR, RRFS and HRDPS dots, accumulation lines
@@ -26,10 +26,12 @@ runs to 4 am Monday, so the weekend total is Thursday 4 pm to Monday 4 am. The e
 exactly with the data. The plume covers the same span. A model that does not reach the whole span stops where
 its data ends, and one whose run starts after Thursday 4 pm starts where its data starts.
 
-HRDPS snowfall assumes a 10:1 ratio, and values are at the nearest grid point, not corrected for elevation.
+HRDPS and UW WRF snowfall assume a 10:1 ratio (UW WRF is snowfall only, read from UW's map colors by
+scripts/uw_snow_maps.py, and left out when its run is not within 36 hours of the NBM's), and values are at the nearest grid point, not corrected for elevation.
 """
 import argparse
 import json
+import sys
 from pathlib import Path
 
 import matplotlib
@@ -39,6 +41,9 @@ import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from plume_live import add_uw  # noqa: E402
+
 ROOT = Path(__file__).resolve().parent.parent
 NBM = ROOT / "assets" / "data" / "nbm_plumes.json"
 HIRES = ROOT / "assets" / "data" / "hires_plumes.json"
@@ -46,7 +51,8 @@ TZ = "America/Los_Angeles"
 DEFAULT_AREAS = ["Mt. Baker", "Stevens Pass", "Snoqualmie Pass", "Crystal", "White Pass"]
 STYLE = {"hrrr": dict(color="#dc2626", marker="D", label="HRRR", dx=-0.45),
          "rrfs": dict(color="#16a34a", marker="s", label="RRFS", dx=0.45),
-         "hrdps": dict(color="#7c3aed", marker="^", label="HRDPS", dx=1.35)}
+         "hrdps": dict(color="#7c3aed", marker="^", label="HRDPS", dx=1.35),
+         "uw_wrf": dict(color="#0891b2", marker="v", label="UW WRF", dx=2.25)}
 NBM_DX = -1.35  # hours: offsets keep the models from sitting on top of each other
 BLUE, NAVY, TEAL, ORANGE = "#3b82f6", "#1e3c72", "#0f766e", "#f59e0b"
 
@@ -147,14 +153,14 @@ def build(kind, areas, t0, t1, nbm, hires, out_path, days=()):
                 ax2.plot(xs, np.concatenate([[0], c]), color=NAVY, lw=2.2)
                 ax2.annotate(f'{c[-1]:.2f}"', (xs[-1], c[-1]), xytext=(-4, 6), textcoords="offset points",
                              ha="right", fontsize=8.5, color=NAVY, fontweight="bold")
-        # HRRR / HRDPS
+        # HRRR / RRFS / HRDPS / UW WRF
         for key, md in hires["models"].items():
             st = md["sites"].get(area)
             if key not in STYLE or st is None:
                 continue
             s = STYLE[key]
             m, v = series(md["window_end_utc"], st["snow" if snow else "precip"], t0, t1)
-            if not len(m):
+            if np.isnan(v).all():     # nothing in the window (UW WRF has no liquid precipitation)
                 continue
             used.add(key)
             off = pd.Timedelta(hours=s["dx"])
@@ -219,8 +225,8 @@ def build(kind, areas, t0, t1, nbm, hires, out_path, days=()):
         if key in STYLE and key in used:
             s = STYLE[key]
             handles.append(plt.Line2D([], [], marker=s["marker"], color=s["color"], ls=(0, (3, 2)), lw=1.0, markeredgecolor="white"))
-            labels.append(s["label"] + (" (10:1)" if key == "hrdps" and snow else ""))
-    fig.legend(handles, labels, loc="upper left", ncol=len(labels), fontsize=8.5, frameon=False,
+            labels.append(s["label"] + (" (10:1)" if key in ("hrdps", "uw_wrf") and snow else ""))
+    fig.legend(handles, labels, loc="upper left", ncol=len(labels), fontsize=8, frameon=False, columnspacing=1.2, handletextpad=0.5,
                bbox_to_anchor=(0.005, 0.968))
     fig.tight_layout(rect=(0, 0.015, 1, 0.94))
     fig.savefig(out_path, dpi=130, facecolor="white")
@@ -280,6 +286,7 @@ def main():
 
     nbm = json.loads(Path(args.nbm).read_text(encoding="utf-8"))
     hires = json.loads(Path(args.hires).read_text(encoding="utf-8"))
+    add_uw(hires, pd.Timestamp(nbm["cycle_utc"]))
     # our forecast days: Thursday 4 pm to Monday 4 am (00Z to 12Z), on the NBM and HRRR 6-hour window edges
     days = our_days(args.start, args.days)
     t0 = days[0]["start_utc"].tz_convert(TZ)
