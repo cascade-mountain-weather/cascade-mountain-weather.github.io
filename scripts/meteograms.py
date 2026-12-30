@@ -35,6 +35,7 @@ import rrfs_ops  # noqa: E402,F401  (registers the operational RRFS template wit
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "assets" / "data" / "meteograms.json"
 WORKERS = 4
+MODEL_MINUTES = 25   # all four normally take 15 to 25 together; a model past this keeps its previous run
 EXTRA_SITES = ("Mt. Hood",)      # drawn here from data/nbm/sites.yml `plume_only_sites`, so they stay out of the weekend forecast and its scoring
 MPS_TO_MPH = 2.236936
 MM_TO_IN = 1 / 25.4
@@ -189,36 +190,41 @@ def main():
            "units": {"temp_f": "F, 2 m", "rh": "percent, 2 m", "dewpoint_f": "F, 2 m", "wind_mph": "mph, 10 m", "wind_dir": "degrees the wind blows FROM, 10 m", "precip_in": "inches of liquid per hour"},
            "notes": ["Model grid-cell values at the point nearest each ski area; not downscaled or corrected for elevation or terrain."],
            "sites": [{"name": s["name"], "lat": s["lat"], "lon": s["lon"]} for s in sites], "models": {}}
-    t0 = time.time()
     path = Path(args.out or OUT)
     try:
         previous = json.loads(path.read_text(encoding="utf-8")).get("models", {})
     except Exception:
         previous = {}
     for model in args.models:
-        cycle = newest_nbm_cycle(args.hours) if model == "nbm" else hm.newest_cycle(model)
-        block = None
-        for attempt in range(3):                      # newest cycle first; if it has no data yet, try the one before
-            if cycle is None:
+        t1, block = time.time(), None
+        nbm.time_limit(MODEL_MINUTES)
+        try:
+            cycle = newest_nbm_cycle(args.hours) if model == "nbm" else hm.newest_cycle(model)
+            for attempt in range(3):                      # newest cycle first; if it has no data yet, try the one before
+                if cycle is None:
+                    break
+                print(f"{model} cycle {cycle:%Y-%m-%d %H}Z")
+                grid = nbm.Grid(sites)
+                fn = {"nbm": nbm_series, "hrrr": hrrr_series, "rrfs": lambda c, h, g: hrrr_series(c, h, g, "rrfs"),
+                      "hrdps": hrdps_series}[model]
+                ser = fn(cycle, args.hours, grid)
+                arr = {k: np.array(v) for k, v in ser.items()}           # hours x sites
+                if not np.isfinite(arr["temp_f"]).any():
+                    print(f"{model}: cycle {cycle:%d %H}Z returned no data (not fully posted yet?)", file=sys.stderr)
+                    cycle = (cycle - pd.Timedelta(hours=6)) if model == "nbm" else hm.newest_cycle(model, latest=cycle - pd.Timedelta(hours=1))
+                    continue
+                times = [f"{cycle + pd.Timedelta(hours=f):%Y-%m-%dT%H:%MZ}" for f in range(1, args.hours + 1)]
+                block = {
+                    "label": LABELS[model], "cycle_utc": f"{cycle:%Y-%m-%dT%H:%MZ}", "time_utc": times,
+                    "sites": {s["name"]: {"grid_km": grid.km[k] if grid.km else None,
+                                          **{key: [rd(x, 2 if key == "precip_in" else 1) for x in a[:, k]] for key, a in arr.items()}}
+                              for k, s in enumerate(sites)},
+                }
                 break
-            print(f"{model} cycle {cycle:%Y-%m-%d %H}Z")
-            grid = nbm.Grid(sites)
-            fn = {"nbm": nbm_series, "hrrr": hrrr_series, "rrfs": lambda c, h, g: hrrr_series(c, h, g, "rrfs"),
-                  "hrdps": hrdps_series}[model]
-            ser = fn(cycle, args.hours, grid)
-            arr = {k: np.array(v) for k, v in ser.items()}           # hours x sites
-            if not np.isfinite(arr["temp_f"]).any():
-                print(f"{model}: cycle {cycle:%d %H}Z returned no data (not fully posted yet?)", file=sys.stderr)
-                cycle = (cycle - pd.Timedelta(hours=6)) if model == "nbm" else hm.newest_cycle(model, latest=cycle - pd.Timedelta(hours=1))
-                continue
-            times = [f"{cycle + pd.Timedelta(hours=f):%Y-%m-%dT%H:%MZ}" for f in range(1, args.hours + 1)]
-            block = {
-                "label": LABELS[model], "cycle_utc": f"{cycle:%Y-%m-%dT%H:%MZ}", "time_utc": times,
-                "sites": {s["name"]: {"grid_km": grid.km[k] if grid.km else None,
-                                      **{key: [rd(x, 2 if key == "precip_in" else 1) for x in a[:, k]] for key, a in arr.items()}}
-                          for k, s in enumerate(sites)},
-            }
-            break
+        except nbm.OutOfTime:
+            print(f"{model}: not finished after {MODEL_MINUTES} minutes", file=sys.stderr)
+        finally:
+            nbm.time_limit(None)
         if block is None and model in previous:
             print(f"{model}: no fresh data, keeping the previous run ({previous[model].get('cycle_utc')})", file=sys.stderr)
             block = previous[model]
@@ -226,8 +232,12 @@ def main():
             print(f"{model}: no usable data, skipped", file=sys.stderr)
             continue
         out["models"][model] = block
-        print(f"{model} done ({time.time() - t0:.0f}s)")
-    path.write_text(json.dumps(out, separators=(",", ":")), encoding="utf-8")
+        print(f"{model} done ({time.time() - t1:.0f}s)")
+        # Saved after every model (the ones still to come keep their previous run), so a run that is cut off is not lost
+        merged = {m: out["models"].get(m) or previous.get(m) for m in LABELS if m in args.models}
+        tmp = path.with_suffix(".tmp")
+        tmp.write_text(json.dumps({**out, "models": {m: b for m, b in merged.items() if b}}, separators=(",", ":")), encoding="utf-8")
+        tmp.replace(path)
     print("wrote", path)
 
 
