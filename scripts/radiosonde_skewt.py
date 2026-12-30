@@ -762,12 +762,18 @@ STATIONS = {   # id: (name, max 6-hourly steps to look back for KEEP cycles)
 
 
 server_down = False   # set once IEM does not answer at all, so an outage costs a minute or two and not the whole hourly job
+TIME_LIMIT = 240      # seconds of fetching; a server that answers only now and then would otherwise run into the workflow's 8-minute limit, which discards everything
+deadline = float("inf")
 
 
 def fetch_profile(station, ts, tries=3):
     """IEM profile rows for one cycle, or None if there is no sounding."""
     global server_down
     if server_down:
+        return None
+    if time.monotonic() > deadline:
+        server_down = True
+        print("IEM is too slow; saving what was fetched, the rest waits for the next run", file=sys.stderr)
         return None
     unreachable = 0
     for attempt in range(tries):
@@ -836,11 +842,14 @@ def run_station(station, force, previous):
 
 
 def main():
+    global deadline
     ap = argparse.ArgumentParser(description="Pre-render radiosonde skew-T composites.")
     ap.add_argument("--station", choices=sorted(STATIONS), help="only this station")
     ap.add_argument("--force", action="store_true", help="re-render cycles already on disk")
     args = ap.parse_args()
 
+    if not args.force:
+        deadline = time.monotonic() + TIME_LIMIT
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     manifest_path = OUT_DIR / "manifest.json"
     before = {}
