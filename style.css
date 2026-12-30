@@ -109,7 +109,7 @@ header h1 {
     display: block;
 }
 
-/* Social links: X and Instagram, in the top-left corner under the coffee button */
+/* Instagram link, in the top-left corner under the coffee button */
 .header-social {
     position: absolute;
     top: 0.75rem;
@@ -514,6 +514,13 @@ main > .hero > p {
     background-color: var(--navy);
 }
 
+/* The title and picture always show; the summary and the link to the post open under them */
+.post-more > summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; color: var(--navy); font-weight: 600; }
+.post-more > summary::before { content: '▸'; margin-right: 0.45rem; }
+.post-more[open] > summary::before { content: '▾'; }
+.post-more > summary::-webkit-details-marker { display: none; }
+.post-more .post-summary { margin: 0.5rem 0; line-height: 1.6; }
+
 /* Homepage split: live conditions map on the left, forecast card on the right.
    Stacks below 900px with the forecast first, since a tall map is awkward to
    scroll past on a phone. */
@@ -537,22 +544,6 @@ main > .hero > p {
 
 .home-intro a {
     font-weight: 600;
-}
-
-.previous-link {
-    display: block;
-    width: fit-content;
-    margin-top: 0.6rem;
-    padding: 0.3rem 0.9rem;
-    background-color: #e2e8f0;
-    color: #475569;
-    font-size: 0.85rem;
-    text-decoration: none;
-    border-radius: 4px;
-}
-
-.previous-link:hover {
-    background-color: #cbd5e1;
 }
 
 /* The shared .tool-card rule nudges cards down 10% (for the synoptic page);
@@ -643,11 +634,6 @@ main > .hero > p {
     flex-direction: column;
 }
 
-.home-card .post-preview > a.read-more,
-.home-card .post-preview > a.previous-link {
-    align-self: flex-start;
-}
-
 @media (max-width: 900px) {
     .home-split {
         grid-template-columns: 1fr;
@@ -674,6 +660,15 @@ main > .hero > p {
     .home-map-desc {
         margin: 0 0 0.75rem;
     }
+}
+
+/* Phones: the picture sits small beside the title, and the comment and newsletter boxes stack */
+@media (max-width: 600px) {
+    .post-lead { display: grid; grid-template-columns: minmax(0, 1fr) 40%; gap: 0.75rem; align-items: center; }
+    .post-lead .post-thumb { margin: 0; }
+}
+@media (max-width: 700px) {
+    .feedback-cols { grid-template-columns: minmax(0, 1fr) !important; }
 }
 
 /* Ski Areas Grid */
@@ -1404,11 +1399,9 @@ nav a:focus-visible { outline: 3px solid #f59e0b; outline-offset: -3px; }
   }
 
   .contact-form {
-    max-width: 500px;
-    margin: 2rem auto;
     display: flex;
     flex-direction: column;
-    gap: 1rem;
+    gap: 0.8rem;
   }
   
   .contact-form label {
@@ -1429,17 +1422,28 @@ nav a:focus-visible { outline: 3px solid #f59e0b; outline-offset: -3px; }
   }
   
   .contact-form button {
-    background: #1e293b;
+    background: var(--navy);
     color: white;
     padding: 0.6rem 1rem;
     border: none;
-    border-radius: 4px;
+    border-radius: 8px;
     cursor: pointer;
   }
   
   .contact-form button:hover {
     background: #0f172a;
   }
+
+/* Comments and newsletter card at the end of the homepage */
+.feedback { border-top: 5px solid var(--blue); }
+.feedback-lead { margin-bottom: 1.25rem; color: #475569; }
+.feedback-cols { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 1.5rem; align-items: start; }
+.feedback-news { padding: 1.1rem; background: #e6f0fb; border-radius: var(--radius); }
+.feedback-news button { width: 100%; margin-top: 0.8rem; border: 0; border-radius: 8px; background: var(--navy); color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+.feedback-news button:hover { background: var(--blue); }
+.feedback button { min-height: 44px; }
+.feedback :is(button, input, textarea):focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
+#newsletter-status:not(:empty) { margin-top: 0.6rem; }
 
 /* NWAC zones and forecast areas over the satellite loop (assets/satellite-loop.js, inside the viewer's .mv-overlay) */
 .satellite-overlay {
@@ -1596,7 +1600,7 @@ nav a:focus-visible { outline: 3px solid #f59e0b; outline-offset: -3px; }
     main h1, .PlotTitle { margin-top: 0.25em; }
     h2 { font-size: 1.5rem; margin-bottom: 1rem; }
 
-    summary, .previous-link { min-height: 36px; display: inline-flex; align-items: center; }
+    summary { min-height: 36px; display: inline-flex; align-items: center; }
 }
 
 /* Growing-snowflake loading animation (assets/images/snowflake-loader.webp), from a time-lapse by Ken Libbrecht (snowcrystals.com). Use <span class="cmw-flake" aria-hidden="true"></span> beside a loading message. */
@@ -1624,7 +1628,6 @@ nav a:focus-visible { outline: 3px solid #f59e0b; outline-offset: -3px; }
 .home-main .post-summary { font-size: 0.9rem; }
 .home-main .post-date { font-size: 0.8rem; }
 .home-main .read-more { font-size: 0.88rem; }
-.home-main .normals-desc { font-size: 0.85rem; }
 
 /* ---- Expanded viewer (model viewer, also used by the satellite loop) ----
    An "Expand" button turns the whole viewer, controls and all, into a full-window overlay so an animation keeps
@@ -1651,3 +1654,32 @@ body.cmw-expand-open { overflow: hidden; }
 .skip-link { position: absolute; left: 0.5rem; top: -6rem; z-index: 10001; padding: 0.6rem 1rem; border-radius: 0 0 8px 8px; background: #fff; color: var(--navy); font-weight: 700; }
 .skip-link:focus { top: 0; }
 main:focus { outline: none; }
+
+/* Homepage on a wide screen: a wider column than the other pages, with a map short enough to see whole on a laptop */
+.home-main .mt { max-width: none; }
+@media (min-width: 901px) {
+    .home-main { --content-w: min(92vw, 1360px); }
+    .home-split { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: var(--card-gap); margin-bottom: var(--card-gap); }
+    .home-split section { padding: 1.1rem 1.25rem; }
+    .home-side { grid-template-rows: auto 1fr; gap: var(--card-gap); align-content: start; }
+    .home-map .cmap { height: clamp(340px, calc(100vh - 300px), 520px); }
+}
+
+/* Homepage card titles (_includes/card-title.html): icon, name, and the time the card covers */
+.card-title { display: flex; align-items: center; gap: 0.3rem 0.65rem; flex-wrap: wrap; margin: 0 0 0.9rem; padding-bottom: 0.6rem; border-bottom: 3px solid var(--blue); }
+.card-title h2, .mg-card .card-title h2 { flex: 0 1 auto; margin: 0; padding: 0; border: 0; font-size: 1.35rem; line-height: 1.2; }
+.card-icon { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 10px; background: var(--navy); color: #fff; }
+.card-when { margin-left: auto; padding: 0.15rem 0.6rem; border-radius: 999px; background: #e6f0fb; color: var(--navy); font-size: 0.78rem; font-weight: 700; line-height: 1.5; }
+.home-map-desc, .home-split .home-map-desc { margin: 0 0 0.6rem; }
+@media (max-width: 600px) {
+    .card-title h2, .mg-card .card-title h2, .home-split .card-title h2 { flex: 1 1 0; font-size: 1.2rem; }
+    .card-icon { width: 34px; height: 34px; }
+    .ig-card .card-when, .ig-card > p { display: none; }   /* keeps it short above the map */
+}
+
+.ig-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; margin-top: 0.6rem; }
+.ig-actions button { min-height: 44px; padding: 0 1rem; border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; color: var(--navy); font: inherit; font-weight: 600; cursor: pointer; }
+.ig-actions button:hover { background: #eef4fb; }
+.ig-actions :focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
+.ig-actions a { color: var(--blue); font-weight: 600; padding: 0.6rem 0; font-size: 0.9rem; }
+#ig-frame iframe { display: block; width: 100%; height: 430px; margin-top: 0.75rem; border: 0; }

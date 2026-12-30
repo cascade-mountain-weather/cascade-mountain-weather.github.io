@@ -12,58 +12,85 @@ pwa_meta: true
 <div class="home-split">
     <div class="home-side">
         <section id="latest-post" class="hero home-card">
-            <h2>Latest Forecast Blog Post</h2>
             {% assign latest = site.posts.first %}
+            {% include card-title.html icon="post" title="Latest Forecast" when=latest.forecast_period %}
             <div class="post-preview" id="latest-post-preview">
                 {% if latest %}
-                <h3><a href="{{ latest.url | relative_url }}">{{ latest.tagline | default: latest.title }}</a></h3>
-                <p class="post-date">Posted: {{ latest.date | date: "%B %-d, %Y" }}</p>
-                {% if latest.thumbnail %}
-                <a href="{{ latest.url | relative_url }}" class="post-thumb">
-                    <img src="{{ latest.thumbnail_web | default: latest.thumbnail | relative_url }}" alt="{{ latest.thumbnail_alt | default: latest.title | escape }}"{% if latest.thumbnail_size %} width="{{ latest.thumbnail_size[0] }}" height="{{ latest.thumbnail_size[1] }}"{% endif %} loading="lazy">
-                </a>
-                {% if latest.thumbnail_caption %}<p class="post-thumb-caption">{{ latest.thumbnail_caption }}</p>{% endif %}
-                {% endif %}
-                <p class="post-summary">{{ latest.summary | default: latest.description }}</p>
-                <a href="{{ latest.url | relative_url }}" class="read-more">Read Full Forecast →</a>
-                <a href="{{ '/posts/archive.html' | relative_url }}" class="previous-link">Previous forecasts</a>
+                <div class="post-lead">
+                    <h3><a href="{{ latest.url | relative_url }}">{{ latest.tagline | default: latest.title }}</a></h3>
+                    {% if latest.thumbnail %}
+                    <a href="{{ latest.url | relative_url }}" class="post-thumb">
+                        <img src="{{ latest.thumbnail_web | default: latest.thumbnail | relative_url }}" alt="{{ latest.thumbnail_alt | default: latest.title | escape }}"{% if latest.thumbnail_size %} width="{{ latest.thumbnail_size[0] }}" height="{{ latest.thumbnail_size[1] }}"{% endif %} loading="lazy">
+                    </a>
+                    {% endif %}
+                </div>
+                <details class="post-more">
+                    <summary>Summary and full forecast</summary>
+                    <p class="post-date">Posted: {{ latest.date | date: "%B %-d, %Y" }}</p>
+                    <p class="post-summary">{{ latest.summary | default: latest.description }}</p>
+                    <a href="{{ latest.url | relative_url }}" class="read-more">Read Full Forecast →</a>
+                </details>
                 {% else %}
                 <h3>No recent forecast found</h3>
                 {% endif %}
             </div>
         </section>
+        <section id="instagram" class="home-card ig-card">
+            {% include card-title.html icon="camera" title="On Instagram" when="@cascademtnweather" %}
+            <p>Quick forecast recaps and storm updates between posts.</p>
+            <div class="ig-actions">
+                <button type="button" id="ig-show">Show recent posts</button>
+                <a href="https://www.instagram.com/cascademtnweather/" target="_blank" rel="noopener noreferrer">Open Instagram</a>
+            </div>
+            <div id="ig-frame"></div>
+        </section>
     </div>
 
     <section id="conditions" class="home-map">
-        <h2>Live Conditions</h2>
-        <p class="home-map-desc"> Click on an area to see live weather conditions.</p>
+        {% include card-title.html icon="map" title="Live Conditions" when="Right now" %}
+        <p class="home-map-desc">Click an area or station for details.</p>
         {% include conditions-map.html %}
     </section>
 </div>
 
-{% include meteogram.html %}
+{% include meteogram.html home=true %}
 
 {% include normals-widget.html %}
 
-<center>
-    <h3>Have a comment or suggestion?</h3>
-</center>
-<form class="contact-form" action="https://formspree.io/f/xeobnrzz" method="POST">
-    <label>
-      Name <span style="color: red">*</span>
-      <input name="name" />
-    </label>
-
-    <label>
-      Email <span style="color: red">*</span>
-      <input name="email" type="email" required />
-    </label>
-
-    <label>
-      Message <span style="color: red">*</span>
-      <textarea name="message"></textarea>
-    </label>
-
-    <button type="submit">Send</button>
-  </form>
-
+<section id="feedback" class="feedback">
+    {% include card-title.html icon="chat" title="Thanks for scrolling all the way down! 🏔️" %}
+    <p class="feedback-lead">Whether it's your first season or your fiftieth, we'd love to hear from you. If you have a comment or suggestion, we welcome your ideas.</p>
+    <div class="feedback-cols">
+        <form class="contact-form" action="https://formspree.io/f/xeobnrzz" method="POST">
+            <h3>Have a comment or suggestion?</h3>
+            <label>Name (optional) <input name="name" autocomplete="name"></label>
+            <label>Email, so we can write back <input name="email" type="email" autocomplete="email" required></label>
+            <label>Your idea, question or comment <textarea name="message" required></textarea></label>
+            <button type="submit">Send</button>
+        </form>
+        <div class="feedback-news">
+            <h3>Get our newsletter</h3>
+            <p>Sign up to hear from us by email. Unsubscribe any time.</p>
+            <button type="button" id="newsletter-btn">Sign up for the newsletter</button>
+            <p id="newsletter-status" role="status"></p>
+        </div>
+    </div>
+</section>
+<script>
+// Instagram's own profile embed: always the newest six posts, nothing to update. Over 1 MB with tracking, so it loads only on request.
+document.getElementById('ig-show').addEventListener('click', function () {
+    var f = document.createElement('iframe');
+    f.src = 'https://www.instagram.com/cascademtnweather/embed/';
+    f.title = 'Recent Instagram posts from Cascade Mountain Weather';
+    document.getElementById('ig-frame').appendChild(f);
+    this.remove();
+    f.focus();
+});
+document.getElementById('newsletter-btn').addEventListener('click', function () {
+    var status = document.getElementById('newsletter-status');
+    status.textContent = 'Opening the sign-up form...';
+    window.cmwSignup(function (opened) {
+        status.textContent = opened ? '' : 'The sign-up form did not open (an ad blocker can stop it). Ask to join in the comment form and we will add you.';
+    });
+});
+</script>

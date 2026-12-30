@@ -140,13 +140,6 @@ h3.cmap-title { font-size: 1.15rem; margin-bottom: 0.5rem; }
 }
 .cmap-cautions li::before { content: '\26A0\00a0'; }
 
-.cmap-more {
-    display: inline-block;
-    margin-top: 0.7rem;
-    font-weight: 600;
-    color: var(--blue);
-}
-
 /* Standalone page: every area as a card */
 .cmap-all {
     display: grid;
@@ -207,13 +200,12 @@ h3.cmap-title { font-size: 1.15rem; margin-bottom: 0.5rem; }
 }
 .cmap-card { min-width: 0; }
 
-/* Webcam buttons + viewer */
-.cmap-cams { display: flex; flex-wrap: wrap; gap: 0.3rem; align-items: center; margin: 0 0 0.6rem; font-size: 0.78rem; color: #475569; }
-.cmap-cam {
-    border: 1px solid #cbd5e1; background: #f8fbff; color: var(--navy); border-radius: 999px;
-    padding: 0.2rem 0.65rem; font-size: 0.78rem; font-weight: 600; cursor: pointer;
-}
-.cmap-cam:hover { background: #e3f2fd; }
+/* Webcam viewer */
+.cmap-still { display: block; width: 100%; max-height: 75vh; object-fit: contain; }
+.cmap-camlist { margin-top: 0.9rem; padding-top: 0.4rem; border-top: 1px solid #e2e8f0; }
+.cmap-camlist > summary { min-height: 36px; padding: 0.35rem 0; color: var(--navy); font-size: 0.88rem; font-weight: 600; cursor: pointer; }
+.cmap-camlist .cmap-links { margin: 0; padding: 0; border: 0; }
+.cmap-camlist + .cmap-links { margin-top: 0.3rem; }
 .cmap-modal {
     position: fixed; inset: 0; z-index: 10000; background: rgba(15, 23, 42, 0.75);
     display: flex; align-items: center; justify-content: center; padding: 1rem;
@@ -231,36 +223,38 @@ h3.cmap-title { font-size: 1.15rem; margin-bottom: 0.5rem; }
 .cmap-video { position: relative; aspect-ratio: 16 / 9; }
 .cmap-video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 
-/* Card gauges: one row per measure, two across where there is room (area pages) */
-.cmap-gauges { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(400px, 100%), 1fr)); gap: 0.9rem 2rem; margin: 0.5rem 0 0; }
-.cmap-gauge { min-width: 0; }
-.cmap-gauge-top { display: flex; justify-content: space-between; align-items: baseline; gap: 0.75rem; }
-.cmap-gauge-top span { font-size: 0.9rem; font-weight: 600; color: var(--navy); }
-.cmap-gauge-top strong { font-size: 1.25rem; line-height: 1.2; color: #0f172a; white-space: nowrap; }
-.cmap-popup .cmap-gauge p, .cmap-gauge p { margin: 0.1rem 0 0; font-size: 0.8rem; line-height: 1.4; color: #475569; }
-.cmap-gauge p b { color: #0f172a; }
-.cmap-bar { position: relative; height: 12px; margin: 0.4rem 0 0; border-radius: 6px; background: #e2e8f0; }
-.cmap-bar i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 6px; }
-.cmap-bar-pale { background: #8fb0dd; }
-.cmap-bar-main { background: var(--navy); }
-.cmap-bar-gust { background: repeating-linear-gradient(115deg, #d11a1a 0 4px, #f6c1c1 4px 8px); }   /* gusts are red on the map too */
-.cmap-bar .cmap-bar-freeze { top: -3px; bottom: -3px; width: 2px; margin-left: -1px; border-radius: 0; background: #0f172a; }
-.cmap-bar .cmap-bar-now { top: -4px; bottom: auto; width: 20px; height: 20px; margin-left: -10px; box-sizing: border-box; border: 3px solid #fff; border-radius: 50%; background: var(--navy); box-shadow: 0 0 0 1px #94a3b8; }
-.cmap-axis { display: flex; justify-content: space-between; margin-top: 0.3rem; font-size: var(--text-min); line-height: 1.2; color: var(--muted); }
-.cmap-axis span { flex: 1 1 0; text-align: center; }
-.cmap-axis span:first-child { text-align: left; }
-.cmap-axis span:last-child { text-align: right; }
-.cmap-hours { display: flex; align-items: flex-end; gap: 1px; height: 32px; margin-top: 0.4rem; border-bottom: 1px solid #94a3b8; }
-.cmap-hours i { flex: 1 1 0; }
-.cmap-hours .on { background: var(--blue); }
+/* Card: a sentence, three big numbers, stations behind a button, then links */
+.cmap-head { display: flex; align-items: baseline; justify-content: space-between; gap: 0.75rem; }
+.cmap-head .cmap-title { font-size: 1.35rem; line-height: 1.2; margin: 0; }
+.cmap-popup .cmap-popup-body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; }   /* Leaflet sets its own */
+.cmap-popup .cmap-head, .cmap-popup .cmap-tabs { padding-right: 32px; }   /* the close button */
+.cmap-panel .cmap-title { display: none; }   /* the chosen tab names the area */
+.cmap-popup .cmap-panel .cmap-head { padding-right: 0; }
+.cmap-time { margin-left: auto; font-size: 0.8rem; color: #475569; white-space: nowrap; }
+.cmap-time--old { color: #b45309; font-weight: 600; }
+.cmap-popup .cmap-headline, .cmap-headline { margin: 0.7rem 0 0; font-size: 1.25rem; line-height: 1.35; font-weight: 600; color: #0f172a; }
+.cmap-big { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem; max-width: 560px; margin: 1rem 0 0; }
+.cmap-big > div { display: flex; flex-direction: column; gap: 0.2rem; }
+.cmap-big strong { font-size: 2.1rem; line-height: 1; color: #0f172a; white-space: nowrap; }
+.cmap-big strong small { font-size: 1rem; }
+.cmap-big span { font-size: 0.8rem; line-height: 1.35; color: #475569; }
+.cmap-big--hot strong { color: #b91c1c; }
+@media (max-width: 600px) { .cmap--popup :is(.leaflet-control-zoom, .cmap-east) { visibility: hidden; } .cmap-big { gap: 0.5rem; } .cmap-big strong { font-size: 1.7rem; } .cmap-big strong small { font-size: 0.85rem; } .cmap-popup .cmap-headline { margin-top: 0.3rem; font-size: 1rem; } .cmap-popup .cmap-big { margin-top: 0.6rem; } }
 .cmap-from { font-size: var(--text-min); color: var(--muted); margin: 0.25rem 0 0; }
 
-.cmap-stations { margin-top: 0.6rem; font-size: 0.8rem; }
-.cmap-stations summary { cursor: pointer; color: var(--navy); font-weight: 600; }
-.cmap-stations .cmap-scroll { margin-top: 0.4rem; }
-
-.cmap-cams { margin-top: 0.6rem; }
-.cmap-more { margin-top: 0.6rem; }
+.cmap-stations { margin-top: 1rem; font-size: 0.85rem; }
+.cmap-stations > summary { display: flex; align-items: center; justify-content: center; min-height: 44px; border: 1px solid #cbd5e1; border-radius: 8px; color: var(--navy); font-size: 0.95rem; font-weight: 600; cursor: pointer; }
+.cmap-stations > summary::-webkit-details-marker { display: none; }
+.cmap-stations > summary:hover { background: #eef4fb; }
+.cmap-stations summary:focus-visible, .cmap-links :is(a, button):focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
+.cmap-stations:not([open]) .cmap-when-open, .cmap-stations[open] .cmap-when-closed { display: none; }
+.cmap-lines { list-style: none; margin: 0.8rem 0 0; padding: 0; }
+.cmap-lines li { display: grid; grid-template-columns: minmax(0, 1fr) 2.4rem minmax(0, 1.3fr); gap: 0.5rem; align-items: baseline; padding: 0.4rem 0; border-top: 1px solid #e2e8f0; font-size: 0.88rem; line-height: 1.35; color: #0f172a; }
+.cmap-lines li span:last-child { font-size: 0.8rem; color: #475569; }
+.cmap-all-readings > summary { min-height: 36px; padding: 0.4rem 0; cursor: pointer; color: var(--navy); font-weight: 600; }
+.cmap-links { display: flex; flex-wrap: wrap; gap: 0 1.25rem; margin-top: 0.9rem; padding-top: 0.4rem; border-top: 1px solid #e2e8f0; }
+.cmap-links > * { min-height: 36px; padding: 0.35rem 0; border: 0; background: none; color: var(--blue); font: inherit; font-size: 0.88rem; font-weight: 600; line-height: 1.6; text-align: left; text-decoration: underline; cursor: pointer; }
+.cmap-links > :hover { color: var(--navy); }
 
 .cmap-basin-tip { font-weight: 700; color: var(--navy); }
 
@@ -271,7 +265,6 @@ h3.cmap-title { font-size: 1.15rem; margin-bottom: 0.5rem; }
     width: 36px; height: 36px; top: 0; right: 0; font-size: 26px; line-height: 36px;
     text-align: center; padding: 0; z-index: 2; color: #475569;
 }
-.cmap-popup .cmap-title { padding-right: 28px; }
 .cmap-popup .leaflet-popup-scrolled { border-bottom: 0; }
 
 /* Side-to-side scroll inside the popup when the table is wider than the popup */
@@ -283,10 +276,9 @@ h3.cmap-title { font-size: 1.15rem; margin-bottom: 0.5rem; }
 .cmap-zone-banner[hidden] { display: none; }
 .cmap-zone-note { margin: 0.7rem 0 0; padding-top: 0.5rem; border-top: 1px solid #e2e8f0; font-size: 0.75rem; line-height: 1.35; color: var(--muted); }
 
-/* Touch screens: camera buttons and the "nearby stations" toggles need room for a finger */
+/* Touch screens: camera and forecast links need room for a finger */
 @media (pointer: coarse) {
-    .cmap-cam { min-height: 36px; padding-top: 0.35rem; padding-bottom: 0.35rem; }
-    .cmap-card summary { min-height: 36px; display: flex; align-items: center; }
+    .cmap-links > * { min-height: 44px; padding: 0.6rem 0; }
 }
 
 .cmap-hourly { margin: 0.45rem 0 0; }

@@ -12,7 +12,9 @@
     if (!root) return;
     const grid = document.getElementById('normals-grid');
     const foot = document.getElementById('normals-foot');
-    const varSel = document.getElementById('normals-var');
+    const varBox = document.getElementById('normals-var');   // three buttons, one per variable
+    const noteEl = document.getElementById('normals-note');
+    let current = 'swe';
     const tfSel = document.getElementById('normals-tf');
     const unitSel = document.getElementById('normals-unit');
     const mapWrap = document.getElementById('normals-mapwrap');
@@ -25,14 +27,14 @@
     const TIMEFRAMES = [
         { key: '7', label: 'Last 7 days' },
         { key: '30', label: 'Last 30 days' },
-        { key: 'wy', label: 'Water year to date' },
+        { key: 'wy', label: 'Water year' },
     ];
 
     // units: first entry is the default for that variable.
     const VARS = {
-        precip: { label: 'Precipitation', units: [['pct', '% of normal'], ['in', 'Inches'], ['cm', 'Centimeters']] },
-        swe: { label: 'Snow water equivalent (SWE)', units: [['pct', '% of normal'], ['in', 'Inches'], ['cm', 'Centimeters']] },
-        temp: { label: 'Temperature', units: [['f', '°F vs normal'], ['c', '°C vs normal']] },
+        precip: { label: 'Precipitation', button: 'Precipitation', units: [['pct', '% of normal'], ['in', 'Inches'], ['cm', 'Centimeters']] },
+        swe: { label: 'Snow water equivalent (SWE)', button: 'SWE', units: [['pct', '% of normal'], ['in', 'Inches'], ['cm', 'Centimeters']] },
+        temp: { label: 'Temperature', button: 'Temperature', units: [['f', '°F vs normal'], ['c', '°C vs normal']] },
     };
 
     const PCT_CAP = 200;      // percent axis runs 0-200%, with the 100% marker centered
@@ -153,7 +155,7 @@
 
     function fillUnits() {
         const prev = unitSel.value;
-        const units = VARS[varSel.value].units;
+        const units = VARS[current].units;
         unitSel.innerHTML = units.map(([k, label]) => `<option value="${k}">${esc(label)}</option>`).join('');
         if (units.some(u => u[0] === prev)) unitSel.value = prev;
         else if (metric) { const m = units.find(u => u[0] === 'cm' || u[0] === 'c'); if (m) unitSel.value = m[0]; }
@@ -418,18 +420,19 @@
     let data = null;
     function show() {
         unhot();
-        const variable = varSel.value, tf = tfSel.value, unit = unitSel.value;
+        const variable = current, tf = tfSel.value, unit = unitSel.value;
         const tfLabel = TIMEFRAMES.find(t => t.key === tf).label;
         const rows = renderRows(variable, tf, unit, data.areas);
-        grid.innerHTML = `<h3>${esc(VARS[variable].label)}: ${esc(tfLabel.toLowerCase())}</h3>
-            <p class="normals-sub">${esc(caption(variable, tf, unit))}</p>` +
+        grid.innerHTML = `<h3>${esc(VARS[variable].label)}: ${esc(tfLabel.toLowerCase())}</h3>` +
             (rows ? `<ul class="nbars">${rows}</ul>`
                 : '<p class="normals-empty">Not enough data for this selection yet. Early in the water year the normals are near zero; try a different timeframe.</p>');
+        noteEl.textContent = caption(variable, tf, unit);
+        varBox.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.var === variable)));
         updateMap(variable, tf, unit, data.areas);
         refreshDetail();
     }
 
-    varSel.innerHTML = Object.entries(VARS).map(([k, v]) => `<option value="${k}">${esc(v.label)}</option>`).join('');
+    varBox.innerHTML = Object.entries(VARS).map(([k, v]) => `<button type="button" data-var="${k}" aria-pressed="${k === current}">${esc(v.button)}</button>`).join('');
     tfSel.innerHTML = TIMEFRAMES.map(t => `<option value="${t.key}">${esc(t.label)}</option>`).join('');
     fillUnits();
 
@@ -442,10 +445,10 @@
             d.areas.sort((a, b) => (typeof b.lat === 'number' ? b.lat : -90) - (typeof a.lat === 'number' ? a.lat : -90));
             d.areas.forEach(a => { byId[a.id] = a; });
             // Open on a combination that has data (early in the season some are empty).
-            const opens = [['precip', '30'], ['precip', '7'], ['temp', '7']];
+            const opens = [['swe', 'wy'], ['precip', '30'], ['precip', '7'], ['temp', '7']];
             const first = opens.find(([v, tf]) => d.areas.some(a => cell(v, tf, VARS[v].units[0][0], a)));
-            if (first) { varSel.value = first[0]; tfSel.value = first[1]; fillUnits(); }
-            varSel.addEventListener('change', () => { fillUnits(); show(); });
+            if (first) { current = first[0]; tfSel.value = first[1]; fillUnits(); }
+            varBox.addEventListener('click', e => { const b = e.target.closest('button'); if (b) { current = b.dataset.var; fillUnits(); show(); } });
             tfSel.addEventListener('change', show);
             unitSel.addEventListener('change', () => { noteMetric(); show(); });
             try { initMap(d.areas); if (map) root.classList.add('normals--map'); } catch (err) { console.error('Season map failed:', err); mapWrap.hidden = true; map = null; }
@@ -453,8 +456,8 @@
             if (map) map.invalidateSize();
             const through = d.areas.map(a => a.data_through).filter(Boolean).sort().pop();
             foot.textContent = (through ? `Data through ${through}. ` : '') +
-                'Updated daily from NRCS SNOTEL stations, labeled with the nearest ski area. ' +
-                (map ? 'Hover a bar or a dot to see where the station is; click for its season so far. ' : '') +
+                'SNOTEL stations (NRCS), updated daily and labeled with the nearest ski area. The water year starts October 1. ' +
+                (map ? 'Click a bar or dot for that station’s season so far. ' : '') +
                 'Mazama and Alpental have no SNOTEL station, so they are not shown.';
         })
         .catch(err => {

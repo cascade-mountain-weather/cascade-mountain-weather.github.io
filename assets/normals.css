@@ -1,24 +1,31 @@
 /* Homepage season-vs-normal bar charts (see assets/normals.js) */
 
-.normals-desc { color: #475569; margin: -0.75rem 0 1.25rem; font-size: 0.95rem; }
-
-/* Bars on the left, map on the right; stacked (map first) on narrow screens */
-.normals-body { display: grid; grid-template-columns: minmax(0, 640px) minmax(300px, 1fr); gap: 1.5rem 2rem; align-items: start; }
+/* Map with the choices under it on the left, bars on the right; stacked in that order on narrow screens */
+.normals-body { display: grid; grid-template-columns: minmax(300px, 1fr) minmax(0, 1.4fr); gap: 1.5rem 2rem; align-items: start; }
 .normals-grid { min-width: 0; }
-.normals-mapwrap { position: sticky; top: 1rem; }
+.normals-side { position: sticky; top: 1rem; min-width: 0; }
+.normals-mapwrap { margin-bottom: 0.9rem; }
 .normals-mapwrap[hidden] { display: none; }
 #normals-map { height: 440px; border-radius: 8px; border: 1px solid #cbd5e1; background: #e2e8f0; }
 .normals-legend-bar { height: 0.6rem; border-radius: 3px; margin-top: 0.6rem; border: 1px solid #cbd5e1; }
 .normals-legend-labels { display: flex; justify-content: space-between; font-size: var(--text-min); color: #475569; margin-top: 0.2rem; }
 
+/* Precipitation, SWE, temperature: one row of buttons */
+.normals-vars { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.4rem; margin-bottom: 0.75rem; }
+.normals-vars button { min-height: 44px; padding: 0 0.3rem; border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; color: var(--navy); font: inherit; font-size: 0.9rem; font-weight: 600; cursor: pointer; }
+.normals-vars button:hover { background: #eef4fb; }
+.normals-vars button[aria-pressed="true"] { background: var(--navy); border-color: var(--navy); color: #fff; }
+.normals-vars button:focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
+
 /* Same look as the site's other selectors (.tool-row-selector select) */
-.normals-picker { display: flex; flex-wrap: wrap; gap: 0.75rem 1.25rem; margin-bottom: 1rem; }
-.normals-picker label { display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 600; color: var(--navy); }
+.normals-picker { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+.normals-picker label { display: grid; gap: 0.2rem; font-size: 0.85rem; font-weight: 600; color: var(--navy); }
 .normals-picker select {
     appearance: none;
     -webkit-appearance: none;
-    min-width: 11rem;
-    max-width: 100%;
+    width: 100%;
+    min-width: 0;
+    min-height: 40px;
     padding: 0.4rem 2rem 0.4rem 0.6rem;
     border: 1px solid #cbd5e1;
     border-radius: 6px;
@@ -34,7 +41,6 @@
 .normals-picker select:focus { outline: none; border-color: var(--navy); box-shadow: 0 0 0 3px rgba(30,60,114,0.15); }
 
 .normals-chart h3 { margin: 0; font-size: 1.05rem; }
-.normals-sub { color: var(--muted); font-size: 0.8rem; margin: 0 0 0.5rem; }
 
 .nbars { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.35rem; }
 .nbar { display: grid; grid-template-columns: 9.5rem 1fr 3.9rem; align-items: center; gap: 0.5rem; font-size: 0.8rem; }
@@ -60,17 +66,14 @@
 .normals-empty, .normals-status { color: var(--muted); font-size: 0.85rem; font-style: italic; }
 .normals-status[role="status"]::before { content: ''; display: block; width: 64px; height: 64px; margin: 0 auto 0.3rem; border-radius: 50%; background: url('images/snowflake-loader.webp') center / cover; }
 @media (prefers-reduced-motion: reduce) { .normals-status[role="status"]::before { display: none; } }
-.normals-foot { color: var(--muted); font-size: 0.75rem; margin: 1rem 0 0; }
+.normals-foot { color: var(--muted); font-size: 0.75rem; margin: 0.6rem 0 0; }
 
 @media (max-width: 900px) {
     .normals-body { grid-template-columns: 1fr; }
-    .normals-mapwrap { position: static; order: -1; }
+    .normals-side { position: static; }
     #normals-map { height: 280px; }
 
-    /* Phone-friendly pickers: one per row, full width */
-    .normals-picker { display: grid; grid-template-columns: 1fr; gap: 0.6rem; }
-    .normals-picker label { display: grid; grid-template-columns: 6.5rem 1fr; align-items: center; }
-    .normals-picker select { width: 100%; min-width: 0; padding: 0.55rem 2rem 0.55rem 0.7rem; font-size: 1rem; }
+    .normals-picker select { min-height: 44px; font-size: 1rem; }
 
     /* Bigger rows to tap */
     .nbar { min-height: 2.6rem; font-size: 0.85rem; }

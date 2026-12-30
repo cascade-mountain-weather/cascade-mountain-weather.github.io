@@ -47,7 +47,7 @@
 
     const store = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { /* ignore */ } return null; };
     const fixedSite = !!root.dataset.site;
-    const state = { site: null, span: 48, step: 3, humid: 'td', units: store('mg-units') === 'metric' ? 'metric' : 'us' };
+    const state = { site: null, span: 48, step: 3, humid: 'rh', units: store('mg-units') === 'metric' ? 'metric' : 'us' };
     let data = null;
     const F2C = v => (v - 32) * 5 / 9, MPH2MS = 0.44704, IN2MM = 25.4;
     const SHORT = { nbm: 'NBM', hrrr: 'HRRR', rrfs: 'RRFS', hrdps: 'HRDPS' };
@@ -180,20 +180,16 @@
         });
 
         const gen = new Date(data.generated_utc);
-        const km = ms.map(m => { const s = data.models[m].sites[siteName]; return s && s.grid_km != null ? `${SHORT[m] || m} ${s.grid_km} km` : null; }).filter(Boolean).join(', ');
         const ageH = (Date.now() - gen) / 36e5;
         const old = ageH > 12 ? `<p class="cmw-old">This forecast is ${Math.round(ageH)} hours old. It normally updates every 6 hours, so newer model runs are missing.</p>` : '';
-        root.innerHTML = `${old}<div class="mt-controls">
-            ${fixedSite ? '' : ctl('Area', `<select class="mt-select" id="mt-site">${data.sites.map(s => `<option value="${s.name}"${s.name === siteName ? ' selected' : ''}>${s.name}</option>`).join('')}</select>`)}
-            ${ctl('Column step', chips('step', [[1, '1 h'], [3, '3 h']], state.step))}
-            ${ctl('Humidity', chips('humid', [['td', 'Dew point'], ['rh', 'Relative humidity']], state.humid))}
+        root.innerHTML = `${fixedSite ? '' : `<label class="mt-area">Forecast for <select class="mt-select" id="mt-site">${data.sites.map(s => `<option value="${s.name}"${s.name === siteName ? ' selected' : ''}>${s.name}</option>`).join('')}</select></label>`}${old}<div class="mt-controls">
+            ${ctl('Humidity', chips('humid', [['rh', 'Relative humidity'], ['td', 'Dew point']], state.humid))}
             ${ctl('Units', chips('units', [['us', '°F, mph, in'], ['metric', '°C, m/s, mm']], state.units))}
         </div>
         <div class="mt-scroll"><table class="mt-table">${body}</table></div>
-        <p class="mt-note"><strong>Grid-based, not downscaled.</strong> Each value is the model grid cell nearest the ski area${km ? ' (' + km + ' away)' : ''}, with no elevation or terrain correction. Wind arrows point the way the wind blows toward. The ❄️ and 🌧️ in the precipitation rows are an estimate from the grid cell&rsquo;s wet-bulb temperature. The amounts are liquid water. Precipitation colors show the amount only. Times are Pacific. Updated ${fFull.format(gen)}.</p>`;
+        <p class="mt-note">Each row is one model: when the colors match, the models agree. Values come from the model grid cell nearest the ski area and are not adjusted for elevation. Precipitation is liquid water, and ❄️ or 🌧️ is our estimate of the type. Wind arrows point the way the wind is blowing. Pacific time, updated ${fFull.format(gen)}. Models: NOAA (NBM, HRRR, RRFS) and Environment Canada (HRDPS).</p>`;
         if (!fixedSite) root.querySelector('#mt-site').addEventListener('change', e => { state.site = e.target.value; store('mg-site', state.site); render(); });
         const bind = (name, fn) => root.querySelectorAll(`[data-${name}]`).forEach(b => b.addEventListener('click', () => { fn(b.dataset[name]); render(); }));
-        bind('step', v => { state.step = +v; });
         bind('humid', v => { state.humid = v; });
         bind('units', v => { state.units = v; store('mg-units', v); });
     }

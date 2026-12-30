@@ -1,18 +1,29 @@
 <!-- Mailchimp's sign-up pop-up, held back by our own rule. Mailchimp's settings open it a second or two after a page loads and
      can do so again on each new visit, so its script is not loaded until a visitor has shown some interest (their second page,
      or 45 seconds on one), and then not again for 60 days. Anyone arriving from one of our emails is already on the list.
-     To see it while testing, add ?signup=test to any address. -->
+     To see it while testing, add ?signup=test to any address. window.cmwSignup(done) opens it on request (the homepage newsletter button). -->
 <script>
 (function () {
     var DAY = 864e5, WAIT = 60 * DAY, MEMBER = 3650 * DAY, KEY = 'cmw-signup-next';
-    var test = /[?&]signup=test/.test(location.search), store, pages;
+    var test = /[?&]signup=test/.test(location.search), store, pages, loaded = false;
     function load() {
-        if (!test) store.setItem(KEY, Date.now() + WAIT);
+        if (loaded) return;
+        loaded = true;
+        try { if (!test) localStorage.setItem(KEY, Date.now() + WAIT); } catch (e) { /* no storage */ }
         var s = document.createElement('script');
         s.async = true;
         s.src = 'https://chimpstatic.com/mcjs-connected/js/users/2728db0dca375a55c95c27394/8440e70da6816b7eed0edf4c8.js';
         document.body.appendChild(s);
     }
+    window.cmwSignup = function (done) {
+        // Mailchimp shows its form once per page load, so a second request needs a fresh page
+        if (loaded) { location.href = location.pathname + '?signup=test'; return; }
+        load();
+        var tries = 0, timer = setInterval(function () {
+            var opened = !!document.querySelector('.mcforms-wrapper');
+            if (opened || ++tries > 40) { clearInterval(timer); done(opened); }
+        }, 250);
+    };
     if (test) { load(); return; }
     try {
         store = window.localStorage;

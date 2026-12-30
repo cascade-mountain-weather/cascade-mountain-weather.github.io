@@ -1,6 +1,6 @@
 // Live conditions map: one box per forecast area, small dots for its stations.
-// Hover shows the area name; click opens a popup with four gauges (temperature, wind,
-// new snow, precipitation), data-quality cautions and a table of every station.
+// Hover shows the area name; click opens a popup with a one-sentence summary, three big
+// numbers (wind, new snow, temperature) and every station behind a button.
 // Data: assets/data/live_conditions.json, written hourly (observations.yml) by
 // scripts/collect_live_conditions.py. Missing values render as an en dash.
 
@@ -83,9 +83,6 @@
     const hiLo = s => (s.temp_hi_24h_f == null && s.temp_lo_24h_f == null) ? DASH
         : `${num(s.temp_hi_24h_f, 0, '°')} / ${num(s.temp_lo_24h_f, 0, '°')}`;
 
-    // "Blewett Pass" -> "Blewett Pass Area" (names already ending in Area/Region are left alone).
-    const areaLabel = name => /\b(area|region)$/i.test(name) ? name : `${name} Area`;
-
     // The station that stands for an area on the map: its primary station if that has any readings, otherwise the first that does.
     const hasNum = v => v !== null && v !== undefined;
     const hasReadings = s => [s.temp_f, s.wind_mph, s.snow_depth_in, s.swe_in, s.precip_24h_in].some(hasNum);
@@ -156,83 +153,80 @@
         </div>`;
     }
 
-    // ---- gauges -----------------------------------------------------------
-    // One row per measure, each read from a station that measures it (the primary station often has no wind sensor) and named under its bar.
-    // Only readings are shown, no advice. Stations with old or impossible readings are left out and listed under the gauges.
-    const TREND_F_PER_H = 1;       // faster than this, averaged over the last 3 hours, is warming or cooling
-    const TEMP_AXIS = [0, 64];     // freezing sits in the middle
+    // ---- headline card ----------------------------------------------------
+    // One sentence, three big numbers, and the stations behind a button. Each number comes from a station that measures it (the primary
+    // station often has no wind sensor). The sentence only describes the readings, by the cutoffs here; it gives no advice.
+    const WIND_WORDS = [[35, 'very windy'], [25, 'strong wind'], [15, 'breezy'], [0, 'light wind']];   // top gust, mph; the first one is shown in red
+    const CALM_MPH = 15;   // under this the wind counts as light
+    const SNOW_WORDS = [[12, 'a foot or more of new snow'], [8, 'a lot of new snow'], [4, 'several inches of new snow'], [1, 'a little new snow'], [0, 'no new snow']];
+    const wordFor = (table, v) => table.find(([min]) => v >= min)[1];
     const usable = s => !s.offline && !s.trust.reasons.some(r => /^(No |Implausible)/.test(r));
-    const clock = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Los_Angeles', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' });
-    const at = s => `${esc(s.label)}${s.elev_ft ? `, ${s.elev_ft.toLocaleString()}'` : ''}, ${clock.format(new Date(s.obs_time))}`;
-    const pct = (v, lo, hi) => Math.max(0, Math.min(100, 100 * (v - lo) / (hi - lo))).toFixed(1);
-    const inches = v => { const r = Math.round(v); return `${r > 0 ? '+' : r < 0 ? '\u2212' : ''}${Math.abs(r)} in`; };
+    const clock = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Los_Angeles', hour: 'numeric', minute: '2-digit' });
+    const windOf = s => Math.round(Math.max(s.gust_mph || 0, s.wind_mph || 0));
+    const place = s => `${esc(s.label)}${s.elev_ft ? `, ${s.elev_ft.toLocaleString()} ft` : ''}`;
 
-    function gauge(name, value, bar, axis, details) {
-        return `<div class="cmap-gauge">
-            <div class="cmap-gauge-top"><span>${name}</span><strong>${value}</strong></div>
-            ${bar}
-            ${axis ? `<div class="cmap-axis" aria-hidden="true">${axis.map(a => `<span>${a}</span>`).join('')}</div>` : ''}
-            ${details.filter(Boolean).map(d => `<p>${d}</p>`).join('')}
-        </div>`;
-    }
-
-    function tempGauge(list) {
-        const s = list.find(x => x.primary && hasNum(x.temp_f)) || list.find(x => hasNum(x.temp_f));
-        if (!s) return '';
-        const [lo, hi] = TEMP_AXIS, x = v => pct(v, lo, hi);
-        const range = hasNum(s.temp_lo_24h_f) && hasNum(s.temp_hi_24h_f)
-            ? `<i class="cmap-bar-pale" style="left:${x(s.temp_lo_24h_f)}%;width:${(x(s.temp_hi_24h_f) - x(s.temp_lo_24h_f)).toFixed(1)}%"></i>` : '';
-        const rate = s.temp_trend_f_per_h;
-        const word = !hasNum(rate) ? '' : rate > TREND_F_PER_H ? 'Warming' : rate < -TREND_F_PER_H ? 'Cooling' : 'Steady';
-        const trend = word && `<b>${word}</b>, ${rate > 0 ? '+' : rate < 0 ? '\u2212' : ''}${Math.abs(rate).toFixed(1)}°F per hour over the last 3 hours`;
-        const damp = [hasNum(s.dewpoint_f) && `dew point ${num(s.dewpoint_f, 0, '°F')}`, hasNum(s.rh) && `humidity ${num(s.rh, 0, '%')}`].filter(Boolean).join(', ');
-        return gauge('Temperature', num(s.temp_f, 0, '°F'),
-            `<div class="cmap-bar">${range}<i class="cmap-bar-freeze" style="left:${x(32)}%"></i><i class="cmap-bar-now" style="left:${x(s.temp_f)}%"></i></div>`,
-            [`${lo}°`, '32° freezing', `${hi}°`],
-            [at(s), trend, `24 h high ${num(s.temp_hi_24h_f, 0, '°')}, low ${num(s.temp_lo_24h_f, 0, '°')}${damp ? `; ${damp}` : ''}`]);
-    }
-
-    function windGauge(list) {
-        const speed = s => Math.max(s.gust_mph || 0, s.wind_mph || 0);
-        const s = list.filter(x => hasNum(x.wind_mph)).sort((a, b) => speed(b) - speed(a))[0];   // the windiest station
-        if (!s) return '';
-        const top = 50, gust = hasNum(s.gust_mph) && Math.round(s.gust_mph) > Math.round(s.wind_mph);
-        return gauge('Wind', `${Math.round(s.wind_mph)}${gust ? `, gusts ${Math.round(s.gust_mph)}` : ''} mph`,
-            `<div class="cmap-bar">${gust ? `<i class="cmap-bar-gust" style="width:${pct(s.gust_mph, 0, top)}%"></i>` : ''}<i class="cmap-bar-main" style="width:${pct(s.wind_mph, 0, top)}%"></i></div>`,
-            ['0', `${top / 2}`, `${top}+ mph`],   // stronger wind fills the bar; the number above is the actual reading
-            [`${at(s)}${hasNum(s.wind_dir_deg) && s.wind_mph >= 1 ? `, from the ${compass(s.wind_dir_deg)}` : ''}`]);
-    }
-
-    // Snowfall is the depth now minus the depth 24 h ago, so settling can hide some of it. A fall in depth is 0 new snow, and the station line shows the fall.
-    function snowGauge(list) {
-        const deep = list.filter(s => hasNum(s.snow_depth_in)), sound = deep.filter(s => s.trust.ok);
-        const from = sound.length ? sound : deep;
-        if (!from.length) return '';
-        const fresh = from.map(s => s.depth_change_24h_in).filter(hasNum).map(v => Math.round(Math.max(0, v)));
-        const lo = Math.min(...fresh), hi = Math.max(...fresh), five = Math.max(...from.map(s => s.snow_5d_in).filter(hasNum));   // -Infinity with none
-        const most = Math.max(hi, five, 0), top = [12, 24, 48].find(t => most <= t) || Math.ceil(most / 24) * 24;
-        return gauge('New snow, 24 h', !fresh.length ? DASH : lo === hi ? `${hi} in` : `${lo}\u2013${hi} in`,
-            `<div class="cmap-bar">${five > 0 ? `<i class="cmap-bar-pale" style="width:${pct(five, 0, top)}%"></i>` : ''}${fresh.length ? `<i class="cmap-bar-main" style="width:${pct(hi, 0, top)}%"></i>` : ''}</div>`,
-            ['0', `${top / 2}`, `${top} in`],
-            [five >= 0 ? `Pale bar: up to ${Math.round(five)} in over 5 days` : '',
-                ...from.map(s => `${esc(s.label)}: ${Math.round(s.snow_depth_in)} in deep${hasNum(s.depth_change_24h_in) ? `, ${inches(s.depth_change_24h_in)}` : ''}${hasNum(s.swe_in) ? `; SWE ${num(s.swe_in, 1, ' in')}${hasNum(s.swe_change_24h_in) ? `, ${signed(s.swe_change_24h_in, ' in')}` : ''}` : ''}${s.trust.ok ? '' : ' <span class="cmap-warn">&#9888; questionable</span>'}`)]);
-    }
-
-    function precipGauge(list) {
-        const wet = list.filter(s => hasNum(s.precip_24h_in));
-        const s = wet.find(x => x.primary && x.precip_hourly_in) || wet.find(x => x.precip_hourly_in) || wet[0];
-        if (!s) return '';
-        const h = s.precip_hourly_in || [], most = Math.max(0.1, ...h.filter(hasNum));
-        const bars = h.length ? `<div class="cmap-hours" role="img" aria-label="Precipitation each hour for the last ${h.length} hours, at most ${Math.max(0, ...h.filter(hasNum)).toFixed(2)} inches in an hour">${h.map(v =>
-            `<i${v > 0 ? ` class="on" style="height:${Math.max(8, 100 * v / most).toFixed(0)}%"` : ''}></i>`).join('')}</div>` : '';
-        return gauge('Precipitation, 24 h', num(s.precip_24h_in, 2, ' in'), bars, h.length ? [`${h.length} h ago`, 'now'] : null,
-            [at(s), `${hasNum(s.precip_72h_in) ? `72 h total ${num(s.precip_72h_in, 2, ' in')}` : ''}${h.length ? `${hasNum(s.precip_72h_in) ? '; ' : ''}tallest bar ${Math.max(0, ...h.filter(hasNum)).toFixed(2)} in` : ''}`]);
-    }
-
-    function gaugesHtml(area) {
+    function headline(area) {
         const list = area.stations.filter(usable);
-        const rows = [tempGauge, windGauge, snowGauge, precipGauge].map(f => f(list)).join('');
-        return rows ? `<div class="cmap-gauges">${rows}</div>` : '<p class="cmap-offline">No station in this area is reporting right now.</p>';
+        const byElev = list.filter(s => hasNum(s.elev_ft)).sort((a, b) => b.elev_ft - a.elev_ft);
+        const words = [], used = [], big = [];
+        const add = (value, unit, text, hot) => big.push(`<div${hot ? ' class="cmap-big--hot"' : ''}><strong>${value}<small>${unit}</small></strong><span>${text}</span></div>`);
+
+        // wind: the windiest station. A sensor stuck at zero may be iced over, so calm is not claimed while one is.
+        const windy = list.filter(s => hasNum(s.wind_mph) && !maybeRimed(s)).sort((a, b) => windOf(b) - windOf(a))[0];
+        const iced = list.some(maybeRimed);
+        if (windy) {
+            const v = windOf(windy), gust = Math.round(windy.gust_mph || 0) >= v;
+            if (!(iced && v < CALM_MPH)) words.push(wordFor(WIND_WORDS, v) + (byElev.length > 1 ? (windy === byElev[0] ? ' up top' : ` at ${windy.label}`) : ''));
+            add(v, ' mph', `${gust ? 'Top gust' : 'Wind'}, ${esc(windy.label)}`, v >= WIND_WORDS[0][0]);
+            used.push(windy);
+        }
+        if (iced && !(windy && windOf(windy) >= CALM_MPH)) words.push('a wind sensor that may be iced over');
+
+        // new snow: depth now minus 24 h ago, so settling can hide some of it; the range over the stations with sound depth data
+        const snowy = list.filter(s => s.trust.ok && hasNum(s.depth_change_24h_in));
+        if (snowy.length) {
+            const fresh = snowy.map(s => Math.round(Math.max(0, s.depth_change_24h_in))), lo = Math.min(...fresh), hi = Math.max(...fresh);
+            words.push(wordFor(SNOW_WORDS, hi));
+            add(lo === hi ? hi : `${lo}\u2013${hi}`, ' in', 'New snow in 24 hours');
+            used.push(...snowy);
+        }
+
+        const temps = list.filter(s => hasNum(s.temp_f));
+        const temp = temps.find(s => s.primary) || temps.find(s => hasNum(s.snow_depth_in)) || temps[0];   // a snow station is nearer the skiing than, say, Camp Muir
+        if (temp) {
+            const t = temps.map(s => Math.round(s.temp_f)), all = temps.length > 1 ? ' from top to bottom' : '';
+            const high = byElev.find(s => hasNum(s.temp_f)), low = [...byElev].reverse().find(s => hasNum(s.temp_f));
+            words.push(t.every(v => v < 32) ? `below freezing${all}` : t.every(v => v > 32) ? `above freezing${all}`
+                : t.every(v => v <= 32) ? `at or below freezing${all}` : t.every(v => v >= 32) ? `at or above freezing${all}`
+                : high && low && high.temp_f < 32 && low.temp_f > 32 ? 'below freezing up top but thawing lower down'
+                : high && low && high.temp_f > 32 && low.temp_f < 32 ? 'warmer up top than down low' : 'right around freezing');
+            add(`${Math.round(temp.temp_f)}°`, ' F', place(temp));
+            used.push(temp);
+        }
+
+        // no wind or no snow sensor: precipitation takes the open spot
+        const wet = list.filter(s => hasNum(s.precip_24h_in)).sort((a, b) => b.precip_24h_in - a.precip_24h_in)[0];
+        if (wet && big.length < 3) { add(wet.precip_24h_in.toFixed(2), ' in', `Precipitation in 24 hours, ${esc(wet.label)}`); used.push(wet); }
+        if (!big.length) return { time: '', html: '<p class="cmap-offline">No station in this area is reporting right now.</p>' };
+
+        // The time shown is the oldest reading used, with its date once it is old
+        const oldest = Math.min(...used.map(s => Date.parse(s.obs_time)).filter(isNum));
+        const old = Date.now() - oldest > STALE_DATA_HOURS * 3.6e6;
+        const time = isFinite(oldest) ? `<span class="cmap-time${old ? ' cmap-time--old' : ''}">${(old ? pacific : clock).format(new Date(oldest))}</span>` : '';
+        const text = words.length > 2 ? `${words.slice(0, -1).join(', ')}, and ${words[words.length - 1]}` : words.join(' and ');
+        return { time, html: `${text ? `<p class="cmap-headline">${esc(text[0].toUpperCase() + text.slice(1))}.</p>` : ''}<div class="cmap-big">${big.join('')}</div>` };
+    }
+
+    // One short line per station: what it measures, or why it is blank
+    function stationLine(s) {
+        const ok = usable(s), parts = [];
+        if (ok && maybeRimed(s)) parts.push('Wind sensor may be iced over');
+        else if (ok && hasNum(s.gust_mph) && s.gust_mph >= 1) parts.push(`Gusts ${Math.round(s.gust_mph)} mph`);
+        else if (ok && hasNum(s.wind_mph)) parts.push(`Wind ${Math.round(s.wind_mph)} mph`);
+        if (ok && hasNum(s.snow_depth_in)) parts.push(s.trust.ok
+            ? `${hasNum(s.depth_change_24h_in) ? `${Math.round(Math.max(0, s.depth_change_24h_in))} in new, ` : ''}${Math.round(s.snow_depth_in)} in deep` : 'Snow depth questionable');
+        const note = s.offline ? 'Not updating' : !ok ? 'No usable data' : parts.join('; ') || (hasNum(s.precip_24h_in) ? `${s.precip_24h_in.toFixed(2)} in precipitation` : '');
+        return `<li><span>${esc(s.label)}</span><strong>${ok && hasNum(s.temp_f) ? `${Math.round(s.temp_f)}°` : DASH}</strong><span>${note}</span></li>`;
     }
 
     function areaBody(area, headingTag) {
@@ -241,28 +235,32 @@
         const cautions = flagged.map(s =>
             `<li><strong>${esc(s.label)}</strong>: ${s.trust.reasons.map(esc).join('; ')}</li>`).join('')
             + area.stations.filter(maybeRimed).map(s => `<li><strong>${esc(s.label)}</strong>: ${RIME_TEXT}</li>`).join('');
-        const link = area.page
-            ? `<a class="cmap-more" href="${esc(base + area.page)}">Forecast tools for the ${esc(areaLabel(area.name))} &rarr;</a>` : '';
-        const cams = (area.webcams || []).length
-            ? `<div class="cmap-cams">${area.webcams.map(c =>
-                `<button type="button" class="cmap-cam" data-type="${esc(c.type)}" data-id="${esc(c.id)}" data-label="${esc(c.label)}">&#128247; ${esc(c.label)}</button>`).join('')}</div>` : '';
+        const link = area.page ? `<a class="cmap-more" href="${esc(base + area.page)}">Forecast tools</a>` : '';
+        const cams = (area.webcams || []).map(c =>
+            `<button type="button" class="cmap-cam" data-type="${esc(c.type)}" data-id="${esc(c.id)}" data-label="${esc(c.label)}">${esc(c.label)}${/cam(era)?\b/i.test(c.label) ? '' : ' camera'}</button>`).join('');
+        const n = area.stations.length, head = headline(area);
 
-        return `<${headingTag} class="cmap-title">${esc(areaLabel(area.name))}</${headingTag}>
+        return `<div class="cmap-head"><${headingTag} class="cmap-title">${esc(area.name)}</${headingTag}>${head.time}</div>
             ${area.note ? `<p class="cmap-note">${esc(area.note)}</p>` : ''}
-            ${gaugesHtml(area)}
-            ${cautions ? `<ul class="cmap-cautions">${cautions}</ul>` : ''}
-            ${cams}
+            ${head.html}
             <details class="cmap-stations">
-                <summary>All stations (${area.stations.length})</summary>
-                <div class="cmap-scroll"><table class="cmap-table">
-                    <thead><tr><th scope="col">Station</th><th scope="col">Elev</th><th scope="col">Temp</th><th scope="col" title="Highest and lowest temperature in the last 24 hours">24h hi / lo</th>
-                        <th scope="col">Wind</th><th scope="col">Depth</th><th scope="col">SWE</th>
-                        <th scope="col">Precip 24h</th></tr></thead>
-                    <tbody>${area.stations.map(stationRow).join('')}</tbody>
-                </table></div>
-                ${pillow ? `<p class="cmap-from">SWE and precipitation at ${esc(pillow.label)}, last 48 hours</p>${hourlyChart(pillow)}` : ''}
+                <summary><span class="cmap-when-closed">${n > 1 ? `See all ${n} stations` : 'See the station'}</span><span class="cmap-when-open">Hide the station${n > 1 ? 's' : ''}</span></summary>
+                <ul class="cmap-lines">${area.stations.map(stationLine).join('')}</ul>
+                <details class="cmap-all-readings">
+                    <summary>All readings</summary>
+                    <div class="cmap-scroll"><table class="cmap-table">
+                        <thead><tr><th scope="col">Station</th><th scope="col">Elev</th><th scope="col">Temp</th><th scope="col" title="Highest and lowest temperature in the last 24 hours">24h hi / lo</th>
+                            <th scope="col">Wind</th><th scope="col">Depth</th><th scope="col">SWE</th>
+                            <th scope="col">Precip 24h</th></tr></thead>
+                        <tbody>${area.stations.map(stationRow).join('')}</tbody>
+                    </table></div>
+                    ${pillow ? `<p class="cmap-from">SWE and precipitation at ${esc(pillow.label)}, last 48 hours</p>${hourlyChart(pillow)}` : ''}
+                    ${cautions ? `<ul class="cmap-cautions">${cautions}</ul>` : ''}
+                </details>
             </details>
-            ${link}`;
+            ${(area.webcams || []).length > 2
+                ? `<details class="cmap-camlist"><summary>${area.webcams.length} cameras</summary><div class="cmap-links">${cams}</div></details>${link ? `<div class="cmap-links">${link}</div>` : ''}`
+                : cams || link ? `<div class="cmap-links">${cams}${link}</div>` : ''}`;
     }
 
     // ---- map --------------------------------------------------------------
@@ -273,7 +271,7 @@
     function popupContent(areas, zone) {
         if (areas.length === 1) return `<div class="cmap-popup-body">${areaBody(areas[0], 'div')}${zoneNote(zone)}</div>`;
         const tabs = areas.map((a, i) =>
-            `<button type="button" class="cmap-tab" role="tab" aria-selected="${i === 0}" data-tab="${i}">${esc(areaLabel(a.name))}</button>`).join('');
+            `<button type="button" class="cmap-tab" role="tab" aria-selected="${i === 0}" data-tab="${i}">${esc(a.name)}</button>`).join('');
         const panels = areas.map((a, i) =>
             `<div class="cmap-panel" role="tabpanel" data-panel="${i}"${i ? ' hidden' : ''}>${areaBody(a, 'div')}</div>`).join('');
         return `<div class="cmap-popup-body"><div class="cmap-tabs" role="tablist">${tabs}</div>${panels}${zoneNote(zone)}</div>`;
@@ -291,6 +289,15 @@
         // re-measure (Leaflet 1.9 internals; the version is pinned in the include).
         if (openPopupRef && openPopupRef._updateLayout) { openPopupRef._updateLayout(); openPopupRef._updatePosition(); }
     });
+
+    // Opening the stations makes the popup taller, so it is measured again ("toggle" does not bubble, so it is caught on the way down)
+    document.addEventListener('toggle', e => {
+        const d = e.target;
+        if (!d.matches || !d.matches('.leaflet-popup .cmap-stations, .leaflet-popup .cmap-all-readings, .leaflet-popup .cmap-camlist') || !openPopupRef || !openPopupRef._updateLayout) return;
+        const box = openPopupRef._contentNode, top = box.scrollTop;
+        openPopupRef._updateLayout(); openPopupRef._updatePosition(); openPopupRef._adjustPan();
+        box.scrollTop = top;
+    }, true);
 
     // ---- webcam viewer ----------------------------------------------------
 
@@ -317,10 +324,15 @@
         if (type === 'youtube') {
             body.innerHTML = `<div class="cmap-video"><iframe src="https://www.youtube.com/embed/${encodeURIComponent(id)}?autoplay=1&mute=1"
                 title="${esc(label)}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>`;
+        } else if (type === 'image') {
+            // A still that its owner replaces every few minutes (National Park Service cameras); the added time skips an old saved copy
+            const url = /^https:\/\//.test(id) ? id : '';
+            body.innerHTML = `<img class="cmap-still" src="${esc(url)}?${Date.now()}" alt="Latest picture from the ${esc(label)} camera">
+                <p class="cmap-cam-note"><a href="${esc(url)}" target="_blank" rel="noopener noreferrer">Open in a new tab &rarr;</a></p>`;
         } else if (type === 'iframe') {
             // Generic embed (e.g. Roundshot panoramas); id is the full https URL.
             const url = /^https:\/\//.test(id) ? id : '';
-            body.innerHTML = `<div class="cmap-video"><iframe src="${esc(url)}" title="${esc(label)}" allowfullscreen></iframe></div>
+            body.innerHTML = `<div class="cmap-video"><iframe src="${esc(url)}" title="${esc(label)}" allow="autoplay; fullscreen" allowfullscreen></iframe></div>
                 <p class="cmap-cam-note"><a href="${esc(url)}" target="_blank" rel="noopener noreferrer">Open in a new tab &rarr;</a></p>`;
         } else {
             body.innerHTML = `<a name="windy-webcam-timelapse-player" data-id="${esc(id)}" data-play="day" data-loop="0" data-auto-play="0"
@@ -454,11 +466,11 @@
         const alerts = addAlerts(map, on => { base.fillOpacity = on ? 0 : 0.15; if (layer) layer.setStyle(base); });
         const openAt = (latlng, areas, preferred, zone) => {
             const ordered = preferred ? [preferred, ...areas.filter(a => a !== preferred)] : areas;
-            // Cap the popup at 70% of the map so there is always map left to drag or tap to close;
+            // Cap the popup at 70% of the map (82% of a short phone map) so there is always map left to drag or tap to close;
             // anything taller scrolls inside the popup.
             const popup = L.popup({
                 maxWidth: popupWidth, minWidth: Math.min(300, popupWidth), className: 'cmap-popup', autoPanPadding: [12, 12],
-                maxHeight: Math.max(180, Math.round(map.getSize().y * 0.7)),
+                maxHeight: Math.max(180, Math.round(map.getSize().y * (map.getSize().y < 450 ? 0.82 : 0.7))),
             }).setLatLng(latlng).setContent(alerts.htmlAt(latlng) + popupContent(ordered, zone));
             openPopupRef = popup;
             popup.openOn(map);
@@ -512,6 +524,7 @@
         map.on('zoomend', showPlots);
 
         addEastFlow(map, data.east_flow);
+        map.on('popupopen popupclose', e => mapEl.classList.toggle('cmap--popup', e.type === 'popupopen'));
 
         // Opening view: the width of the shaded zones, north to just past the Canadian border and south to just below Mt. Hood.
         const lb = layer.getBounds();
@@ -719,8 +732,8 @@
         hourlyEndMs = data.hourly_end_utc ? Date.parse(data.hourly_end_utc) : null;
         const ageH = (Date.now() - generated.getTime()) / 3.6e6;
         setStatus(
-            `Conditions as of ${pacific.format(generated)}. Updates about every hour. ` +
-            'NWAC stations via Synoptic, SNOTEL via NRCS.' +
+            `Conditions as of ${pacific.format(generated)}.` +
+            (mapEl && !allEl ? '' : ' Updates about every hour. NWAC stations via Synoptic, SNOTEL via NRCS.') +   // the homepage map keeps it short
             (ageH > STALE_DATA_HOURS ? ' This data is more than 6 hours old, so it may be out of date.' : ''),
             ageH > STALE_DATA_HOURS);
     }

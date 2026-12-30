@@ -1,4 +1,4 @@
-// Homepage leaderboard: three stacked rows, each naming the five areas that lead in snowfall, precipitation and cold. Top three are bold, fourth and fifth smaller.
+// Homepage leaderboard: one drifting line with the top three areas of every category, and a button that swaps it for one row per category with the top five.
 // Data: assets/data/live_conditions.json (hourly). Each area is represented by its best single station. Snowfall is depth now minus depth 24 h ago
 // (end minus start), floored at 0.
 (function () {
@@ -6,12 +6,14 @@
     if (!el) return;
     const base = el.dataset.base || '';
     const MAX_SNOW_IN = 60;   // a 24 h depth rise above this is a sensor error, not snow
+    const DENSITY_MIN_SNOW_IN = 2;   // with less new snow than this, an inch of sensor noise or settling swamps the density estimate
     const has = v => v !== null && v !== undefined;
+    const newSnow = s => (!has(s.depth_change_24h_in) || s.depth_change_24h_in > MAX_SNOW_IN) ? null : Math.max(0, s.depth_change_24h_in);
     const EXCLUDE = ['Camp Muir'];   // far above the ski areas (about 10,000 ft), so it would nearly always win the cold ranking
 
     const RANKINGS = [
         { id: 'snow', label: 'Snowfall', sub: 'last 24 h', digits: 0, unit: 'in', min: 0.5, needsTrust: true,
-          pick: s => (!has(s.depth_change_24h_in) || s.depth_change_24h_in > MAX_SNOW_IN) ? null : Math.max(0, s.depth_change_24h_in),
+          pick: newSnow,
           note: 'Snowfall: change in snow depth over 24 hours (now minus 24 hours ago, so settling does not inflate it), the station with the most in each area. Melt and settling can hide some new snow.' },
         { id: 'snow5', label: '5-Day', sub: 'snowfall', digits: 0, unit: 'in', min: 0.5, needsTrust: true, key: 'snow_5d_in',
           pick: s => (!has(s.snow_5d_in) || s.snow_5d_in > 5 * MAX_SNOW_IN) ? null : s.snow_5d_in,
@@ -19,7 +21,17 @@
         { id: 'precip', label: 'Precip', sub: 'last 24 h', digits: 2, unit: 'in', min: 0.05,
           pick: s => has(s.precip_24h_in) ? s.precip_24h_in : null,
           note: 'Precipitation: liquid water over 24 hours (rain or snow), the station with the most in each area.' },
-        { id: 'cold', label: 'Coldest', sub: 'right now', digits: 0, unit: '°F', asc: true,
+        // Liquid over depth at one station: the one with the most new snow in the area that also measures precipitation. Lightest snow ranks first.
+        // Rain or settling can push the ratio past anything snow does, so a value over 100% is dropped rather than shown.
+        { id: 'density', label: 'Density', sub: 'lightest, 24 h', digits: 0, unit: '%', asc: true, needsTrust: true, by: newSnow, empty: 'Not enough new snow to estimate',
+          pick: s => {
+              const snow = newSnow(s);
+              if (snow === null || snow < DENSITY_MIN_SNOW_IN || !(s.precip_24h_in >= 0.05)) return null;
+              const pct = s.precip_24h_in / snow * 100;
+              return pct > 100 ? null : pct;
+          },
+          note: 'Snow density estimate: 24-hour precipitation divided by 24-hour snowfall at the same station, lightest first. Needs at least 2 inches of new snow. Rain, settling and melt make it read high.' },
+        { id: 'cold', label: 'Coldest', sub: 'right now', digits: 0, unit: '°F', asc: true, empty: 'No temperatures reported',
           pick: s => has(s.temp_f) ? s.temp_f : null,
           note: 'Coldest: the latest air temperature at the coldest station in each area.' },
     ];
@@ -30,6 +42,7 @@
     try { covered = JSON.parse(document.getElementById('sl-areas').textContent); } catch (e) { /* no areas: nothing to rank */ }
 
     // Each area is represented by its single best station for the ranking (most snow, most precipitation, coldest), and the pill names that station.
+    // A ranking with `by` picks the station with the highest `by` instead.
     // Only snowfall skips stations whose data is flagged, because the flags are about snow depth sensors; temperature and precipitation are used as reported.
     function rank(data, r) {
         const out = [];
@@ -41,7 +54,8 @@
                 if (r.needsTrust && !(s.trust && s.trust.ok)) return;
                 const v = r.pick(s);
                 if (v === null) return;
-                if (!best || (r.asc ? v < best.v : v > best.v)) best = { s, v };
+                const k = r.by ? r.by(s) : r.asc ? -v : v;
+                if (!best || k > best.k) best = { s, v, k };
             });
             if (!best || (has(r.min) && best.v < r.min)) return;
             const dupe = stations.filter(x => x.label === best.s.label).length > 1;   // two stations with one name (NWAC and SNOTEL Paradise)
@@ -61,15 +75,26 @@
         // A ranking with nothing to show (no snow, no rain) says so, so the rows stay put from day to day.
         // A ranking whose field the data file does not carry yet is left out until the collector has written it.
         const known = r => !r.key || data.areas.some(a => a.stations.some(s => r.key in s));
-        const rows = RANKINGS.filter(known).map(r => {
-            const list = rank(data, r);
+        const ranked = RANKINGS.filter(known).map(r => ({ r, list: rank(data, r) }));
+        const rows = ranked.map(({ r, list }) => {
             return `<div class="sl-row" data-id="${r.id}"><div class="sl-label" title="${esc(r.note)}">${r.label}<small>${r.sub}</small></div>` +
-                `<div class="sl-items">${list.length ? list.map((e, i) => item(e, i, r)).join('') : `<span class="sl-empty">${r.id === 'cold' ? 'No temperatures reported' : 'None right now'}</span>`}</div></div>`;
+                `<div class="sl-items">${list.length ? list.map((e, i) => item(e, i, r)).join('') : `<span class="sl-empty">${r.empty || 'None right now'}</span>`}</div></div>`;
         }).join('');
-        el.querySelector('.sl-rows').innerHTML = rows;
+        const rowsEl = el.querySelector('.sl-rows'), ticker = el.querySelector('.sl-ticker'), toggle = el.querySelector('.sl-toggle');
+        rowsEl.innerHTML = rows;
+        ticker.innerHTML = ranked.filter(x => x.list.length).map(({ r, list }) =>
+            `<span class="sl-tag">${r.label} <small>${r.sub}</small></span>${list.slice(0, 3).map((e, i) => item(e, i, r)).join('')}`).join('')
+            || '<span class="sl-empty">Nothing to rank right now</span>';
+        ticker.querySelectorAll('a').forEach(a => { a.tabIndex = -1; });   // the same links are in the rows; keyboard users open those
+        toggle.addEventListener('click', () => {
+            const open = rowsEl.hidden;
+            rowsEl.hidden = !open; ticker.hidden = open;
+            toggle.setAttribute('aria-expanded', String(open));
+            layout();   // widths can only be measured while a row is showing
+        });
         el.hidden = false;
 
-        // Rows never wrap. A row whose five pills fit just sits there. One that does not fit (always on a phone, and on a narrow desktop
+        // The one-line view and the rows behave the same. Rows never wrap. A row whose pills fit just sits there. One that does not fit (always on a phone, and on a narrow desktop
         // window for long names) drifts right to left in a loop by moving its scroll position, so it is also an ordinary scrollable row.
         // Any click, touch, scroll or key press in it stops the drift and leaves it for the reader to scroll by hand; it starts drifting again
         // after IDLE_MS with no further interaction. The mouse pointer resting on a row also holds it. With reduced motion it never drifts.
