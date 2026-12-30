@@ -426,7 +426,7 @@
             maxZoom: 12,
         }).addTo(map);
 
-        const popupWidth = Math.min(400, window.innerWidth - 60);
+        const popupWidth = Math.min(400, mapEl.clientWidth - 56);   // leaves room for the popup's own margins, so its close button stays on the map
         // Group areas by the shaded region they belong to: an NWAC forecast zone (the zone that holds most of the
         // area's stations) when the zone outlines are available, otherwise the USGS watershed the area lists.
         const regions = zones || basins;
@@ -459,7 +459,10 @@
 
         // Clicking a zone opens the area listed here first (its tab, and the station it shows by default: Blewett Pass, Alpental Mid-Mountain).
         const ZONE_LEAD = { 'East Slopes Central': 'blewett-pass', 'Snoqualmie Pass': 'alpental' };
-        const alerts = addAlerts(map);
+        // While alert colors are on the map the zones are outlines only, so the two shadings never mix
+        const base = { color: '#1e3c72', weight: 1.5, fillColor: '#2a5298', fillOpacity: 0.15 };
+        let layer = null;
+        const alerts = addAlerts(map, on => { base.fillOpacity = on ? 0 : 0.15; if (layer) layer.setStyle(base); });
         const openAt = (latlng, areas, preferred, zone) => {
             const ordered = preferred ? [preferred, ...areas.filter(a => a !== preferred)] : areas;
             // Cap the popup at about half the map so there is always map left to drag or tap to close;
@@ -472,14 +475,13 @@
             popup.openOn(map);
         };
 
-        const base = { color: '#1e3c72', weight: 1.5, fillColor: '#2a5298', fillOpacity: 0.15 };
-        const layer = L.geoJSON(regions, {
+        layer = L.geoJSON(regions, {
             filter: f => areasByKey.has(keyOf(f)),
             style: () => base,
             onEachFeature: (f, lyr) => {
                 const areas = areasByKey.get(keyOf(f)), zone = zones ? keyOf(f) : null;
                 lyr.bindTooltip(zones ? `${esc(nameOf(f))}` : nameOf(f), { sticky: true, direction: 'top', className: 'cmap-basin-tip' });
-                lyr.on('mouseover', () => { lyr.setStyle({ weight: 3, fillOpacity: 0.35 }); });
+                lyr.on('mouseover', () => { lyr.setStyle({ weight: 3, fillOpacity: base.fillOpacity ? 0.35 : 0.12 }); });
                 lyr.on('mouseout', () => lyr.setStyle(base));
                 lyr.on('click', e => { openAt(e.latlng, areas, areas.find(a => a.id === ZONE_LEAD[zone]) || null, zone); });
             },
@@ -536,28 +538,41 @@
         where: "msg_type <> 'MWW'", geometry: '-124.8,45.1,-119.6,49.05', geometryType: 'esriGeometryEnvelope', inSR: '4326', outSR: '4326',
         outFields: 'prod_type,sig,wfo,onset,ends,expiration,url,cap_id,idp_filedate', maxAllowableOffset: '0.01', geometryPrecision: '3', f: 'geojson' });
     const ALERT_REFRESH_MS = 10 * 60e3, ALERT_MAX_AGE_MS = 2 * 3.6e6;
-    const ALERT_KINDS = {            // by VTEC significance; anything else is drawn like an advisory. Higher order is drawn on top.
-        Y: { order: 0, cls: 'advisory', color: '#a16207', dash: '2 5' },
-        A: { order: 1, cls: 'watch', color: '#c2410c', dash: '9 5' },
-        W: { order: 2, cls: 'warning', color: '#b91c1c', dash: null },
+    const alertOrder = p => ({ W: 2, A: 1 })[p.sig] || 0;   // VTEC significance: warnings are drawn over watches, watches over everything else
+    // The colors of the NWS's own alert map (the WWA layer's legend), for the land alerts we can get here
+    const ALERT_COLORS = {
+        'Winter Storm Warning': '#ff69b4', 'Winter Storm Watch': '#4682b4', 'Winter Weather Advisory': '#7b68ee', 'Blizzard Warning': '#ff4500',
+        'Ice Storm Warning': '#8b008b', 'Snow Squall Warning': '#c71585', 'Avalanche Warning': '#1e90ff', 'Avalanche Watch': '#f4a460',
+        'Avalanche Advisory': '#cd853f', 'High Wind Warning': '#daa520', 'High Wind Watch': '#b8860b', 'Wind Advisory': '#d2b48c',
+        'Extreme Wind Warning': '#ff8c00', 'Flood Warning': '#00ff00', 'Flood Watch': '#2e8b57', 'Flood Advisory': '#00ff7f', 'Flood Statement': '#00ff00',
+        'Flash Flood Warning': '#8b0000', 'Flash Flood Watch': '#2e8b57', 'Flash Flood Statement': '#8b0000', 'Hydrologic Outlook': '#90ee90',
+        'Coastal Flood Warning': '#228b22', 'Coastal Flood Watch': '#66cdaa', 'Coastal Flood Advisory': '#7cfc00', 'Coastal Flood Statement': '#6b8e23',
+        'High Surf Warning': '#228b22', 'High Surf Advisory': '#ba55d3', 'Extreme Cold Warning': '#0000ff', 'Extreme Cold Watch': '#5f9ea0',
+        'Cold Weather Advisory': '#afeeee', 'Freeze Warning': '#483d8b', 'Freeze Watch': '#00ffff', 'Frost Advisory': '#6495ed',
+        'Freezing Fog Advisory': '#008080', 'Dense Fog Advisory': '#708090', 'Dense Smoke Advisory': '#f0e68c', 'Air Quality Alert': '#808080',
+        'Air Stagnation Advisory': '#808080', 'Red Flag Warning': '#ff1493', 'Fire Weather Watch': '#ffdead', 'Extreme Heat Warning': '#c71585',
+        'Extreme Heat Watch': '#800000', 'Heat Advisory': '#ff7f50', 'Severe Thunderstorm Warning': '#ffa500', 'Severe Thunderstorm Watch': '#db7093',
+        'Tornado Warning': '#ff0000', 'Tornado Watch': '#ffff00', 'Special Weather Statement': '#ffe4b5',
     };
-    const alertKind = p => ALERT_KINDS[p.sig] || ALERT_KINDS.Y;
+    const alertColor = p => ALERT_COLORS[p.prod_type] || '#c0c0c0';
 
-    function addAlerts(map) {
-        const listEl = document.getElementById('cmap-alerts');
+    // onShown(on) is told whenever alert colors appear on or leave the map, so the zones can drop their own shading
+    function addAlerts(map, onShown) {
+        const keyEl = document.getElementById('cmap-alerts');
         const pane = map.createPane('nws-alerts');
         pane.style.zIndex = 350;                     // over the tiles, under the zones, so a click on a zone still opens its stations
-        let feats = [], shown = true, layer = null;
+        pane.style.opacity = 0.6;                    // on the whole pane, not each shape: where alerts overlap the top one shows, as on the NWS map, with no mixed colors
+        let feats = [], shown = true, layer = null, failed = false;
 
         const time = t => pacific.format(new Date(t));
         const alertHtml = p => {
             const end = p.ends || p.expiration;
             const span = (Date.parse(p.onset) > Date.now() ? `${time(p.onset)} to ` : 'Now until ') + (end ? time(end) : 'further notice');
-            return `<details class="cmap-alert cmap-alert--${alertKind(p).cls}" data-url="${esc(p.url || '')}">
+            return `<details class="cmap-alert" style="--alert:${alertColor(p)}" data-url="${esc(p.url || '')}">
                 <summary><strong>${esc(p.prod_type)}</strong> <span>${esc(span)}</span></summary><div class="cmap-alert-text">Loading the full text...</div></details>`;
         };
         const unique = list => [...new Map(list.map(f => [f.properties.cap_id, f.properties])).values()]
-            .sort((a, b) => alertKind(b).order - alertKind(a).order || Date.parse(a.onset) - Date.parse(b.onset));
+            .sort((a, b) => alertOrder(b) - alertOrder(a) || Date.parse(a.onset) - Date.parse(b.onset));
         const htmlAt = ll => {
             const here = shown ? unique(feats.filter(f => inGeom(ll.lng, ll.lat, f.geometry))) : [];
             return here.length ? `<div class="cmap-alerts-here">${here.map(alertHtml).join('')}</div>` : '';
@@ -568,19 +583,23 @@
         btn.addEventListener('click', () => { shown = !shown; draw(); });
         const ctl = L.control({ position: 'topright' });
         ctl.onAdd = () => { L.DomEvent.disableClickPropagation(btn); return btn; };
+        map.on('popupopen', () => { btn.style.visibility = 'hidden'; });   // on a phone the button would cover the top of the popup
+        map.on('popupclose', () => { btn.style.visibility = ''; });
 
         function draw() {
             if (layer) { map.removeLayer(layer); layer = null; }
             btn.setAttribute('aria-pressed', String(shown));
-            btn.textContent = `NWS alerts (${unique(feats).length})`;
+            btn.textContent = `${shown ? 'Hide' : 'Show'} NWS alerts (${unique(feats).length})`;
+            onShown(shown && feats.length > 0);
+            key();
             if (!shown || !feats.length) return;
             layer = L.geoJSON({ type: 'FeatureCollection', features: feats }, {
                 pane: 'nws-alerts',
-                style: f => { const k = alertKind(f.properties); return { color: k.color, weight: 1.5, dashArray: k.dash, fillColor: k.color, fillOpacity: 0.22 }; },
+                style: f => ({ color: '#6e6e6e', weight: 0.75, fillColor: alertColor(f.properties), fillOpacity: 1 }),
                 onEachFeature: (f, lyr) => {
                     lyr.bindTooltip(esc(f.properties.prod_type), { sticky: true, direction: 'top', className: 'cmap-basin-tip' });
                     lyr.on('click', e => {
-                        openPopupRef = L.popup({ maxWidth: Math.min(360, window.innerWidth - 60), maxHeight: Math.max(180, Math.round(map.getSize().y * 0.5)), className: 'cmap-popup' })
+                        openPopupRef = L.popup({ maxWidth: Math.min(360, map.getSize().x - 56), maxHeight: Math.max(180, Math.round(map.getSize().y * 0.5)), className: 'cmap-popup' })
                             .setLatLng(e.latlng).setContent(htmlAt(e.latlng) || alertHtml(f.properties)).openOn(map);
                     });
                 },
@@ -588,14 +607,15 @@
         }
 
         const NWS_LINK = '<a href="https://www.weather.gov" target="_blank" rel="noopener noreferrer">weather.gov</a>';
-        function list(failed) {
-            if (!listEl) return;
-            const all = unique(feats);
-            listEl.hidden = false;
-            if (failed) listEl.innerHTML = `<p>NWS alerts could not be loaded, so none are drawn. This does not mean there are none: check ${NWS_LINK}.</p>`;
-            else if (!all.length) listEl.innerHTML = '<p>No NWS watches, warnings or advisories on this map right now.</p>';
-            else listEl.innerHTML = `<h3>NWS watches, warnings and advisories</h3>${all.map(alertHtml).join('')}
-                <p>Outlined on the map: warnings solid red, watches dashed orange, advisories dotted gold. Checked ${esc(time(Date.now()))}. Official source: ${NWS_LINK}.</p>`;
+        // Under the map: one line naming the colors in view (or saying there are none, or that the feed failed)
+        function key() {
+            if (!keyEl) return;
+            const kinds = [...new Map(unique(feats).map(p => [p.prod_type, p])).values()];
+            keyEl.hidden = !failed && kinds.length > 0 && !shown;
+            if (failed) keyEl.innerHTML = `<span>NWS alerts could not be loaded, so none are drawn. This does not mean there are none: check ${NWS_LINK}.</span>`;
+            else if (!kinds.length) keyEl.innerHTML = 'No NWS watches, warnings or advisories on this map right now.';
+            else keyEl.innerHTML = kinds.map(p => `<span><i style="background:${alertColor(p)}"></i>${esc(p.prod_type)}</span>`).join('')
+                + `<span>Click the map for details, or see ${NWS_LINK}.</span>`;
         }
 
         const load = () => fetch(ALERT_URL, { cache: 'no-store' })
@@ -610,11 +630,11 @@
                     if (!f.geometry || (end && Date.parse(end) < Date.now()) || seen.has(key)) return false;   // the service repeats some outlines
                     seen.add(key);
                     return true;
-                }).sort((a, b) => alertKind(a.properties).order - alertKind(b.properties).order);
+                }).sort((a, b) => alertOrder(a.properties) - alertOrder(b.properties));
                 if (!btn.isConnected) ctl.addTo(map);
-                draw(); list(false);
+                failed = false; draw();
             })
-            .catch(err => { console.error('NWS alerts failed:', err); feats = []; draw(); if (btn.isConnected) ctl.remove(); list(true); });
+            .catch(err => { console.error('NWS alerts failed:', err); feats = []; failed = true; draw(); if (btn.isConnected) ctl.remove(); });
         load();
         setInterval(() => { if (!document.hidden) load(); }, ALERT_REFRESH_MS);
         return { htmlAt };

@@ -100,7 +100,7 @@ jobs:
         env:
           FIRST_DAY: ${{ steps.score.outputs.first_day }}
         run: |
-          mamba install -y -n models herbie-data cfgrib eccodes xarray pandas numpy pyyaml
+          mamba install -y -n models herbie-data cfgrib eccodes "jasper<4.3" xarray pandas numpy pyyaml
           python scripts/weekend_runs.py --first-day "$FIRST_DAY"
           python scripts/build_evaluation_json.py
 
