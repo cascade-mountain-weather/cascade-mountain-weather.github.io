@@ -43,7 +43,8 @@ jobs:
           activate-environment: forecast
 
       - name: Install dependencies
-        run: mamba install -y -n forecast herbie-data=2025.12.0 cfgrib=0.9.15.1 eccodes xarray "pandas>=2.2,<3" "numpy<2" scipy matplotlib cartopy minisom
+        # jasper 4.3 (Dec 28, 2026) renamed the library file that ecCodes 2.50 loads, so `import herbie` fails with it
+        run: mamba install -y -n forecast herbie-data=2025.12.0 cfgrib=0.9.15.1 eccodes "jasper<4.3" xarray "pandas>=2.2,<3" "numpy<2" scipy matplotlib cartopy minisom
 
       - name: Show the Herbie version
         run: python -c "import herbie, cfgrib; import pandas, numpy; print('herbie', herbie.__version__, 'cfgrib', cfgrib.__version__, 'pandas', pandas.__version__, 'numpy', numpy.__version__)"

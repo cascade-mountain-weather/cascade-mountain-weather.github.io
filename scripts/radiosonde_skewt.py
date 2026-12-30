@@ -761,8 +761,15 @@ STATIONS = {   # id: (name, max 6-hourly steps to look back for KEEP cycles)
 }
 
 
+server_down = False   # set once IEM does not answer at all, so an outage costs a minute or two and not the whole hourly job
+
+
 def fetch_profile(station, ts, tries=3):
     """IEM profile rows for one cycle, or None if there is no sounding."""
+    global server_down
+    if server_down:
+        return None
+    unreachable = 0
     for attempt in range(tries):
         try:
             r = requests.get(IEM_RAOB_BASE, params={"ts": ts, "station": station}, headers=HEADERS, timeout=30)
@@ -771,8 +778,12 @@ def fetch_profile(station, ts, tries=3):
             if profiles and isinstance(profiles[0].get("profile"), list) and len(profiles[0]["profile"]) >= 6:
                 return profiles[0]["profile"]
             return None
-        except (requests.RequestException, ValueError):
+        except (requests.RequestException, ValueError) as exc:
+            unreachable += isinstance(exc, (requests.ConnectionError, requests.Timeout))
             time.sleep(2 * (attempt + 1))
+    if unreachable == tries:
+        server_down = True
+        print("IEM is not answering; keeping the soundings already on disk", file=sys.stderr)
     return None
 
 
