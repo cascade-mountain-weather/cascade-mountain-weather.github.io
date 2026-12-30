@@ -28,7 +28,8 @@
     Promise.all([get(root.getAttribute('data-plume-src')), get(root.getAttribute('data-nbm-src'))]).then(function (r) {
       var plume = r[0], nbm = r[1], P = window.CMWPlume, C = window.CMWCloud;
       var cyc = plume && plume.cycles ? plume.cycles : {};
-      var runs = 'Model runs: NBM ' + z(cyc.nbm) + (cyc.hrrr ? ', HRRR ' + z(cyc.hrrr) : '') + (cyc.rrfs ? ', RRFS ' + z(cyc.rrfs) : '') + (cyc.hrdps ? ', HRDPS ' + z(cyc.hrdps) : '') + '.';
+      var runs = 'Model runs: NBM ' + z(cyc.nbm) + (cyc.hrrr ? ', HRRR ' + z(cyc.hrrr) : '') + (cyc.rrfs ? ', RRFS ' + z(cyc.rrfs) : '') + (cyc.hrdps ? ', HRDPS ' + z(cyc.hrdps) : '');
+      var hasUw = !!(plume && plume.sites && plume.sites[site] && plume.sites[site].uw_wrf);   // snowfall only
       var old = function (kind, made) {   // the files are rebuilt every 6 hours: say so when that has stopped
         var h = (Date.now() - new Date(made)) / 36e5, fig = root.querySelector('[data-chart="' + kind + '"]');
         if (!(h > 12) || !fig) return;
@@ -38,7 +39,8 @@
       };
       ['snow', 'precip'].forEach(function (k) {
         var out = P && plume && P.chartSvg(plume, site, k);
-        put(k, out && out.svg, (k === 'snow' ? 'Snowfall' : 'Liquid precipitation') + ' plume for ' + site + ' from the NBM, HRRR, RRFS and HRDPS', out ? runs : '');
+        put(k, out && out.svg, (k === 'snow' ? 'Snowfall' : 'Liquid precipitation') + ' plume for ' + site + ' from the NBM, HRRR, RRFS' + (hasUw && k === 'snow' ? ', HRDPS and UW WRF' : ' and HRDPS'),
+          out ? runs + (hasUw && k === 'snow' ? ', UW WRF ' + z(cyc.uw_wrf) : '') + '.' : '');
         if (out && k === 'snow') old(k, plume.generated_utc);   // the three charts come from the same job: one note is enough
       });
       var cloud = C && nbm && C.chartSvg(nbm, site);

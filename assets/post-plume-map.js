@@ -11,7 +11,9 @@
   var SVGNS = 'http://www.w3.org/2000/svg';
   var CH = 400;   // height of each plume chart (SVG units)
   var BBOX = { lon0: -124.9, lon1: -119.4, lat0: 45.0, lat1: 49.2 };
-  var MODELS = { nbm: { label: 'NBM', color: '#1e3c72' }, hrrr: { label: 'HRRR', color: '#dc2626', dx: -2 }, rrfs: { label: 'RRFS', color: '#16a34a', dx: 2 }, hrdps: { label: 'HRDPS', color: '#7c3aed', dx: 6 } };
+  var MODELS = { nbm: { label: 'NBM', color: '#1e3c72' }, hrrr: { label: 'HRRR', color: '#dc2626', dx: -2 }, rrfs: { label: 'RRFS', color: '#16a34a', dx: 2 }, hrdps: { label: 'HRDPS', color: '#7c3aed', dx: 6 },
+    uw_wrf: { label: 'UW WRF', color: '#0891b2', dx: 10 } };   // snowfall only, in the live file only (scripts/uw_snow_maps.py)
+  var RUNS = ['hrrr', 'rrfs', 'hrdps', 'uw_wrf'];   // the single-run models, drawn over the NBM
   var PRODUCTS = {
     snow: { label: 'Snowfall', unit: 'snow', ramp: ['#dbe6f3', '#a9c8f2', '#5b8fd6', '#1e3c72'], floor6: 1, floorC: 2, colorFloor: 4, bar: '#3b82f6' },
     precip: { label: 'Liquid precipitation', unit: 'liquid', ramp: ['#d7ece8', '#8fd0c4', '#3aa595', '#0b4f4a'], floor6: 0.25, floorC: 0.5, colorFloor: 1, bar: '#0f766e' }
@@ -77,7 +79,7 @@
       });
     };
     seg('Color map by', [['snow', 'Snowfall'], ['precip', 'Liquid precip']], 'product');
-    var models = ['nbm', 'hrrr', 'rrfs', 'hrdps'].filter(function (m) { return m === 'nbm' || self.names.some(function (n) { return data.sites[n][m]; }); });
+    var models = ['nbm'].concat(RUNS).filter(function (m) { return m === 'nbm' || self.names.some(function (n) { return data.sites[n][m]; }); });
     seg('Using', models.map(function (m) { return [m, MODELS[m].label]; }), 'model');
     var lab = h('label', { 'class': 'pm-check' }, bar);
     this.sameBox = h('input', { type: 'checkbox', checked: 'checked' }, lab);
@@ -212,7 +214,7 @@
       hi.forEach(function (v, i) { var x = v != null ? v : mid[i]; if (x != null && x * 1.1 > m6) m6 = x * 1.1; });
       (product === 'snow' ? nb.det : []).forEach(function (v) { if (v != null && v * 1.1 > m6) m6 = v * 1.1; });
       var cs = cumulate(hi.map(function (v, i) { return v != null ? v : mid[i]; })); mc = Math.max(mc, cs[cs.length - 1] * 1.05);
-      ['hrrr', 'rrfs', 'hrdps'].forEach(function (k) {
+      RUNS.forEach(function (k) {
         if (!s[k]) return;
         var a = product === 'snow' ? s[k].snow : s[k].precip;
         a.forEach(function (v) { if (v != null && v * 1.1 > m6) m6 = v * 1.1; });
@@ -278,13 +280,14 @@
       var dot = el('circle', { cx: xc, cy: YA(mid[j2]), r: 4.2, fill: '#1e3c72', stroke: '#fff' }, svg);
       el('title', {}, dot, lbl + ' NBM ' + fmt(mid[j2], d + 1) + '"' + (snow && nb.p25[j2] != null ? ' (25th–75th: ' + fmt(nb.p25[j2], d + 1) + '–' + fmt(nb.p75[j2], d + 1) + '")' : ''));
     }
-    // HRRR / RRFS / HRDPS rates per 6 h: dots joined by a light dashed line (broken where a model has no data)
+    // HRRR / RRFS / HRDPS / UW WRF rates per 6 h: dots joined by a light dashed line (broken where a model has no data)
     var shape = function (k, x, y) {
       if (k === 'hrrr') return 'M' + x + ' ' + (y - 4.5) + 'L' + (x + 4.5) + ' ' + y + 'L' + x + ' ' + (y + 4.5) + 'L' + (x - 4.5) + ' ' + y + 'Z';
       if (k === 'rrfs') return 'M' + (x - 4) + ' ' + (y - 4) + 'h8v8h-8Z';
+      if (k === 'uw_wrf') return 'M' + x + ' ' + (y + 4.5) + 'L' + (x + 4.5) + ' ' + (y - 3.5) + 'L' + (x - 4.5) + ' ' + (y - 3.5) + 'Z';
       return 'M' + x + ' ' + (y - 4.5) + 'L' + (x + 4.5) + ' ' + (y + 3.5) + 'L' + (x - 4.5) + ' ' + (y + 3.5) + 'Z';
     };
-    ['hrrr', 'rrfs', 'hrdps'].forEach(function (k) {
+    RUNS.forEach(function (k) {
       if (!s[k]) return;
       var a = snow ? s[k].snow : s[k].precip, col = MODELS[k].color, seg = [];
       var flush = function () { if (seg.length > 1) el('polyline', { points: seg.join(' '), fill: 'none', stroke: col, 'stroke-width': 1, 'stroke-dasharray': '3 2', opacity: 0.5 }, svg); seg = []; };
@@ -314,7 +317,7 @@
         sumTxt.push('NBM ' + fmt(cp[cp.length - 1], 2) + '"');
       }
     }
-    ['hrrr', 'rrfs', 'hrdps'].forEach(function (k) {
+    RUNS.forEach(function (k) {
       if (!s[k]) return;
       var c = cumulate(snow ? s[k].snow : s[k].precip);
       if (c.length > 1) {
@@ -347,7 +350,7 @@
       if (!myCum.length) sumTxt.push('Our call ' + (myTot[0] === myTot[1] ? fmt(myTot[0], d) : fmt(myTot[0], d) + '–' + fmt(myTot[1], d)) + '"');
     }
     // legend row
-    var lx = padL; [['NBM', '#1e3c72']].concat(['hrrr', 'rrfs', 'hrdps'].filter(function (k) { return s[k] && (snow ? s[k].snow : s[k].precip).some(function (v) { return v != null; }); }).map(function (k) { return [MODELS[k].label, MODELS[k].color]; })).concat(hasMine ? [['Our call', OURS]] : []).forEach(function (e) {
+    var lx = padL; [['NBM', '#1e3c72']].concat(RUNS.filter(function (k) { return s[k] && (snow ? s[k].snow : s[k].precip).some(function (v) { return v != null; }); }).map(function (k) { return [MODELS[k].label, MODELS[k].color]; })).concat(hasMine ? [['Our call', OURS]] : []).forEach(function (e) {
       el('rect', { x: lx, y: 10, width: 12, height: 12, fill: e[1] }, svg); el('text', { x: lx + 17, y: 21, 'font-size': 12, fill: '#334155' }, svg, e[0]); lx += 24 + e[0].length * 8;
     });
     el('text', { x: padL, y: B.y0 - 8, 'font-size': 11, fill: '#64748b' }, svg, 'Accumulation' + (snow ? ' (line: sum of NBM medians; shading: 25th to 75th percentile, approximate)' : ''));
@@ -379,7 +382,7 @@
     h('th', { rowspan: 2, scope: 'col' }, r1, 'Total');
     for (var k = 0; k < nper; k++) h('th', { scope: 'col' }, r2, clock(t0 + k * H12) + '–' + clock(t0 + (k + 1) * H12));
     var body = h('tbody', {}, tb);
-    [['hrrr', 'HRRR'], ['rrfs', 'RRFS'], ['hrdps', 'HRDPS'], ['nbm', 'NBM']].forEach(function (m) {
+    [['hrrr', 'HRRR'], ['rrfs', 'RRFS'], ['hrdps', 'HRDPS']].concat(s.uw_wrf ? [['uw_wrf', 'UW WRF']] : [], [['nbm', 'NBM']]).forEach(function (m) {
       var vals = m[0] === 'nbm' ? s.nbm.p50 : (s[m[0]] ? s[m[0]].snow : null), tr = h('tr', {}, body), tot = 0, got = 0, full = true;
       h('th', { scope: 'row' }, tr, m[1]);
       for (var k = 0; k < nper; k++) {
