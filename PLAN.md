@@ -39,7 +39,7 @@ Finished work lives in `docs/PLAN-archive.md`. The longer notes further down (sk
 
 ## Live conditions
 - [ ] After the next hourly run, confirm `live_conditions.json` has `swe_hourly_in` and `precip_hourly_in` for NWAC stations too (their precipitation comes from Synoptic `precip_accum_one_hour`; I could only test the SNOTEL side without the token) and that the popup chart shows for NWAC stations (precipitation line only, since NWAC has no SWE).
-- [ ] Easy Pass (SNOTEL 998) reports no precipitation total, so it has no precipitation row; Stevens Pass (791) SWE stopped on Nov 5.
+- [ ] Stevens Pass (791) SWE stopped on Nov 5.
 
 ## In progress and ideas (existing notes)
 
