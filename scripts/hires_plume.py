@@ -24,6 +24,7 @@ import nbm_snapshot as nbm  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "assets" / "data" / "hires_plumes.json"
+MODEL_MINUTES = 10   # a model normally takes one or two; past this it is skipped so the others still get out
 LABELS = {"hrrr": "HRRR (NOAA, 3 km)", "rrfs": "RRFS (NOAA, 3 km)", "hrdps": "HRDPS (Environment Canada, 2.5 km)"}
 
 
@@ -44,14 +45,24 @@ def main():
            ],
            "models": {}}
     for model in args.models:
-        cycle = hm.newest_cycle(model)
+        t1 = time.time()
+        nbm.time_limit(MODEL_MINUTES)
+        try:
+            cycle = hm.newest_cycle(model)
+            if cycle is not None:
+                print(f"{model}: cycle {cycle:%Y-%m-%d %H}Z")
+                grid = nbm.Grid(sites)
+                ends = [cycle + pd.Timedelta(hours=h) for h in range(6, hm.max_hours(model) + 1, 6)]
+                res = hm.windows(model, cycle, ends, grid)
+        except nbm.OutOfTime:
+            print(f"{model}: not finished after {MODEL_MINUTES} minutes, skipped", file=sys.stderr)
+            continue
+        finally:
+            nbm.time_limit(None)
+            print(f"{model}: {time.time() - t1:.0f}s")
         if cycle is None:
             print(f"{model}: no complete 48-hour cycle found, skipped", file=sys.stderr)
             continue
-        print(f"{model}: cycle {cycle:%Y-%m-%d %H}Z")
-        grid = nbm.Grid(sites)
-        ends = [cycle + pd.Timedelta(hours=h) for h in range(6, hm.max_hours(model) + 1, 6)]
-        res = hm.windows(model, cycle, ends, grid)
         if grid.km is None:  # no field could be read at all: skip this model rather than lose the others
             print(f"{model}: no data could be read from cycle {cycle:%Y-%m-%d %H}Z, skipped", file=sys.stderr)
             continue
