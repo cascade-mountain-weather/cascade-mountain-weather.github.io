@@ -25,6 +25,7 @@ or guessed at.
 from __future__ import annotations
 
 import json
+import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -173,10 +174,14 @@ def latest_completed_cycle(now: datetime) -> datetime:
 
 unreachable = 0  # requests in a row that IEM did not answer
 MAX_UNREACHABLE = 3
+TIME_LIMIT = 480  # seconds of fetching; after that the cycles already fetched are saved and the rest wait for the next run
+START = time.monotonic()
 
 
 def fetch_profile(station: str, cycle_dt: datetime):
     global unreachable
+    if time.monotonic() - START > TIME_LIMIT:
+        return None
     ts = cycle_dt.strftime("%Y%m%d%H%M")
     try:
         resp = requests.get(IEM_RAOB_BASE, params={"ts": ts, "station": station}, timeout=20)
