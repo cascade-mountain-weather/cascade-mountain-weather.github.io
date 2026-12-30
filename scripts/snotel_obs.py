@@ -50,17 +50,24 @@ DEPTH_STEP_IN = 1.5          # depth steps must exceed this (so 2 in) unless SWE
 MIN_SAMPLE_SHARE = 0.6       # need this share of the 6-hour samples to trust a series
 
 
-def get_json(path, params, tries=4, timeout=90):
-    """AWDB sometimes stalls; retry with a growing pause before giving up."""
-    for attempt in range(tries):
+RETRY_PAUSES_S = (5, 15, 30, 60)
+
+
+def get_json(path, params, timeout=90):
+    """One AWDB request. About one hourly run in twelve gets no connection or a 403 from this server, sometimes between two requests of
+    the same run, so both are tried again with growing pauses. The connection itself gets 10 s (a healthy one takes under a second)."""
+    for pause in RETRY_PAUSES_S + (None,):
         try:
-            r = requests.get(f'{AWDB_URL}/{path}', params=params, timeout=timeout)
+            r = requests.get(f'{AWDB_URL}/{path}', params=params, timeout=(10, timeout))
             r.raise_for_status()
             return r.json()
-        except requests.RequestException:
-            if attempt == tries - 1:
+        except requests.RequestException as exc:
+            code = exc.response.status_code if exc.response is not None else None
+            refused = code is not None and code < 500 and code not in (403, 429)   # a bad request stays bad
+            if pause is None or refused:
                 raise
-            time.sleep(5 * (attempt + 1))
+            print(f'AWDB {path}: {code or type(exc).__name__}, trying again in {pause} s', file=sys.stderr)
+            time.sleep(pause)
 
 
 def utc(s):

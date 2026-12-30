@@ -28,11 +28,12 @@ from pathlib import Path
 import requests
 import yaml
 
+from snotel_obs import get_json as awdb_json
+
 REPO = Path(__file__).resolve().parent.parent
 AREAS_FILE = REPO / '_data' / 'areas.yml'
 CLIMO_FILE = REPO / 'data' / 'snotel' / 'tavg_climo.json'
 OUT_FILE = REPO / 'assets' / 'data' / 'normals.json'
-AWDB_URL = 'https://wcc.sc.egov.usda.gov/awdbRestApi/services/v1'
 
 CLIMO_YEARS = (1991, 2020)
 MIN_CLIMO_YEARS = 10         # fewer years of record than this -> no temperature anomaly
@@ -62,10 +63,8 @@ def awdb_data(triplets, elements, begin, end, central=False):
     }
     if central:
         params['centralTendencyType'] = 'ALL'
-    resp = requests.get(f'{AWDB_URL}/data', params=params, timeout=120)
-    resp.raise_for_status()
     result = {}
-    for station in resp.json():
+    for station in awdb_json('data', params, timeout=120):
         by_element = {}
         for block in station.get('data', []):
             by_element[block['stationElement']['elementCode']] = block.get('values', [])
@@ -77,9 +76,7 @@ def awdb_meta(triplets):
     """Station name, latitude, longitude and elevation (ft). Best effort: the map on the homepage
     needs it, but the charts do not, so a failure here must not stop the daily update."""
     try:
-        resp = requests.get(f'{AWDB_URL}/stations', params={'stationTriplets': ','.join(triplets)}, timeout=60)
-        resp.raise_for_status()
-        return {r['stationTriplet']: r for r in resp.json()}
+        return {r['stationTriplet']: r for r in awdb_json('stations', {'stationTriplets': ','.join(triplets)}, timeout=60)}
     except Exception as exc:
         print(f'Station metadata unavailable ({exc}); coordinates left out.', file=sys.stderr)
         return {}
