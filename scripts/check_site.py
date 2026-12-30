@@ -270,7 +270,7 @@ async def render(names, latest, out, clock):
             page = await ctx.new_page()
             errors = []
             page.on("pageerror", lambda e: errors.append(str(e).splitlines()[0]))
-            await page.clock.set_fixed_time(clock)
+            await page.clock.set_fixed_time(clock / 1000)   # playwright for Python takes seconds; clock.txt is in ms
             rel = PAGES[name] or latest.relative_to(SITE).as_posix()
             try:
                 await page.goto(host + rel, wait_until="load", timeout=45000)

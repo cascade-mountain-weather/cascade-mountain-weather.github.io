@@ -42,20 +42,41 @@ jobs:
           SYNOPTIC_TOKEN: ${{ secrets.SYNOPTIC_TOKEN }}
         run: python scripts/collect_live_conditions.py
 
-      - name: Render skew-T composites
-        run: python scripts/radiosonde_skewt.py
-
-      - name: Collect radiosonde diagnostics history
-        run: python scripts/collect_radiosonde_history.py
-
-      - name: Commit and push
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      # Station conditions go out before the soundings are tried, so a slow or dead sounding server (IEM) cannot hold them back
+      - name: Publish station conditions
         run: |
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
-          git remote set-url origin https://x-access-token:${GITHUB_TOKEN}@github.com/${{ github.repository }}
-          git add assets/data/live_conditions.json assets/data/radiosonde assets/data/radiosonde_history.json
+          git add assets/data/live_conditions.json
           git commit -m "Update observations [skip ci]" || echo "No changes to commit"
-          git pull --rebase origin main
-          git push origin main
+          git pull --rebase --autostash origin main
+          git push origin HEAD:main
+
+      - name: Render skew-T composites
+        id: skewt
+        continue-on-error: true
+        timeout-minutes: 8
+        run: python scripts/radiosonde_skewt.py
+
+      - name: Collect radiosonde diagnostics history
+        id: history
+        if: steps.skewt.outcome == 'success'
+        continue-on-error: true
+        timeout-minutes: 12
+        run: python scripts/collect_radiosonde_history.py
+
+      # Only finished steps are committed: one that was cut off may have left files the manifest does not list
+      - name: Publish soundings
+        if: steps.skewt.outcome == 'success'
+        run: |
+          git add assets/data/radiosonde
+          if [ "${{ steps.history.outcome }}" = "success" ]; then git add assets/data/radiosonde_history.json; fi
+          git commit -m "Update soundings [skip ci]" || echo "No changes to commit"
+          git pull --rebase --autostash origin main
+          git push origin HEAD:main
+
+      - name: Fail the job if the soundings failed
+        if: steps.skewt.outcome != 'success' || steps.history.outcome != 'success'
+        run: |
+          echo "skew-T: ${{ steps.skewt.outcome }}, history: ${{ steps.history.outcome }}. Station conditions were published."
+          exit 1

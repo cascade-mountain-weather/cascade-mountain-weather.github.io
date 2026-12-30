@@ -41,6 +41,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+import requests
 import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -48,6 +49,32 @@ from lapse import adjust_temperature  # noqa: E402
 
 warnings.filterwarnings("ignore")
 from herbie import Herbie  # noqa: E402
+
+
+class OutOfTime(BaseException):
+    """A model used up its time_limit. Not an Exception, so the retry loops do not swallow it."""
+
+
+_deadline = None
+_request = requests.Session.request
+
+
+def _request_with_limits(self, method, url, **kwargs):
+    """Herbie downloads without a timeout, so one stalled connection could hang a whole run."""
+    if _deadline is not None and time.time() > _deadline:
+        raise OutOfTime
+    if kwargs.get("timeout") is None:
+        kwargs["timeout"] = (10, 60)   # seconds to connect, and between bytes
+    return _request(self, method, url, **kwargs)
+
+
+requests.Session.request = _request_with_limits
+
+
+def time_limit(minutes):
+    """From now, downloads raise OutOfTime once `minutes` have passed (None: no limit)."""
+    global _deadline
+    _deadline = None if minutes is None else time.time() + minutes * 60
 
 ROOT = Path(__file__).resolve().parent.parent
 SITES_FILE = ROOT / "data" / "nbm" / "sites.yml"

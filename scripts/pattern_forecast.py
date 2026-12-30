@@ -227,6 +227,15 @@ def call_patterns(za_day, lat, lon, m):
     return np.where(dist > float(m["cutoff"]), -1, near), dist, near, near2, X
 
 
+def flow_of(z, t, lat, lon):
+    """Wind and temperature of the day for the forecaster's guide (scripts/storm_guide.py), from (time, lat, lon) at 00 and 12 UTC."""
+    import storm_guide as G
+    at = lambda a, p: float(a[:, np.abs(lat - G.POINTS[p][0]).argmin(), np.abs(lon - G.POINTS[p][1]).argmin()].mean())
+    h = {p: at(z, p) for p in "nswe"}
+    d, kt = G.flow(h["n"], h["s"], h["w"], h["e"])
+    return {"dir": round(float(d)), "kt": round(float(kt)), "t850_c": round(at(t, "c") - 273.15, 1), "sn_m": round(h["s"] - h["n"], 1), "ew_m": round(h["e"] - h["w"], 1)}
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", choices=["det", "eps", "both"], default="both")
@@ -292,6 +301,7 @@ def main():
                    "precip_mm": [round(float(x), 1) for x in np.percentile(tp, [25, 50, 75])],
                    "lowest_low": {"intensity_m": round(float(np.median(X[:, 0]))), "km_east": round(float(np.median(X[:, 1]))), "km_north": round(float(np.median(X[:, 2])))}}
             row["call"] = max(votes, key=votes.get)
+            row["flow"] = flow_of(np.stack([Z[i0].mean(0), Z[i12].mean(0)]), np.stack([T[i0].mean(0), T[i12].mean(0)]), lat, lon)
             rows.append(row)
             print(f"  {d:%a %b %d}: votes {votes}  p(storm) {row['p_storm']:.2f}  precip {row['precip_mm']} mm  low {row['lowest_low']}", flush=True)
         out["models"][model] = {"label": LABEL[model], "days": rows}

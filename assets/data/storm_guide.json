@@ -1,0 +1,915 @@
+{
+ "storm_days": 2111,
+ "first": "1991-11-16",
+ "last": "2026-04-22",
+ "sectors": {
+  "S": [
+   157.5,
+   202.5
+  ],
+  "SW": [
+   202.5,
+   247.5
+  ],
+  "W": [
+   247.5,
+   292.5
+  ],
+  "NW": [
+   292.5,
+   337.5
+  ]
+ },
+ "cold_c": -3.0,
+ "formula": {
+  "mean": [
+   127.877,
+   35.738,
+   -0.693
+  ],
+  "sd": [
+   63.448,
+   93.67,
+   3.321
+  ],
+  "areas": {
+   "Mt. Baker": {
+    "coef": [
+     0.0807,
+     -0.0114,
+     0.0535,
+     -0.03,
+     -0.0281,
+     0.0349,
+     0.0199,
+     0.0012,
+     -0.0299,
+     -0.0054
+    ],
+    "base_in": 0.0631,
+    "usual_in": 0.452
+   },
+   "Washington Pass": {
+    "coef": [
+     -0.0007,
+     0.0394,
+     0.0035,
+     0.1419,
+     0.0206,
+     0.0223,
+     -0.006,
+     0.0771,
+     -0.0484,
+     0.0406
+    ],
+    "base_in": 0.0417,
+    "usual_in": 0.429
+   },
+   "Stevens Pass": {
+    "coef": [
+     0.0275,
+     0.0826,
+     -0.0753,
+     0.0658,
+     -0.0004,
+     -0.0235,
+     -0.0224,
+     0.0426,
+     0.025,
+     -0.0022
+    ],
+    "base_in": 0.0115,
+    "usual_in": 0.564
+   },
+   "Hurricane Ridge": {
+    "coef": [
+     0.0582,
+     0.0124,
+     0.2089,
+     -0.0664,
+     -0.0132,
+     0.0037,
+     0.0282,
+     -0.0101,
+     0.0688,
+     -0.0329
+    ],
+    "base_in": 0.0441,
+    "usual_in": 0.497
+   },
+   "Blewett Pass": {
+    "coef": [
+     0.0098,
+     -0.0019,
+     -0.0144,
+     -0.0153,
+     0.006,
+     -0.0371,
+     -0.0055,
+     -0.0223,
+     0.024,
+     -0.0062
+    ],
+    "base_in": -0.012,
+    "usual_in": 0.233
+   },
+   "Snoqualmie Pass": {
+    "coef": [
+     0.1127,
+     -0.0017,
+     -0.0322,
+     -0.0404,
+     -0.0297,
+     -0.0511,
+     0.0429,
+     -0.0507,
+     0.0659,
+     -0.0296
+    ],
+    "base_in": 0.0341,
+    "usual_in": 0.749
+   },
+   "Crystal": {
+    "coef": [
+     0.007,
+     0.0032,
+     -0.0098,
+     -0.0019,
+     0.0182,
+     0.0037,
+     0.0039,
+     -0.0074,
+     0.0065,
+     -0.0116
+    ],
+    "base_in": 0.0212,
+    "usual_in": 0.471
+   },
+   "Paradise": {
+    "coef": [
+     0.126,
+     -0.0884,
+     -0.1004,
+     -0.0676,
+     -0.0398,
+     0.0247,
+     -0.031,
+     -0.0461,
+     -0.0443,
+     -0.0023
+    ],
+    "base_in": 0.0916,
+    "usual_in": 0.899
+   },
+   "White Pass": {
+    "coef": [
+     0.0168,
+     0.065,
+     -0.0138,
+     -0.003,
+     0.0447,
+     0.0034,
+     -0.0307,
+     0.0164,
+     0.0037,
+     -0.004
+    ],
+    "base_in": 0.0627,
+    "usual_in": 0.68
+   },
+   "Mt. Hood": {
+    "coef": [
+     0.0948,
+     -0.0351,
+     0.0437,
+     -0.208,
+     -0.0051,
+     -0.0294,
+     0.0129,
+     -0.0707,
+     0.0396,
+     -0.0044
+    ],
+    "base_in": 0.0653,
+    "usual_in": 0.637
+   }
+  }
+ },
+ "cells": {
+  "S_all": {
+   "days": 118,
+   "areas": {
+    "Mt. Baker": {
+     "pct": -22,
+     "lo": -39,
+     "hi": -5,
+     "sig": true
+    },
+    "Washington Pass": {
+     "pct": 35,
+     "lo": 18,
+     "hi": 53,
+     "sig": true
+    },
+    "Stevens Pass": {
+     "pct": -44,
+     "lo": -55,
+     "hi": -34,
+     "sig": true
+    },
+    "Hurricane Ridge": {
+     "pct": 51,
+     "lo": 16,
+     "hi": 93,
+     "sig": true
+    },
+    "Blewett Pass": {
+     "pct": 11,
+     "lo": -7,
+     "hi": 31,
+     "sig": false
+    },
+    "Snoqualmie Pass": {
+     "pct": -30,
+     "lo": -45,
+     "hi": -15,
+     "sig": true
+    },
+    "Crystal": {
+     "pct": 3,
+     "lo": -7,
+     "hi": 13,
+     "sig": false
+    },
+    "Paradise": {
+     "pct": 6,
+     "lo": -5,
+     "hi": 20,
+     "sig": false
+    },
+    "White Pass": {
+     "pct": 11,
+     "lo": 1,
+     "hi": 24,
+     "sig": true
+    },
+    "Mt. Hood": {
+     "pct": -4,
+     "lo": -19,
+     "hi": 12,
+     "sig": false
+    }
+   }
+  },
+  "S_mild": {
+   "days": 110,
+   "areas": {
+    "Mt. Baker": {
+     "pct": -20,
+     "lo": -37,
+     "hi": -1,
+     "sig": true
+    },
+    "Washington Pass": {
+     "pct": 29,
+     "lo": 10,
+     "hi": 49,
+     "sig": true
+    },
+    "Stevens Pass": {
+     "pct": -46,
+     "lo": -56,
+     "hi": -35,
+     "sig": true
+    },
+    "Hurricane Ridge": {
+     "pct": 58,
+     "lo": 18,
+     "hi": 107,
+     "sig": true
+    },
+    "Blewett Pass": {
+     "pct": 6,
+     "lo": -15,
+     "hi": 25,
+     "sig": false
+    },
+    "Snoqualmie Pass": {
+     "pct": -28,
+     "lo": -44,
+     "hi": -13,
+     "sig": true
+    },
+    "Crystal": {
+     "pct": 1,
+     "lo": -9,
+     "hi": 12,
+     "sig": false
+    },
+    "Paradise": {
+     "pct": 9,
+     "lo": -3,
+     "hi": 23,
+     "sig": false
+    },
+    "White Pass": {
+     "pct": 12,
+     "lo": 0,
+     "hi": 24,
+     "sig": true
+    },
+    "Mt. Hood": {
+     "pct": -4,
+     "lo": -19,
+     "hi": 11,
+     "sig": false
+    }
+   }
+  },
+  "SW_all": {
+   "days": 744,
+   "areas": {
+    "Mt. Baker": {
+     "pct": 18,
+     "lo": 10,
+     "hi": 25,
+     "sig": true
+    },
+    "Washington Pass": {
+     "pct": 15,
+     "lo": 7,
+     "hi": 24,
+     "sig": true
+    },
+    "Stevens Pass": {
+     "pct": -10,
+     "lo": -15,
+     "hi": -4,
+     "sig": true
+    },
+    "Hurricane Ridge": {
+     "pct": 34,
+     "lo": 22,
+     "hi": 46,
+     "sig": true
+    },
+    "Blewett Pass": {
+     "pct": -16,
+     "lo": -23,
+     "hi": -9,
+     "sig": true
+    },
+    "Snoqualmie Pass": {
+     "pct": -3,
+     "lo": -8,
+     "hi": 1,
+     "sig": false
+    },
+    "Crystal": {
+     "pct": -3,
+     "lo": -7,
+     "hi": 2,
+     "sig": false
+    },
+    "Paradise": {
+     "pct": -11,
+     "lo": -15,
+     "hi": -7,
+     "sig": true
+    },
+    "White Pass": {
+     "pct": -4,
+     "lo": -9,
+     "hi": 1,
+     "sig": false
+    },
+    "Mt. Hood": {
+     "pct": -5,
+     "lo": -10,
+     "hi": 1,
+     "sig": false
+    }
+   }
+  },
+  "SW_cold": {
+   "days": 63,
+   "areas": {
+    "Mt. Baker": {
+     "pct": 23,
+     "lo": -1,
+     "hi": 53,
+     "sig": false
+    },
+    "Washington Pass": {
+     "pct": -41,
+     "lo": -51,
+     "hi": -33,
+     "sig": true
+    },
+    "Stevens Pass": {
+     "pct": -28,
+     "lo": -40,
+     "hi": -15,
+     "sig": true
+    },
+    "Hurricane Ridge": {
+     "pct": 26,
+     "lo": 11,
+     "hi": 42,
+     "sig": true
+    },
+    "Blewett Pass": {
+     "pct": -34,
+     "lo": -51,
+     "hi": -17,
+     "sig": true
+    },
+    "Snoqualmie Pass": {
+     "pct": 2,
+     "lo": -11,
+     "hi": 14,
+     "sig": false
+    },
+    "Crystal": {
+     "pct": 7,
+     "lo": -7,
+     "hi": 21,
+     "sig": false
+    },
+    "Paradise": {
+     "pct": 13,
+     "lo": -2,
+     "hi": 31,
+     "sig": false
+    },
+    "White Pass": {
+     "pct": 9,
+     "lo": -1,
+     "hi": 20,
+     "sig": false
+    },
+    "Mt. Hood": {
+     "pct": 41,
+     "lo": 25,
+     "hi": 61,
+     "sig": true
+    }
+   }
+  },
+  "SW_mild": {
+   "days": 681,
+   "areas": {
+    "Mt. Baker": {
+     "pct": 17,
+     "lo": 10,
+     "hi": 25,
+     "sig": true
+    },
+    "Washington Pass": {
+     "pct": 21,
+     "lo": 12,
+     "hi": 31,
+     "sig": true
+    },
+    "Stevens Pass": {
+     "pct": -8,
+     "lo": -14,
+     "hi": -2,
+     "sig": true
+    },
+    "Hurricane Ridge": {
+     "pct": 35,
+     "lo": 22,
+     "hi": 48,
+     "sig": true
+    },
+    "Blewett Pass": {
+     "pct": -14,
+     "lo": -22,
+     "hi": -7,
+     "sig": true
+    },
+    "Snoqualmie Pass": {
+     "pct": -4,
+     "lo": -9,
+     "hi": 0,
+     "sig": false
+    },
+    "Crystal": {
+     "pct": -3,
+     "lo": -8,
+     "hi": 1,
+     "sig": false
+    },
+    "Paradise": {
+     "pct": -13,
+     "lo": -17,
+     "hi": -9,
+     "sig": true
+    },
+    "White Pass": {
+     "pct": -6,
+     "lo": -11,
+     "hi": 0,
+     "sig": false
+    },
+    "Mt. Hood": {
+     "pct": -8,
+     "lo": -14,
+     "hi": -3,
+     "sig": true
+    }
+   }
+  },
+  "W_all": {
+   "days": 902,
+   "areas": {
+    "Mt. Baker": {
+     "pct": -7,
+     "lo": -11,
+     "hi": -3,
+     "sig": true
+    },
+    "Washington Pass": {
+     "pct": -6,
+     "lo": -13,
+     "hi": 0,
+     "sig": true
+    },
+    "Stevens Pass": {
+     "pct": 9,
+     "lo": 4,
+     "hi": 14,
+     "sig": true
+    },
+    "Hurricane Ridge": {
+     "pct": -10,
+     "lo": -15,
+     "hi": -4,
+     "sig": true
+    },
+    "Blewett Pass": {
+     "pct": 13,
+     "lo": 9,
+     "hi": 18,
+     "sig": true
+    },
+    "Snoqualmie Pass": {
+     "pct": 2,
+     "lo": -3,
+     "hi": 7,
+     "sig": false
+    },
+    "Crystal": {
+     "pct": 0,
+     "lo": -4,
+     "hi": 5,
+     "sig": false
+    },
+    "Paradise": {
+     "pct": -1,
+     "lo": -5,
+     "hi": 4,
+     "sig": false
+    },
+    "White Pass": {
+     "pct": 2,
+     "lo": -3,
+     "hi": 6,
+     "sig": false
+    },
+    "Mt. Hood": {
+     "pct": -4,
+     "lo": -10,
+     "hi": 3,
+     "sig": false
+    }
+   }
+  },
+  "W_cold": {
+   "days": 273,
+   "areas": {
+    "Mt. Baker": {
+     "pct": -5,
+     "lo": -14,
+     "hi": 5,
+     "sig": false
+    },
+    "Washington Pass": {
+     "pct": -31,
+     "lo": -40,
+     "hi": -23,
+     "sig": true
+    },
+    "Stevens Pass": {
+     "pct": 1,
+     "lo": -5,
+     "hi": 7,
+     "sig": false
+    },
+    "Hurricane Ridge": {
+     "pct": -2,
+     "lo": -12,
+     "hi": 7,
+     "sig": false
+    },
+    "Blewett Pass": {
+     "pct": 20,
+     "lo": 9,
+     "hi": 29,
+     "sig": true
+    },
+    "Snoqualmie Pass": {
+     "pct": 4,
+     "lo": -4,
+     "hi": 11,
+     "sig": false
+    },
+    "Crystal": {
+     "pct": 1,
+     "lo": -5,
+     "hi": 8,
+     "sig": false
+    },
+    "Paradise": {
+     "pct": 9,
+     "lo": 2,
+     "hi": 17,
+     "sig": true
+    },
+    "White Pass": {
+     "pct": 5,
+     "lo": -3,
+     "hi": 14,
+     "sig": false
+    },
+    "Mt. Hood": {
+     "pct": 46,
+     "lo": 35,
+     "hi": 57,
+     "sig": true
+    }
+   }
+  },
+  "W_mild": {
+   "days": 629,
+   "areas": {
+    "Mt. Baker": {
+     "pct": -8,
+     "lo": -13,
+     "hi": -3,
+     "sig": true
+    },
+    "Washington Pass": {
+     "pct": 4,
+     "lo": -3,
+     "hi": 12,
+     "sig": false
+    },
+    "Stevens Pass": {
+     "pct": 12,
+     "lo": 7,
+     "hi": 18,
+     "sig": true
+    },
+    "Hurricane Ridge": {
+     "pct": -13,
+     "lo": -18,
+     "hi": -7,
+     "sig": true
+    },
+    "Blewett Pass": {
+     "pct": 11,
+     "lo": 5,
+     "hi": 17,
+     "sig": true
+    },
+    "Snoqualmie Pass": {
+     "pct": 1,
+     "lo": -4,
+     "hi": 6,
+     "sig": false
+    },
+    "Crystal": {
+     "pct": 0,
+     "lo": -5,
+     "hi": 5,
+     "sig": false
+    },
+    "Paradise": {
+     "pct": -5,
+     "lo": -10,
+     "hi": 1,
+     "sig": false
+    },
+    "White Pass": {
+     "pct": 1,
+     "lo": -5,
+     "hi": 6,
+     "sig": false
+    },
+    "Mt. Hood": {
+     "pct": -19,
+     "lo": -26,
+     "hi": -12,
+     "sig": true
+    }
+   }
+  },
+  "NW_all": {
+   "days": 296,
+   "areas": {
+    "Mt. Baker": {
+     "pct": -12,
+     "lo": -21,
+     "hi": -4,
+     "sig": true
+    },
+    "Washington Pass": {
+     "pct": -22,
+     "lo": -30,
+     "hi": -14,
+     "sig": true
+    },
+    "Stevens Pass": {
+     "pct": 8,
+     "lo": 0,
+     "hi": 16,
+     "sig": false
+    },
+    "Hurricane Ridge": {
+     "pct": -38,
+     "lo": -46,
+     "hi": -30,
+     "sig": true
+    },
+    "Blewett Pass": {
+     "pct": -9,
+     "lo": -21,
+     "hi": 2,
+     "sig": false
+    },
+    "Snoqualmie Pass": {
+     "pct": 10,
+     "lo": 3,
+     "hi": 17,
+     "sig": true
+    },
+    "Crystal": {
+     "pct": 1,
+     "lo": -5,
+     "hi": 9,
+     "sig": false
+    },
+    "Paradise": {
+     "pct": 28,
+     "lo": 20,
+     "hi": 37,
+     "sig": true
+    },
+    "White Pass": {
+     "pct": 1,
+     "lo": -6,
+     "hi": 9,
+     "sig": false
+    },
+    "Mt. Hood": {
+     "pct": 24,
+     "lo": 11,
+     "hi": 37,
+     "sig": true
+    }
+   }
+  },
+  "NW_cold": {
+   "days": 170,
+   "areas": {
+    "Mt. Baker": {
+     "pct": -17,
+     "lo": -26,
+     "hi": -7,
+     "sig": true
+    },
+    "Washington Pass": {
+     "pct": -39,
+     "lo": -46,
+     "hi": -32,
+     "sig": true
+    },
+    "Stevens Pass": {
+     "pct": 8,
+     "lo": -1,
+     "hi": 17,
+     "sig": false
+    },
+    "Hurricane Ridge": {
+     "pct": -28,
+     "lo": -39,
+     "hi": -17,
+     "sig": true
+    },
+    "Blewett Pass": {
+     "pct": 1,
+     "lo": -12,
+     "hi": 16,
+     "sig": false
+    },
+    "Snoqualmie Pass": {
+     "pct": 18,
+     "lo": 10,
+     "hi": 25,
+     "sig": true
+    },
+    "Crystal": {
+     "pct": -1,
+     "lo": -9,
+     "hi": 7,
+     "sig": false
+    },
+    "Paradise": {
+     "pct": 23,
+     "lo": 15,
+     "hi": 29,
+     "sig": true
+    },
+    "White Pass": {
+     "pct": 5,
+     "lo": -3,
+     "hi": 14,
+     "sig": false
+    },
+    "Mt. Hood": {
+     "pct": 44,
+     "lo": 30,
+     "hi": 58,
+     "sig": true
+    }
+   }
+  },
+  "NW_mild": {
+   "days": 126,
+   "areas": {
+    "Mt. Baker": {
+     "pct": -5,
+     "lo": -21,
+     "hi": 13,
+     "sig": false
+    },
+    "Washington Pass": {
+     "pct": 12,
+     "lo": -4,
+     "hi": 33,
+     "sig": false
+    },
+    "Stevens Pass": {
+     "pct": 7,
+     "lo": -3,
+     "hi": 17,
+     "sig": false
+    },
+    "Hurricane Ridge": {
+     "pct": -53,
+     "lo": -62,
+     "hi": -44,
+     "sig": true
+    },
+    "Blewett Pass": {
+     "pct": -26,
+     "lo": -43,
+     "hi": -8,
+     "sig": true
+    },
+    "Snoqualmie Pass": {
+     "pct": -2,
+     "lo": -14,
+     "hi": 14,
+     "sig": false
+    },
+    "Crystal": {
+     "pct": 5,
+     "lo": -6,
+     "hi": 17,
+     "sig": false
+    },
+    "Paradise": {
+     "pct": 37,
+     "lo": 21,
+     "hi": 53,
+     "sig": true
+    },
+    "White Pass": {
+     "pct": -5,
+     "lo": -16,
+     "hi": 7,
+     "sig": false
+    },
+    "Mt. Hood": {
+     "pct": 0,
+     "lo": -17,
+     "hi": 19,
+     "sig": false
+    }
+   }
+  }
+ }
+}
