@@ -1,12 +1,12 @@
 {
- "generated_utc": "2026-12-30T01:24:30Z",
+ "generated_utc": "2026-12-30T02:05:43Z",
  "east_flow": {
-  "gradient_mb": -9.2,
+  "gradient_mb": -8.8,
   "threshold_mb": -4.0,
   "west": "NGC81",
   "east": "KEAT",
   "active": true,
-  "valid_utc": "2026-12-30T01:00:00Z",
+  "valid_utc": "2026-12-30T02:00:00Z",
   "basis": "sea-level pressure",
   "stations": {
    "NGC81": {
@@ -15,25 +15,27 @@
    },
    "KEAT": {
     "name": "Wenatchee - Pangborn Memorial Airport",
-    "pressure_mb": 996.2
+    "pressure_mb": 995.8
    }
   },
   "wind": {
-   "speed_mph": 16.6,
-   "gust_mph": 24.6,
-   "dir_deg": 334.0
+   "speed_mph": 15.9,
+   "gust_mph": 28.2,
+   "dir_deg": 0.0
   },
-  "series_mb": [-10.0,-11.0,-11.2,-10.4,-11.8,-12.3,-11.3,-11.8,-11.8,-12.8,-12.8,-12.9,-14.2,-13.5,-12.4,-13.5,-12.9,-12.8,-12.2,-10.2,-8.8,-8.4,-7.4,-6.9,-6.2,-5.7,-4.9,-4.2,-5.1,-4.6,-4.9,-4.6,-4.4,-4.8,-5.5,-5.1,-5.4,-5.9,-6.8,-6.7,-7.8,-8.0,null,null,null,null,-9.4,-9.2],
-  "series_end_utc": "2026-12-30T01:00:00Z"
+  "series_mb": [-11.0,-11.2,-10.4,-11.8,-12.3,-11.3,-11.8,-11.8,-12.8,-12.8,-12.9,-14.2,-13.5,-12.4,-13.5,-12.9,-12.8,-12.2,-10.2,-8.8,-8.4,-7.4,-6.9,-6.2,-5.7,-4.9,-4.2,-5.1,-4.6,-4.9,-4.6,-4.4,-4.8,-5.5,-5.1,-5.4,-5.9,-6.8,-6.7,-7.8,-8.0,null,null,null,null,-9.4,-9.2,-8.8],
+  "series_end_utc": "2026-12-30T02:00:00Z"
  },
- "hourly_end_utc": "2026-12-30T01:00:00Z",
+ "hourly_end_utc": "2026-12-30T02:00:00Z",
  "hourly_step_h": 1,
  "sources": {
   "NWAC": "Synoptic Data API",
   "RAWS": "Synoptic Data API",
   "SNOTEL": "NRCS AWDB"
  },
- "errors": [],
+ "errors": [
+  "AWDB: 403 Client Error: Forbidden for url: https://wcc.sc.egov.usda.gov/awdbRestApi/services/v1/stations?stationTriplets=1012%3AWA%3ASNTL%2C1319%3AWA%3ASNTL%2C1338%3AWA%3ASNTL%2C1345%3AWA%3ASNTL%2C352%3AWA%3ASNTL%2C375%3AWA%3ASNTL%2C502%3AWA%3ASNTL%2C507%3AWA%3ASNTL%2C599%3AWA%3ASNTL%2C642%3AWA%3ASNTL%2C672%3AWA%3ASNTL%2C679%3AWA%3ASNTL%2C692%3AWA%3ASNTL%2C711%3AWA%3ASNTL%2C734%3AWA%3ASNTL%2C788%3AWA%3ASNTL%2C791%3AWA%3ASNTL%2C804%3AWA%3ASNTL%2C841%3AWA%3ASNTL%2C863%3AWA%3ASNTL%2C912%3AWA%3ASNTL%2C974%3AWA%3ASNTL%2C998%3AWA%3ASNTL"
+ ],
  "areas": [
   {
    "id": "hurricane-ridge",
@@ -74,9 +76,9 @@
      "wetbulb_f": 27.7,
      "snow_depth_in": 51.2,
      "swe_in": null,
-     "precip_6h_in": 0.13,
+     "precip_6h_in": 0.12,
      "precip_24h_in": 0.17,
-     "precip_72h_in": 0.94,
+     "precip_72h_in": 0.92,
      "swe_change_1h_in": null,
      "swe_change_6h_in": null,
      "swe_change_24h_in": null,
@@ -85,7 +87,7 @@
      "swe_change_72h_in": null,
      "snow_5d_in": 13.63,
      "swe_hourly_in": null,
-     "precip_hourly_in": [0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.01,0.0,0.0,0.0,0.01,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.01,0.01,0.0,0.0,0.01,0.01,0.01,0.03,0.02,0.01,0.03,0.03],
+     "precip_hourly_in": [0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.01,0.0,0.0,0.0,0.01,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.01,0.01,0.0,0.0,0.01,0.01,0.01,0.03,0.02,0.01,0.03,0.03,null],
      "trust": {
       "ok": true,
       "reasons": []
@@ -100,32 +102,35 @@
      "lon": -123.42594,
      "elev_ft": 5010,
      "obs_time": "2026-12-30T01:00:00Z",
-     "temp_f": 31.8,
-     "temp_hi_24h_f": 32.0,
-     "temp_lo_24h_f": 29.1,
+     "offline": true,
+     "temp_f": null,
+     "temp_hi_24h_f": null,
+     "temp_lo_24h_f": null,
      "rh": null,
      "dewpoint_f": null,
-     "wind_mph": 0.0,
+     "wind_mph": null,
      "gust_mph": null,
-     "wind_dir_deg": 0,
+     "wind_dir_deg": null,
      "wetbulb_f": null,
-     "snow_depth_in": 50,
-     "swe_in": 13.2,
-     "precip_6h_in": 0.1,
-     "precip_24h_in": 0.1,
+     "snow_depth_in": null,
+     "swe_in": null,
+     "precip_6h_in": null,
+     "precip_24h_in": null,
      "precip_72h_in": null,
-     "swe_change_1h_in": 0.0,
-     "swe_change_6h_in": 0.1,
-     "swe_change_24h_in": 0.2,
-     "depth_change_24h_in": 0,
-     "depth_change_72h_in": 0,
-     "swe_change_72h_in": 0.9,
-     "snow_5d_in": 13.0,
-     "swe_hourly_in": [13.3,13.3,13.3,13.2,13.2,13.2,13.2,13.2,13.1,13.1,13.1,13.1,13.1,13.0,13.0,12.9,13.0,12.9,13.0,13.0,13.0,13.0,13.0,13.0,13.0,13.0,13.0,13.0,13.0,13.0,13.0,13.0,13.0,13.0,13.0,13.0,13.0,13.0,13.0,13.1,13.1,13.1,13.1,13.1,13.1,13.2,13.2,13.2],
-     "precip_hourly_in": [0.0,0.0,0.0,0.0,0.0,0.0,0.1,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1,0.0,0.0,0.1,0.0,0.0,0.0,0.0,0.0,0.0,0.1,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1,0.0,0.0,0.0,0.0,0.0],
+     "swe_change_1h_in": null,
+     "swe_change_6h_in": null,
+     "swe_change_24h_in": null,
+     "depth_change_24h_in": null,
+     "depth_change_72h_in": null,
+     "swe_change_72h_in": null,
+     "snow_5d_in": null,
+     "swe_hourly_in": null,
+     "precip_hourly_in": null,
      "trust": {
-      "ok": true,
-      "reasons": []
+      "ok": false,
+      "reasons": [
+       "Data not updated since Dec 29, 5:00 PM PST"
+      ]
      }
     }
    ],
@@ -134,13 +139,13 @@
      "key": "snow_72h",
      "label": "Snow in the last 72 h",
      "status": "yes",
-     "detail": "depth +2.9 in, SWE +0.90 in"
+     "detail": "depth +2.9 in"
     },
     {
      "key": "precip_72h",
      "label": "Precipitation in the last 72 h",
      "status": "yes",
-     "detail": "0.94 in (0.17 in in 24 h)"
+     "detail": "0.92 in (0.17 in in 24 h)"
     },
     {
      "key": "temp",
@@ -190,32 +195,35 @@
      "lon": -121.43895,
      "elev_ft": 5280,
      "obs_time": "2026-12-30T01:00:00Z",
-     "temp_f": 31.8,
-     "temp_hi_24h_f": 33.4,
-     "temp_lo_24h_f": 30.6,
+     "offline": true,
+     "temp_f": null,
+     "temp_hi_24h_f": null,
+     "temp_lo_24h_f": null,
      "rh": null,
      "dewpoint_f": null,
      "wind_mph": null,
      "gust_mph": null,
      "wind_dir_deg": null,
      "wetbulb_f": null,
-     "snow_depth_in": 88,
-     "swe_in": 32.6,
+     "snow_depth_in": null,
+     "swe_in": null,
      "precip_6h_in": null,
      "precip_24h_in": null,
      "precip_72h_in": null,
-     "swe_change_1h_in": 0.0,
-     "swe_change_6h_in": 0.0,
-     "swe_change_24h_in": 0.4,
-     "depth_change_24h_in": 2,
-     "depth_change_72h_in": -4,
-     "swe_change_72h_in": 0.7,
-     "snow_5d_in": 7.0,
-     "swe_hourly_in": [null,32.1,32.1,32.1,32.1,32.1,32.1,32.1,32.1,32.1,32.1,32.1,32.1,32.1,32.1,32.1,32.1,32.2,32.2,32.2,32.2,32.2,32.2,32.2,32.2,32.2,32.2,32.2,32.2,32.2,32.3,32.3,32.4,32.4,32.4,32.5,32.5,32.5,32.5,32.6,32.6,32.6,32.6,32.6,32.6,32.6,32.6,32.6],
+     "swe_change_1h_in": null,
+     "swe_change_6h_in": null,
+     "swe_change_24h_in": null,
+     "depth_change_24h_in": null,
+     "depth_change_72h_in": null,
+     "swe_change_72h_in": null,
+     "snow_5d_in": null,
+     "swe_hourly_in": null,
      "precip_hourly_in": null,
      "trust": {
-      "ok": true,
-      "reasons": []
+      "ok": false,
+      "reasons": [
+       "Data not updated since Dec 29, 5:00 PM PST"
+      ]
      }
     },
     {
@@ -277,7 +285,7 @@
      "swe_in": null,
      "precip_6h_in": 0.03,
      "precip_24h_in": 0.5,
-     "precip_72h_in": 1.34,
+     "precip_72h_in": 1.29,
      "swe_change_1h_in": null,
      "swe_change_6h_in": null,
      "swe_change_24h_in": null,
@@ -286,7 +294,7 @@
      "swe_change_72h_in": null,
      "snow_5d_in": 10.26,
      "swe_hourly_in": null,
-     "precip_hourly_in": [0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.02,0.0,0.0,0.0,0.0,0.04,0.05,0.03,0.06,0.05,0.05,0.05,0.09,0.03,0.02,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.03],
+     "precip_hourly_in": [0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.02,0.0,0.0,0.0,0.0,0.04,0.05,0.03,0.06,0.05,0.05,0.05,0.09,0.03,0.02,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.03,null],
      "trust": {
       "ok": true,
       "reasons": []
@@ -297,14 +305,14 @@
     {
      "key": "snow_72h",
      "label": "Snow in the last 72 h",
-     "status": "yes",
-     "detail": "depth +1.3 in, SWE +0.70 in"
+     "status": "no",
+     "detail": "depth +1.3 in"
     },
     {
      "key": "precip_72h",
      "label": "Precipitation in the last 72 h",
      "status": "yes",
-     "detail": "1.34 in (0.50 in in 24 h)"
+     "detail": "1.29 in (0.50 in in 24 h)"
     },
     {
      "key": "temp",
@@ -396,7 +404,7 @@
      "wetbulb_f": 21.0,
      "snow_depth_in": 61.5,
      "swe_in": null,
-     "precip_6h_in": 0.05,
+     "precip_6h_in": 0.04,
      "precip_24h_in": 0.08,
      "precip_72h_in": 0.18,
      "swe_change_1h_in": null,
@@ -407,7 +415,7 @@
      "swe_change_72h_in": null,
      "snow_5d_in": 2.57,
      "swe_hourly_in": null,
-     "precip_hourly_in": [0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.01,0.0,0.0,0.01,0.0,0.0,0.0,0.0,0.0,0.0,0.01,0.0,0.0,0.01,0.0,0.0,0.01,0.0,0.0,0.0,0.0,0.0,0.01,0.01,0.01,0.0,0.01,0.01],
+     "precip_hourly_in": [0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.01,0.0,0.0,0.01,0.0,0.0,0.0,0.0,0.0,0.0,0.01,0.0,0.0,0.01,0.0,0.0,0.01,0.0,0.0,0.0,0.0,0.0,0.01,0.01,0.01,0.0,0.01,0.01,null],
      "trust": {
       "ok": true,
       "reasons": []
@@ -422,32 +430,35 @@
      "lon": -120.7358,
      "elev_ft": 4880,
      "obs_time": "2026-12-30T02:00:00Z",
-     "temp_f": 27.7,
-     "temp_hi_24h_f": 28.4,
-     "temp_lo_24h_f": 24.3,
+     "offline": true,
+     "temp_f": null,
+     "temp_hi_24h_f": null,
+     "temp_lo_24h_f": null,
      "rh": null,
      "dewpoint_f": null,
      "wind_mph": null,
      "gust_mph": null,
      "wind_dir_deg": null,
      "wetbulb_f": null,
-     "snow_depth_in": 48,
-     "swe_in": 11.5,
-     "precip_6h_in": 0.0,
-     "precip_24h_in": 0.0,
+     "snow_depth_in": null,
+     "swe_in": null,
+     "precip_6h_in": null,
+     "precip_24h_in": null,
      "precip_72h_in": null,
-     "swe_change_1h_in": 0.0,
-     "swe_change_6h_in": 0.0,
-     "swe_change_24h_in": 0.1,
-     "depth_change_24h_in": -1,
-     "depth_change_72h_in": -4,
-     "swe_change_72h_in": 0.3,
-     "snow_5d_in": 3.0,
-     "swe_hourly_in": [11.4,11.4,11.4,11.4,11.4,11.4,11.4,11.4,11.4,11.4,11.4,11.4,11.4,11.4,11.4,11.4,11.4,11.4,11.4,11.4,11.4,11.4,11.4,11.4,11.4,11.4,11.4,11.4,11.4,11.4,11.4,11.5,11.4,11.5,11.5,11.5,11.5,11.5,11.5,11.5,11.5,11.5,11.5,11.5,11.5,11.5,11.5,11.5],
-     "precip_hourly_in": [null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,0.0,0.0,0.0,1.5,0.0,0.0,0.1,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1,0.0,0.0,0.0,0.1,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1,0.0,0.0,0.0,0.0,0.0],
+     "swe_change_1h_in": null,
+     "swe_change_6h_in": null,
+     "swe_change_24h_in": null,
+     "depth_change_24h_in": null,
+     "depth_change_72h_in": null,
+     "swe_change_72h_in": null,
+     "snow_5d_in": null,
+     "swe_hourly_in": null,
+     "precip_hourly_in": null,
      "trust": {
-      "ok": true,
-      "reasons": []
+      "ok": false,
+      "reasons": [
+       "Data not updated since Dec 29, 6:00 PM PST"
+      ]
      }
     }
    ],
@@ -455,8 +466,8 @@
     {
      "key": "snow_72h",
      "label": "Snow in the last 72 h",
-     "status": "yes",
-     "detail": "depth -3.4 in, SWE +0.30 in"
+     "status": "no",
+     "detail": "depth -3.4 in"
     },
     {
      "key": "precip_72h",
@@ -508,7 +519,7 @@
      "obs_time": "2026-12-30T01:00:00Z",
      "temp_f": 31.9,
      "temp_hi_24h_f": 33.0,
-     "temp_lo_24h_f": 26.8,
+     "temp_lo_24h_f": 26.9,
      "rh": 93.0,
      "dewpoint_f": 30.2,
      "wind_mph": 0.0,
@@ -528,7 +539,7 @@
      "swe_change_72h_in": null,
      "snow_5d_in": 7.32,
      "swe_hourly_in": null,
-     "precip_hourly_in": [0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.01,0.01,0.01,0.0,0.01,0.0,0.0,0.0,0.0,0.0,0.0,0.02,0.0,0.0,0.0],
+     "precip_hourly_in": [0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.01,0.01,0.01,0.0,0.01,0.0,0.0,0.0,0.0,0.0,0.0,0.02,0.0,0.0,0.0,null],
      "trust": {
       "ok": true,
       "reasons": []
@@ -693,7 +704,7 @@
      "swe_in": null,
      "precip_6h_in": 0.04,
      "precip_24h_in": 0.04,
-     "precip_72h_in": 0.43,
+     "precip_72h_in": 0.42,
      "swe_change_1h_in": null,
      "swe_change_6h_in": null,
      "swe_change_24h_in": null,
@@ -702,7 +713,7 @@
      "swe_change_72h_in": null,
      "snow_5d_in": 5.42,
      "swe_hourly_in": null,
-     "precip_hourly_in": [0.0,0.02,0.0,0.0,0.01,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.01,0.0,0.0,0.01,0.02],
+     "precip_hourly_in": [0.02,0.0,0.0,0.01,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.01,0.0,0.0,0.01,0.02,null],
      "trust": {
       "ok": true,
       "reasons": []
@@ -741,10 +752,8 @@
      "swe_hourly_in": null,
      "precip_hourly_in": null,
      "trust": {
-      "ok": false,
-      "reasons": [
-       "Snow depth far above nearby SNOTEL"
-      ]
+      "ok": true,
+      "reasons": []
      }
     },
     {
@@ -756,32 +765,35 @@
      "lon": -121.09288,
      "elev_ft": 3940,
      "obs_time": "2026-12-30T00:00:00Z",
-     "temp_f": 29.3,
-     "temp_hi_24h_f": 30.2,
-     "temp_lo_24h_f": 27.0,
+     "offline": true,
+     "temp_f": null,
+     "temp_hi_24h_f": null,
+     "temp_lo_24h_f": null,
      "rh": null,
      "dewpoint_f": null,
      "wind_mph": null,
      "gust_mph": null,
      "wind_dir_deg": null,
      "wetbulb_f": null,
-     "snow_depth_in": 56,
-     "swe_in": 14.7,
-     "precip_6h_in": 0.0,
-     "precip_24h_in": 0.0,
-     "precip_72h_in": 0.6,
-     "swe_change_1h_in": 0.0,
-     "swe_change_6h_in": 0.0,
-     "swe_change_24h_in": 0.0,
-     "depth_change_24h_in": 0,
-     "depth_change_72h_in": -3,
-     "swe_change_72h_in": 0.5,
-     "snow_5d_in": 4.0,
-     "swe_hourly_in": [14.7,14.7,14.7,14.7,14.7,14.7,14.7,14.7,14.7,14.7,14.7,14.7,14.6,14.7,14.7,14.6,14.6,14.7,14.7,14.7,14.7,14.7,14.7,14.7,14.7,14.7,14.7,14.7,14.7,14.7,14.7,14.7,14.7,14.7,14.7,14.7,14.7,14.7,14.7,14.7,14.7,14.7,14.7,14.7,14.7,14.7,14.7,null],
-     "precip_hourly_in": [0.0,0.0,0.0,0.0,0.0,0.1,0.0,0.0,0.0,0.0,0.0,0.0,0.1,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,null],
+     "snow_depth_in": null,
+     "swe_in": null,
+     "precip_6h_in": null,
+     "precip_24h_in": null,
+     "precip_72h_in": null,
+     "swe_change_1h_in": null,
+     "swe_change_6h_in": null,
+     "swe_change_24h_in": null,
+     "depth_change_24h_in": null,
+     "depth_change_72h_in": null,
+     "swe_change_72h_in": null,
+     "snow_5d_in": null,
+     "swe_hourly_in": null,
+     "precip_hourly_in": null,
      "trust": {
-      "ok": true,
-      "reasons": []
+      "ok": false,
+      "reasons": [
+       "Data not updated since Dec 29, 4:00 PM PST"
+      ]
      }
     }
    ],
@@ -789,14 +801,14 @@
     {
      "key": "snow_72h",
      "label": "Snow in the last 72 h",
-     "status": "yes",
-     "detail": "depth -3.0 in, SWE +0.50 in"
+     "status": "no",
+     "detail": "depth -4.0 in"
     },
     {
      "key": "precip_72h",
      "label": "Precipitation in the last 72 h",
      "status": "yes",
-     "detail": "0.60 in (0.04 in in 24 h)"
+     "detail": "0.42 in (0.04 in in 24 h)"
     },
     {
      "key": "temp",
@@ -840,32 +852,35 @@
      "lon": -121.455,
      "elev_ft": 4480,
      "obs_time": "2026-12-30T02:00:00Z",
-     "temp_f": 34.5,
-     "temp_hi_24h_f": 36.3,
-     "temp_lo_24h_f": 32.9,
+     "offline": true,
+     "temp_f": null,
+     "temp_hi_24h_f": null,
+     "temp_lo_24h_f": null,
      "rh": null,
      "dewpoint_f": null,
      "wind_mph": null,
      "gust_mph": null,
      "wind_dir_deg": null,
      "wetbulb_f": null,
-     "snow_depth_in": 52,
-     "swe_in": 15.1,
-     "precip_6h_in": 0.1,
-     "precip_24h_in": 0.1,
-     "precip_72h_in": 1.4,
-     "swe_change_1h_in": 0.0,
-     "swe_change_6h_in": 0.0,
-     "swe_change_24h_in": 0.1,
-     "depth_change_24h_in": -4,
-     "depth_change_72h_in": -8,
-     "swe_change_72h_in": 0.5,
-     "snow_5d_in": 1.0,
-     "swe_hourly_in": [14.9,15.0,15.0,15.0,15.0,15.0,14.9,14.9,14.9,15.0,15.0,14.9,15.0,15.0,15.0,15.0,15.0,15.0,15.0,15.0,15.0,15.0,15.0,15.0,15.0,15.0,15.0,15.0,15.0,15.0,15.0,15.0,15.0,15.0,15.1,15.1,15.1,15.1,15.1,15.1,15.1,15.1,15.1,15.1,15.1,15.1,15.1,15.1],
-     "precip_hourly_in": [0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.2,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1,0.0,0.0,0.0,0.0],
+     "snow_depth_in": null,
+     "swe_in": null,
+     "precip_6h_in": null,
+     "precip_24h_in": null,
+     "precip_72h_in": null,
+     "swe_change_1h_in": null,
+     "swe_change_6h_in": null,
+     "swe_change_24h_in": null,
+     "depth_change_24h_in": null,
+     "depth_change_72h_in": null,
+     "swe_change_72h_in": null,
+     "snow_5d_in": null,
+     "swe_hourly_in": null,
+     "precip_hourly_in": null,
      "trust": {
-      "ok": true,
-      "reasons": []
+      "ok": false,
+      "reasons": [
+       "Data not updated since Dec 29, 6:00 PM PST"
+      ]
      }
     },
     {
@@ -877,32 +892,35 @@
      "lon": -121.72133,
      "elev_ft": 3360,
      "obs_time": "2026-12-30T02:00:00Z",
-     "temp_f": 33.4,
-     "temp_hi_24h_f": 37.8,
-     "temp_lo_24h_f": 32.0,
+     "offline": true,
+     "temp_f": null,
+     "temp_hi_24h_f": null,
+     "temp_lo_24h_f": null,
      "rh": null,
      "dewpoint_f": null,
      "wind_mph": null,
      "gust_mph": null,
      "wind_dir_deg": null,
      "wetbulb_f": null,
-     "snow_depth_in": 41,
-     "swe_in": 11.2,
-     "precip_6h_in": 0.0,
-     "precip_24h_in": 0.0,
+     "snow_depth_in": null,
+     "swe_in": null,
+     "precip_6h_in": null,
+     "precip_24h_in": null,
      "precip_72h_in": null,
-     "swe_change_1h_in": 0.0,
-     "swe_change_6h_in": 0.0,
-     "swe_change_24h_in": 0.0,
-     "depth_change_24h_in": -1,
-     "depth_change_72h_in": -1,
-     "swe_change_72h_in": 0.8,
-     "snow_5d_in": 3.0,
-     "swe_hourly_in": [11.1,11.1,11.1,11.1,11.1,11.2,11.1,11.1,11.2,11.1,11.2,11.2,11.2,11.2,11.2,11.2,11.2,11.2,11.2,11.2,11.2,11.2,11.2,11.2,11.2,11.2,11.2,11.2,11.2,11.2,11.2,11.2,11.2,11.2,11.2,11.2,11.2,11.2,11.2,11.2,11.2,11.2,11.2,11.2,11.2,11.2,11.2,11.2],
-     "precip_hourly_in": [null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,0.0,null,null,0.0,0.1,0.0,0.0,0.1,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],
+     "swe_change_1h_in": null,
+     "swe_change_6h_in": null,
+     "swe_change_24h_in": null,
+     "depth_change_24h_in": null,
+     "depth_change_72h_in": null,
+     "swe_change_72h_in": null,
+     "snow_5d_in": null,
+     "swe_hourly_in": null,
+     "precip_hourly_in": null,
      "trust": {
-      "ok": true,
-      "reasons": []
+      "ok": false,
+      "reasons": [
+       "Data not updated since Dec 29, 6:00 PM PST"
+      ]
      }
     },
     {
@@ -914,32 +932,35 @@
      "lon": -121.61007,
      "elev_ft": 3320,
      "obs_time": "2026-12-30T01:00:00Z",
-     "temp_f": 34.2,
-     "temp_hi_24h_f": 37.9,
-     "temp_lo_24h_f": 33.1,
+     "offline": true,
+     "temp_f": null,
+     "temp_hi_24h_f": null,
+     "temp_lo_24h_f": null,
      "rh": null,
      "dewpoint_f": null,
      "wind_mph": null,
      "gust_mph": null,
      "wind_dir_deg": null,
      "wetbulb_f": null,
-     "snow_depth_in": 45,
-     "swe_in": 15.5,
-     "precip_6h_in": 0.1,
-     "precip_24h_in": 0.2,
-     "precip_72h_in": 0.8,
-     "swe_change_1h_in": 0.0,
-     "swe_change_6h_in": 0.1,
-     "swe_change_24h_in": 0.3,
-     "depth_change_24h_in": -1,
-     "depth_change_72h_in": 0,
-     "swe_change_72h_in": 1.0,
-     "snow_5d_in": 7.0,
-     "swe_hourly_in": [15.2,15.2,15.2,15.2,15.2,15.2,15.2,15.2,15.2,15.2,15.2,15.2,15.2,15.2,15.2,15.2,15.2,15.2,15.2,15.2,15.2,15.2,15.2,15.2,15.3,15.2,15.2,15.2,15.3,15.3,15.3,15.3,15.4,15.4,15.4,15.4,15.4,15.4,15.4,15.4,15.4,15.4,15.4,15.4,15.4,15.4,15.5,15.5],
-     "precip_hourly_in": [0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1,0.1],
+     "snow_depth_in": null,
+     "swe_in": null,
+     "precip_6h_in": null,
+     "precip_24h_in": null,
+     "precip_72h_in": null,
+     "swe_change_1h_in": null,
+     "swe_change_6h_in": null,
+     "swe_change_24h_in": null,
+     "depth_change_24h_in": null,
+     "depth_change_72h_in": null,
+     "swe_change_72h_in": null,
+     "snow_5d_in": null,
+     "swe_hourly_in": null,
+     "precip_hourly_in": null,
      "trust": {
-      "ok": true,
-      "reasons": []
+      "ok": false,
+      "reasons": [
+       "Data not updated since Dec 29, 5:00 PM PST"
+      ]
      }
     }
    ],
@@ -947,20 +968,20 @@
     {
      "key": "snow_72h",
      "label": "Snow in the last 72 h",
-     "status": "yes",
-     "detail": "depth +0.0 in, SWE +1.00 in"
+     "status": "unknown",
+     "detail": null
     },
     {
      "key": "precip_72h",
      "label": "Precipitation in the last 72 h",
-     "status": "yes",
-     "detail": "1.40 in (0.20 in in 24 h)"
+     "status": "unknown",
+     "detail": null
     },
     {
      "key": "temp",
      "label": "Below freezing",
-     "status": "no",
-     "detail": "34\u00b0F at Decline Creek"
+     "status": "unknown",
+     "detail": null
     },
     {
      "key": "humidity",
@@ -998,32 +1019,35 @@
      "lon": -121.17093,
      "elev_ft": 5920,
      "obs_time": "2026-12-30T01:00:00Z",
-     "temp_f": 28.2,
-     "temp_hi_24h_f": 30.4,
-     "temp_lo_24h_f": 28.2,
+     "offline": true,
+     "temp_f": null,
+     "temp_hi_24h_f": null,
+     "temp_lo_24h_f": null,
      "rh": null,
      "dewpoint_f": null,
      "wind_mph": null,
      "gust_mph": null,
      "wind_dir_deg": null,
      "wetbulb_f": null,
-     "snow_depth_in": 57,
-     "swe_in": 13.0,
-     "precip_6h_in": 0.2,
-     "precip_24h_in": 0.3,
-     "precip_72h_in": 0.5,
-     "swe_change_1h_in": 0.0,
-     "swe_change_6h_in": 0.2,
-     "swe_change_24h_in": 0.2,
-     "depth_change_24h_in": 0,
-     "depth_change_72h_in": -4,
-     "swe_change_72h_in": 0.4,
-     "snow_5d_in": 9.0,
-     "swe_hourly_in": [12.8,12.7,12.8,12.7,12.7,12.7,12.7,12.7,12.7,12.7,12.7,12.7,12.7,12.7,12.7,12.7,12.7,12.7,12.8,12.8,12.8,12.8,12.8,12.8,12.7,12.7,12.8,12.8,12.8,12.8,12.7,12.8,12.8,12.8,12.8,12.8,12.8,12.8,12.8,12.8,12.8,12.8,12.8,12.8,12.8,12.9,13.0,13.0],
-     "precip_hourly_in": [0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1,0.0,0.0,0.0,0.0,0.0,0.1,0.1],
+     "snow_depth_in": null,
+     "swe_in": null,
+     "precip_6h_in": null,
+     "precip_24h_in": null,
+     "precip_72h_in": null,
+     "swe_change_1h_in": null,
+     "swe_change_6h_in": null,
+     "swe_change_24h_in": null,
+     "depth_change_24h_in": null,
+     "depth_change_72h_in": null,
+     "swe_change_72h_in": null,
+     "snow_5d_in": null,
+     "swe_hourly_in": null,
+     "precip_hourly_in": null,
      "trust": {
-      "ok": true,
-      "reasons": []
+      "ok": false,
+      "reasons": [
+       "Data not updated since Dec 29, 5:00 PM PST"
+      ]
      }
     },
     {
@@ -1035,32 +1059,35 @@
      "lon": -121.0809,
      "elev_ft": 5100,
      "obs_time": "2026-12-30T00:00:00Z",
-     "temp_f": 28.0,
-     "temp_hi_24h_f": 31.5,
-     "temp_lo_24h_f": 27.0,
+     "offline": true,
+     "temp_f": null,
+     "temp_hi_24h_f": null,
+     "temp_lo_24h_f": null,
      "rh": null,
      "dewpoint_f": null,
-     "wind_mph": 1.1,
-     "gust_mph": 5.6,
-     "wind_dir_deg": 110,
+     "wind_mph": null,
+     "gust_mph": null,
+     "wind_dir_deg": null,
      "wetbulb_f": null,
-     "snow_depth_in": 36,
-     "swe_in": 8.5,
-     "precip_6h_in": 0.3,
-     "precip_24h_in": 0.3,
-     "precip_72h_in": 0.5,
-     "swe_change_1h_in": 0.2,
-     "swe_change_6h_in": 0.3,
-     "swe_change_24h_in": 0.4,
-     "depth_change_24h_in": 2,
-     "depth_change_72h_in": -1,
-     "swe_change_72h_in": 0.4,
-     "snow_5d_in": 9.0,
-     "swe_hourly_in": [8.2,8.2,8.2,8.1,8.1,8.1,8.1,8.1,8.1,8.1,8.1,8.1,8.1,8.1,8.1,8.1,8.1,8.1,8.1,8.1,8.1,8.1,8.1,8.1,8.1,8.1,8.1,8.1,8.1,8.1,8.1,8.1,8.1,8.1,8.1,8.2,8.2,8.2,8.2,8.2,8.2,8.2,8.2,8.2,8.2,8.3,8.5,null],
-     "precip_hourly_in": [0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1,0.0,0.1,0.1,null],
+     "snow_depth_in": null,
+     "swe_in": null,
+     "precip_6h_in": null,
+     "precip_24h_in": null,
+     "precip_72h_in": null,
+     "swe_change_1h_in": null,
+     "swe_change_6h_in": null,
+     "swe_change_24h_in": null,
+     "depth_change_24h_in": null,
+     "depth_change_72h_in": null,
+     "swe_change_72h_in": null,
+     "snow_5d_in": null,
+     "swe_hourly_in": null,
+     "precip_hourly_in": null,
      "trust": {
-      "ok": true,
-      "reasons": []
+      "ok": false,
+      "reasons": [
+       "Data not updated since Dec 29, 4:00 PM PST"
+      ]
      }
     },
     {
@@ -1072,32 +1099,35 @@
      "lon": -121.33058,
      "elev_ft": 4600,
      "obs_time": "2026-12-30T01:00:00Z",
-     "temp_f": 27.9,
-     "temp_hi_24h_f": 33.6,
-     "temp_lo_24h_f": 26.4,
+     "offline": true,
+     "temp_f": null,
+     "temp_hi_24h_f": null,
+     "temp_lo_24h_f": null,
      "rh": null,
      "dewpoint_f": null,
      "wind_mph": null,
      "gust_mph": null,
      "wind_dir_deg": null,
      "wetbulb_f": null,
-     "snow_depth_in": 49,
-     "swe_in": 10.5,
-     "precip_6h_in": 0.0,
-     "precip_24h_in": 0.0,
-     "precip_72h_in": 0.4,
-     "swe_change_1h_in": 0.0,
-     "swe_change_6h_in": 0.0,
-     "swe_change_24h_in": 0.0,
-     "depth_change_24h_in": -2,
-     "depth_change_72h_in": -4,
-     "swe_change_72h_in": 0.3,
-     "snow_5d_in": 2.0,
-     "swe_hourly_in": [10.5,10.5,10.5,10.5,10.5,10.5,10.5,10.5,10.5,10.5,10.5,10.5,10.5,10.5,10.5,10.5,10.5,10.5,10.5,10.5,10.5,10.5,10.5,10.5,10.5,10.5,10.5,10.5,10.5,10.5,10.5,10.5,10.5,10.5,10.5,10.5,10.5,10.5,10.5,10.5,10.5,10.5,10.5,10.5,10.5,10.5,10.5,10.5],
-     "precip_hourly_in": [0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],
+     "snow_depth_in": null,
+     "swe_in": null,
+     "precip_6h_in": null,
+     "precip_24h_in": null,
+     "precip_72h_in": null,
+     "swe_change_1h_in": null,
+     "swe_change_6h_in": null,
+     "swe_change_24h_in": null,
+     "depth_change_24h_in": null,
+     "depth_change_72h_in": null,
+     "swe_change_72h_in": null,
+     "snow_5d_in": null,
+     "swe_hourly_in": null,
+     "precip_hourly_in": null,
      "trust": {
-      "ok": true,
-      "reasons": []
+      "ok": false,
+      "reasons": [
+       "Data not updated since Dec 29, 5:00 PM PST"
+      ]
      }
     }
    ],
@@ -1105,20 +1135,20 @@
     {
      "key": "snow_72h",
      "label": "Snow in the last 72 h",
-     "status": "yes",
-     "detail": "depth -1.0 in, SWE +0.40 in"
+     "status": "unknown",
+     "detail": null
     },
     {
      "key": "precip_72h",
      "label": "Precipitation in the last 72 h",
-     "status": "yes",
-     "detail": "0.50 in (0.30 in in 24 h)"
+     "status": "unknown",
+     "detail": null
     },
     {
      "key": "temp",
      "label": "Below freezing",
-     "status": "yes",
-     "detail": "28\u00b0F at Bumping Ridge"
+     "status": "unknown",
+     "detail": null
     },
     {
      "key": "humidity",
@@ -1156,32 +1186,35 @@
      "lon": -120.88255,
      "elev_ft": 4550,
      "obs_time": "2026-12-30T00:00:00Z",
-     "temp_f": 30.4,
-     "temp_hi_24h_f": 33.8,
-     "temp_lo_24h_f": 23.7,
-     "rh": 99.0,
-     "dewpoint_f": 30.2,
-     "wind_mph": 2.1,
-     "gust_mph": 6.9,
-     "wind_dir_deg": 99,
-     "wetbulb_f": 30.0,
-     "snow_depth_in": 41,
-     "swe_in": 10.0,
-     "precip_6h_in": 1.5,
-     "precip_24h_in": 1.6,
+     "offline": true,
+     "temp_f": null,
+     "temp_hi_24h_f": null,
+     "temp_lo_24h_f": null,
+     "rh": null,
+     "dewpoint_f": null,
+     "wind_mph": null,
+     "gust_mph": null,
+     "wind_dir_deg": null,
+     "wetbulb_f": null,
+     "snow_depth_in": null,
+     "swe_in": null,
+     "precip_6h_in": null,
+     "precip_24h_in": null,
      "precip_72h_in": null,
-     "swe_change_1h_in": 0.0,
-     "swe_change_6h_in": 0.0,
-     "swe_change_24h_in": -0.1,
-     "depth_change_24h_in": -1,
-     "depth_change_72h_in": -5,
-     "swe_change_72h_in": 0.1,
-     "snow_5d_in": 2.0,
-     "swe_hourly_in": [10.1,10.1,10.1,10.1,10.1,10.1,10.1,10.1,10.1,10.1,10.1,10.1,10.1,10.1,10.1,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,null,null,null,null,null,null,null,null,null,null,null],
-     "precip_hourly_in": [null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,0.0,0.0,0.1,0.0,0.0,0.0,0.0,0.0,0.0,0.1,0.0,0.1,0.0,0.0,0.1,0.0,0.1,0.0,0.0,0.0,0.0,0.1,0.0,0.0,0.0,0.0,1.4,0.2,0.0,null],
+     "swe_change_1h_in": null,
+     "swe_change_6h_in": null,
+     "swe_change_24h_in": null,
+     "depth_change_24h_in": null,
+     "depth_change_72h_in": null,
+     "swe_change_72h_in": null,
+     "snow_5d_in": null,
+     "swe_hourly_in": null,
+     "precip_hourly_in": null,
      "trust": {
-      "ok": true,
-      "reasons": []
+      "ok": false,
+      "reasons": [
+       "Data not updated since Dec 29, 4:00 PM PST"
+      ]
      }
     }
    ],
@@ -1189,8 +1222,8 @@
     {
      "key": "snow_72h",
      "label": "Snow in the last 72 h",
-     "status": "no",
-     "detail": "depth -5.0 in, SWE +0.10 in"
+     "status": "unknown",
+     "detail": null
     },
     {
      "key": "precip_72h",
@@ -1201,20 +1234,20 @@
     {
      "key": "temp",
      "label": "Below freezing",
-     "status": "yes",
-     "detail": "30\u00b0F at Icicle Creek"
+     "status": "unknown",
+     "detail": null
     },
     {
      "key": "humidity",
      "label": "High humidity",
-     "status": "yes",
-     "detail": "99% RH"
+     "status": "unknown",
+     "detail": null
     },
     {
      "key": "visibility",
      "label": "Possible low visibility (fog/cloud)",
-     "status": "yes",
-     "detail": "temp and dew point 0.2\u00b0F apart"
+     "status": "unknown",
+     "detail": null
     }
    ]
   },
@@ -1247,32 +1280,35 @@
      "lon": -120.6796,
      "elev_ft": 4240,
      "obs_time": "2026-12-30T01:00:00Z",
-     "temp_f": 27.3,
-     "temp_hi_24h_f": 30.2,
-     "temp_lo_24h_f": 25.5,
+     "offline": true,
+     "temp_f": null,
+     "temp_hi_24h_f": null,
+     "temp_lo_24h_f": null,
      "rh": null,
      "dewpoint_f": null,
      "wind_mph": null,
      "gust_mph": null,
      "wind_dir_deg": null,
      "wetbulb_f": null,
-     "snow_depth_in": 20,
-     "swe_in": 4.6,
-     "precip_6h_in": 0.0,
-     "precip_24h_in": 0.0,
-     "precip_72h_in": 0.1,
-     "swe_change_1h_in": 0.0,
-     "swe_change_6h_in": 0.1,
-     "swe_change_24h_in": 0.1,
-     "depth_change_24h_in": -1,
-     "depth_change_72h_in": -4,
-     "swe_change_72h_in": 0.0,
-     "snow_5d_in": 1.0,
-     "swe_hourly_in": [4.6,4.6,4.6,4.6,4.6,4.6,4.6,4.5,4.6,4.5,4.6,4.6,4.6,4.5,4.6,4.5,4.6,4.5,4.6,4.6,4.6,4.6,4.6,4.5,4.5,4.5,4.5,4.5,4.6,4.5,4.5,4.5,4.5,4.6,4.6,4.6,4.5,4.5,4.5,4.6,4.6,4.5,4.5,4.6,4.6,4.6,4.6,4.6],
-     "precip_hourly_in": [0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],
+     "snow_depth_in": null,
+     "swe_in": null,
+     "precip_6h_in": null,
+     "precip_24h_in": null,
+     "precip_72h_in": null,
+     "swe_change_1h_in": null,
+     "swe_change_6h_in": null,
+     "swe_change_24h_in": null,
+     "depth_change_24h_in": null,
+     "depth_change_72h_in": null,
+     "swe_change_72h_in": null,
+     "snow_5d_in": null,
+     "swe_hourly_in": null,
+     "precip_hourly_in": null,
      "trust": {
-      "ok": true,
-      "reasons": []
+      "ok": false,
+      "reasons": [
+       "Data not updated since Dec 29, 5:00 PM PST"
+      ]
      }
     },
     {
@@ -1306,7 +1342,7 @@
      "swe_change_72h_in": null,
      "snow_5d_in": 1.19,
      "swe_hourly_in": null,
-     "precip_hourly_in": [0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.02,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.03],
+     "precip_hourly_in": [0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.02,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.03,null],
      "trust": {
       "ok": true,
       "reasons": []
@@ -1318,13 +1354,13 @@
      "key": "snow_72h",
      "label": "Snow in the last 72 h",
      "status": "no",
-     "detail": "depth -0.8 in, SWE +0.00 in"
+     "detail": "depth -0.8 in"
     },
     {
      "key": "precip_72h",
      "label": "Precipitation in the last 72 h",
-     "status": "yes",
-     "detail": "0.10 in (0.05 in in 24 h)"
+     "status": "no",
+     "detail": "0.05 in (0.05 in in 24 h)"
     },
     {
      "key": "temp",
@@ -1369,32 +1405,35 @@
      "lon": -120.48771,
      "elev_ft": 5390,
      "obs_time": "2026-12-30T01:00:00Z",
-     "temp_f": 29.5,
-     "temp_hi_24h_f": 32.4,
-     "temp_lo_24h_f": 29.5,
+     "offline": true,
+     "temp_f": null,
+     "temp_hi_24h_f": null,
+     "temp_lo_24h_f": null,
      "rh": null,
      "dewpoint_f": null,
      "wind_mph": null,
      "gust_mph": null,
      "wind_dir_deg": null,
      "wetbulb_f": null,
-     "snow_depth_in": 25,
-     "swe_in": 7.7,
-     "precip_6h_in": 0.0,
-     "precip_24h_in": 0.1,
-     "precip_72h_in": 0.2,
-     "swe_change_1h_in": 0.0,
-     "swe_change_6h_in": 0.1,
-     "swe_change_24h_in": 0.1,
-     "depth_change_24h_in": 0,
-     "depth_change_72h_in": -2,
-     "swe_change_72h_in": 0.3,
-     "snow_5d_in": 3.0,
-     "swe_hourly_in": [7.4,7.4,7.4,7.4,7.5,7.5,7.5,7.5,null,7.5,7.5,7.5,7.5,7.5,7.5,7.5,7.5,7.5,7.6,7.6,7.6,7.6,7.6,7.6,7.5,7.5,7.6,7.5,7.6,7.6,7.6,7.6,7.6,7.6,7.6,7.6,7.6,7.6,7.6,7.6,7.6,7.6,7.7,7.7,7.7,7.7,7.7,7.7],
-     "precip_hourly_in": [0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,null,null,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1,0.0,0.0,0.0,0.0,0.0,0.0,0.0],
+     "snow_depth_in": null,
+     "swe_in": null,
+     "precip_6h_in": null,
+     "precip_24h_in": null,
+     "precip_72h_in": null,
+     "swe_change_1h_in": null,
+     "swe_change_6h_in": null,
+     "swe_change_24h_in": null,
+     "depth_change_24h_in": null,
+     "depth_change_72h_in": null,
+     "swe_change_72h_in": null,
+     "snow_5d_in": null,
+     "swe_hourly_in": null,
+     "precip_hourly_in": null,
      "trust": {
-      "ok": true,
-      "reasons": []
+      "ok": false,
+      "reasons": [
+       "Data not updated since Dec 29, 5:00 PM PST"
+      ]
      }
     },
     {
@@ -1406,32 +1445,35 @@
      "lon": -120.37015,
      "elev_ft": 4330,
      "obs_time": "2026-12-30T01:00:00Z",
-     "temp_f": 30.9,
-     "temp_hi_24h_f": 31.5,
-     "temp_lo_24h_f": 27.9,
+     "offline": true,
+     "temp_f": null,
+     "temp_hi_24h_f": null,
+     "temp_lo_24h_f": null,
      "rh": null,
      "dewpoint_f": null,
      "wind_mph": null,
      "gust_mph": null,
      "wind_dir_deg": null,
      "wetbulb_f": null,
-     "snow_depth_in": 22,
-     "swe_in": 5.3,
-     "precip_6h_in": 0.1,
-     "precip_24h_in": 0.2,
-     "precip_72h_in": 0.2,
-     "swe_change_1h_in": 0.0,
-     "swe_change_6h_in": 0.0,
-     "swe_change_24h_in": 0.1,
-     "depth_change_24h_in": 0,
-     "depth_change_72h_in": -1,
-     "swe_change_72h_in": 0.1,
-     "snow_5d_in": 3.0,
-     "swe_hourly_in": [5.2,5.2,5.2,5.2,5.2,5.2,5.2,5.2,5.2,5.2,5.1,5.1,5.1,5.1,5.1,5.1,5.1,5.2,5.2,5.2,5.2,5.2,5.2,5.2,5.2,5.2,5.2,5.2,5.2,5.2,5.2,5.2,5.2,5.2,5.2,5.2,5.2,5.3,5.3,5.3,5.3,5.3,5.3,5.3,5.3,5.3,5.3,5.3],
-     "precip_hourly_in": [0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1],
+     "snow_depth_in": null,
+     "swe_in": null,
+     "precip_6h_in": null,
+     "precip_24h_in": null,
+     "precip_72h_in": null,
+     "swe_change_1h_in": null,
+     "swe_change_6h_in": null,
+     "swe_change_24h_in": null,
+     "depth_change_24h_in": null,
+     "depth_change_72h_in": null,
+     "swe_change_72h_in": null,
+     "snow_5d_in": null,
+     "swe_hourly_in": null,
+     "precip_hourly_in": null,
      "trust": {
-      "ok": true,
-      "reasons": []
+      "ok": false,
+      "reasons": [
+       "Data not updated since Dec 29, 5:00 PM PST"
+      ]
      }
     }
    ],
@@ -1439,20 +1481,20 @@
     {
      "key": "snow_72h",
      "label": "Snow in the last 72 h",
-     "status": "yes",
-     "detail": "depth -1.0 in, SWE +0.30 in"
+     "status": "unknown",
+     "detail": null
     },
     {
      "key": "precip_72h",
      "label": "Precipitation in the last 72 h",
-     "status": "yes",
-     "detail": "0.20 in (0.20 in in 24 h)"
+     "status": "unknown",
+     "detail": null
     },
     {
      "key": "temp",
      "label": "Below freezing",
-     "status": "yes",
-     "detail": "30\u00b0F at Grouse Camp"
+     "status": "unknown",
+     "detail": null
     },
     {
      "key": "humidity",
@@ -1496,32 +1538,35 @@
      "lon": -121.06323,
      "elev_ft": 4340,
      "obs_time": "2026-12-30T00:00:00Z",
-     "temp_f": 28.9,
-     "temp_hi_24h_f": 31.1,
-     "temp_lo_24h_f": 26.1,
+     "offline": true,
+     "temp_f": null,
+     "temp_hi_24h_f": null,
+     "temp_lo_24h_f": null,
      "rh": null,
      "dewpoint_f": null,
      "wind_mph": null,
      "gust_mph": null,
      "wind_dir_deg": null,
      "wetbulb_f": null,
-     "snow_depth_in": 46,
-     "swe_in": 11.0,
-     "precip_6h_in": 0.2,
-     "precip_24h_in": 0.2,
-     "precip_72h_in": 0.3,
-     "swe_change_1h_in": 0.1,
-     "swe_change_6h_in": 0.1,
-     "swe_change_24h_in": 0.1,
-     "depth_change_24h_in": -1,
-     "depth_change_72h_in": -5,
-     "swe_change_72h_in": 0.2,
-     "snow_5d_in": 1.0,
-     "swe_hourly_in": [10.9,10.9,10.9,10.9,10.9,10.9,10.9,10.9,10.9,10.9,10.9,10.9,10.9,10.9,10.9,10.9,10.9,10.9,10.9,10.9,10.9,10.9,10.9,10.9,10.9,10.9,10.9,10.9,10.9,10.9,10.9,10.9,10.9,10.9,10.9,10.9,10.9,10.9,10.9,10.9,10.9,10.9,10.9,10.9,10.9,10.9,11.0,null],
-     "precip_hourly_in": [0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1,0.0,0.0,0.0,0.1,null],
+     "snow_depth_in": null,
+     "swe_in": null,
+     "precip_6h_in": null,
+     "precip_24h_in": null,
+     "precip_72h_in": null,
+     "swe_change_1h_in": null,
+     "swe_change_6h_in": null,
+     "swe_change_24h_in": null,
+     "depth_change_24h_in": null,
+     "depth_change_72h_in": null,
+     "swe_change_72h_in": null,
+     "snow_5d_in": null,
+     "swe_hourly_in": null,
+     "precip_hourly_in": null,
      "trust": {
-      "ok": true,
-      "reasons": []
+      "ok": false,
+      "reasons": [
+       "Data not updated since Dec 29, 4:00 PM PST"
+      ]
      }
     }
    ],
@@ -1529,20 +1574,20 @@
     {
      "key": "snow_72h",
      "label": "Snow in the last 72 h",
-     "status": "no",
-     "detail": "depth -5.0 in, SWE +0.20 in"
+     "status": "unknown",
+     "detail": null
     },
     {
      "key": "precip_72h",
      "label": "Precipitation in the last 72 h",
-     "status": "yes",
-     "detail": "0.30 in (0.20 in in 24 h)"
+     "status": "unknown",
+     "detail": null
     },
     {
      "key": "temp",
      "label": "Below freezing",
-     "status": "yes",
-     "detail": "29\u00b0F at Sasse Ridge"
+     "status": "unknown",
+     "detail": null
     },
     {
      "key": "humidity",
@@ -1580,32 +1625,35 @@
      "lon": -121.34162,
      "elev_ft": 3850,
      "obs_time": "2026-12-30T01:00:00Z",
-     "temp_f": 28.8,
-     "temp_hi_24h_f": 28.9,
-     "temp_lo_24h_f": 26.6,
+     "offline": true,
+     "temp_f": null,
+     "temp_hi_24h_f": null,
+     "temp_lo_24h_f": null,
      "rh": null,
      "dewpoint_f": null,
      "wind_mph": null,
      "gust_mph": null,
      "wind_dir_deg": null,
      "wetbulb_f": null,
-     "snow_depth_in": 46,
-     "swe_in": 10.0,
-     "precip_6h_in": 0.1,
-     "precip_24h_in": 0.1,
-     "precip_72h_in": 0.3,
-     "swe_change_1h_in": 0.0,
-     "swe_change_6h_in": 0.0,
-     "swe_change_24h_in": 0.0,
-     "depth_change_24h_in": -2,
-     "depth_change_72h_in": -4,
-     "swe_change_72h_in": 0.1,
-     "snow_5d_in": 0.0,
-     "swe_hourly_in": [10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0,10.0],
-     "precip_hourly_in": [0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1],
+     "snow_depth_in": null,
+     "swe_in": null,
+     "precip_6h_in": null,
+     "precip_24h_in": null,
+     "precip_72h_in": null,
+     "swe_change_1h_in": null,
+     "swe_change_6h_in": null,
+     "swe_change_24h_in": null,
+     "depth_change_24h_in": null,
+     "depth_change_72h_in": null,
+     "swe_change_72h_in": null,
+     "snow_5d_in": null,
+     "swe_hourly_in": null,
+     "precip_hourly_in": null,
      "trust": {
-      "ok": true,
-      "reasons": []
+      "ok": false,
+      "reasons": [
+       "Data not updated since Dec 29, 5:00 PM PST"
+      ]
      }
     }
    ],
@@ -1613,20 +1661,20 @@
     {
      "key": "snow_72h",
      "label": "Snow in the last 72 h",
-     "status": "no",
-     "detail": "depth -4.0 in, SWE +0.10 in"
+     "status": "unknown",
+     "detail": null
     },
     {
      "key": "precip_72h",
      "label": "Precipitation in the last 72 h",
-     "status": "yes",
-     "detail": "0.30 in (0.10 in in 24 h)"
+     "status": "unknown",
+     "detail": null
     },
     {
      "key": "temp",
      "label": "Below freezing",
-     "status": "yes",
-     "detail": "29\u00b0F at Stampede Pass"
+     "status": "unknown",
+     "detail": null
     },
     {
      "key": "humidity",
@@ -1675,32 +1723,35 @@
      "lon": -121.44213,
      "elev_ft": 4010,
      "obs_time": "2026-12-30T01:00:00Z",
-     "temp_f": 30.2,
-     "temp_hi_24h_f": 30.7,
-     "temp_lo_24h_f": 27.0,
+     "offline": true,
+     "temp_f": null,
+     "temp_hi_24h_f": null,
+     "temp_lo_24h_f": null,
      "rh": null,
      "dewpoint_f": null,
      "wind_mph": null,
      "gust_mph": null,
      "wind_dir_deg": null,
      "wetbulb_f": null,
-     "snow_depth_in": 50,
-     "swe_in": 14.9,
-     "precip_6h_in": 0.1,
-     "precip_24h_in": 0.0,
-     "precip_72h_in": 0.5,
-     "swe_change_1h_in": 0.0,
-     "swe_change_6h_in": 0.0,
-     "swe_change_24h_in": 0.0,
-     "depth_change_24h_in": -1,
-     "depth_change_72h_in": -2,
-     "swe_change_72h_in": 0.5,
-     "snow_5d_in": 2.0,
-     "swe_hourly_in": [14.9,14.9,14.9,14.9,14.9,14.9,14.9,14.9,14.9,14.9,14.9,14.9,14.9,14.9,14.9,14.9,14.9,14.9,14.9,14.9,14.9,14.9,14.9,14.9,14.9,14.9,14.9,14.9,14.9,14.9,14.9,14.9,14.9,14.9,14.9,14.9,14.9,14.9,14.9,14.9,14.9,14.9,14.9,14.9,14.9,14.9,14.9,14.9],
-     "precip_hourly_in": [0.0,0.0,0.0,0.0,0.0,0.1,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1,0.0,0.0,0.0,0.0,0.0,0.0,0.1,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1,0.0,0.0,0.0],
+     "snow_depth_in": null,
+     "swe_in": null,
+     "precip_6h_in": null,
+     "precip_24h_in": null,
+     "precip_72h_in": null,
+     "swe_change_1h_in": null,
+     "swe_change_6h_in": null,
+     "swe_change_24h_in": null,
+     "depth_change_24h_in": null,
+     "depth_change_72h_in": null,
+     "swe_change_72h_in": null,
+     "snow_5d_in": null,
+     "swe_hourly_in": null,
+     "precip_hourly_in": null,
      "trust": {
-      "ok": true,
-      "reasons": []
+      "ok": false,
+      "reasons": [
+       "Data not updated since Dec 29, 5:00 PM PST"
+      ]
      }
     }
    ],
@@ -1708,20 +1759,20 @@
     {
      "key": "snow_72h",
      "label": "Snow in the last 72 h",
-     "status": "yes",
-     "detail": "depth -2.0 in, SWE +0.50 in"
+     "status": "unknown",
+     "detail": null
     },
     {
      "key": "precip_72h",
      "label": "Precipitation in the last 72 h",
-     "status": "yes",
-     "detail": "0.50 in (0.00 in in 24 h)"
+     "status": "unknown",
+     "detail": null
     },
     {
      "key": "temp",
      "label": "Below freezing",
-     "status": "yes",
-     "detail": "30\u00b0F at Olallie Meadows"
+     "status": "unknown",
+     "detail": null
     },
     {
      "key": "humidity",
@@ -1833,7 +1884,7 @@
      "trust": {
       "ok": false,
       "reasons": [
-       "Snow depth rose 212 in but SWE and precipitation within 40 km only support about 20 in: reported 284 in, ignored"
+       "Snow depth rose 212 in but SWE and precipitation within 40 km only support about 9 in: reported 284 in, ignored"
       ]
      },
      "snow_depth_raw_in": 283.5
@@ -1860,7 +1911,7 @@
      "swe_in": null,
      "precip_6h_in": 0.0,
      "precip_24h_in": 0.0,
-     "precip_72h_in": 0.5,
+     "precip_72h_in": 0.44,
      "swe_change_1h_in": null,
      "swe_change_6h_in": null,
      "swe_change_24h_in": null,
@@ -1869,7 +1920,7 @@
      "swe_change_72h_in": null,
      "snow_5d_in": 1.58,
      "swe_hourly_in": null,
-     "precip_hourly_in": [0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],
+     "precip_hourly_in": [0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,null],
      "trust": {
       "ok": true,
       "reasons": []
@@ -1887,7 +1938,7 @@
      "key": "precip_72h",
      "label": "Precipitation in the last 72 h",
      "status": "yes",
-     "detail": "0.50 in (0.00 in in 24 h)"
+     "detail": "0.44 in (0.00 in in 24 h)"
     },
     {
      "key": "temp",
@@ -1975,7 +2026,7 @@
      "elev_ft": 6230,
      "obs_time": "2026-12-30T01:00:00Z",
      "temp_f": 25.3,
-     "temp_hi_24h_f": 29.2,
+     "temp_hi_24h_f": 28.4,
      "temp_lo_24h_f": 25.1,
      "rh": 95.0,
      "dewpoint_f": 24.0,
@@ -2048,32 +2099,35 @@
      "lon": -121.4827,
      "elev_ft": 5400,
      "obs_time": "2026-12-30T01:00:00Z",
-     "temp_f": 29.8,
-     "temp_hi_24h_f": 31.6,
-     "temp_lo_24h_f": 27.5,
+     "offline": true,
+     "temp_f": null,
+     "temp_hi_24h_f": null,
+     "temp_lo_24h_f": null,
      "rh": null,
      "dewpoint_f": null,
      "wind_mph": null,
      "gust_mph": null,
      "wind_dir_deg": null,
      "wetbulb_f": null,
-     "snow_depth_in": 91,
-     "swe_in": 24.3,
-     "precip_6h_in": 0.1,
-     "precip_24h_in": 0.2,
-     "precip_72h_in": 1.0,
-     "swe_change_1h_in": 0.1,
-     "swe_change_6h_in": 0.2,
-     "swe_change_24h_in": 0.5,
-     "depth_change_24h_in": 2,
-     "depth_change_72h_in": 0,
-     "swe_change_72h_in": 1.3,
-     "snow_5d_in": 7.0,
-     "swe_hourly_in": [23.7,23.7,23.7,23.7,23.7,23.8,23.8,23.8,23.8,23.8,23.8,23.8,23.8,23.8,23.8,23.8,23.8,23.8,23.8,23.8,23.8,23.8,23.8,null,23.8,23.8,23.8,23.8,23.8,23.8,23.8,23.9,23.9,24.0,24.0,24.0,24.0,24.0,24.0,24.0,24.0,24.1,24.1,24.1,24.1,24.2,24.2,24.3],
-     "precip_hourly_in": [0.0,0.1,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,null,null,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1],
+     "snow_depth_in": null,
+     "swe_in": null,
+     "precip_6h_in": null,
+     "precip_24h_in": null,
+     "precip_72h_in": null,
+     "swe_change_1h_in": null,
+     "swe_change_6h_in": null,
+     "swe_change_24h_in": null,
+     "depth_change_24h_in": null,
+     "depth_change_72h_in": null,
+     "swe_change_72h_in": null,
+     "snow_5d_in": null,
+     "swe_hourly_in": null,
+     "precip_hourly_in": null,
      "trust": {
-      "ok": true,
-      "reasons": []
+      "ok": false,
+      "reasons": [
+       "Data not updated since Dec 29, 5:00 PM PST"
+      ]
      }
     },
     {
@@ -2098,7 +2152,7 @@
      "swe_in": null,
      "precip_6h_in": 0.01,
      "precip_24h_in": 0.16,
-     "precip_72h_in": 0.41,
+     "precip_72h_in": 0.38,
      "swe_change_1h_in": null,
      "swe_change_6h_in": null,
      "swe_change_24h_in": null,
@@ -2107,7 +2161,7 @@
      "swe_change_72h_in": null,
      "snow_5d_in": 4.76,
      "swe_hourly_in": null,
-     "precip_hourly_in": [0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.02,0.0,0.02,0.01,0.01,0.0,0.01,0.0,0.01,0.0,0.03,0.01,0.02,0.01,0.0,0.0,0.0,0.0,0.01,0.0],
+     "precip_hourly_in": [0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.02,0.0,0.02,0.01,0.01,0.0,0.01,0.0,0.01,0.0,0.03,0.01,0.02,0.01,0.0,0.0,0.0,0.0,0.01,0.0,null],
      "trust": {
       "ok": true,
       "reasons": []
@@ -2118,14 +2172,14 @@
     {
      "key": "snow_72h",
      "label": "Snow in the last 72 h",
-     "status": "yes",
-     "detail": "depth +0.0 in, SWE +1.30 in"
+     "status": "no",
+     "detail": "depth -0.1 in"
     },
     {
      "key": "precip_72h",
      "label": "Precipitation in the last 72 h",
      "status": "yes",
-     "detail": "1.00 in (0.20 in in 24 h)"
+     "detail": "0.38 in (0.16 in in 24 h)"
     },
     {
      "key": "temp",
@@ -2235,7 +2289,7 @@
      "swe_in": null,
      "precip_6h_in": 0.29,
      "precip_24h_in": 0.46,
-     "precip_72h_in": 1.17,
+     "precip_72h_in": 1.1,
      "swe_change_1h_in": null,
      "swe_change_6h_in": null,
      "swe_change_24h_in": null,
@@ -2244,7 +2298,7 @@
      "swe_change_72h_in": null,
      "snow_5d_in": 6.5,
      "swe_hourly_in": null,
-     "precip_hourly_in": [0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.01,0.05,0.03,0.02,0.02,0.02,0.01,0.0,0.0,0.01,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.04,0.06,0.09,0.1],
+     "precip_hourly_in": [0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.01,0.05,0.03,0.02,0.02,0.02,0.01,0.0,0.0,0.01,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.04,0.06,0.09,0.1,null],
      "trust": {
       "ok": true,
       "reasons": []
@@ -2259,32 +2313,35 @@
      "lon": -121.74767,
      "elev_ft": 5150,
      "obs_time": "2026-12-30T00:00:00Z",
-     "temp_f": 29.8,
-     "temp_hi_24h_f": 32.9,
-     "temp_lo_24h_f": 29.8,
+     "offline": true,
+     "temp_f": null,
+     "temp_hi_24h_f": null,
+     "temp_lo_24h_f": null,
      "rh": null,
      "dewpoint_f": null,
      "wind_mph": null,
      "gust_mph": null,
      "wind_dir_deg": null,
      "wetbulb_f": null,
-     "snow_depth_in": 84,
-     "swe_in": 21.9,
-     "precip_6h_in": 0.2,
-     "precip_24h_in": 0.3,
-     "precip_72h_in": 1.2,
-     "swe_change_1h_in": 0.1,
-     "swe_change_6h_in": 0.3,
-     "swe_change_24h_in": 0.5,
-     "depth_change_24h_in": 2,
-     "depth_change_72h_in": 2,
-     "swe_change_72h_in": 1.4,
-     "snow_5d_in": 4.0,
-     "swe_hourly_in": [21.3,21.3,21.3,21.3,21.3,21.3,21.3,21.3,21.3,21.3,21.3,21.3,21.3,21.3,21.3,21.3,21.4,21.4,21.4,21.4,21.4,21.4,21.4,21.4,21.4,21.4,21.4,21.4,21.5,21.5,21.5,21.6,21.6,21.6,21.6,21.6,21.6,21.6,21.6,21.6,21.6,21.6,21.6,21.7,21.7,21.8,21.9,null],
-     "precip_hourly_in": [0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1,0.0,0.0,0.0,0.0,0.0,0.0,0.1,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1,0.0,0.0,0.0,0.1,null],
+     "snow_depth_in": null,
+     "swe_in": null,
+     "precip_6h_in": null,
+     "precip_24h_in": null,
+     "precip_72h_in": null,
+     "swe_change_1h_in": null,
+     "swe_change_6h_in": null,
+     "swe_change_24h_in": null,
+     "depth_change_24h_in": null,
+     "depth_change_72h_in": null,
+     "swe_change_72h_in": null,
+     "snow_5d_in": null,
+     "swe_hourly_in": null,
+     "precip_hourly_in": null,
      "trust": {
-      "ok": true,
-      "reasons": []
+      "ok": false,
+      "reasons": [
+       "Data not updated since Dec 29, 4:00 PM PST"
+      ]
      }
     }
    ],
@@ -2292,32 +2349,32 @@
     {
      "key": "snow_72h",
      "label": "Snow in the last 72 h",
-     "status": "yes",
-     "detail": "depth +2.0 in, SWE +1.40 in"
+     "status": "no",
+     "detail": "depth +1.7 in"
     },
     {
      "key": "precip_72h",
      "label": "Precipitation in the last 72 h",
      "status": "yes",
-     "detail": "1.20 in (0.46 in in 24 h)"
+     "detail": "1.10 in (0.46 in in 24 h)"
     },
     {
      "key": "temp",
      "label": "Below freezing",
      "status": "yes",
-     "detail": "30\u00b0F at Paradise"
+     "detail": "16\u00b0F at Camp Muir"
     },
     {
      "key": "humidity",
      "label": "High humidity",
-     "status": "unknown",
-     "detail": null
+     "status": "yes",
+     "detail": "92% RH"
     },
     {
      "key": "visibility",
      "label": "Possible low visibility (fog/cloud)",
-     "status": "unknown",
-     "detail": null
+     "status": "yes",
+     "detail": "temp and dew point 1.8\u00b0F apart"
     }
    ]
   },
@@ -2343,32 +2400,35 @@
      "lon": -122.18402,
      "elev_ft": 4440,
      "obs_time": "2026-12-30T01:00:00Z",
-     "temp_f": 32.7,
-     "temp_hi_24h_f": 34.2,
-     "temp_lo_24h_f": 32.4,
+     "offline": true,
+     "temp_f": null,
+     "temp_hi_24h_f": null,
+     "temp_lo_24h_f": null,
      "rh": null,
      "dewpoint_f": null,
      "wind_mph": null,
      "gust_mph": null,
      "wind_dir_deg": null,
      "wetbulb_f": null,
-     "snow_depth_in": 83,
-     "swe_in": 25.4,
-     "precip_6h_in": 0.2,
-     "precip_24h_in": 0.9,
-     "precip_72h_in": 3.1,
-     "swe_change_1h_in": 0.1,
-     "swe_change_6h_in": 0.3,
-     "swe_change_24h_in": 1.2,
-     "depth_change_24h_in": 2,
-     "depth_change_72h_in": 3,
-     "swe_change_72h_in": 3.5,
-     "snow_5d_in": 21.0,
-     "swe_hourly_in": [24.1,24.1,24.1,24.1,24.1,24.1,24.1,24.1,24.1,24.1,24.1,24.1,24.1,24.1,24.1,24.1,24.1,24.1,24.1,24.1,24.1,24.1,24.1,24.2,24.3,24.3,24.4,24.4,24.5,24.6,24.6,24.7,24.8,24.9,25.0,25.0,25.1,25.1,25.1,25.0,25.1,25.1,25.1,25.1,25.2,25.3,25.3,25.4],
-     "precip_hourly_in": [0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1,0.0,0.0,0.1,0.0,0.1,0.1,0.0,0.1,0.1,0.0,0.1,0.1,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1,0.0,0.1,0.0,0.0],
+     "snow_depth_in": null,
+     "swe_in": null,
+     "precip_6h_in": null,
+     "precip_24h_in": null,
+     "precip_72h_in": null,
+     "swe_change_1h_in": null,
+     "swe_change_6h_in": null,
+     "swe_change_24h_in": null,
+     "depth_change_24h_in": null,
+     "depth_change_72h_in": null,
+     "swe_change_72h_in": null,
+     "snow_5d_in": null,
+     "swe_hourly_in": null,
+     "precip_hourly_in": null,
      "trust": {
-      "ok": true,
-      "reasons": []
+      "ok": false,
+      "reasons": [
+       "Data not updated since Dec 29, 5:00 PM PST"
+      ]
      }
     }
    ],
@@ -2376,20 +2436,20 @@
     {
      "key": "snow_72h",
      "label": "Snow in the last 72 h",
-     "status": "yes",
-     "detail": "depth +3.0 in, SWE +3.50 in"
+     "status": "unknown",
+     "detail": null
     },
     {
      "key": "precip_72h",
      "label": "Precipitation in the last 72 h",
-     "status": "yes",
-     "detail": "3.10 in (0.90 in in 24 h)"
+     "status": "unknown",
+     "detail": null
     },
     {
      "key": "temp",
      "label": "Below freezing",
-     "status": "no",
-     "detail": "33\u00b0F at Swift Creek"
+     "status": "unknown",
+     "detail": null
     },
     {
      "key": "humidity",
@@ -2433,32 +2493,35 @@
      "lon": -121.38643,
      "elev_ft": 5800,
      "obs_time": "2026-12-30T00:00:00Z",
-     "temp_f": 26.6,
-     "temp_hi_24h_f": 28.6,
-     "temp_lo_24h_f": 25.5,
+     "offline": true,
+     "temp_f": null,
+     "temp_hi_24h_f": null,
+     "temp_lo_24h_f": null,
      "rh": null,
      "dewpoint_f": null,
      "wind_mph": null,
      "gust_mph": null,
      "wind_dir_deg": null,
      "wetbulb_f": null,
-     "snow_depth_in": 82,
-     "swe_in": 22.5,
-     "precip_6h_in": 0.1,
-     "precip_24h_in": 0.1,
+     "snow_depth_in": null,
+     "swe_in": null,
+     "precip_6h_in": null,
+     "precip_24h_in": null,
      "precip_72h_in": null,
-     "swe_change_1h_in": 0.1,
-     "swe_change_6h_in": 0.2,
-     "swe_change_24h_in": 0.2,
-     "depth_change_24h_in": -1,
-     "depth_change_72h_in": -4,
-     "swe_change_72h_in": 0.6,
-     "snow_5d_in": 6.0,
-     "swe_hourly_in": [22.3,22.3,22.3,22.3,22.3,22.3,22.3,22.3,22.3,22.3,22.3,22.3,22.3,22.2,22.3,22.3,22.3,22.3,22.3,22.3,22.3,22.3,22.3,22.3,22.3,22.3,22.3,22.3,22.3,22.3,22.3,22.2,22.3,22.3,22.3,22.3,22.3,22.3,22.3,22.3,22.3,22.3,22.3,22.3,22.3,22.4,22.5,null],
-     "precip_hourly_in": [null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1,null],
+     "swe_change_1h_in": null,
+     "swe_change_6h_in": null,
+     "swe_change_24h_in": null,
+     "depth_change_24h_in": null,
+     "depth_change_72h_in": null,
+     "swe_change_72h_in": null,
+     "snow_5d_in": null,
+     "swe_hourly_in": null,
+     "precip_hourly_in": null,
      "trust": {
-      "ok": true,
-      "reasons": []
+      "ok": false,
+      "reasons": [
+       "Data not updated since Dec 29, 4:00 PM PST"
+      ]
      }
     },
     {
@@ -2483,7 +2546,7 @@
      "swe_in": null,
      "precip_6h_in": 0.16,
      "precip_24h_in": 0.18,
-     "precip_72h_in": 0.38,
+     "precip_72h_in": 0.36,
      "swe_change_1h_in": null,
      "swe_change_6h_in": null,
      "swe_change_24h_in": null,
@@ -2492,7 +2555,7 @@
      "swe_change_72h_in": null,
      "snow_5d_in": 5.4,
      "swe_hourly_in": null,
-     "precip_hourly_in": [0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.01,0.01,0.0,0.0,0.0,0.01,0.03,0.06,0.06],
+     "precip_hourly_in": [0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.01,0.01,0.0,0.0,0.0,0.01,0.03,0.06,0.06,null],
      "trust": {
       "ok": true,
       "reasons": []
@@ -2546,32 +2609,35 @@
      "lon": -121.38153,
      "elev_ft": 4440,
      "obs_time": "2026-12-30T01:00:00Z",
-     "temp_f": 29.1,
-     "temp_hi_24h_f": 31.3,
-     "temp_lo_24h_f": 26.4,
+     "offline": true,
+     "temp_f": null,
+     "temp_hi_24h_f": null,
+     "temp_lo_24h_f": null,
      "rh": null,
      "dewpoint_f": null,
      "wind_mph": null,
      "gust_mph": null,
      "wind_dir_deg": null,
      "wetbulb_f": null,
-     "snow_depth_in": 43,
-     "swe_in": 10.3,
-     "precip_6h_in": 0.2,
-     "precip_24h_in": 0.3,
-     "precip_72h_in": 0.5,
-     "swe_change_1h_in": 0.1,
-     "swe_change_6h_in": 0.2,
-     "swe_change_24h_in": 0.2,
-     "depth_change_24h_in": 1,
-     "depth_change_72h_in": -1,
-     "swe_change_72h_in": 0.5,
-     "snow_5d_in": 6.0,
-     "swe_hourly_in": [10.1,10.1,10.1,10.1,10.1,10.1,10.1,10.1,10.1,10.1,10.1,10.1,10.1,10.1,10.1,10.1,10.1,10.1,10.1,10.1,10.1,10.1,10.1,10.1,10.1,10.1,10.1,10.1,10.1,10.1,10.1,10.1,10.1,10.1,10.1,10.1,10.1,10.1,10.1,10.1,10.1,10.1,10.1,10.1,10.1,10.2,10.2,10.3],
-     "precip_hourly_in": [0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1,0.0,0.1,0.0,0.0,0.0,0.0,0.0,0.0,0.1,0.1],
+     "snow_depth_in": null,
+     "swe_in": null,
+     "precip_6h_in": null,
+     "precip_24h_in": null,
+     "precip_72h_in": null,
+     "swe_change_1h_in": null,
+     "swe_change_6h_in": null,
+     "swe_change_24h_in": null,
+     "depth_change_24h_in": null,
+     "depth_change_72h_in": null,
+     "swe_change_72h_in": null,
+     "snow_5d_in": null,
+     "swe_hourly_in": null,
+     "precip_hourly_in": null,
      "trust": {
-      "ok": true,
-      "reasons": []
+      "ok": false,
+      "reasons": [
+       "Data not updated since Dec 29, 5:00 PM PST"
+      ]
      }
     }
    ],
@@ -2579,32 +2645,32 @@
     {
      "key": "snow_72h",
      "label": "Snow in the last 72 h",
-     "status": "yes",
-     "detail": "depth -1.0 in, SWE +0.60 in"
+     "status": "no",
+     "detail": "depth -3.3 in"
     },
     {
      "key": "precip_72h",
      "label": "Precipitation in the last 72 h",
      "status": "yes",
-     "detail": "0.50 in (0.30 in in 24 h)"
+     "detail": "0.36 in (0.18 in in 24 h)"
     },
     {
      "key": "temp",
      "label": "Below freezing",
      "status": "yes",
-     "detail": "29\u00b0F at White Pass E.S."
+     "detail": "27\u00b0F at White Pass Upper"
     },
     {
      "key": "humidity",
      "label": "High humidity",
-     "status": "unknown",
-     "detail": null
+     "status": "yes",
+     "detail": "94% RH"
     },
     {
      "key": "visibility",
      "label": "Possible low visibility (fog/cloud)",
-     "status": "unknown",
-     "detail": null
+     "status": "yes",
+     "detail": "temp and dew point 1.4\u00b0F apart"
     }
    ]
   },
@@ -2667,32 +2733,35 @@
      "lon": -121.76345,
      "elev_ft": 4280,
      "obs_time": "2026-12-30T00:00:00Z",
-     "temp_f": 31.8,
-     "temp_hi_24h_f": 32.7,
-     "temp_lo_24h_f": 30.6,
+     "offline": true,
+     "temp_f": null,
+     "temp_hi_24h_f": null,
+     "temp_lo_24h_f": null,
      "rh": null,
      "dewpoint_f": null,
      "wind_mph": null,
      "gust_mph": null,
      "wind_dir_deg": null,
      "wetbulb_f": null,
-     "snow_depth_in": 73,
-     "swe_in": 17.2,
-     "precip_6h_in": 0.6,
-     "precip_24h_in": 0.7,
-     "precip_72h_in": 1.5,
-     "swe_change_1h_in": 0.2,
-     "swe_change_6h_in": 0.7,
-     "swe_change_24h_in": 0.8,
-     "depth_change_24h_in": -5,
-     "depth_change_72h_in": 5,
-     "swe_change_72h_in": 1.4,
-     "snow_5d_in": 18.0,
-     "swe_hourly_in": [16.5,16.5,16.5,16.5,16.5,16.5,16.5,16.5,16.5,16.5,16.5,16.4,16.5,16.5,16.4,16.5,16.4,16.4,16.4,16.5,16.5,16.4,16.4,16.4,16.4,16.4,16.4,16.4,16.4,16.4,16.5,16.5,16.5,16.5,16.5,16.5,16.5,16.5,16.5,16.5,16.5,16.5,16.5,16.6,16.8,17.0,17.2,null],
-     "precip_hourly_in": [0.0,0.0,0.0,0.0,0.0,0.0,0.1,0.0,0.1,0.0,0.0,0.0,0.0,0.1,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1,0.0,0.0,0.0,0.0,0.0,0.1,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1,0.0,0.0,0.1,0.0,0.0,0.0,0.1,0.2,0.1,0.2,null],
+     "snow_depth_in": null,
+     "swe_in": null,
+     "precip_6h_in": null,
+     "precip_24h_in": null,
+     "precip_72h_in": null,
+     "swe_change_1h_in": null,
+     "swe_change_6h_in": null,
+     "swe_change_24h_in": null,
+     "depth_change_24h_in": null,
+     "depth_change_72h_in": null,
+     "swe_change_72h_in": null,
+     "snow_5d_in": null,
+     "swe_hourly_in": null,
+     "precip_hourly_in": null,
      "trust": {
-      "ok": true,
-      "reasons": []
+      "ok": false,
+      "reasons": [
+       "Data not updated since Dec 29, 4:00 PM PST"
+      ]
      }
     }
    ],
@@ -2700,20 +2769,20 @@
     {
      "key": "snow_72h",
      "label": "Snow in the last 72 h",
-     "status": "yes",
-     "detail": "depth +5.0 in, SWE +1.40 in"
+     "status": "no",
+     "detail": "depth +0.0 in"
     },
     {
      "key": "precip_72h",
      "label": "Precipitation in the last 72 h",
-     "status": "yes",
-     "detail": "1.50 in (0.70 in in 24 h)"
+     "status": "unknown",
+     "detail": null
     },
     {
      "key": "temp",
      "label": "Below freezing",
      "status": "yes",
-     "detail": "32\u00b0F at Surprise Lakes"
+     "detail": "30\u00b0F at Potato Hill"
     },
     {
      "key": "humidity",
@@ -2763,7 +2832,7 @@
      "elev_ft": 6990,
      "obs_time": "2026-12-30T01:00:00Z",
      "temp_f": 25.0,
-     "temp_hi_24h_f": 28.1,
+     "temp_hi_24h_f": 27.8,
      "temp_lo_24h_f": 23.4,
      "rh": 98.0,
      "dewpoint_f": 24.5,
@@ -2800,7 +2869,7 @@
      "elev_ft": 5380,
      "obs_time": "2026-12-30T01:00:00Z",
      "temp_f": 29.3,
-     "temp_hi_24h_f": 32.8,
+     "temp_hi_24h_f": 32.4,
      "temp_lo_24h_f": 28.0,
      "rh": 94.0,
      "dewpoint_f": 27.8,
@@ -2810,9 +2879,9 @@
      "wetbulb_f": 28.2,
      "snow_depth_in": 72.0,
      "swe_in": null,
-     "precip_6h_in": 0.57,
+     "precip_6h_in": 0.53,
      "precip_24h_in": 0.74,
-     "precip_72h_in": 1.15,
+     "precip_72h_in": 1.09,
      "swe_change_1h_in": null,
      "swe_change_6h_in": null,
      "swe_change_24h_in": null,
@@ -2821,7 +2890,7 @@
      "swe_change_72h_in": null,
      "snow_5d_in": 7.89,
      "swe_hourly_in": null,
-     "precip_hourly_in": [0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.03,0.01,0.0,0.03,0.04,0.01,0.0,0.03,0.01,0.01,0.0,0.0,0.0,0.0,0.0,0.0,0.04,0.03,0.08,0.11,0.16,0.15],
+     "precip_hourly_in": [0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.03,0.01,0.0,0.03,0.04,0.01,0.0,0.03,0.01,0.01,0.0,0.0,0.0,0.0,0.0,0.0,0.04,0.03,0.08,0.11,0.16,0.15,null],
      "trust": {
       "ok": true,
       "reasons": []
@@ -2835,16 +2904,16 @@
      "lat": 45.32097,
      "lon": -121.7158,
      "elev_ft": 5370,
-     "obs_time": "2026-12-30T00:00:00Z",
-     "temp_f": 29.1,
-     "temp_hi_24h_f": 32.2,
+     "obs_time": "2026-12-30T01:00:00Z",
+     "temp_f": 29.3,
+     "temp_hi_24h_f": 31.8,
      "temp_lo_24h_f": 28.0,
      "rh": 100.0,
-     "dewpoint_f": 29.1,
+     "dewpoint_f": 29.3,
      "wind_mph": null,
      "gust_mph": null,
      "wind_dir_deg": null,
-     "wetbulb_f": 28.7,
+     "wetbulb_f": 28.9,
      "snow_depth_in": 68.0,
      "swe_in": null,
      "precip_6h_in": null,
@@ -2856,7 +2925,7 @@
      "depth_change_24h_in": 2.0,
      "depth_change_72h_in": 0.0,
      "swe_change_72h_in": null,
-     "snow_5d_in": 5.0,
+     "snow_5d_in": 6.0,
      "swe_hourly_in": null,
      "precip_hourly_in": null,
      "trust": {
@@ -2876,7 +2945,7 @@
      "key": "precip_72h",
      "label": "Precipitation in the last 72 h",
      "status": "yes",
-     "detail": "1.15 in (0.74 in in 24 h)"
+     "detail": "1.09 in (0.74 in in 24 h)"
     },
     {
      "key": "temp",
