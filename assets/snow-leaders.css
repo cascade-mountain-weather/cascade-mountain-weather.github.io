@@ -1,6 +1,7 @@
 /* Leaderboard: three stacked rows (snowfall, precipitation, coldest), a label on the left and the five leading areas beside it. */
 .sl { margin: 0 0 var(--card-gap, 1rem); background: #fff; border-radius: var(--radius, 12px); box-shadow: var(--shadow, 0 2px 8px rgba(0,0,0,.1)); overflow: hidden; }
 .sl[hidden] { display: none; }
+.sl-rows:empty { min-height: 190px; }   /* holds its place while the data loads */
 .sl-title { margin: 0; padding: .35rem .75rem; border: 0; background: #fff; color: var(--navy); font-size: .95rem; font-weight: 800; line-height: 1.2; text-align: left; }
 .sl-title small { font-size: var(--text-min); font-weight: 600; color: var(--muted); margin-left: .35rem; }
 .sl-row { display: flex; align-items: stretch; }

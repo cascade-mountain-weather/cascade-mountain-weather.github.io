@@ -104,14 +104,18 @@
         if (usable(pnwRemote)) {
             pnw = loopView(pnwRemote, f => `${REMOTE}/${f.file}?v=${bust}`);
         } else {   // the older copy kept in the site itself
-            const m = usable(await getJSON(`${LOCAL}/satellite_manifest.json?v=${Date.now()}`));
+            let m = usable(await getJSON(`${LOCAL}/satellite_manifest.json?v=${Date.now()}`));
+            if (m && !(Date.now() - new Date(m.updated_utc) < 12 * 36e5)) m = null;   // an old copy must not pass for the current sky
             if (m) { const ver = encodeURIComponent(m.updated_utc || Date.now()); pnw = loopView(m, f => `${LOCAL}/frames/${f.file}?v=${ver}`); }
-            else pnw = { hours: [null], urlFor: () => `${LOCAL}/latest_frame.webp?v=${Date.now()}`, latestNote: 'The loop is not available right now; this is the latest single frame.' };
         }
         const am = usable(amRemote) ? loopView(amRemote, f => `${REMOTE}/airmass/${f.file}?v=${bust}`) : null;
         const layers = buildOverlay(geo, live);
 
-        const products = [{ value: 'pnw', label: 'Pacific Northwest: true color + radar' }];
+        if (!pnw && !am) {
+            root.innerHTML = `<p>The satellite loops are not available right now. <a href="${INFO.pnw.sourceUrl}" target="_blank" rel="noopener noreferrer">See the live loop at College of DuPage</a>.</p>`;
+            return;
+        }
+        const products = pnw ? [{ value: 'pnw', label: 'Pacific Northwest: true color + radar' }] : [];
         if (am) products.push({ value: 'airmass', label: 'Northeast Pacific: air mass' });
         const OVERLAYS = [
             { value: 'areas', label: 'Zones and areas' },

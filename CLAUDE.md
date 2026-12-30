@@ -18,9 +18,10 @@ Areas covered: Mt. Baker, Stevens Pass, Snoqualmie Pass, Blewett Pass, Crystal, 
 - `tools/model-tools-current-weather.html` is now only a redirect to the live conditions map (the old current-weather table and its hourly bot were removed). `scripts/collect_weather_data.py` is retired and kept only for its station mapping.
 - **Secrets:** never commit tokens. The Synoptic token is the `SYNOPTIC_TOKEN` repository secret (Settings > Secrets and variables > Actions); `collect_live_conditions.py` reads it from the environment and exits if it is missing. To run them locally, set the variable first. Workflows declare `permissions: contents: write` explicitly. CDN scripts and stylesheets carry `integrity` hashes; if you change a CDN version, recompute the hash (`openssl dgst -sha384 -binary FILE | openssl base64 -A`). Links that open a new tab need `rel="noopener noreferrer"`.
 - `data/`, `scripts/`, `cascade_weather_app/`: excluded from the Jekyll build entirely (Python/Flutter inputs, not served).
-- PWA: `manifest.json`, `service-worker.js`. Bump the cache version in `service-worker.js` if cached assets change. Always network first; pages people have opened (last 40) are kept only as an offline copy, so live data and avalanche ratings are never served stale to someone online.
+- PWA: `manifest.json`, `service-worker.js`. Bump the cache version in `service-worker.js` if cached assets change. Always network first. Pages people have opened (last 40) are kept as an offline copy, also shown when the network has not answered after 4 seconds, always with a dated "Saved copy" bar (`labelled()`). Data files never take that 4-second shortcut.
 - `sitemap.xml` is now generated at build time by the `jekyll-sitemap` plugin — it is **not** a source file and must not be hand-edited or committed; `scripts/generate_sitemap.py` and its workflow were removed.
 - **Sign-up pop-up**: `_includes/mailchimp.html` loads Mailchimp only on a visitor's second page or after 45 seconds, then not for 60 days (Mailchimp's own settings show it on every visit). `?signup=test` shows it right away.
+- **Privacy page**: `privacy.html`, linked in the footer. Update it when a service that collects anything is added or removed.
 - **App tip**: `_includes/app-tip.html` shows phone visitors once how to put the site on their home screen; closing it is remembered for good (localStorage `cmw-app-tip`). It skips any visit where the sign-up pop-up is due, so it reads `cmw-signup-next`. `?app=iphone` or `?app=android` shows it right away.
 
 ## Notes loaded only when needed
@@ -29,7 +30,7 @@ Areas covered: Mt. Baker, Stevens Pass, Snoqualmie Pass, Blewett Pass, Crystal, 
 
 ## Checking a change
 
-- `python scripts/check_site.py --quick` (build, links, alt text; under a minute) after any edit to pages, posts or includes.
+- `python scripts/check_site.py --quick` (build, links, alt text, and that no post loads over 1 MB of images up front; under a minute) after any edit to pages, posts or includes.
 - For a visible change: `--baseline` first, make the change, then run it again (about 2 minutes, or name pages with `--only home,post`) and look at the images it lists as changed. Do not call a visible change done before this passes.
 - Outside hosts are blocked in those screenshots, so check the forecast tools and satellite loop in a real browser too.
 
@@ -50,6 +51,7 @@ Ruby/Jekyll are installed locally. From the repo root: `jekyll build` (or `bundl
 ## Git and workflow
 
 - Remotes: `origin` = cascade-mountain-weather.github.io, `upstream` = Cascski-Alpine-Insights. Default branch is `main`. Danny works on branch `danny` (a `clinton` branch also exists) and merges via PR into `main`.
+- **Failing jobs:** `job_alerts.yml` (`scripts/check_jobs.py`) opens an issue labeled `job-failing` when a job keeps failing and closes it when it recovers. `map_check.yml` tests the outside map sources weekly. The model-data job has no schedule of its own: something outside the repo starts it every 6 hours.
 - Bots push constantly to `main` ("Update weather data [skip ci]", "Update GFS plot", "Update satellite looper assets"). Expect `git pull --rebase` before pushing, and never hand-resolve conflicts in the auto-generated files by editing them, just take the bot's version.
 - Commit messages are short and lowercase-ish (e.g. "posting this week's forecast", "update latest post").
 

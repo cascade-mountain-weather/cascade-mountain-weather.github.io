@@ -1,0 +1,19 @@
+---
+layout: page
+title: "Page not found"
+description: "That page is not here. Find the latest Washington Cascades ski forecast, area pages and live conditions."
+permalink: /404.html
+sitemap: false
+noindex: true
+---
+<section>
+    <h1 class="PlotTitle">That page isn&rsquo;t here</h1>
+    <p>The address may have changed, or the link may have a typo. Try one of these:</p>
+    <ul>
+        <li><a href="{{ site.posts.first.url | relative_url }}">Latest weekend forecast</a></li>
+        <li><a href="{{ '/posts/archive.html' | relative_url }}">Previous forecasts</a></li>
+        <li><a href="{{ '/areas.html' | relative_url }}">Areas we cover</a></li>
+        <li><a href="{{ '/tools/conditions-map.html' | relative_url }}">Live conditions map</a></li>
+        <li><a href="{{ '/model-tools.html' | relative_url }}">Forecast tools</a></li>
+    </ul>
+</section>

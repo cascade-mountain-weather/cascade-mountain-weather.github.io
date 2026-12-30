@@ -13,7 +13,7 @@
     // Offline detection and warning
     (function() {
         function showOfflineWarning() {
-            const existing = document.getElementById('offline-notice');
+            const existing = document.getElementById('offline-notice') || document.getElementById('saved-notice');   // the service worker's own label
             if (existing) return;
 
             const notice = document.createElement('div');
@@ -40,5 +40,24 @@
         window.addEventListener('online', hideOfflineWarning);
         window.addEventListener('offline', showOfflineWarning);
         checkConnection();
+    })();
+
+    // How fast the page was for this visitor, sent once to Google Analytics as they leave (event "page_speed"):
+    // largest_paint_ms (Google calls under 2500 good) and layout_shift (under 0.1 is good).
+    (function () {
+        if (!window.PerformanceObserver || typeof gtag !== 'function') return;
+        let paint = 0, worst = 0, run = 0, start = 0, last = 0, sent = false;
+        const watch = (type, fn) => { try { new PerformanceObserver(l => l.getEntries().forEach(fn)).observe({ type, buffered: true }); } catch (e) { /* not supported */ } };
+        watch('largest-contentful-paint', e => { paint = e.startTime; });
+        watch('layout-shift', e => {
+            if (e.hadRecentInput) return;
+            if (e.startTime - last > 1000 || e.startTime - start > 5000) { run = 0; start = e.startTime; }
+            last = e.startTime; run += e.value; worst = Math.max(worst, run);
+        });
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState !== 'hidden' || sent || !paint) return;
+            sent = true;
+            gtag('event', 'page_speed', { send_to: 'G-4ZQLW3ZS2F', largest_paint_ms: Math.round(paint), layout_shift: Math.round(worst * 1000) / 1000, transport_type: 'beacon' });
+        });
     })();
 </script>

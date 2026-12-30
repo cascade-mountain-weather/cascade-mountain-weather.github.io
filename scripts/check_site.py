@@ -2,7 +2,7 @@
 
     python scripts/check_site.py --baseline   save the current look (do this before a UI change)
     python scripts/check_site.py              build, check, and compare with the saved look
-    python scripts/check_site.py --quick      build and links only (no browser)
+    python scripts/check_site.py --quick      build, links and post weight only (no browser)
     python scripts/check_site.py --only home,post   just those pages (names in PAGES below)
 
 Exit code 1 means a FAIL line. "changed" lines are not failures: open the two images and decide.
@@ -166,6 +166,23 @@ def links():
     return fails, notes
 
 
+MAX_POST_MB = 1.0   # images a post may load before the reader scrolls
+
+
+def weights():
+    """Posts whose up-front images (not loading="lazy") are too heavy for a phone. web_figures.py fixes them."""
+    from bs4 import BeautifulSoup
+    heavy = []
+    for f in sorted((SITE / "posts").glob("20*.html")):
+        art = BeautifulSoup(f.read_text(encoding="utf-8"), "html.parser").select_one("article.post")
+        srcs = {i["src"] for i in art.select("img[src]") if i.get("loading") != "lazy"} if art else ()
+        files = [p for p in (ROOT / "assets/images" / unquote(s.split("assets/images/")[1].split("?")[0]) for s in srcs if "assets/images/" in s) if p.is_file()]
+        mb = sum(p.stat().st_size for p in files) / 1e6
+        if mb > MAX_POST_MB:
+            heavy.append(f"{f.name}: {mb:.1f} MB of images load up front (limit {MAX_POST_MB:.0f}); run python scripts/web_figures.py _posts/{f.name}")
+    return heavy
+
+
 def shrink(f, out):
     """A GIF becomes its first frame, so animations do not count as differences, and an image over 1600 px wide is shrunk."""
     from PIL import Image, ImageOps
@@ -259,7 +276,7 @@ async def render(names, latest, out, clock):
                 await page.goto(host + rel, wait_until="load", timeout=45000)
                 await page.wait_for_timeout(1500)
                 # a model viewer tries older runs before it gives up on a blocked image: wait for it to finish
-                await page.wait_for_function("""() => { const v = document.querySelector('#viewer'); return !v ||
+                await page.wait_for_function("""() => { const v = document.querySelector('#viewer'); return !v || /not available right now/.test(v.textContent) ||
                     (v.querySelector('.mv-loading') && v.querySelector('.mv-loading').hidden); }""", timeout=20000)
                 await page.wait_for_timeout(200)
                 # lazy images are loaded too, so adding loading="lazy" is not seen as a visual change
@@ -341,7 +358,11 @@ def main():
     if args.details:
         for x in notes[:40]:
             print("      note:", x)
-    failed = bool(bad or fails)
+    heavy = weights()
+    print(f"{'FAIL' if heavy else 'ok  '} post weight ({len(heavy)} posts over {MAX_POST_MB:.0f} MB up front)")
+    for x in heavy:
+        print("     ", x)
+    failed = bool(bad or fails or heavy)
 
     if not args.quick:
         broken = {k: m for k, m in res.items() if m["errors"] or m["overflow"] > 0}

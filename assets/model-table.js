@@ -181,7 +181,9 @@
 
         const gen = new Date(data.generated_utc);
         const km = ms.map(m => { const s = data.models[m].sites[siteName]; return s && s.grid_km != null ? `${SHORT[m] || m} ${s.grid_km} km` : null; }).filter(Boolean).join(', ');
-        root.innerHTML = `<div class="mt-controls">
+        const ageH = (Date.now() - gen) / 36e5;
+        const old = ageH > 12 ? `<p class="cmw-old">This forecast is ${Math.round(ageH)} hours old. It normally updates every 6 hours, so newer model runs are missing.</p>` : '';
+        root.innerHTML = `${old}<div class="mt-controls">
             ${fixedSite ? '' : ctl('Area', `<select class="mt-select" id="mt-site">${data.sites.map(s => `<option value="${s.name}"${s.name === siteName ? ' selected' : ''}>${s.name}</option>`).join('')}</select>`)}
             ${ctl('Column step', chips('step', [[1, '1 h'], [3, '3 h']], state.step))}
             ${ctl('Humidity', chips('humid', [['td', 'Dew point'], ['rh', 'Relative humidity']], state.humid))}

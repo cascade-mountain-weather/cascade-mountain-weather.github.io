@@ -1,0 +1,24 @@
+name: Weekly Map Check
+
+# Wednesdays, the day before the forecast is written: does the first map on each tool page still load? (scripts/check_maps.py)
+on:
+  schedule:
+    - cron: "23 16 * * 3"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install playwright   # uses the Chrome that is already on the runner
+      - run: python scripts/check_maps.py

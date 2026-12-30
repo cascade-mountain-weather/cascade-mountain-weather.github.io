@@ -1,0 +1,27 @@
+name: Job Alerts
+
+# Every 3 hours: open an issue for a job that keeps failing, close it when the job recovers (scripts/check_jobs.py).
+# GitHub emails people who watch the repository about new issues.
+on:
+  schedule:
+    - cron: "52 */3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts
+      - run: gh label create job-failing --color b3261e --description "A scheduled job keeps failing" 2>/dev/null || true
+      - run: python scripts/check_jobs.py

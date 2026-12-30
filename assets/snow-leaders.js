@@ -128,5 +128,5 @@
         window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(layout, 200); });
         layout();
         requestAnimationFrame(tick);
-    }).catch(err => console.error('Snowfall leaders failed:', err));
+    }).catch(err => { el.hidden = true; console.error('Snowfall leaders failed:', err); });
 })();

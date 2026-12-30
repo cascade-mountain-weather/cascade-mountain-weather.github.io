@@ -114,6 +114,7 @@ document.addEventListener('DOMContentLoaded', () => {
     renderStationButtons();
     initWrfControls();
     renderWrfSkill();
+    watchForCharts();
     els.older.addEventListener('click', () => stepCycle(-1));
     els.newer.addEventListener('click', () => stepCycle(1));
     if (els.unitMetric && els.unitImperial) {
@@ -411,6 +412,20 @@ function buildForecastTraces(fc, wrf, units) {
         line: { color, width, dash },
         hovertemplate: `%{x|%a %b %d %HZ}<br>${name}: %{y:.0f} ${unit} AGL<extra></extra>`,
     }));
+}
+
+// Plotly is 1.1 MB and only the two interactive charts use it, so it is fetched when the first of them comes near the screen.
+function watchForCharts() {
+    const load = () => {
+        const s = document.createElement('script');
+        s.src = window.RADIOSONDE_PLOTLY.src; s.integrity = window.RADIOSONDE_PLOTLY.integrity; s.crossOrigin = 'anonymous';
+        s.onload = () => { renderHistoryChart(state.station); renderWrfSkill(); };
+        document.head.appendChild(s);
+    };
+    const near = els.historyPlot && els.historyPlot.closest('section');
+    if (!near) return;
+    if (!('IntersectionObserver' in window)) return load();
+    new IntersectionObserver((seen, io) => { if (seen.some(e => e.isIntersecting)) { io.disconnect(); load(); } }, { rootMargin: '800px' }).observe(near);
 }
 
 function renderHistoryChart(stationId) {

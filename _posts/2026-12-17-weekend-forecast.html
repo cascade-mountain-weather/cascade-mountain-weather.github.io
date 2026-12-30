@@ -6,6 +6,7 @@ keywords: "Washington Cascades ski forecast, Stevens Pass snow report, Crystal M
 forecast_period: "18-20 December 2026"
 forecaster: "Danny Hogan"
 thumbnail: "assets/images/20261217_fx/12-17-2026-DESI-Screenshot.jpeg"
+thumbnail_size: [1600, 1200]
 thumbnail_web: "assets/images/20261217_fx/web/12-17-2026-DESI-Screenshot.webp"
 thumbnail_alt: ""
 thumbnail_caption: "The probability of greater than 2 feet of snow accumulating at any location this weekend (NOAA GSL, experimental). Darker shading is a higher probability."
@@ -144,8 +145,9 @@ thumbnail_caption: "The probability of greater than 2 feet of snow accumulating 
             <figcaption>ECMWF, 6z Dec 18 run, forecast hours 45 to 78. Left: 500 mb heights and vorticity (the shaded streaks are the energy in the upper-level trough). Middle: 700 hPa temperature. Right: precipitation rate and type (blue is snow, green is rain), ending at 10 pm Sunday (hour 72), where it holds on the last frame. Maps from Tropical Tidbits.</figcaption>
         </figure>
         <script>
-        // Load all three GIFs fully, then start them in the same instant so they share one clock.
+        // When the reader gets near, load all three GIFs fully, then start them in the same instant so they share one clock.
         (function () {
+            function load() {
             var imgs = document.querySelectorAll('#sync-loop img[data-src]');
             Promise.all(Array.prototype.map.call(imgs, function (img) {
                 return fetch(img.dataset.src).then(function (r) { return r.blob(); })
@@ -155,6 +157,11 @@ thumbnail_caption: "The probability of greater than 2 feet of snow accumulating 
             }).catch(function () {
                 imgs.forEach(function (img) { img.src = img.dataset.src; });
             });
+            }
+            if (!('IntersectionObserver' in window)) return load();
+            new IntersectionObserver(function (seen, io) {
+                if (seen.some(function (e) { return e.isIntersecting; })) { io.disconnect(); load(); }
+            }, { rootMargin: '600px' }).observe(document.getElementById('sync-loop'));
         })();
         </script>
 
