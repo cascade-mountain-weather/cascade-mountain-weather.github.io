@@ -67,15 +67,19 @@ def main():
     head, front, body = text.split("---", 2)
     body = re.sub(r"<img\b[^>]*>", fix, body)
     lead = re.search(r'^thumbnail: "([^"]+)"', front, re.M)
-    front = re.sub(r"^thumbnail_web:.*\r?\n", "", front, flags=re.M)
-    if lead and (ROOT / lead.group(1)).suffix.lower() in (".png", ".jpg", ".jpeg"):
-        src = ROOT / lead.group(1)
+    front = re.sub(r"^thumbnail_(web|size):.*\r?\n", "", front, flags=re.M)
+    path = ROOT / lead.group(1).lstrip("./") if lead else None
+    # an animated GIF lead is used from web/ only if someone has made a smaller animated copy there
+    if lead and (path.suffix.lower() in (".png", ".jpg", ".jpeg") or (path.parent / "web" / (path.stem + ".webp")).exists()):
+        src = path
         web = web_copy(src)
         if web:
             before += src.stat().st_size
             after += web.stat().st_size
             line = lead.group(0)
             front = front.replace(line, f'{line}\nthumbnail_web: "{web.relative_to(ROOT).as_posix()}"', 1)
+        w, h = ImageOps.exif_transpose(Image.open(web or src)).size
+        front = front.replace(lead.group(0), f'{lead.group(0)}\nthumbnail_size: [{w}, {h}]', 1)   # so the page keeps its place
     post.write_bytes("---".join((head, front, body)).encode("utf-8"))
     print(f"{post.name}: figures {before / 1e6:.1f} MB, now {after / 1e6:.1f} MB (originals kept)")
 

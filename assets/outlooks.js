@@ -165,6 +165,7 @@
             const at = { '#cpc': ['cpc_temp', 'cpc_prcp'], '#cw3e': ['cfs_regimes'] }[location.hash];   // the page's old section links
             start = (at || Object.keys(PRODUCTS).filter(k => /^ec_/.test(k))).filter(k => PRODUCTS[k]);
             if (!start.length) start = ['cpc_temp', 'cpc_prcp'];
+            if (!at && window.innerWidth < 760) start = start.slice(0, 1);   // one chart on a phone (they are up to 1.5 MB each); the reader can add more
         }
         root.textContent = '';
         window.CMWViewer.mount(root, {

@@ -19,7 +19,9 @@
 {% endif %}
 {% unless page_title contains "Cascade Mountain Weather" %}{% assign page_title = page_title | append: " | Cascade Mountain Weather" %}{% endunless %}
 {% assign og_title = page.og_title | default: page_title %}
-{% assign og_image = page.image | default: '/assets/images/icon-512.png' | absolute_url %}
+{% assign og_pic = page.image | default: page.thumbnail_web | default: page.thumbnail %}
+{% assign og_image = og_pic | default: '/assets/images/icon-512.png' | absolute_url %}
+{% assign og_alt = 'Cascade Mountain Weather logo' %}{% if og_pic %}{% assign og_alt = page.thumbnail_alt | default: page.title | escape %}{% endif %}
 
 <title>{{ page_title }}</title>
 <meta name="description" content="{{ page.description | default: site.description }}">
@@ -37,12 +39,12 @@
 <meta property="og:url" content="{{ page.url | absolute_url }}">
 <meta property="og:site_name" content="Cascade Mountain Weather">
 <meta property="og:image" content="{{ og_image }}">
-<meta property="og:image:alt" content="Cascade Mountain Weather logo">
+<meta property="og:image:alt" content="{{ og_alt }}">
 <meta property="og:locale" content="en_US">
 {% if page.layout == 'post' %}<meta property="article:published_time" content="{{ page.date | date_to_xmlschema }}">{% endif %}
 
 <!-- Twitter Card -->
-<meta name="twitter:card" content="summary">
+<meta name="twitter:card" content="{% if og_pic %}summary_large_image{% else %}summary{% endif %}">
 <meta name="twitter:title" content="{{ og_title }}">
 <meta name="twitter:description" content="{{ page.og_description | default: page.description | default: site.description }}">
 <meta name="twitter:image" content="{{ og_image }}">
@@ -123,7 +125,7 @@
 <link rel="stylesheet" href="{{ '/style.css' | relative_url }}">
 {% if page.layout == 'post' %}<link rel="stylesheet" href="{{ '/posts/post-style.css' | relative_url }}?v={{ site.time | date: '%s' }}">{% endif %}
 
-<!-- Google Tag Manager (the <noscript> half is right after <body> in each layout). Analytics is loaded directly below, so do not also add G-4ZQLW3ZS2F as a tag inside the container or page views count twice. -->
+<!-- Google Tag Manager (the <noscript> half is right after <body> in each layout). Analytics is loaded directly below, so do not also add G-4ZQLW3ZS2F as a tag inside the container or page views count twice. The container already holds G-T98TW0ZP1S, so do not configure that one here either: it only downloads another 180 KB copy. -->
 <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
 new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
 j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
@@ -137,5 +139,4 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   function gtag(){dataLayer.push(arguments);}
   gtag('js', new Date());
   gtag('config', 'G-4ZQLW3ZS2F');
-  gtag('config', 'G-T98TW0ZP1S');
 </script>

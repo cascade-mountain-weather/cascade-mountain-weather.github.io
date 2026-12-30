@@ -8,7 +8,7 @@
 {% include header.html %}
 {% include nav.html %}
 
-<main>
+<main id="main" tabindex="-1">
     <article class="post">
         <header class="post-header">
             <p class="post-blog">In this week's edition of the Dendritic Growth Zone Forecast Blog <span aria-hidden="true">·</span> <a class="post-blog-link" href="{{ '/dendritic-growth-zone.html' | relative_url }}">what's that?</a></p>
@@ -23,7 +23,7 @@
 
         {% if page.thumbnail and page.thumbnail_home_only != true %}
         <figure class="post-lead-photo">
-            <img class="PlotFormat" src="{{ page.thumbnail_web | default: page.thumbnail | relative_url }}"{% if page.thumbnail_web %} data-full="{{ page.thumbnail | relative_url }}"{% endif %} fetchpriority="high" alt="{{ page.thumbnail_alt | default: page.title | escape }}">
+            <img class="PlotFormat" src="{{ page.thumbnail_web | default: page.thumbnail | relative_url }}"{% if page.thumbnail_web %} data-full="{{ page.thumbnail | relative_url }}"{% endif %}{% if page.thumbnail_size %} width="{{ page.thumbnail_size[0] }}" height="{{ page.thumbnail_size[1] }}"{% endif %} fetchpriority="high" alt="{{ page.thumbnail_alt | default: page.title | escape }}">
             {% if page.thumbnail_caption %}<figcaption><em>{{ page.thumbnail_caption }}</em></figcaption>{% endif %}
         </figure>
         {% endif %}

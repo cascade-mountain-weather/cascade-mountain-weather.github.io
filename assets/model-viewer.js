@@ -64,18 +64,29 @@
         im.src = url;
     });
 
+    // Whether an image is there, without downloading it: its size is known after the first few KB, and the rest is then cancelled.
+    // (Map frames are up to 1.7 MB each, and most of the ones checked here are never shown.)
+    const imageExists = url => new Promise(resolve => {
+        const im = new Image();
+        const done = ok => { clearInterval(poll); im.onload = im.onerror = null; im.src = ''; resolve(ok); };
+        const poll = setInterval(() => { if (im.naturalWidth) done(true); }, 30);
+        im.onload = () => done(true);
+        im.onerror = () => done(false);
+        im.src = url;
+    });
+
     // A run counts as usable when at least this share of its frames exist; a run still being posted falls short.
     const MIN_SHARE = 0.75;
     const PREV_MSG = 'The newest run is still incomplete. Loading the previous run…';
 
-    // Which forecast hours of run `r` have a frame (a few requests at a time; the browser keeps what it loads).
+    // Which forecast hours of run `r` have a frame (a few requests at a time). A single-image product loads its image in full, since that is the one shown.
     async function probeHours(v, r, hours, stale) {
         const have = new Set();
         let next = 0;
         const worker = async () => {
             while (next < hours.length && !stale()) {
                 const h = hours[next++];
-                if (await loadImage(v.urlFor(r, h))) have.add(h);
+                if (await (v.hours.length < 2 ? loadImage : imageExists)(v.urlFor(r, h))) have.add(h);
             }
         };
         await Promise.all(Array.from({ length: Math.min(6, hours.length) }, worker));
@@ -418,7 +429,7 @@
         panes.forEach(p => grid.appendChild(p.el));
 
         // ================================================================ the clock
-        let tl = [], t = null, picked = false, clockObserved = false, gen = 0, loads = 0, playing = false, timer = null, speedI = 0;
+        let tl = [], t = null, picked = false, clockObserved = false, gen = 0, loads = 0, playing = false, timer = null, speedI = 0, played = false, saverAsked = false;
         const speeds = [1000, 500, 250];
         function buildClock(dir) {
             const f = panes.filter(p => p.follows()), fc = f.filter(p => !p.view.observed);
@@ -463,6 +474,9 @@
         }
         function play() {
             if (playing) return stop();
+            const net = navigator.connection;
+            if (net && net.saveData && !played && !saverAsked) { saverAsked = true; return renderTime(); }   // the phone's data saver is on: ask once
+            played = true;
             playing = picked = true;
             playBtn.innerHTML = '&#10074;&#10074;';
             playBtn.setAttribute('aria-label', 'Pause');
@@ -497,6 +511,12 @@
             else if (v && a.run) lines.push(`<div class="mv-run">${who}${esc(who ? runName.toLowerCase() : runName)} ${esc(zulu(a.run))} (${esc(pacific(a.run))})${at != null ? `, hour ${at}` : ''}${v.runExact ? '' : ', estimated: the image file does not say which run it is'}</div>`);
             else if (v && a.ready) lines.push(`<div class="mv-run">${who}${esc(v.latestNote || 'Always the most recent run available. The image itself carries the run and valid times.')}</div>`);
             if (a.fellBack) lines.push('<div class="mv-run">Previous run: the newest is still being posted.</div>');
+            // a loop is many large images: say so on a phone before the first play. Utah's maps average about 1.6 MB; other sources vary.
+            if (saverAsked && !played) lines.push(`<div class="mv-run"><strong>Data saver is on.</strong> Playing downloads ${tl.length} maps. Tap play again to go ahead.</div>`);
+            else if (phone() && !played && l && tl.length >= 12) {
+                const mb = l.run && /weather\.utah\.edu/.test(l.view.urlFor(l.run, l.view.hours[0])) ? `, about ${Math.round(tl.length * 1.6)} MB` : '';
+                lines.push(`<div class="mv-run">Playing downloads ${tl.length} maps${mb}.</div>`);
+            }
             whenEl.innerHTML = lines.join('');
         }
 

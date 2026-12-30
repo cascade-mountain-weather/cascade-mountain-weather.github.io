@@ -11,7 +11,7 @@
 {% include nav.html %}
 {% assign ap = site.data.area_pages.areas | where: "slug", page.area | first %}
 
-<main>
+<main id="main" tabindex="-1">
 <section class="hero area-hero">
     <h1 class="PlotTitle">{{ ap.name }} Weather &amp; Snow Forecast</h1>
     <p>{{ ap.where }} Check the following products (updated every few hours):</p>
