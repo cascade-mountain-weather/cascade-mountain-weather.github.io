@@ -38,12 +38,12 @@
         'snoqualmie': { label: 'Snoqualmie Pass', uw: 'ksmp', wwrf: 'I90', utah: 'SNO30', wn3: 'snoqualmie', basins: [{ id: '17110010', label: 'Snoqualmie (west side)' }, { id: '17030001', label: 'Upper Yakima (east side)' }] },
         'hurricane': { label: 'Hurricane Ridge', uw: 'dowlx', utah: 'HUR53', wn3: 'hurricane', basins: [{ id: '17110020', label: 'Dungeness-Elwha' }] },
         'mission-ridge': { label: 'Mission Ridge', utah: 'MISR', wn3: 'mission', basins: [{ id: '17020011', label: 'Wenatchee' }, { id: '17030001', label: 'Upper Yakima' }] },
-        'blewett': { label: 'Blewett Pass', uw: 'lvwth', wwrf: 'US97', utah: 'MISR', wn3: 'mission', basins: [{ id: '17020011', label: 'Wenatchee' }] },
+        'blewett': { label: 'Blewett Pass', uw: 'lvwth', wwrf: 'US97', wn3: 'blewett', basins: [{ id: '17020011', label: 'Wenatchee' }] },
         'crystal': { label: 'Crystal Mountain', uw: 'pvc55', utah: 'CMT', wn3: 'crystal', basins: [{ id: '17110014', label: 'Puyallup' }] },
         'paradise': { label: 'Paradise (Mt. Rainier)', uw: 'pvc55', wwrf: 'MRNP', utah: 'PVC54', wn3: 'paradise', basins: [{ id: '17110015', label: 'Nisqually' }] },
         'mt-hood': { label: 'Mt. Hood (Timberline)', uw: 'heheb', utah: 'TIM59', wn3: 'timberline', basins: [{ id: '17070105', label: 'Hood River' }] },
         'white': { label: 'White Pass', uw: 'rimrk', wwrf: 'US12', utah: 'WPS45', wn3: 'whitepass', basins: [{ id: '17080004', label: 'Upper Cowlitz' }] },
-        'washington': { label: 'Washington Pass', uw: 'mtwpm', wwrf: 'WA20', utah: 'WAP55', basins: [{ id: '17020009', label: 'Lake Chelan (west side)' }, { id: '17020008', label: 'Methow (east side)' }] },
+        'washington': { label: 'Washington Pass', uw: 'mtwpm', wwrf: 'WA20', utah: 'WAP55', wn3: 'washingtonpass', basins: [{ id: '17020009', label: 'Lake Chelan (west side)' }, { id: '17020008', label: 'Methow (east side)' }] },
     };
 
 
@@ -80,7 +80,7 @@
     const wn3Field = (subs, st) => (subs[st.sub] ? st.sub : Object.keys(subs)[0]);
     const wn3Product = (word, cat, subs) => ({
         cat, needs: 'wn3', label: 'WeatherNext 3 ensemble', subLabel: 'Amount', subs,
-        title: a => `${a.label}: WeatherNext 3 ensemble ${word}${a.wn3 === 'mission' && a.label !== 'Mission Ridge' ? ' (at Mission Ridge)' : ''}`,
+        title: a => `${a.label}: WeatherNext 3 ensemble ${word}`,
         build: (a, st) => ({
             frame: { url: wn3Page(a.wn3, wn3Field(subs, st)), width: 1500, height: 940, crop: WN3_CROP },
             latestNote: 'Live from aiweatherguy.com. The run time is printed on the chart.',
