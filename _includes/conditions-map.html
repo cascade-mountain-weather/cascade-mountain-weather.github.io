@@ -37,6 +37,7 @@
      data-base="{{ site.baseurl }}"></div>
 <p id="conditions-status" class="cmap-status" role="status">Loading live conditions...</p>
 <p id="cmap-alerts" class="cmap-alerts" hidden></p>
+{% include forecast-discussion.html %}
 {% if include.all %}<p id="cmap-zone-note" class="cmap-zone-banner" hidden><strong>The dark blue outlines are NWAC forecast zones, used only to group nearby stations. They are not an avalanche forecast, danger rating or any product of NWAC.</strong> For avalanche forecasts and conditions go to <a href="https://nwac.us" target="_blank" rel="noopener noreferrer">nwac.us</a>.</p>{% endif %}
 {% if include.all %}<p class="cmap-legend">
     <span><span class="cmap-dot cmap-dot--ok"></span>SNOTEL station</span>

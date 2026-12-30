@@ -1,0 +1,11 @@
+{% comment %} NWS area forecast discussions, under the live conditions map (assets/forecast-discussion.js). Nothing is fetched until it is opened. {% endcomment %}
+<link rel="stylesheet" href="{{ '/assets/model-table.css' | relative_url }}">
+<details class="afd" id="afd" data-no-glossary>
+    <summary>What NWS forecasters are saying</summary>
+    <div class="mt-chips" role="group" aria-label="National Weather Service office">
+        <button type="button" class="mt-chip" data-office="SEW" aria-pressed="true">Seattle</button>
+        <button type="button" class="mt-chip" data-office="PQR" aria-pressed="false">Portland</button>
+    </div>
+    <div class="afd-body" aria-live="polite"></div>
+</details>
+<script defer src="{{ '/assets/forecast-discussion.js' | relative_url }}"></script>

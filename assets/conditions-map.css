@@ -332,3 +332,15 @@ h3.cmap-title { font-size: 1.15rem; margin-bottom: 0.5rem; }
 .cmap-alert summary { padding: 0.45rem 0.6rem; line-height: 1.4; cursor: pointer; color: #334155; }
 .cmap-alert summary strong { color: #1f2937; }
 .cmap-alert-text { padding: 0 0.6rem 0.6rem; white-space: pre-line; line-height: 1.45; color: #334155; }
+
+/* NWS forecast discussions under the map (assets/forecast-discussion.js) */
+.afd { margin: 0.7rem 0; padding: 0 0.9rem; border: 1px solid #cbd5e1; border-radius: var(--radius); }
+.afd > summary { min-height: 44px; padding: 0.65rem 0; color: var(--navy); font-weight: 600; cursor: pointer; }
+.afd[open] { padding-bottom: 0.8rem; }
+.afd summary:focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
+.afd-meta { margin: 0.6rem 0; color: var(--muted); font-size: 0.85rem; line-height: 1.5; }
+.afd-meta a, .afd-old a { color: var(--blue); }
+.afd-old { margin: 0.6rem 0; padding: 0.5rem 0.75rem; background: #fef3c7; border: 1px solid #f59e0b; border-radius: var(--radius); color: #78350f; font-size: 0.88rem; }
+.afd-part { border-top: 1px solid #e2e8f0; }
+.afd-part > summary { min-height: 44px; padding: 0.65rem 0; color: var(--navy); font-size: 0.95rem; font-weight: 600; cursor: pointer; }
+.afd-part > p { max-width: 75ch; margin: 0 0 0.8rem; font-size: 0.95rem; line-height: 1.6; white-space: pre-line; overflow-wrap: anywhere; }

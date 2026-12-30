@@ -38,21 +38,46 @@
     };
 
     const PCT_CAP = 200;      // percent axis runs 0-200%, with the 100% marker centered
-    // Temperature bars and colors saturate at +/-4 F or +/-2 C (whichever unit is selected)
+    // Temperature bars and colors saturate at +/-9 F or +/-5 C (whichever unit is selected)
     const TEMP_CAP = { f: 9, c: 5 };
     const IN_TO_CM = 2.54;
     // Choosing centimeters or °C makes metric stick: it is applied when switching variables and in the popup charts.
     let metric = false;
 
-    // One red-blue scale shared by the bars and the map dots. s runs -1 (red) to +1 (blue) with a
-    // grey midpoint at normal. Dry and warm are red; wet and cold are blue.
+    // The bars, the map dots and the legend share one scale, which follows the selected unit (scaleFor).
+    // Compared with normal (percent, temperature): red to blue with a grey midpoint at normal. Dry and warm are red; wet and cold are blue.
+    // Amounts (inches, centimeters): light to dark blue from zero up, or red to blue around zero when some stations lost snow.
     const SCALE = ['#b2182b', '#e5694d', '#f2b79a', '#cfd6dd', '#9ec8e2', '#4a90c4', '#2166ac'];
+    const AMOUNT = ['#c6dff0', '#8fbfe0', '#4a90c4', '#2166ac', '#123a6b'];
     const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
-    function colorAt(s) {
-        const x = (Math.max(-1, Math.min(1, s)) + 1) / 2 * (SCALE.length - 1);
-        const i = Math.min(SCALE.length - 2, Math.floor(x));
-        const a = hex(SCALE[i]), b = hex(SCALE[i + 1]), t = x - i;
+    // f runs 0 to 1 along the list of colors
+    function ramp(stops, f) {
+        const x = Math.max(0, Math.min(1, f)) * (stops.length - 1);
+        const i = Math.min(stops.length - 2, Math.floor(x));
+        const a = hex(stops[i]), b = hex(stops[i + 1]), t = x - i;
         return 'rgb(' + a.map((v, k) => Math.round(v + (b[k] - v) * t)).join(',') + ')';
+    }
+
+    const niceUp = v => { const p = Math.pow(10, Math.floor(Math.log10(v))); return [1, 2, 3, 4, 5, 6, 8, 10].find(n => n * p >= v - 1e-9) * p; };
+
+    // { title, stops, labels, color(cell) } for the current selection
+    let scale = null;
+    function scaleFor(variable, tf, unit, areas) {
+        if (variable === 'temp') {
+            const t = unit === 'c' ? '5°C' : '9°F';
+            return { title: 'Difference from normal', stops: SCALE.slice().reverse(), labels: [`Colder (−${t})`, 'Normal', `Warmer (+${t})`], color: c => ramp(SCALE, (c.s + 1) / 2) };
+        }
+        if (unit === 'pct') {
+            return { title: 'Percent of normal', stops: SCALE, labels: ['0% (dry)', '100%', '200% (wet)'], color: c => (c.s === null ? null : ramp(SCALE, (c.s + 1) / 2)) };
+        }
+        const vals = areas.map(a => cell(variable, tf, unit, a)).filter(Boolean).map(c => c.value);
+        const top = niceUp(Math.max(unit === 'cm' ? 2 : 1, ...vals.map(Math.abs)));
+        const change = variable === 'swe' && tf !== 'wy';
+        const show = v => `${+v.toFixed(1)} ${unit}`;
+        const title = `${variable === 'precip' ? 'Precipitation' : change ? 'Change in SWE' : 'SWE'} (${unit === 'cm' ? 'centimeters' : 'inches'})`;
+        return vals.some(v => v <= -0.05)
+            ? { title, stops: SCALE, labels: [`−${show(top)}`, '0', `+${show(top)}`], color: c => ramp(SCALE, (c.value / top + 1) / 2) }
+            : { title, stops: AMOUNT, labels: [show(0), show(top / 2), show(top)], color: c => ramp(AMOUNT, c.value / top) };
     }
 
     function nameCell(a) {
@@ -68,7 +93,7 @@
     }
 
     // One row's data: { value, normal, label, title, s } or null when missing.
-    // s is the position on the color scale (null = no color).
+    // s is how far from normal it is, -1 to 1 (null = no normal to compare with).
     function cell(variable, tf, unit, a) {
         const m = a.metrics[variable][tf];
         if (m === null || m === undefined) return null;
@@ -88,7 +113,7 @@
             title: m.normal === null ? '' : `Normal: ${(m.normal * k).toFixed(1)} ${lu}` };
     }
 
-    const fillStyle = c => (c.s === null ? '' : `background:${colorAt(c.s)};`);
+    const fillStyle = c => { const color = scale.color(c); return color ? `background:${color};` : ''; };
 
     function renderRows(variable, tf, unit, areas) {
         const cells = areas.map(a => [a, cell(variable, tf, unit, a)]);
@@ -129,7 +154,7 @@
             const tick = c.normal === null || c.normal === undefined ? ''
                 : `<span class="nbar-tick" style="left:${pos(c.normal)}%"></span>`;
             return `${rowOpen(a, ` title="${esc(c.title)}"`)}${nameCell(a)}
-                <span class="nbar-track"><span class="nbar-fill" style="left:${x0}%;width:${x1 - x0}%;${c.s === null ? 'background:#2a5298;' : fillStyle(c)}"></span>${tick}</span>
+                <span class="nbar-track"><span class="nbar-fill" style="left:${x0}%;width:${x1 - x0}%;${fillStyle(c)}"></span>${tick}</span>
                 <span class="nbar-val">${c.label}</span></li>`;
         }).join('');
     }
@@ -203,26 +228,22 @@
         map.on('popupclose', e => { if (e.popup === popup) { popup = null; popupId = null; } });
     }
 
-    function legend(variable, unit) {
-        const stops = variable === 'temp' ? SCALE.slice().reverse() : SCALE;  // blue on the left for temperature
-        const t = unit === 'c' ? '5°C' : '9°F';
-        const [l, mid, r] = variable === 'temp'
-            ? [`Colder (−${t})`, 'Normal', `Warmer (+${t})`]
-            : ['Dry (0%)', 'Normal', 'Wet (200%)'];
-        legendEl.innerHTML = `<div class="normals-legend-bar" style="background:linear-gradient(to right,${stops.join(',')})"></div>
-            <div class="normals-legend-labels"><span>${l}</span><span>${mid}</span><span>${r}</span></div>`;
+    function legend() {
+        legendEl.innerHTML = `<div class="normals-legend-title">${esc(scale.title)}</div>
+            <div class="normals-legend-bar" style="background:linear-gradient(to right,${scale.stops.join(',')})"></div>
+            <div class="normals-legend-labels">${scale.labels.map(l => `<span>${esc(l)}</span>`).join('')}</div>`;
     }
 
     function updateMap(variable, tf, unit, areas) {
         if (!map) return;
-        legend(variable, unit);
+        legend();
         areas.forEach(a => {
             const m = markers[a.id];
             if (!m) return;
             const c = cell(variable, tf, unit, a);
-            const withColor = c && c.s !== null;
-            m.setStyle(withColor ? { fillColor: colorAt(c.s), fillOpacity: 0.95, dashArray: null }
-                                 : { fillColor: '#f8fafc', fillOpacity: 0.55, dashArray: '3 3' });
+            const color = c && scale.color(c);
+            m.setStyle(color ? { fillColor: color, fillOpacity: 0.95, dashArray: null }
+                             : { fillColor: '#f8fafc', fillOpacity: 0.55, dashArray: '3 3' });
             const text = c ? c.label : 'no data';
             m.unbindTooltip();
             m.bindTooltip(`<strong>${esc(a.station)}</strong>${a.resort ? `<br>${esc(a.resort)}` : ''}<br>${esc(text)}`,
@@ -333,10 +354,10 @@
         const cum = vals => { let t = 0; return vals.map(v => (t += (v === null ? 0 : v))); };
 
         const k = metric ? IN_TO_CM : 1, lu = metric ? 'cm' : 'in';
-        const scale = arr => arr.map(v => (v === null ? null : v * k));
+        const inUnit = arr => arr.map(v => (v === null ? null : v * k));
 
         // precipitation: accumulated over the window
-        const pObs = scale(cum(pick('precip_obs'))), pMed = scale(cum(pick('precip_med')));
+        const pObs = inUnit(cum(pick('precip_obs'))), pMed = inUnit(cum(pick('precip_med')));
         const pMax = Math.max(0.5 * k, ...pObs, ...pMed) * 1.1;
         const precip = panel(`Precipitation, accumulated (${lu})`,
             chartSvg({ days: w.days, lines: [{ vals: pMed, color: MED, dash: true }, { vals: pObs, color: OBS }], yMin: 0, yMax: pMax, fmt: v => v.toFixed(1), label: 'Accumulated precipitation, observed and median' }),
@@ -345,7 +366,7 @@
         // SWE: the level (not accumulated)
         const sRawObs = pick('swe_obs'), sRawMed = pick('swe_med');
         const noSnow = Math.max(0, ...sRawObs.concat(sRawMed).filter(v => v !== null)) < 0.05;   // in inches
-        const sObs = scale(sRawObs), sMed = scale(sRawMed);
+        const sObs = inUnit(sRawObs), sMed = inUnit(sRawMed);
         const sMax = Math.max(0.5 * k, ...sObs.concat(sMed).filter(v => v !== null)) * 1.1;
         const swe = panel(`Snow water equivalent (${lu})`,
             noSnow ? '<p class="np-empty">No snow on the ground yet, observed or normal.</p>'
@@ -422,6 +443,7 @@
         unhot();
         const variable = current, tf = tfSel.value, unit = unitSel.value;
         const tfLabel = TIMEFRAMES.find(t => t.key === tf).label;
+        scale = scaleFor(variable, tf, unit, data.areas);
         const rows = renderRows(variable, tf, unit, data.areas);
         grid.innerHTML = `<h3>${esc(VARS[variable].label)}: ${esc(tfLabel.toLowerCase())}</h3>` +
             (rows ? `<ul class="nbars">${rows}</ul>`
