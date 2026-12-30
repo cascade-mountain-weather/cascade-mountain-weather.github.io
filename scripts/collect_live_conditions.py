@@ -20,6 +20,8 @@ from pathlib import Path
 import requests
 import yaml
 
+from snotel_obs import get_json as awdb_json
+
 REPO = Path(__file__).resolve().parent.parent
 AREAS_FILE = REPO / '_data' / 'areas.yml'
 OUT_FILE = REPO / 'assets' / 'data' / 'live_conditions.json'
@@ -29,12 +31,12 @@ SYNOPTIC_TOKEN = (os.environ.get('SYNOPTIC_TOKEN') or '').strip()  # a pasted se
 if not SYNOPTIC_TOKEN:
     raise SystemExit('SYNOPTIC_TOKEN is not set. Add it as a repository secret (Actions) or export it locally.')
 SYNOPTIC_URL = 'https://api.synopticdata.com/v2/stations/timeseries'
-AWDB_URL = 'https://wcc.sc.egov.usda.gov/awdbRestApi/services/v1'
 
 LOOKBACK_HOURS = 72
 SNOW_TOTAL_DAYS = 5          # length of the running snowfall total
 HOURLY_STEPS = 48            # hourly history kept per station for the popup chart (SWE and precipitation)
 FETCH_HOURS = 24 * 30        # Synoptic's max; keeps long-dead stations visible, flagged
+TREND_HOURS = 3              # the warming/cooling rate is the average over this many hours
 STALE_HOURS = 6              # last report older than this -> flagged stale
 
 # Checklist thresholds
@@ -81,6 +83,15 @@ def value_at(series, when, tolerance_h=6):
     if best and (when - best[0]) <= timedelta(hours=tolerance_h):
         return best[1]
     return None
+
+
+def temp_trend(series):
+    """Temperature change in F per hour, averaged over the last TREND_HOURS; None without a reading near both ends."""
+    end_t, end = last_value(series)
+    if end is None:
+        return None
+    start = value_at(series, end_t - timedelta(hours=TREND_HOURS), tolerance_h=1)
+    return None if start is None else round((end - start) / TREND_HOURS, 1)
 
 
 def in_window(series, hours):
@@ -323,23 +334,20 @@ def fetch_east_flow():
 
 
 def fetch_awdb(triplets):
-    meta = requests.get(f'{AWDB_URL}/stations', params={'stationTriplets': ','.join(triplets)}, timeout=60)
-    meta.raise_for_status()
-    meta = {m['stationTriplet']: m for m in meta.json()}
+    meta = {m['stationTriplet']: m for m in awdb_json('stations', {'stationTriplets': ','.join(triplets)}, timeout=60)}
 
     begin = (now - timedelta(hours=max(LOOKBACK_HOURS, 24 * SNOW_TOTAL_DAYS) + 30)).strftime('%Y-%m-%d')
     end = (now + timedelta(days=1)).strftime('%Y-%m-%d')
-    resp = requests.get(f'{AWDB_URL}/data', params={
+    rows = awdb_json('data', {
         'stationTriplets': ','.join(triplets),
         'elements': 'SNWD,WTEQ,PREC,TOBS,RHUM,WSPDV,WSPDX,WDIRV',
         'duration': 'HOURLY',
         'beginDate': begin,
         'endDate': end,
     }, timeout=90)
-    resp.raise_for_status()
 
     out = {}
-    for entry in resp.json():
+    for entry in rows:
         trip = entry['stationTriplet']
         m = meta.get(trip, {})
         tz_h = float(m.get('dataTimeZone', -8.0))
@@ -412,6 +420,7 @@ def summarize(cfg, raw):
         'temp_f': r(temp),
         'temp_hi_24h_f': r(max(temps_24h)) if temps_24h else None,
         'temp_lo_24h_f': r(min(temps_24h)) if temps_24h else None,
+        'temp_trend_f_per_h': temp_trend(raw['temp']),
         'rh': r(rh, 0),
         'dewpoint_f': r(dew),
         'wind_mph': r(wind),
@@ -601,7 +610,7 @@ def offline_station(cfg, last):
     since = parse_iso(seen).astimezone(ZoneInfo('America/Los_Angeles')) if seen else None
     reason = (f'Data not updated since {since:%b} {since.day}, {since.hour % 12 or 12}:{since:%M %p %Z}'
               if since else 'Data not currently updating')
-    empty = ('temp_f temp_hi_24h_f temp_lo_24h_f rh dewpoint_f wind_mph gust_mph wind_dir_deg wetbulb_f snow_depth_in swe_in precip_6h_in '
+    empty = ('temp_f temp_hi_24h_f temp_lo_24h_f temp_trend_f_per_h rh dewpoint_f wind_mph gust_mph wind_dir_deg wetbulb_f snow_depth_in swe_in precip_6h_in '
              'precip_24h_in precip_72h_in swe_change_1h_in swe_change_6h_in swe_change_24h_in depth_change_24h_in depth_change_72h_in '
              'swe_change_72h_in snow_5d_in swe_hourly_in precip_hourly_in').split()
     return {'id': cfg['id'], 'label': cfg.get('label') or cfg['id'], 'network': cfg['network'], 'primary': bool(cfg.get('primary')),

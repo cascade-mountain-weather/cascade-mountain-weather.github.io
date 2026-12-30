@@ -140,27 +140,6 @@ h3.cmap-title { font-size: 1.15rem; margin-bottom: 0.5rem; }
 }
 .cmap-cautions li::before { content: '\26A0\00a0'; }
 
-.cmap-checks {
-    list-style: none;
-    margin: 0.6rem 0 0;
-    padding: 0;
-    display: grid;
-    gap: 0.25rem;
-}
-.cmap-check { display: flex; gap: 0.5rem; align-items: baseline; }
-.cmap-check small { color: var(--muted); }
-.cmap-badge {
-    flex: 0 0 2.2rem;
-    text-align: center;
-    border-radius: 999px;
-    font-size: var(--text-min);
-    font-weight: 700;
-    padding: 0.05rem 0;
-    background: #e2e8f0;
-    color: #475569;
-}
-.cmap-check--yes .cmap-badge { background: var(--navy); color: #fff; }
-
 .cmap-more {
     display: inline-block;
     margin-top: 0.7rem;
@@ -252,21 +231,29 @@ h3.cmap-title { font-size: 1.15rem; margin-bottom: 0.5rem; }
 .cmap-video { position: relative; aspect-ratio: 16 / 9; }
 .cmap-video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 
-/* Decluttered card: headline tiles, quiet chips, details for the rest */
-.cmap-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.35rem; margin: 0.4rem 0 0; }
-.cmap-tile { background: #f1f5f9; border-radius: 6px; padding: 0.35rem 0.2rem; text-align: center; min-width: 0; }
-.cmap-tile span { display: block; font-size: var(--text-min); text-transform: uppercase; letter-spacing: 0.02em; color: var(--muted); }
-.cmap-tile strong { display: block; font-size: 0.9rem; color: #0f172a; white-space: nowrap; }
-.cmap-tile--humid { background: #dbeafe; }
-.cmap-tile--humid span { color: #1e40af; }
+/* Card gauges: one row per measure, two across where there is room (area pages) */
+.cmap-gauges { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(400px, 100%), 1fr)); gap: 0.9rem 2rem; margin: 0.5rem 0 0; }
+.cmap-gauge { min-width: 0; }
+.cmap-gauge-top { display: flex; justify-content: space-between; align-items: baseline; gap: 0.75rem; }
+.cmap-gauge-top span { font-size: 0.9rem; font-weight: 600; color: var(--navy); }
+.cmap-gauge-top strong { font-size: 1.25rem; line-height: 1.2; color: #0f172a; white-space: nowrap; }
+.cmap-popup .cmap-gauge p, .cmap-gauge p { margin: 0.1rem 0 0; font-size: 0.8rem; line-height: 1.4; color: #475569; }
+.cmap-gauge p b { color: #0f172a; }
+.cmap-bar { position: relative; height: 12px; margin: 0.4rem 0 0; border-radius: 6px; background: #e2e8f0; }
+.cmap-bar i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 6px; }
+.cmap-bar-pale { background: #8fb0dd; }
+.cmap-bar-main { background: var(--navy); }
+.cmap-bar-gust { background: repeating-linear-gradient(115deg, #d11a1a 0 4px, #f6c1c1 4px 8px); }   /* gusts are red on the map too */
+.cmap-bar .cmap-bar-freeze { top: -3px; bottom: -3px; width: 2px; margin-left: -1px; border-radius: 0; background: #0f172a; }
+.cmap-bar .cmap-bar-now { top: -4px; bottom: auto; width: 20px; height: 20px; margin-left: -10px; box-sizing: border-box; border: 3px solid #fff; border-radius: 50%; background: var(--navy); box-shadow: 0 0 0 1px #94a3b8; }
+.cmap-axis { display: flex; justify-content: space-between; margin-top: 0.3rem; font-size: var(--text-min); line-height: 1.2; color: var(--muted); }
+.cmap-axis span { flex: 1 1 0; text-align: center; }
+.cmap-axis span:first-child { text-align: left; }
+.cmap-axis span:last-child { text-align: right; }
+.cmap-hours { display: flex; align-items: flex-end; gap: 1px; height: 32px; margin-top: 0.4rem; border-bottom: 1px solid #94a3b8; }
+.cmap-hours i { flex: 1 1 0; }
+.cmap-hours .on { background: var(--blue); }
 .cmap-from { font-size: var(--text-min); color: var(--muted); margin: 0.25rem 0 0; }
-
-.cmap-chips { list-style: none; display: flex; flex-wrap: wrap; gap: 0.3rem; margin: 0.6rem 0 0; padding: 0; }
-.cmap-chip {
-    font-size: var(--text-min); padding: 0.15rem 0.55rem; border-radius: 999px;
-    background: #f1f5f9; color: var(--muted); cursor: help;
-}
-.cmap-chip--yes { background: var(--navy); color: #fff; font-weight: 600; }
 
 .cmap-stations { margin-top: 0.6rem; font-size: 0.8rem; }
 .cmap-stations summary { cursor: pointer; color: var(--navy); font-weight: 600; }
@@ -275,21 +262,6 @@ h3.cmap-title { font-size: 1.15rem; margin-bottom: 0.5rem; }
 .cmap-cams { margin-top: 0.6rem; }
 .cmap-more { margin-top: 0.6rem; }
 
-@media (max-width: 600px) {
-    .cmap-tiles { grid-template-columns: repeat(3, 1fr); }
-}
-
-/* Station picker + basin name tooltip */
-.cmap-picks { display: flex; flex-wrap: wrap; gap: 0.25rem; margin: 0.5rem 0 0; }
-.cmap-pick {
-    border: 1px solid #cbd5e1; background: #fff; color: var(--navy); border-radius: 6px;
-    padding: 0.15rem 0.5rem; font-size: var(--text-min); font-weight: 600; cursor: pointer;
-}
-.cmap-pick small { font-weight: 400; color: var(--muted); }
-.cmap-pick[aria-pressed="true"] { background: var(--navy); border-color: var(--navy); color: #fff; }
-.cmap-pick[aria-pressed="true"] small { color: #cbd5e1; }
-.cmap-pick[aria-pressed="true"] .cmap-warn { color: #fcd34d; }
-.cmap-tiles--flag .cmap-tile strong { color: var(--muted); font-weight: 400; }
 .cmap-basin-tip { font-weight: 700; color: var(--navy); }
 
 /* Popup stays a fraction of the map: scrolls inside, big close target */
@@ -311,14 +283,12 @@ h3.cmap-title { font-size: 1.15rem; margin-bottom: 0.5rem; }
 .cmap-zone-banner[hidden] { display: none; }
 .cmap-zone-note { margin: 0.7rem 0 0; padding-top: 0.5rem; border-top: 1px solid #e2e8f0; font-size: 0.75rem; line-height: 1.35; color: var(--muted); }
 
-/* Touch screens: station chips, camera buttons and the "nearby stations" toggles need room for a finger */
+/* Touch screens: camera buttons and the "nearby stations" toggles need room for a finger */
 @media (pointer: coarse) {
-    .cmap-pick, .cmap-cam { min-height: 36px; padding-top: 0.35rem; padding-bottom: 0.35rem; }
+    .cmap-cam { min-height: 36px; padding-top: 0.35rem; padding-bottom: 0.35rem; }
     .cmap-card summary { min-height: 36px; display: flex; align-items: center; }
 }
 
-/* seven tiles in three columns: let the last one span the row */
-.cmap-tiles .cmap-tile:last-child:nth-child(3n+1) { grid-column: 1 / -1; }
 .cmap-hourly { margin: 0.45rem 0 0; }
 .cmap-hourly svg { display: block; width: 100%; height: auto; }
 .cmap-hourly .cmap-from { margin-top: 0.2rem; }
