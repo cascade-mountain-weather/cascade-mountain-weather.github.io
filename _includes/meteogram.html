@@ -1,6 +1,6 @@
 <section id="meteogram" class="mg-card">
     {% if include.collapse %}<details class="area-sec" open><summary><h2>Point Forecast</h2></summary>{% elsif include.home %}{% include card-title.html icon="table" title="Point Forecast" when="Next 48 hours" %}{% else %}<h2>Point Forecast</h2>{% endif %}
-    <div id="mt" class="mt" data-src="{{ '/assets/data/meteograms.json' | relative_url }}"{% if include.site %} data-site="{{ include.site }}"{% endif %}><noscript>The point forecast needs JavaScript.</noscript>Loading&hellip;</div>
+    <div id="mt" class="mt" data-src="{{ '/assets/data/meteograms.json' | relative_url }}" data-uw="{{ '/assets/data/uw_wind.json' | relative_url }}"{% if include.site %} data-site="{{ include.site }}"{% endif %}><noscript>The point forecast needs JavaScript.</noscript>Loading&hellip;</div>
     {% if include.collapse %}</details>{% endif %}
 </section>
 <link rel="stylesheet" href="{{ '/assets/model-table.css' | relative_url }}">
