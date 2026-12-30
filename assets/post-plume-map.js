@@ -12,7 +12,7 @@
   var CH = 400;   // height of each plume chart (SVG units)
   var BBOX = { lon0: -124.9, lon1: -119.4, lat0: 45.0, lat1: 49.2 };
   var MODELS = { nbm: { label: 'NBM', color: '#1e3c72' }, hrrr: { label: 'HRRR', color: '#dc2626', dx: -2 }, rrfs: { label: 'RRFS', color: '#16a34a', dx: 2 }, hrdps: { label: 'HRDPS', color: '#7c3aed', dx: 6 },
-    uw_wrf: { label: 'UW WRF', color: '#0891b2', dx: 10 } };   // snowfall only, in the live file only (scripts/uw_snow_maps.py)
+    uw_wrf: { label: 'UW WRF', color: '#0891b2', dx: 10 } };   // snowfall only (scripts/uw_snow_maps.py)
   var RUNS = ['hrrr', 'rrfs', 'hrdps', 'uw_wrf'];   // the single-run models, drawn over the NBM
   var PRODUCTS = {
     snow: { label: 'Snowfall', unit: 'snow', ramp: ['#dbe6f3', '#a9c8f2', '#5b8fd6', '#1e3c72'], floor6: 1, floorC: 2, colorFloor: 4, bar: '#3b82f6' },
@@ -153,8 +153,10 @@
   Plume.prototype.render = function () {
     var self = this, st = this.state, P = PRODUCTS[st.product];
     this.root = this.root || null;
+    if (st.product === 'precip' && st.model === 'uw_wrf') st.model = 'nbm';   // UW WRF is snowfall only
     Array.prototype.forEach.call(document.querySelectorAll('.plume-map .pm-controls button'), function (b) {
       if (b.closest('.plume-map') !== self.mapSvg.closest('.plume-map')) return;
+      if (b.dataset.v === 'uw_wrf') b.hidden = st.product === 'precip';
       b.setAttribute('aria-pressed', String(st.hasOwnProperty(b.dataset.k) && st[b.dataset.k] === b.dataset.v));
     });
     // color scale: top of the ramp is the largest total (never below a floor, so a dry weekend stays pale)
@@ -202,8 +204,8 @@
     this.tableBox.hidden = st.product !== 'snow';   // the table is snowfall only
     if (!this.tableBox.hidden) this.drawTable();
     var c =this.data.cycles;
-    this.note.textContent = 'Frozen when this post was written (NBM ' + c.nbm.replace('T', ' ') + (c.hrrr ? ', HRRR ' + c.hrrr.replace('T', ' ') : '') + (c.hrdps ? ', HRDPS ' + c.hrdps.replace('T', ' ') : '') +
-      '). Forecast days run 4 am to 4 am Pacific. Values are at the nearest model grid point, not corrected for elevation; HRDPS snowfall assumes a 10:1 ratio. A model that does not reach the whole window is totaled only as far as it goes. For current numbers see the meteograms.';
+    this.note.textContent = 'Frozen when this post was written (NBM ' + c.nbm.replace('T', ' ') + (c.hrrr ? ', HRRR ' + c.hrrr.replace('T', ' ') : '') + (c.hrdps ? ', HRDPS ' + c.hrdps.replace('T', ' ') : '') + (c.uw_wrf ? ', UW WRF ' + c.uw_wrf.replace('T', ' ') : '') +
+      '). Forecast days run 4 am to 4 am Pacific. Values are at the nearest model grid point, not corrected for elevation; HRDPS ' + (c.uw_wrf ? 'and UW WRF snowfall assume a 10:1 ratio, and UW WRF amounts are read from the colors on its maps, so they are approximate' : 'snowfall assumes a 10:1 ratio') + '. A model that does not reach the whole window is totaled only as far as it goes. For current numbers see the meteograms.';
   };
 
   // largest values over all sites, so every site can share one scale
@@ -411,7 +413,7 @@
       for (var q2 = 0; q2 < nper; q2++) h('td', {}, tr, (mine.periods && mine.periods[q2] != null) ? String(mine.periods[q2]) : DASH);
     }
     h('td', { 'class': 'total' }, tr, mine.total != null ? String(mine.total) : DASH);
-    h('p', { 'class': 'snow-table-note' }, box, 'Inches of new snow as each model reports it (HRRR and RRFS snow depth; HRDPS water equivalent x 10; NBM median). “' + DASH + '”: the model has no data for that period. “*”: only part of the period (or window) is covered. “Our call” is our own estimate, not an average of the models.');
+    h('p', { 'class': 'snow-table-note' }, box, 'Inches of new snow as each model reports it (HRRR and RRFS snow depth; HRDPS ' + (s.uw_wrf ? 'and UW WRF ' : '') + 'water equivalent x 10; NBM median). “' + DASH + '”: the model has no data for that period. “*”: only part of the period (or window) is covered. “Our call” is our own estimate, not an average of the models.');
   };
 
   // One site's plume as a standalone SVG string (no map, controls or table), for the precipitation tools page.

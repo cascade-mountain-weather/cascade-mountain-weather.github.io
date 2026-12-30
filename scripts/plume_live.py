@@ -26,6 +26,19 @@ MODELS = ("hrrr", "rrfs", "hrdps", "uw_wrf")
 UW_MAX_H = 36   # UW runs every 12 h and posts about 9 h later; an older run than this is left out, not shown as current
 
 
+def add_uw(hires, now, path=UW):
+    """Add the UW WRF snowfall run to the high-resolution models if it is recent at `now`. Also used by post_plume.py."""
+    if not path.exists():
+        print("no UW WRF file, left out")
+        return
+    uw = json.loads(path.read_text(encoding="utf-8"))["models"]["uw_wrf"]
+    age = (now - pd.Timestamp(uw["cycle_utc"])) / pd.Timedelta(hours=1)
+    if abs(age) <= UW_MAX_H:
+        hires["models"]["uw_wrf"] = uw
+    else:
+        print(f"UW WRF run is {age:.0f} hours old, left out")
+
+
 def rnd(v):
     return [None if x is None else round(float(x), 3) for x in v]
 
@@ -73,13 +86,7 @@ def main():
     nbm = json.loads(NBM.read_text(encoding="utf-8"))
     hires = json.loads(HIRES.read_text(encoding="utf-8"))
     now = pd.Timestamp(datetime.now(timezone.utc))
-    if UW.exists():
-        uw = json.loads(UW.read_text(encoding="utf-8"))["models"]["uw_wrf"]
-        age = (now - pd.Timestamp(uw["cycle_utc"])) / pd.Timedelta(hours=1)
-        if age <= UW_MAX_H:
-            hires["models"]["uw_wrf"] = uw
-        else:
-            print(f"UW WRF run is {age:.0f} hours old, left out")
+    add_uw(hires, now)
     data = build(nbm, hires, args.days, now)
     OUT.write_text(json.dumps(data, separators=(",", ":")), encoding="utf-8")
     print("wrote", OUT, f"({len(data['sites'])} sites, {len(data['ends_utc'])} windows)")
