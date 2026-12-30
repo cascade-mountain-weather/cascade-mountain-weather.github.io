@@ -558,8 +558,9 @@ figure.figure-slot figcaption { text-align: left !important; }
 .pm-controls { display: flex; flex-wrap: wrap; gap: 0.6rem 1.25rem; align-items: center; margin-bottom: 0.75rem; }
 .pm-group { display: flex; align-items: center; gap: 0.3rem; flex-wrap: wrap; }
 .pm-label { font-size: 0.85rem; color: #475569; margin-right: 0.2rem; }
-.pm-group button { font: inherit; font-size: 0.85rem; padding: 0.3rem 0.7rem; border: 1px solid var(--blue); background: #fff; color: var(--navy); cursor: pointer; border-radius: 6px; }
+.pm-group button { font: inherit; font-size: 0.85rem; padding: 0.3rem 0.7rem; border: 1px solid var(--blue); background: #fff; color: var(--navy); cursor: pointer; border-radius: var(--radius); }
 .pm-group button[aria-pressed="true"] { background: var(--navy); color: #fff; }
+.pm-group button:focus-visible, .pm-zoom button:focus-visible, .pm-chip:focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
 .pm-check { font-size: 0.85rem; color: #334155; cursor: pointer; }
 .pm-grid { display: grid; grid-template-columns: minmax(180px, 3fr) 7fr; gap: 1rem; align-items: start; }
 .pm-grid > * { min-width: 0; }
@@ -572,7 +573,7 @@ figure.figure-slot figcaption { text-align: left !important; }
 .pm-plume[hidden] { display: none; }
 .pm-plume-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap; }
 .pm-zoom { display: inline-flex; gap: 0.25rem; }
-.pm-zoom button { font: inherit; font-size: 0.85rem; min-width: 2rem; padding: 0.15rem 0.5rem; border: 1px solid var(--blue); background: #fff; color: var(--navy); border-radius: 6px; cursor: pointer; }
+.pm-zoom button { font: inherit; font-size: 0.85rem; min-width: 2rem; padding: 0.15rem 0.5rem; border: 1px solid var(--blue); background: #fff; color: var(--navy); border-radius: var(--radius); cursor: pointer; }
 .pm-zoom button:disabled { opacity: 0.4; cursor: default; }
 .pm-chart-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
 .pm-chart-scroll.zoomed { cursor: grab; }
@@ -581,7 +582,7 @@ figure.figure-slot figcaption { text-align: left !important; }
 .pm-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem; font-size: 0.8rem; color: #475569; margin: 0.5rem 0; }
 .pm-ramp { display: inline-block; width: 90px; height: 10px; border-radius: 3px; border: 1px solid #cbd5e1; }
 .pm-chips { display: flex; flex-wrap: wrap; gap: 0.35rem; }
-.pm-chip { font: inherit; font-size: 0.8rem; display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.2rem 0.55rem; border: 1px solid #cbd5e1; background: #fff; border-radius: 999px; cursor: pointer; color: #1e293b; }
+.pm-chip { font: inherit; font-size: 0.8rem; display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.2rem 0.55rem; border: 1px solid #cbd5e1; background: #fff; border-radius: var(--radius); cursor: pointer; color: #1e293b; }
 .pm-chip.sel { border-color: #0f172a; box-shadow: 0 0 0 1px #0f172a; }
 .pm-sw { width: 0.8rem; height: 0.8rem; border-radius: 50%; border: 1px solid #94a3b8; display: inline-block; }
 .pm-title { margin: 0 0 0.4rem; font-size: 1.1rem; color: var(--navy); }

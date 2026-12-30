@@ -184,7 +184,7 @@ h3.cmap-title { font-size: 1.15rem; margin-bottom: 0.5rem; }
     border: 1px solid #cbd5e1;
     background: #f8fbff;
     color: var(--navy);
-    border-radius: 999px;
+    border-radius: var(--radius);
     padding: 0.2rem 0.65rem;
     font-size: 0.78rem;
     font-weight: 600;
@@ -321,7 +321,7 @@ h3.cmap-title { font-size: 1.15rem; margin-bottom: 0.5rem; }
 .leaflet-marker-icon.cmap-plot .cmap-plot-hit { fill: transparent; stroke: none; pointer-events: all !important; cursor: pointer; }
 
 /* NWS alerts: the button on the map, the one-line color key under it, and the alerts in popups (--alert is the NWS color, set in conditions-map.js) */
-.cmap-alert-btn { min-height: 34px; padding: 0.3rem 0.8rem; border: 1px solid var(--navy); border-radius: 999px; background: #fff; color: var(--navy); font-family: inherit; font-size: 0.8rem; font-weight: 600; line-height: 1.2; cursor: pointer; }
+.cmap-alert-btn { min-height: 34px; padding: 0.3rem 0.8rem; border: 1px solid var(--navy); border-radius: var(--radius); background: #fff; color: var(--navy); font-family: inherit; font-size: 0.8rem; font-weight: 600; line-height: 1.2; cursor: pointer; }
 .cmap-alert-btn[aria-pressed="true"] { background: var(--navy); color: #fff; }
 .cmap-alert-btn:focus-visible, .cmap-alert summary:focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
 .cmap-alerts { display: flex; flex-wrap: wrap; gap: 0.3rem 1rem; margin: 0.5rem 0 0; font-size: 0.8rem; color: #475569; }

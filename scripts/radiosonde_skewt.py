@@ -117,7 +117,8 @@ def calculate_diagnostics(arr, p, t, td):
         pass
 
     try:
-        ccl_p, _, convective_t = ccl(p, t, td)
+        # the lowest crossing: MetPy's default is the highest, which can be in the stratosphere (a convective temperature of 530 C)
+        ccl_p, _, convective_t = ccl(p, t, td, which="bottom")
         diagnostics["ccl_hpa"], diagnostics["ccl_m"] = _level_summary(arr, ccl_p)
         convective_t = float(convective_t.to("degC").magnitude)
         if np.isfinite(convective_t):
@@ -752,7 +753,7 @@ IEM_RAOB_BASE = "https://mesonet.agron.iastate.edu/json/raob.py"
 HEADERS = {"User-Agent": "skew-T render script"}
 OUT_DIR = Path(__file__).resolve().parent.parent / "assets" / "data" / "radiosonde"
 KEEP = 8   # cycles kept per station: four days of 00Z/12Z launches
-RENDER_VERSION = 2   # cycles on disk from an older version are redrawn
+RENDER_VERSION = 3   # cycles on disk from an older version are redrawn
 STATIONS = {   # id: (name, max 6-hourly steps to look back for KEEP cycles)
     "UIL": ("Quillayute, WA", 28),
     "SLE": ("Salem, OR", 28),

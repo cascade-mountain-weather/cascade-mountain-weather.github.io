@@ -7,51 +7,12 @@ og_description: "Complete directory of all Cascade Mountain Weather forecast pag
 main_class: "sitemap-container"
 ---
 <style>
-    .sitemap-section {
-        background: white;
-        padding: 2rem;
-        margin-bottom: 2rem;
-        border-radius: 8px;
-        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-    }
-
-    .sitemap-section h2 {
-        color: #1e3c72;
-        border-bottom: 3px solid #2a5298;
-        padding-bottom: 0.5rem;
-        margin-bottom: 1.5rem;
-    }
-
-    .sitemap-section h3 {
-        color: #2a5298;
-        margin-top: 1.5rem;
-        margin-bottom: 1rem;
-        font-size: 1.3rem;
-    }
-
-    .sitemap-links {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-        gap: 1rem;
-        margin-bottom: 1rem;
-    }
-
-    .sitemap-links a {
-        color: #2a5298;
-        text-decoration: none;
-        padding: 0.5rem 0;
-        transition: color 0.3s;
-    }
-
-    .sitemap-links a:hover {
-        color: #1e3c72;
-        text-decoration: underline;
-    }
-
-    .sitemap-links a::before {
-        content: "→ ";
-        color: #2a5298;
-    }
+    .sitemap-section { background: #fff; padding: var(--card-pad); margin-bottom: var(--card-gap); border-radius: var(--radius); box-shadow: var(--shadow); }
+    .sitemap-section h2 { color: var(--navy); font-size: 1.35rem; border-bottom: 3px solid var(--blue); padding-bottom: 0.5rem; margin-bottom: 1rem; }
+    .sitemap-section h3 { color: var(--blue); font-size: 1.1rem; margin: 1.25rem 0 0.5rem; }
+    .sitemap-links { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 0.25rem 1rem; }
+    .sitemap-links a { color: var(--blue); text-decoration: none; padding: 0.5rem 0; }
+    .sitemap-links a:hover { color: var(--navy); text-decoration: underline; }
 </style>
 
 <div class="sitemap-section">
@@ -60,29 +21,35 @@ main_class: "sitemap-container"
         <a href="{{ '/index.html' | relative_url }}">Home</a>
         <a href="{{ '/about.html' | relative_url }}">About Us</a>
         <a href="{{ '/evaluation.html' | relative_url }}">Forecast Evaluation</a>
-        <a href="{{ '/model-tools.html' | relative_url }}">Forecast Tools Overview</a>
-        <a href="{{ '/posts/archive.html' | relative_url }}">Forecast Archive</a>
+        <a href="{{ '/model-tools.html' | relative_url }}">All Forecast Tools</a>
+        <a href="{{ '/posts/archive.html' | relative_url }}">Previous Forecasts</a>
+        <a href="{{ '/dendritic-growth-zone.html' | relative_url }}">What's the Dendritic Growth Zone?</a>
+        <a href="{{ '/merch.html' | relative_url }}">Merch</a>
+        <a href="{{ '/privacy.html' | relative_url }}">Privacy</a>
     </div>
 </div>
 
 <div class="sitemap-section">
     <h2>Forecast Tools</h2>
 
-    <h3>Current Conditions</h3>
+    <h3>Current Weather &amp; Observations</h3>
     <div class="sitemap-links">
         <a href="{{ '/tools/conditions-map.html' | relative_url }}">Live Conditions Map</a>
+        <a href="{{ '/tools/satellite-loop.html' | relative_url }}">Satellite and Radar Loop</a>
+        <a href="{{ '/tools/radiosonde.html' | relative_url }}">Skew-T Soundings</a>
     </div>
 
     <h3>Weather Models</h3>
     <div class="sitemap-links">
         <a href="{{ '/tools/model-tools-synoptic.html' | relative_url }}">Upper Air and Surface Weather</a>
-        <a href="{{ '/tools/model-tools-precipitation.html' | relative_url }}">Precipitation Forecasts</a>
+        <a href="{{ '/tools/model-tools-precipitation.html' | relative_url }}">Precipitation, Snow &amp; Cloud</a>
         <a href="{{ '/tools/model-tools-freezing-level.html' | relative_url }}">Freezing &amp; Snow Level</a>
         <a href="{{ '/tools/model-tools-lowland-snow.html' | relative_url }}">Lowland Snow</a>
     </div>
 
     <h3>Long-term Outlooks</h3>
     <div class="sitemap-links">
+        <a href="{{ '/outlooks/index.html' | relative_url }}">All Outlooks</a>
         <a href="{{ '/outlooks/subseasonal.html' | relative_url }}">Sub-seasonal</a>
         <a href="{{ '/outlooks/seasonal.html' | relative_url }}">Seasonal</a>
         <a href="{{ '/outlooks/teleconnections.html' | relative_url }}">Teleconnections</a>
@@ -91,6 +58,7 @@ main_class: "sitemap-container"
 
     <h3>In-house Models</h3>
     <div class="sitemap-links">
+        <a href="{{ '/in-house/index.html' | relative_url }}">All In-house Models</a>
         <a href="{{ '/in-house/corn-model.html' | relative_url }}">{{ site.corn_model_name }}</a>
         <a href="{{ '/in-house/ski-model.html' | relative_url }}">{{ site.ski_model_name }}</a>
         <a href="{{ '/in-house/powder-stash.html' | relative_url }}">{{ site.powder_model_name }}</a>
@@ -98,26 +66,11 @@ main_class: "sitemap-container"
 </div>
 
 <div class="sitemap-section">
-    <h2>Location Forecasts</h2>
-
-    <h3>North Cascades</h3>
+    <h2>Areas We Cover</h2>
     <div class="sitemap-links">
-        <a href="{{ '/tools/model-tools-precipitation.html' | relative_url }}#area=mt-baker">Mt. Baker Ski Area</a>
-        <a href="{{ '/tools/model-tools-precipitation.html' | relative_url }}#area=washington">Washington Pass</a>
-    </div>
-
-    <h3>Central Cascades</h3>
-    <div class="sitemap-links">
-        <a href="{{ '/tools/model-tools-precipitation.html' | relative_url }}#area=stevens">Stevens Pass</a>
-        <a href="{{ '/tools/model-tools-precipitation.html' | relative_url }}#area=snoqualmie">Snoqualmie Pass</a>
-        <a href="{{ '/tools/model-tools-precipitation.html' | relative_url }}#area=blewett">Blewett Pass</a>
-    </div>
-
-    <h3>South Cascades</h3>
-    <div class="sitemap-links">
-        <a href="{{ '/tools/model-tools-precipitation.html' | relative_url }}#area=crystal">Crystal Mountain</a>
-        <a href="{{ '/tools/model-tools-precipitation.html' | relative_url }}#area=paradise">Paradise (Mt. Rainier)</a>
-        <a href="{{ '/tools/model-tools-precipitation.html' | relative_url }}#area=white">White Pass</a>
+        <a href="{{ '/areas.html' | relative_url }}">All Areas</a>
+        {% for ar in site.data.area_pages.areas %}<a href="{{ '/tools/' | append: ar.slug | append: '.html' | relative_url }}">{{ ar.name }}</a>
+        {% endfor %}
     </div>
 </div>
 

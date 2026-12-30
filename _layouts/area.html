@@ -28,7 +28,7 @@
 {% assign latest = site.posts.first %}
 <section class="area-latest">
     <details class="area-sec" open>
-    <summary><h2>Latest forecast</h2></summary>
+    <summary><h2>Latest Forecast</h2></summary>
     {% if note_post %}
     <p>{{ note_post.area_notes[ap.slug] }}</p>
     <p class="area-source">From the <a href="{{ note_post.url | relative_url }}">{{ note_post.date | date: "%B %-d, %Y" }} weekend forecast</a>{% if note_post != latest %}. The newest forecast is <a href="{{ latest.url | relative_url }}">here</a>{% endif %}.</p>
@@ -41,7 +41,7 @@
 
 <section class="area-live" id="area-live">
     <details class="area-sec" open>
-    <summary><h2>Live conditions</h2></summary>
+    <summary><h2>Live Conditions</h2></summary>
     <p id="conditions-status" class="cmap-status" role="status">Loading live conditions...</p>
     <div id="area-conditions" data-areas="{{ ap.stations | join: ',' }}" data-src="{{ '/assets/data/live_conditions.json' | relative_url }}" data-base="{{ site.baseurl }}"></div>
     </details>
@@ -51,16 +51,16 @@
 
 <section class="area-charts" id="area-charts" data-site="{{ ap.site }}" data-plume-src="{{ '/assets/data/plume_live.json' | relative_url }}" data-nbm-src="{{ '/assets/data/nbm_plumes.json' | relative_url }}">
     <details class="area-sec" id="area-snow" open>
-    <summary><h2>Snowfall forecast</h2></summary>
+    <summary><h2>Snowfall Forecast</h2></summary>
     <figure class="area-fig" data-chart="snow"><div class="area-loading">Loading the snowfall plume&hellip;</div></figure>
     </details>
     <details class="area-sec" id="area-precip" open>
-    <summary><h2>Precipitation forecast</h2></summary>
+    <summary><h2>Precipitation Forecast</h2></summary>
     <figure class="area-fig" data-chart="precip"><div class="area-loading">Loading the precipitation plume&hellip;</div></figure>
     <p class="area-howto">Bars are the National Blend of Models median in 6-hour windows, with whiskers for the 25th to 75th percentile. Dots are single runs of HRRR, RRFS and HRDPS, and where they line up with the bars the models agree. HRDPS snowfall assumes a 10:1 snow-to-liquid ratio, and every value is the model grid cell nearest the area, not corrected for elevation.</p>
     </details>
     <details class="area-sec" id="area-cloud" open>
-    <summary><h2>Cloud cover</h2></summary>
+    <summary><h2>Cloud Cover</h2></summary>
     <figure class="area-fig" data-chart="cloud"><div class="area-loading">Loading cloud cover&hellip;</div></figure>
     </details>
     <noscript><p>The charts need JavaScript. The <a href="{{ '/tools/model-tools-precipitation.html' | relative_url }}#area={{ ap.tool }}">precipitation tools</a> show the same models.</p></noscript>

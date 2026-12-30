@@ -1,6 +1,6 @@
 /* Home-page point forecast heat table (see assets/model-table.js) */
 .mg-card { margin: 0 0 var(--card-gap); padding: var(--card-pad); background: #fff; border-radius: var(--radius); box-shadow: var(--shadow); }
-.mg-card h2 { color: var(--navy); font-size: 1.25rem; margin: 0 0 0.3rem; }
+.mg-card h2 { color: var(--navy); font-size: 1.35rem; margin: 0 0 0.3rem; }
 
 .mt { width: 100%; max-width: 1100px; min-width: 0; box-sizing: border-box; margin: 0 auto; color: #0f172a; text-align: left; }
 .mt *, .mt *::before, .mt *::after { box-sizing: border-box; }
@@ -11,13 +11,13 @@
 .mt-area { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.8rem; margin: 0.8rem 0 0.9rem; padding: 0.6rem 0.8rem; background: #e6f0fb; border-left: 5px solid var(--navy); border-radius: var(--radius); color: var(--navy); font-size: 1.05rem; font-weight: 700; }
 .mt-area .mt-select { flex: 0 1 300px; border: 2px solid var(--navy); font-size: 1.15rem; font-weight: 800; }
 .mt-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; }
-.mt-chip { min-height: 40px; padding: 0 0.9rem; border-radius: 999px; border: 1px solid #cbd5e1; background: #fff; color: var(--navy); font: inherit; font-size: 0.9rem; font-weight: 600; cursor: pointer; }
+.mt-chip { min-height: 40px; padding: 0 0.9rem; border-radius: var(--radius); border: 1px solid #cbd5e1; background: #fff; color: var(--navy); font: inherit; font-size: 0.9rem; font-weight: 600; cursor: pointer; }
 .mt-chip:hover { background: #eef4fb; }
 .mt-chip[aria-pressed="true"] { background: var(--navy); border-color: var(--navy); color: #fff; }
-.mt-select { min-height: 44px; min-width: 220px; max-width: 100%; padding: 0 0.8rem; border-radius: 10px; border: 1px solid #cbd5e1; background: #fff; color: var(--navy); font: inherit; font-weight: 600; }
+.mt-select { min-height: 44px; min-width: 220px; max-width: 100%; padding: 0 0.8rem; border-radius: var(--radius); border: 1px solid #cbd5e1; background: #fff; color: var(--navy); font: inherit; font-weight: 600; }
 .mt-chip:focus-visible, .mt-select:focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
 
-.mt-scroll { overflow-x: auto; border: 1px solid #e2e8f0; border-radius: 12px; background: #fff; -webkit-overflow-scrolling: touch; }
+.mt-scroll { overflow-x: auto; border: 1px solid #e2e8f0; border-radius: var(--radius); background: #fff; -webkit-overflow-scrolling: touch; }
 .mt-table { min-width: 100%; border-collapse: separate; border-spacing: 0; font-size: 0.78rem; font-variant-numeric: tabular-nums; }
 .mt-table th, .mt-table td { padding: 0; text-align: center; white-space: nowrap; }
 .mt-table .mt-name { position: sticky; left: 0; z-index: 2; background: #fff; min-width: 84px; max-width: 110px; padding: 0 0.5rem; text-align: left; font-weight: 700; color: var(--navy); border-right: 1px solid #e2e8f0; }
@@ -32,7 +32,7 @@
 .mt-wind .mt-arrow { display: inline-block; font-size: 0.8rem; margin-left: 1px; }
 .mt-legend-bar { height: 10px; width: 180px; border-radius: 5px; border: 1px solid #e2e8f0; }
 .mt-note { font-size: 0.8rem; color: var(--muted); margin: 0.6rem 0 0; }
-.mt-empty { padding: 1.2rem; border: 1px dashed #cbd5e1; border-radius: 12px; color: #475569; }
+.mt-empty { padding: 1.2rem; border: 1px dashed #cbd5e1; border-radius: var(--radius); color: #475569; }
 @media (max-width: 480px) { .mt-area .mt-select { min-width: 0; flex: 1 1 100%; } .mt-group { width: 100%; } }
 
 .mt-sec-in { position: sticky; left: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 1rem; width: max-content; max-width: calc(100vw - 64px); }

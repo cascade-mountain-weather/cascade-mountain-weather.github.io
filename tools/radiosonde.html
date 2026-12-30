@@ -1,459 +1,138 @@
 ---
 layout: page
-title: "Radiosonde Skew-T Tool | Cascade Mountain Weather"
-description: "Interactive Skew-T diagrams for Quillayute, Salem, Spokane, and Port Hardy, rendered with MetPy from observed radiosonde data. True snow level (not just freezing level), dendritic growth zone, and CAPE at a glance."
+title: "Skew-T Soundings | Cascade Mountain Weather"
+description: "Skew-T charts from weather balloons at Quillayute, Salem, Spokane and Port Hardy, with freezing level, snow level and dendritic growth zone, plus the trend and the UW WRF forecast."
 keywords: "skew-t, radiosonde, sounding, dendritic growth zone, freezing level, snow level, wet bulb zero, Quillayute, Salem, Spokane, Port Hardy, MetPy"
-og_title: "Radiosonde Skew-T Tool | Cascade Mountain Weather"
-og_description: "Interactive Skew-T diagrams for Quillayute, Salem, Spokane, and Port Hardy, with a true snow-level estimate, rendered from observed radiosonde data."
+og_title: "Skew-T Soundings | Cascade Mountain Weather"
+og_description: "Skew-T charts from weather balloons around the Northwest, with freezing level, snow level and trends."
 ---
-<style>
-    .radiosonde-hero {
-        text-align: center;
-        max-width: 800px;
-        margin: 0 auto 1.5rem;
-    }
-    .radiosonde-hero h1 { margin-bottom: 0.5rem; }
-    .radiosonde-hero p { color: #444; }
+<link rel="stylesheet" href="{{ '/assets/model-table.css' | relative_url }}">
+<link rel="stylesheet" href="{{ '/assets/radiosonde.css' | relative_url }}">
 
-    .radiosonde-layout {
-        background: none;   /* only lays out the two cards inside it; not a card itself */
-        box-shadow: none;
-        padding: 0;
-        display: grid;
-        grid-template-columns: 260px 1fr;
-        gap: 1.25rem;
-        align-items: start;
-    }
-    @media (max-width: 850px) {
-        .radiosonde-layout { grid-template-columns: 1fr; }
-    }
+<section class="rs-card">
+    <h1 class="PlotTitle">Skew-T Soundings</h1>
+    <p class="rs-intro">What weather balloons measured on the way up, twice a day.</p>
 
-    .radiosonde-controls {
-        background: #fff;
-        border-radius: 10px;
-        box-shadow: 0 1px 6px rgba(0,0,0,0.08);
-        padding: 1.25rem;
-    }
-    .radiosonde-controls h2 {
-        font-size: 1.05rem;
-        margin-bottom: 0.75rem;
-        color: #1e3c72;
-    }
+    <div class="mt-controls">
+        <div class="mt-group" role="group" aria-labelledby="rs-station-label">
+            <span class="mt-label" id="rs-station-label">Launch site</span>
+            <div class="mt-chips" id="station-buttons"></div>
+        </div>
+        <div class="mt-group" role="group" aria-labelledby="rs-units-label">
+            <span class="mt-label" id="rs-units-label">Units</span>
+            <div class="mt-chips">
+                <button type="button" id="unit-imperial" class="mt-chip" aria-pressed="true">&deg;F, ft</button>
+                <button type="button" id="unit-metric" class="mt-chip" aria-pressed="false">&deg;C, m</button>
+            </div>
+        </div>
+    </div>
 
-    #station-buttons {
-        height: 240px;
-        border: 1px solid #cbd5e1;
-        border-radius: 8px;
-        margin-bottom: 1rem;
-        z-index: 0;
-    }
-    .radiosonde-map-pin {
-        width: 18px;
-        height: 18px;
-        margin: 2px;
-        border-radius: 50%;
-        background: #f8fbff;
-        border: 3px solid #1e3c72;
-        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
-        transition: transform 0.1s ease, background-color 0.2s ease;
-    }
-    .radiosonde-map-pin:hover { transform: scale(1.2); }
-    .radiosonde-map-pin.is-selected {
-        background: #1e3c72;
-        border-color: #fff;
-        box-shadow: 0 0 0 2px #1e3c72, 0 1px 4px rgba(0, 0, 0, 0.4);
-    }
+    <div class="rs-time">
+        <button id="cycle-older" class="mt-chip" type="button">&#8249; Older</button>
+        <span id="selected-cycle" role="status">Loading&hellip;</span>
+        <button id="cycle-newer" class="mt-chip" type="button">Newer &#8250;</button>
+    </div>
+    <p id="rs-age" class="rs-age" hidden></p>
 
-    .radiosonde-cycle-nav {
-        display: flex;
-        align-items: center;
-        gap: 0.5rem;
-        margin-bottom: 0.75rem;
-    }
-    .radiosonde-cycle-nav button {
-        border: 1px solid #1e3c72;
-        background: #f8fbff;
-        color: #1e3c72;
-        border-radius: 999px;
-        padding: 0.3rem 0.75rem;
-        font-weight: 700;
-        cursor: pointer;
-    }
-    .radiosonde-cycle-nav button:hover:not(:disabled) {
-        background: #1e3c72;
-        color: #fff;
-    }
-    .radiosonde-cycle-nav button:disabled {
-        opacity: 0.4;
-        cursor: default;
-    }
-    #selected-cycle {
-        font-weight: 700;
-        color: #0f172a;
-        font-size: 0.9rem;
-    }
+    <div class="rs-plot">
+        <img id="skewt-output" class="PlotFormat" src="" alt="Skew-T chart">
+        <div id="plot-placeholder" class="is-visible">Loading&hellip;</div>
+    </div>
 
-    .radiosonde-status {
-        font-size: 0.85rem;
-        color: #475569;
-        min-height: 1.2em;
-        margin-bottom: 0.75rem;
-    }
-    #station-note {
-        font-size: 0.8rem;
-        color: #64748b;
-        border-top: 1px solid #e2e8f0;
-        padding-top: 0.75rem;
-        margin-bottom: 0.75rem;
-    }
-    .radiosonde-meta {
-        display: flex;
-        flex-direction: column;
-        gap: 0.35rem;
-        font-size: 0.82rem;
-    }
-    .radiosonde-meta a { color: #0077b6; }
+    <div id="sounding-diagnostics" hidden>
+        <dl class="rs-numbers">
+            <div><dt>Freezing level</dt><dd data-diagnostic="freezing_level"></dd><dd class="rs-hint">Where the air first drops to freezing.</dd></div>
+            <div><dt>Snow level (saturated column)</dt><dd data-diagnostic="snow_level_saturated"></dd><dd class="rs-hint">Assumes falling precipitation has moistened the air. Usually the better number in a steady storm.</dd></div>
+            <div><dt>Snow level (modeled)</dt><dd data-diagnostic="snow_level"></dd><dd class="rs-hint">Uses the air as measured. Dry air lets snow fall lower, so this can look low before a storm.</dd></div>
+            <div><dt>Dendritic growth zone</dt><dd data-diagnostic="dgz"></dd><dd class="rs-hint">Between -12&deg;C and -18&deg;C, where big flakes grow best. Shaded blue on the chart.</dd></div>
+        </dl>
+        <p id="melting-note" class="rs-note" hidden></p>
+        <p class="rs-note">Heights are above the ground at the launch site, not above sea level.</p>
 
-    .radiosonde-unit-toggle {
-        display: flex;
-        gap: 0.4rem;
-        margin-bottom: 1rem;
-    }
-    .radiosonde-unit-btn {
-        flex: 1;
-        border: 1px solid #1e3c72;
-        background: #f8fbff;
-        color: #1e3c72;
-        border-radius: 999px;
-        padding: 0.35rem 0.5rem;
-        font-size: 0.82rem;
-        font-weight: 700;
-        cursor: pointer;
-    }
-    .radiosonde-unit-btn[aria-pressed="true"] {
-        background: #1e3c72;
-        color: #fff;
-    }
-
-    .radiosonde-plot {
-        background: #fff;
-        border-radius: 10px;
-        box-shadow: 0 1px 6px rgba(0,0,0,0.08);
-        padding: 1rem;
-    }
-    .radiosonde-plot-frame {
-        position: relative;
-        min-height: 300px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-    }
-    #skewt-output {
-        display: none;
-        max-width: 100%;
-        height: auto;
-        border-radius: 6px;
-    }
-    #skewt-output.is-visible { display: block; }
-    #plot-placeholder {
-        display: none;
-        color: #64748b;
-        font-size: 0.95rem;
-        text-align: center;
-        padding: 3rem 1rem;
-    }
-    #plot-placeholder.is-visible { display: block; }
-    #plot-placeholder.is-visible::before { content: ''; display: block; width: 72px; height: 72px; margin: 0 auto 0.5rem; border-radius: 50%; background: url('{{ '/assets/images/snowflake-loader.webp' | relative_url }}') center / cover; }
-    @media (prefers-reduced-motion: reduce) { #plot-placeholder.is-visible::before { display: none; } }
-
-
-    #sounding-diagnostics { margin-top: 1.25rem; }
-    #sounding-diagnostics h2 {
-        font-size: 1rem;
-        color: #1e3c72;
-        margin-bottom: 0.5rem;
-    }
-    #sounding-diagnostics > h3 {
-        font-size: 0.9rem;
-        color: #1e3c72;
-        margin: 1.25rem 0 0.5rem;
-        padding-top: 0.75rem;
-        border-top: 1px solid #e2e8f0;
-    }
-    #sounding-diagnostics .info-popup h3 {
-        font-size: 0.95rem;
-        margin: 0 0 0.35rem;
-        padding-top: 0;
-        border-top: none;
-        color: #1e3c72;
-    }
-    #sounding-diagnostics dl {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-        gap: 0.75rem;
-        margin: 0;
-    }
-    #sounding-diagnostics dt {
-        font-size: 0.75rem;
-        text-transform: uppercase;
-        letter-spacing: 0.03em;
-        color: #64748b;
-    }
-    #sounding-diagnostics dd {
-        margin: 0;
-        font-weight: 700;
-        color: #0f172a;
-        font-size: 0.95rem;
-    }
-    .diagnostic-wide { grid-column: 1 / -1; }
-    .diagnostic-item { position: relative; }
-    #sounding-diagnostics .info-popup {
-        width: max(240px, 100%);
-        max-width: 90vw;
-    }
-    #sounding-diagnostics .info-popup p {
-        font-size: 0.85rem;
-        line-height: 1.4;
-        color: #334155;
-    }
-    #melting-note {
-        margin-top: 0.75rem;
-        font-style: italic;
-    }
-
-    .radiosonde-history {
-        background: #fff;
-        border-radius: 10px;
-        box-shadow: 0 1px 6px rgba(0,0,0,0.08);
-        padding: 1.25rem;
-        margin-top: 1.5rem;
-    }
-    .radiosonde-history h2 {
-        font-size: 1.05rem;
-        margin-bottom: 0.5rem;
-        color: #1e3c72;
-    }
-    #history-plot {
-        display: none;
-        width: 100%;
-        height: 480px;
-    }
-    #history-plot.is-visible { display: block; }
-    .wrf-controls { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; align-items: center; font-size: 0.85rem; margin: 0.5rem 0; }
-    .wrf-controls label { display: inline-flex; gap: 0.35rem; align-items: center; }
-    .wrf-controls .radiosonde-status { flex-basis: 100%; margin: 0; }
-    .wrf-skill-table { border-collapse: collapse; font-size: 0.85rem; margin: 0.75rem 0 1rem; }
-    .wrf-skill-table th, .wrf-skill-table td { padding: 0.3rem 0.8rem; text-align: right; border-bottom: 1px solid #e2e8f0; }
-    .wrf-skill-table th:first-child, .wrf-skill-table td:first-child { text-align: left; }
-    .wrf-skill-table tr.is-best td { background: #e6f4ea; font-weight: 700; }
-    /* On a phone the trend is drawn wider than the screen and scrolls sideways, so days are not squeezed together;
-       the plot is also taller. Drag on the plot to zoom a box; use the toolbar (top right of the plot) to pan, zoom out or reset. */
-    .history-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
-    @media (max-width: 700px) {
-        #history-plot { height: 520px; min-width: 760px; }
-    }
-</style>
-
-<section class="radiosonde-hero">
-    <h1>Radiosonde Skew-T</h1>
-    <p>
-        Observed soundings for Quillayute, Salem, Spokane, and Port Hardy, rendered with
-        <a href="https://unidata.github.io/MetPy/" target="_blank" rel="noopener">MetPy</a> from
-        <a href="https://mesonet.agron.iastate.edu/json/raob.py" target="_blank" rel="noopener">IEM's RAOB data feed</a>.
-        Skew-Ts are useful for eyeballing freezing level and temperature inversions, the dendritic growth
-        zone (DGZ), estimating snow level, wind shear, and convective potential. Read more about understanding a Skew-T <a href="https://www.weather.gov/source/zhu/ZHU_Training_Page/convective_parameters/skewt/skewtinfo.html" target="_blank" rel="noopener">here</a>.
-    </p>
-    <p>
-        Click a site to see the most recent sounding for that location. Quillayte, Port Hardy, and Salem are launched
-        upwind of the Cascades, so they are often representative of what the Cascades will see.
-        The panel on the right of the chart shows precipitable water in each 50 hPa layer, calculated from the dew point, with the column total above it and, in parentheses, that total as a percentage of what the column would hold if saturated.
-        Click the chart to enlarge it and swipe or use the arrow keys to move between figures. The units toggle applies to the diagnostics below.
-    </p>
+        <details class="rs-more">
+            <summary>Clouds, wind and instability</summary>
+            <dl class="rs-numbers">
+                <div><dt>Wind turning with height</dt><dd data-diagnostic="advection"></dd><dd class="rs-hint" data-diagnostic="advection_hint"></dd></div>
+                <div><dt>Cloud base if lifted (LCL)</dt><dd data-diagnostic="lcl"></dd><dd class="rs-hint">Where surface air pushed up by terrain or a front turns to cloud. The dot on the chart.</dd></div>
+                <div><dt>Cloud base from heating (CCL)</dt><dd data-diagnostic="ccl"></dd><dd class="rs-hint" data-diagnostic="ccl_hint"></dd></div>
+                <div><dt>Mixed-layer CAPE</dt><dd data-diagnostic="mlcape"></dd><dd class="rs-hint">Energy for showers and thunderstorms, averaged over the lowest air.</dd></div>
+                <div><dt>Most-unstable CAPE</dt><dd data-diagnostic="mucape"></dd><dd class="rs-hint" data-diagnostic="mucape_hint"></dd></div>
+            </dl>
+        </details>
+        <details class="rs-more">
+            <summary>How to read the chart</summary>
+            <ul>
+                <li><strong>Orange is temperature and green is dew point.</strong> Where they nearly touch, the air is close to saturated and often cloudy.</li>
+                <li><strong>Temperature lines slant to the right.</strong> Orange leaning right faster than those lines is an inversion: warmer air on top of colder air.</li>
+                <li><strong>Barbs on the right show the wind</strong> at each height, and the small circle shows how it turns.</li>
+                <li><strong>Green bars show moisture</strong> in each layer. The total is at the top, with the percent of what the air could hold.</li>
+            </ul>
+            <p>Quillayute, Salem and Port Hardy are usually upwind of the Cascades, so they often show the air headed our way. The National Weather Service has a <a href="https://www.weather.gov/source/zhu/ZHU_Training_Page/convective_parameters/skewt/skewtinfo.html" target="_blank" rel="noopener noreferrer">longer Skew-T guide</a>.</p>
+        </details>
+        <p class="rs-note">Sources: <a id="data-source-link" href="https://mesonet.agron.iastate.edu/json/raob.py" target="_blank" rel="noopener noreferrer">sounding data from Iowa State</a><span id="spc-source"> and <a id="spc-source-link" href="https://www.spc.noaa.gov/exper/soundings/" target="_blank" rel="noopener noreferrer">the same sounding from the Storm Prediction Center</a></span>. Charts drawn with <a href="https://unidata.github.io/MetPy/" target="_blank" rel="noopener noreferrer">MetPy</a>.</p>
+    </div>
 </section>
 
-<section class="radiosonde-layout">
-    <aside class="radiosonde-controls">
-        <h2>Units</h2>
-        <div class="radiosonde-unit-toggle" role="group" aria-label="Units">
-            <button type="button" id="unit-metric" class="radiosonde-unit-btn" aria-pressed="false">Metric</button>
-            <button type="button" id="unit-imperial" class="radiosonde-unit-btn" aria-pressed="true">Imperial</button>
+<section class="rs-card">
+    <h2>Freezing &amp; Snow Level Trend</h2>
+    <div class="mt-controls">
+        <div class="mt-group" role="group" aria-labelledby="rs-window-label">
+            <span class="mt-label" id="rs-window-label">Time shown</span>
+            <div class="mt-chips" id="history-window">
+                <button type="button" class="mt-chip" data-value="around" aria-pressed="true">3 days + forecast</button>
+                <button type="button" class="mt-chip" data-value="week" aria-pressed="false">7 days</button>
+                <button type="button" class="mt-chip" data-value="fortnight" aria-pressed="false">14 days</button>
+                <button type="button" class="mt-chip" data-value="all" aria-pressed="false">All</button>
+            </div>
         </div>
-
-        <h2>Station</h2>
-        <div id="station-buttons"></div>
-
-        <h2>Cycle</h2>
-        <div class="radiosonde-cycle-nav">
-            <button id="cycle-older" type="button">&#8249; Older</button>
-            <span id="selected-cycle">Cycle: loading</span>
-            <button id="cycle-newer" type="button">Newer &#8250;</button>
-        </div>
-        <p id="sounding-status" class="radiosonde-status" role="status">Loading...</p>
-        <p id="station-note"></p>
-
-        <div class="radiosonde-meta">
-            <a id="data-source-link" href="https://mesonet.agron.iastate.edu/json/raob.py" target="_blank" rel="noopener">Raw sounding data (IEM)</a>
-            <a id="spc-source-link" href="#" target="_blank" rel="noopener">SPC sounding comparison</a>
-        </div>
-    </aside>
-
-    <section class="radiosonde-plot" aria-label="Generated skew-T plot">
-        <div class="radiosonde-plot-frame">
-            <img id="skewt-output" class="PlotFormat" src="" alt="MetPy skew-T analysis" />
-            <div id="plot-placeholder" class="is-visible">Loading...</div>
-        </div>
-        <section id="sounding-diagnostics" aria-labelledby="diagnostics-title" hidden>
-            <h2 id="diagnostics-title">Sounding Diagnostics</h2>
-            <dl>
-                <div class="diagnostic-item">
-                    <dt>Freezing Level <span class="info-icon" onclick="showDiagInfo(event)">i</span></dt>
-                    <dd data-diagnostic="freezing_level">&mdash;</dd>
-                    <div class="info-popup">
-                        <h3>What is this?</h3>
-                        <p>The height above ground where the air temperature first drops to 0&deg;C as you go up. On its own this doesn't tell you where snow reaches the ground -- see the two Snow Level estimates below.</p>
-                        <button class="close-btn" onclick="hideDiagInfo(event)">×</button>
-                    </div>
-                </div>
-                <div class="diagnostic-item diagnostic-wide">
-                    <dt>Snow Level (Saturated Column) <span class="info-icon" onclick="showDiagInfo(event)">i</span></dt>
-                    <dd data-diagnostic="snow_level_saturated">&mdash;</dd>
-                    <div class="info-popup">
-                        <h3>What is this?</h3>
-                        <p>Assumes the air below the clouds has already been moistened by falling precipitation, which is what typically happens once a storm has been going for a while. This is usually the more realistic number during an active, steady storm.</p>
-                        <button class="close-btn" onclick="hideDiagInfo(event)">×</button>
-                    </div>
-                </div>
-                <div class="diagnostic-item diagnostic-wide">
-                    <dt>Snow Level (Modeled) <span class="info-icon" onclick="showDiagInfo(event)">i</span></dt>
-                    <dd data-diagnostic="snow_level">&mdash;</dd>
-                    <div class="info-popup">
-                        <h3>What is this?</h3>
-                        <p>Uses this sounding's actual measured dewpoints instead of assuming saturation. When the air is this dry, a falling snowflake loses moisture to its surroundings (sublimates) instead of warming up and melting, so it can survive much closer to the ground than the temperature alone would suggest. If this sounding was measured before precipitation started, this number can look surprisingly low -- once it's actually been snowing or raining for a while, the real snow level is likely closer to the Saturated Column estimate above.</p>
-                        <button class="close-btn" onclick="hideDiagInfo(event)">×</button>
-                    </div>
-                </div>
-                <div class="diagnostic-item diagnostic-wide">
-                    <dt>Lifting condensation level (LCL) <span class="info-icon" onclick="showDiagInfo(event)">i</span></dt>
-                    <dd data-diagnostic="lcl">&mdash;</dd>
-                    <div class="info-popup">
-                        <h3>What is this?</h3>
-                        <p>The height where air lifted from the surface cools to saturation. It approximates cloud base when air is forced upward, for example by terrain or a front. Marked by the dot on the dashed surface parcel line.</p>
-                        <button class="close-btn" onclick="hideDiagInfo(event)">×</button>
-                    </div>
-                </div>
-                <div class="diagnostic-item diagnostic-wide">
-                    <dt>Convective condensation level (CCL) <span class="info-icon" onclick="showDiagInfo(event)">i</span></dt>
-                    <dd data-diagnostic="ccl">&mdash;</dd>
-                    <div class="info-popup">
-                        <h3>What is this?</h3>
-                        <p>The height where cloud base would form if daytime heating alone lifted surface air: where the surface mixing ratio meets the temperature profile. The convective temperature is how warm the surface would need to get for that to happen.</p>
-                        <button class="close-btn" onclick="hideDiagInfo(event)">×</button>
-                    </div>
-                </div>
-                <div class="diagnostic-item diagnostic-wide">
-                    <dt>Thermal-wind signal <span class="info-icon" onclick="showDiagInfo(event)">i</span></dt>
-                    <dd data-diagnostic="advection">&mdash;</dd>
-                    <div class="info-popup">
-                        <h3>What is this?</h3>
-                        <p>Whether the wind veers (turns clockwise with height, implying warm advection) or backs (turns counterclockwise, implying cold advection) between the surface and roughly 1-2.5 km up, estimated from the thermal-wind relationship.</p>
-                        <button class="close-btn" onclick="hideDiagInfo(event)">×</button>
-                    </div>
-                </div>
-                <div class="diagnostic-item diagnostic-wide">
-                    <dt>Dendritic growth zone <span class="info-icon" onclick="showDiagInfo(event)">i</span></dt>
-                    <dd data-diagnostic="dgz">&mdash;</dd>
-                    <div class="info-popup">
-                        <h3>What is this?</h3>
-                        <p>The depth (in km AGL) of the layer between -12&deg;C and -18&deg;C, where stellar dendrite snowflakes grow most efficiently. Shaded blue on the skew-T above.</p>
-                        <button class="close-btn" onclick="hideDiagInfo(event)">×</button>
-                    </div>
-                </div>
-            </dl>
-            <p id="melting-note" class="radiosonde-status" hidden></p>
-
-            <h3>Convection</h3>
-            <dl>
-                <div class="diagnostic-item">
-                    <dt>MLCAPE <span class="info-icon" onclick="showDiagInfo(event)">i</span></dt>
-                    <dd data-diagnostic="mlcape">&mdash;</dd>
-                    <div class="info-popup">
-                        <h3>What is this?</h3>
-                        <p>Mixed-Layer CAPE: convective available potential energy for a parcel representing the average of roughly the lowest 100 hPa. More conservative and generally preferred by severe-weather forecasters, since it reflects what the atmosphere is actually doing as a whole rather than a single hot spot.</p>
-                        <button class="close-btn" onclick="hideDiagInfo(event)">×</button>
-                    </div>
-                </div>
-                <div class="diagnostic-item">
-                    <dt>MUCAPE &middot; source height <span class="info-icon" onclick="showDiagInfo(event)">i</span></dt>
-                    <dd data-diagnostic="mucape">&mdash;</dd>
-                    <div class="info-popup">
-                        <h3>What is this?</h3>
-                        <p>Most-Unstable CAPE: the maximum energy available to a parcel lifted from the single most unstable level in the sounding. Tells you the absolute maximum energy potential available to a storm, even if that level isn't at the surface (e.g. the ground is cold but a warm, moist layer sits just above it).</p>
-                        <button class="close-btn" onclick="hideDiagInfo(event)">×</button>
-                    </div>
-                </div>
-            </dl>
-        </section>
-    </section>
-</section>
-
-<section class="radiosonde-history" aria-label="Snow level and freezing level history">
-    <h2>Freezing Level &amp; Snow Level Trend</h2>
-    <p class="radiosonde-status">
-        Left of the black line is what the soundings observed over the last three days; right of it, at Quillayute,
-        is the latest <a href="https://a.atmos.washington.edu/wrfrt/" target="_blank" rel="noopener noreferrer">UW WRF</a> forecast for the next three. Every sounding is stored, so use the window menu to look further
-        back. Heights are in feet on the left and meters on the right (the two scales match), with a gridline every 1,000 ft and a fainter one every 500 ft. Drag a box to zoom, double-click to reset; on a phone, scroll the plot sideways.
-    </p>
-    <div class="wrf-controls">
-        <label>Window <select id="history-window">
-            <option value="around">Past 3 days and next 3 days</option>
-            <option value="week">Past 7 days</option>
-            <option value="fortnight">Past 14 days</option>
-            <option value="all">Everything recorded</option>
-        </select></label>
     </div>
-    <div id="wrf-controls" class="wrf-controls" hidden>
-        <label>Overlay UW WRF <select id="wrf-var">
-            <option value="freezing_level_ft">freezing level</option>
-            <option value="snow_level_ft">snow level (0&deg;C wet-bulb)</option>
-        </select></label>
-        <span>from the run issued
-            <label><input type="checkbox" name="wrf-lead" value="12"> 12 h</label>
-            <label><input type="checkbox" name="wrf-lead" value="24" checked> 24 h</label>
-            <label><input type="checkbox" name="wrf-lead" value="48" checked> 48 h</label>
-            <label><input type="checkbox" name="wrf-lead" value="72"> 72 h</label>
-            earlier</span>
-        <p class="radiosonde-status">Dashed lines are what WRF forecast, at that lead, for each launch time. Quillayute only. The WRF point is Olympex DOW, about 60&nbsp;km away, so some of the difference is location rather than model error.</p>
-    </div>
-    <p id="history-note" class="radiosonde-status" hidden></p>
+    <p id="history-note" class="rs-age" hidden>No soundings in this window, so everything recorded is shown.</p>
     <div class="history-scroll"><div id="history-plot"></div></div>
-    <p id="history-empty" class="radiosonde-status" hidden>No recorded history yet for this station -- check back after the next automated update.</p>
+    <p id="history-empty" class="rs-note" hidden>Nothing recorded yet for this site.</p>
+    <p class="rs-note" id="history-help"></p>
+    <details class="rs-more" id="wrf-controls" hidden>
+        <summary>Compare with past UW WRF forecasts</summary>
+        <div class="mt-controls">
+            <div class="mt-group" role="group" aria-labelledby="rs-wrfvar-label">
+                <span class="mt-label" id="rs-wrfvar-label">Level</span>
+                <div class="mt-chips" id="wrf-var">
+                    <button type="button" class="mt-chip" data-value="freezing_level_ft" aria-pressed="true">Freezing level</button>
+                    <button type="button" class="mt-chip" data-value="snow_level_ft" aria-pressed="false">Snow level</button>
+                </div>
+            </div>
+            <div class="mt-group" role="group" aria-labelledby="rs-lead-label">
+                <span class="mt-label" id="rs-lead-label">Forecast made this far ahead</span>
+                <div class="mt-chips" id="wrf-lead">
+                    <button type="button" class="mt-chip" data-value="12" aria-pressed="false">12 h</button>
+                    <button type="button" class="mt-chip" data-value="24" aria-pressed="false">24 h</button>
+                    <button type="button" class="mt-chip" data-value="48" aria-pressed="false">48 h</button>
+                    <button type="button" class="mt-chip" data-value="72" aria-pressed="false">72 h</button>
+                </div>
+            </div>
+        </div>
+        <p class="rs-note">Choose one or more to add them to the chart as dashed lines.</p>
+    </details>
 </section>
 
-<section id="wrf-skill" class="radiosonde-history" aria-label="UW WRF skill at Quillayute" hidden>
-    <h2>UW WRF vs. Quillayute Soundings &mdash; <span id="wrf-skill-season"></span> season</h2>
-    <p class="radiosonde-status">
-        Every WRF run is checked against the 00Z and 12Z launches it covers, by how far ahead it was issued
-        and by init time. Bias is WRF minus observed, and the lowest-RMSE row is highlighted. Early in the
-        season the sample is small, so read the numbers loosely.
-    </p>
-    <div class="wrf-controls">
-        <label>Variable <select id="skill-var">
-            <option value="freezing_level_ft">Freezing level</option>
-            <option value="snow_level_ft">Snow level (0&deg;C wet-bulb)</option>
-            <option value="t850_c">850 hPa temperature</option>
-        </select></label>
-        <label>Init <select id="skill-init">
-            <option value="all">00Z and 12Z</option>
-            <option value="00">00Z runs</option>
-            <option value="12">12Z runs</option>
-        </select></label>
-        <label>Weekly chart <select id="skill-metric">
-            <option value="rmse">RMSE</option>
-            <option value="bias">Bias</option>
-        </select></label>
+<section class="rs-card" id="wrf-skill" hidden>
+    <h2>How Accurate Is UW WRF?</h2>
+    <p>Every UW WRF forecast checked against the Quillayute balloons this season (<span id="wrf-skill-season"></span>). Smaller errors are better, and the best row is highlighted.</p>
+    <div class="mt-controls">
+        <div class="mt-group" role="group" aria-labelledby="rs-skill-label">
+            <span class="mt-label" id="rs-skill-label">Compare</span>
+            <div class="mt-chips" id="skill-var">
+                <button type="button" class="mt-chip" data-value="freezing_level_ft" aria-pressed="true">Freezing level</button>
+                <button type="button" class="mt-chip" data-value="snow_level_ft" aria-pressed="false">Snow level</button>
+                <button type="button" class="mt-chip" data-value="t850_c" aria-pressed="false">850 mb temperature</button>
+            </div>
+        </div>
     </div>
-    <table id="wrf-skill-table" class="wrf-skill-table"></table>
-    <div id="wrf-skill-plot" style="width:100%;height:300px"></div>
+    <div class="history-scroll"><table id="wrf-skill-table" class="wrf-skill-table"></table></div>
+    <p class="rs-note">Bias above zero means the forecast ran too high. RMSE is like the average error but counts big misses more. The model point is about 60 km from Quillayute, so part of the error is distance.</p>
+    <details class="rs-more" id="wrf-skill-weekly">
+        <summary>Error by week</summary>
+        <div id="wrf-skill-plot"></div>
+    </details>
 </section>
 
 <script>
@@ -463,6 +142,4 @@ og_description: "Interactive Skew-T diagrams for Quillayute, Salem, Spokane, and
     window.RADIOSONDE_PLOTLY = { src: "https://cdn.jsdelivr.net/npm/plotly.js-dist-min@4.1.1/plotly.min.js", integrity: "sha384-AFNp2MtSm5/oZbEs/J19F/Ah57MEiVsoed8nE3fq2Wnccdl1u/EkyJ9XKKU8rt7+" };   // 1.1 MB: radiosonde.js loads it when a chart is near
     window.RADIOSONDE_WRF_URL = "{{ '/assets/data/wrf_uil.json' | relative_url }}";
 </script>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" integrity="sha384-c6Rcwz4e4CITMbu/NBmnNS8yN2sC3cUElMEMfP3vqqKFp7GOYaaBBCqmaWBjmkjb" crossorigin="anonymous">
-<script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" integrity="sha384-NElt3Op+9NBMCYaef5HxeJmU4Xeard/Lku8ek6hoPTvYkQPh3zLIrJP7KiRocsxO" crossorigin="anonymous"></script>
 <script src="{{ '/assets/radiosonde.js' | relative_url }}" defer></script>

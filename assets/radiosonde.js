@@ -6,9 +6,7 @@
 // and swaps PNGs, so there is no in-browser Python to wait for. Plotly is only
 // used for the history chart.
 //
-// We track 4 fixed stations. Two have permanent data-availability quirks (see
-// STATIONS below); the render script walks back to the newest cycles that
-// actually have data, so the manifest simply lists what exists, newest first.
+// The manifest lists the newest cycles that have data for each station, newest first; Port Hardy's feed runs days late.
 
 const IEM_RAOB_BASE = 'https://mesonet.agron.iastate.edu/json/raob.py';
 const SPC_BASE = 'https://www.spc.noaa.gov/exper/archive/events';
@@ -31,42 +29,12 @@ const UNITS = {
     ktToMph: kt => kt * 1.15078,
 };
 
-// Only these 4 stations are tracked (per PLAN.md). Each has a short "note"
-// describing real, observed quirks in how promptly its data shows up in the
-// IEM feed -- discovered by probing the API directly, not guessed at.
+// Only these 4 stations are tracked (per PLAN.md).
 const STATIONS = [
-    {
-        id: 'UIL',
-        name: 'Quillayute, WA',
-        lat: 47.95,
-        lon: -124.56,
-        country: 'US',
-        note: 'NWS sounding, launched 00Z & 12Z daily. Usually appears in this feed within a few hours.',
-    },
-    {
-        id: 'SLE',
-        name: 'Salem, OR',
-        lat: 44.91,
-        lon: -123.00,
-        country: 'US',
-        note: 'NWS sounding, launched 00Z & 12Z daily. Usually appears in this feed within a few hours.',
-    },
-    {
-        id: 'OTX',
-        name: 'Spokane, WA',
-        lat: 47.70,
-        lon: -116.40,
-        country: 'US',
-        note: 'NWS sounding site, but KOTX has been absent from this near-real-time feed for an extended stretch -- a known upstream gap, not a bug in this tool.',
-    },
-    {
-        id: 'CYZT',
-        name: 'Port Hardy, BC',
-        lat: 50.68,
-        lon: -127.30,
-        country: 'CA',
-        note: 'Environment Canada sounding. This feed typically lags Canadian sites by 4-5 days, so the most recent available sounding here is usually about that old, not same-day.',
-    },
+    { id: 'UIL', name: 'Quillayute, WA', country: 'US' },
+    { id: 'SLE', name: 'Salem, OR', country: 'US' },
+    { id: 'OTX', name: 'Spokane, WA', country: 'US' },
+    { id: 'CYZT', name: 'Port Hardy, BC', country: 'CA' },
 ];
 
 const state = {
@@ -75,13 +43,11 @@ const state = {
     cycles: [],            // manifest entries for the selected station, newest first
     index: 0,              // position in `cycles` currently shown
     activeRequest: 0,
-    units: 'imperial',     // 'metric' | 'imperial' (feet first; the second axis shows the other) -- affects hover text and the diagnostics table
+    units: 'imperial',     // 'metric' | 'imperial' (feet first; the trend's second axis shows the other)
     wrfPromise: null,      // cached fetch of assets/data/wrf_uil.json (WRF-vs-Quillayute overlay + skill scores)
     wrfVar: 'freezing_level_ft',
-    wrfLeads: [24, 48],
+    wrfLeads: [],          // past forecasts drawn on the trend; none until asked for
     skillVar: 'freezing_level_ft',
-    skillInit: 'all',
-    skillMetric: 'rmse',
     historyPromise: null,  // cached fetch of the shared history JSON (all stations)
     forecastPromise: null, // cached fetch of the UW WRF sounding forecast at Olympex DOW (the Quillayute forecast)
     historyWindow: 'around', // 'around' = 3 days back and 3 ahead, 'week', 'fortnight', 'all'
@@ -97,8 +63,7 @@ document.addEventListener('DOMContentLoaded', () => {
         older: document.getElementById('cycle-older'),
         newer: document.getElementById('cycle-newer'),
         cycleLabel: document.getElementById('selected-cycle'),
-        status: document.getElementById('sounding-status'),
-        stationNote: document.getElementById('station-note'),
+        age: document.getElementById('rs-age'),
         output: document.getElementById('skewt-output'),
         placeholder: document.getElementById('plot-placeholder'),
         diagnostics: document.getElementById('sounding-diagnostics'),
@@ -121,14 +86,6 @@ document.addEventListener('DOMContentLoaded', () => {
         els.unitMetric.addEventListener('click', () => setUnits('metric'));
         els.unitImperial.addEventListener('click', () => setUnits('imperial'));
     }
-    document.addEventListener('click', event => {
-        document.querySelectorAll('#sounding-diagnostics .info-popup').forEach(popup => {
-            if (popup.style.display === 'block' && !popup.contains(event.target) && !event.target.closest('.info-icon')) {
-                popup.style.display = 'none';
-            }
-        });
-    });
-
     selectStation(getStationRequestedInUrl() || state.station);
 });
 
@@ -143,26 +100,6 @@ function setUnits(units) {
     renderWrfSkill();
 }
 
-// Diagnostic info-icon popups (mirrors the showInfo/hideInfo pattern used
-// on the homepage's DGZ tool-cards, scoped to .diagnostic-item instead of
-// .tool-card).
-function showDiagInfo(event) {
-    event.stopPropagation();
-    const item = event.target.closest('.diagnostic-item');
-    if (!item) return;
-    document.querySelectorAll('#sounding-diagnostics .info-popup').forEach(popup => {
-        if (popup !== item.querySelector('.info-popup')) popup.style.display = 'none';
-    });
-    const popup = item.querySelector('.info-popup');
-    if (popup) popup.style.display = 'block';
-}
-
-function hideDiagInfo(event) {
-    event.stopPropagation();
-    const popup = event.target.closest('.info-popup');
-    if (popup) popup.style.display = 'none';
-}
-
 function getStationRequestedInUrl() {
     const requested = new URLSearchParams(window.location.search).get('station')?.toUpperCase();
     return STATIONS.some(s => s.id === requested) ? requested : null;
@@ -172,18 +109,19 @@ function getStationMeta(id) {
     return STATIONS.find(s => s.id === id);
 }
 
-function pad(value) {
-    return String(value).padStart(2, '0');
-}
-
 // '202610301200' -> { timestamp, label, spcUrlStem } for the raw-data and SPC links.
 function cycleLinks(timestamp) {
     const yyyy = timestamp.slice(0, 4), mm = timestamp.slice(4, 6), dd = timestamp.slice(6, 8), hh = timestamp.slice(8, 10);
     return `${SPC_BASE}/${yyyy}${mm}${dd}/soundings/${yyyy.slice(2)}${mm}${dd}${hh}_SNDG`;
 }
 
-function setStatus(message) {
-    els.status.textContent = message;
+// '202612301200' (UTC) -> "Wed, Dec 30, 4 AM PST"
+function cycleDate(timestamp) {
+    return new Date(Date.UTC(+timestamp.slice(0, 4), +timestamp.slice(4, 6) - 1, +timestamp.slice(6, 8), +timestamp.slice(8, 10)));
+}
+
+function pacificTime(date) {
+    return date.toLocaleString('en-US', { timeZone: 'America/Los_Angeles', weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', timeZoneName: 'short' });
 }
 
 async function fetchJson(url) {
@@ -204,56 +142,28 @@ function loadManifest() {
     return state.manifestPromise;
 }
 
-const stationMarkers = new Map(); // station id -> Leaflet marker
-
-function stationIcon(selected) {
-    return L.divIcon({
-        className: '',
-        html: `<div class="radiosonde-map-pin${selected ? ' is-selected' : ''}"></div>`,
-        iconSize: [22, 22],
-        iconAnchor: [11, 11],
-    });
-}
-
 function renderStationButtons() {
-    if (typeof L === 'undefined') {
-        els.stationButtons.textContent = 'Map failed to load.';
-        return;
-    }
-    const map = L.map(els.stationButtons, { scrollWheelZoom: false, attributionControl: true });
-    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}', {
-        attribution: 'Tiles &copy; Esri',
-        maxZoom: 10,
-    }).addTo(map);
-
-    STATIONS.forEach(station => {
-        const marker = L.marker([station.lat, station.lon], {
-            icon: stationIcon(station.id === state.station),
-            title: `${station.id} - ${station.name}`,
-            alt: `${station.id} - ${station.name}`,
-        }).addTo(map);
-        marker.bindTooltip(`<strong>${station.id}</strong> ${station.name}`, { direction: 'top', offset: [0, -10] });
-        marker.on('click', () => selectStation(station.id));
-        stationMarkers.set(station.id, marker);
+    els.stationButtons.innerHTML = STATIONS.map(s => `<button type="button" class="mt-chip" data-value="${s.id}">${s.name}</button>`).join('');
+    els.stationButtons.addEventListener('click', event => {
+        const button = event.target.closest('button');
+        if (button && button.dataset.value !== state.station) selectStation(button.dataset.value);
     });
-    map.fitBounds(L.latLngBounds(STATIONS.map(s => [s.lat, s.lon])), { padding: [24, 24] });
 }
 
-function updateStationButtonStates() {
-    stationMarkers.forEach((marker, id) => marker.setIcon(stationIcon(id === state.station)));
+function setPressed(group, values) {
+    group.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(values.includes(b.dataset.value))));
 }
 
 async function selectStation(stationId) {
     state.station = stationId;
-    const meta = getStationMeta(stationId);
-    updateStationButtonStates();
-    els.stationNote.textContent = meta.note;
+    setPressed(els.stationButtons, [stationId]);
     renderHistoryChart(stationId);
     els.older.disabled = true;
     els.newer.disabled = true;
-    setStatus(`Loading the most recent ${stationId} sounding...`);
+    els.age.hidden = true;
+    els.cycleLabel.textContent = 'Loading\u2026';
     els.placeholder.classList.add('is-visible');
-    els.placeholder.textContent = `Loading the most recent ${stationId} sounding...`;
+    els.placeholder.textContent = 'Loading\u2026';
     els.output.classList.remove('is-visible');
     els.diagnostics.hidden = true;
 
@@ -265,10 +175,9 @@ async function selectStation(stationId) {
     state.index = 0;
     if (!state.cycles.length) {
         els.placeholder.textContent = manifest
-            ? `No recent ${stationId} sounding available.`
-            : 'Could not load the sounding images. Try reloading the page.';
-        setStatus('Select another station.');
-        els.cycleLabel.textContent = 'Cycle: unavailable';
+            ? `No recent sounding from ${getStationMeta(stationId).name}. Try another site.`
+            : 'The soundings could not be loaded. Try reloading the page.';
+        els.cycleLabel.textContent = 'Not available';
         return;
     }
     showEntry();
@@ -290,24 +199,36 @@ function formatHeightValue(m, units) {
 }
 
 function renderDiagnostics(values, units) {
-    const formatCape = value => (value == null ? 'Unavailable' : `${value} J/kg`);
-    const aglText = m => (m == null ? 'Unavailable' : `${formatHeightValue(m, units)} AGL`);
-    const levelText = (m, hpa) => (m == null ? 'Unavailable' : `${aglText(m)} · ${hpa} hPa`);
-    const tempText = c => (units === 'imperial' ? `${Math.round(UNITS.cToF(c))}°F` : `${Math.round(c)}°C`);
-    const convective = values.convective_temp_c == null ? '' : ` · convective temp ${tempText(values.convective_temp_c)}`;
+    const none = 'Not available';
+    const height = m => (m == null ? none : m <= 0 ? 'At the ground' : formatHeightValue(m, units));
+    const tempText = c => (units === 'imperial' ? `${Math.round(UNITS.cToF(c))}\u00b0F` : `${Math.round(c)}\u00b0C`);
+    const cape = v => (v == null ? none : `${v.toLocaleString()} J/kg`);
+    // the manifest stores these two as sentences: "3.0-3.5 km AGL" and "Warm advection implied (veering 32 deg)"
+    const dgz = /^([\d.]+)-([\d.]+) km/.exec(values.dgz || '');
+    const dgzText = !dgz ? none : units === 'imperial'
+        ? `${dgz.slice(1).map(km => (Math.round(UNITS.mToFt(km * 1000) / 100) * 100).toLocaleString()).join(' to ')} ft`
+        : `${dgz.slice(1).map(km => (km * 1000).toLocaleString()).join(' to ')} m`;
+    const turn = /([\d.]+) deg/.exec(values.advection || '');
+    const warm = /^Warm/.test(values.advection), cold = /^Cold/.test(values.advection);
+    // soundings drawn before Dec 2026 could give a CCL in the stratosphere and a convective temperature of hundreds of degrees
+    const cclOk = values.ccl_m != null && (values.convective_temp_c == null || values.convective_temp_c < 60);
     const diagnostics = {
-        lcl: levelText(values.lcl_m, values.lcl_hpa),
-        ccl: values.ccl_m == null ? 'Unavailable' : levelText(values.ccl_m, values.ccl_hpa) + convective,
-        snow_level: aglText(values.snow_level_m),
-        snow_level_saturated: aglText(values.snow_level_saturated_m),
-        freezing_level: aglText(values.freezing_level_m),
-        advection: values.advection,
-        dgz: values.dgz,
-        mucape: values.mucape == null ? 'Unavailable' : `${formatCape(values.mucape)} · ${aglText(values.mu_height)}`,
-        mlcape: formatCape(values.mlcape),
+        freezing_level: height(values.freezing_level_m),
+        snow_level_saturated: height(values.snow_level_saturated_m),
+        snow_level: height(values.snow_level_m),
+        dgz: dgzText,
+        advection: warm ? 'Warmer air arriving' : cold ? 'Colder air arriving' : turn ? 'Little change' : none,
+        advection_hint: !turn ? 'Not enough wind data.' : warm ? `The wind turns clockwise ${turn[1]}\u00b0 going up (warm advection).`
+            : cold ? `The wind turns counterclockwise ${turn[1]}\u00b0 going up (cold advection).` : `The wind turns only ${turn[1]}\u00b0 going up.`,
+        lcl: height(values.lcl_m),
+        ccl: cclOk ? height(values.ccl_m) : none,
+        ccl_hint: 'Where clouds form if the sun alone lifts the air.' + (cclOk && values.convective_temp_c != null ? ` That takes ${tempText(values.convective_temp_c)} at the ground.` : ''),
+        mlcape: cape(values.mlcape),
+        mucape: cape(values.mucape),
+        mucape_hint: 'The most energy any layer could release.' + (values.mucape > 0 && values.mu_height != null ? ` Here that air starts ${values.mu_height <= 0 ? 'at the ground' : `${height(values.mu_height)} up`}.` : ''),
     };
     els.diagnostics.querySelectorAll('[data-diagnostic]').forEach(element => {
-        element.textContent = diagnostics[element.dataset.diagnostic] || 'Unavailable';
+        element.textContent = diagnostics[element.dataset.diagnostic] || none;
     });
     els.diagnostics.hidden = false;
 
@@ -325,25 +246,27 @@ function showEntry() {
     const entry = state.cycles[state.index];
     const stationId = state.station;
     const meta = getStationMeta(stationId);
-    els.cycleLabel.textContent = `Cycle: ${entry.label}`;
+    const when = cycleDate(entry.cycle);
+    els.cycleLabel.innerHTML = `${pacificTime(when)} <small>${meta.name}, ${entry.cycle.slice(8, 10)}Z balloon</small>`;
+    // only the newest one can be mistaken for current
+    const days = Math.floor((Date.now() - when) / 864e5);
+    els.age.hidden = !(state.index === 0 && days >= 1);
+    els.age.textContent = `The newest sounding from ${meta.name} is ${days} day${days === 1 ? '' : 's'} old.${meta.country === 'CA' ? ' This site usually runs several days late.' : ''}`;
     els.dataSource.href = `${IEM_RAOB_BASE}?ts=${entry.cycle}&station=${stationId}`;
     if (meta.country === 'US') {
         els.spcSource.href = `${cycleLinks(entry.cycle)}/${stationId}.gif`;
-        els.spcSource.hidden = false;
-    } else {
-        els.spcSource.hidden = true;
     }
+    document.getElementById('spc-source').hidden = meta.country !== 'US';
 
     els.older.disabled = state.index >= state.cycles.length - 1;
     els.newer.disabled = state.index <= 0;
-    els.output.alt = `MetPy skew-T analysis for ${stationId} at ${entry.label} (skew-T, hodograph, wind barbs, precipitable water by 50 hPa layer)`;
+    els.output.alt = `Skew-T chart for ${meta.name}, ${pacificTime(when)}: temperature, dew point, wind and moisture by height`;
     els.output.src = IMAGE_BASE + entry.image;
     // the previous image stays visible until the new one has loaded, so stepping through cycles does not flash
     els.output.classList.add('is-visible');
     els.placeholder.classList.remove('is-visible');
 
     renderDiagnostics(entry.diagnostics, state.units);
-    setStatus(`Showing ${stationId} from ${entry.label}.`);
 }
 
 // --- History trend chart (freezing level / wet-bulb zero / snow level) ----
@@ -376,7 +299,7 @@ function buildHistoryTraces(entries, units) {
         mode: 'lines+markers', name: series_item.name,
         line: { color: series_item.color, width: 2 }, marker: { size: 5 },
         connectgaps: false,
-        hovertemplate: `%{x|%b %d %HZ}<br>${series_item.name}: %{y:.0f} ${heightUnit} AGL<extra></extra>`,
+        hovertemplate: `%{x|%b %d %HZ}<br>${series_item.name}: %{y:.0f} ${heightUnit}<extra></extra>`,
     }));
 }
 
@@ -405,12 +328,12 @@ function buildForecastTraces(fc, wrf, units) {
     const initLabel = init.length === 10 ? `${init.slice(0, 4)}-${init.slice(4, 6)}-${init.slice(6, 8)} ${init.slice(8)}Z` : 'latest';
     return [
         ['freezing_level_ft', 'Forecast freezing level', '#0f172a', 'solid', 3.5],
-        ['snow_level_ft', 'Forecast snow level (0\u00b0C wet-bulb)', '#db2777', 'dot', 2.5],
+        ['snow_level_ft', 'Forecast snow level', '#db2777', 'dot', 2.5],
     ].map(([key, name, color, dash, width]) => ({
         x, y: frames.map(f => (f[key] == null ? null : wrfConvert('level_ft', Math.max(0, f[key] - surface), units))),
-        mode: 'lines', name: `${name} (UW WRF ${initLabel} run)`,
+        mode: 'lines', name: name,
         line: { color, width, dash },
-        hovertemplate: `%{x|%a %b %d %HZ}<br>${name}: %{y:.0f} ${unit} AGL<extra></extra>`,
+        hovertemplate: `%{x|%a %b %d %HZ}<br>${name}: %{y:.0f} ${unit} (UW WRF ${initLabel} run)<extra></extra>`,
     }));
 }
 
@@ -448,6 +371,8 @@ function renderHistoryChart(stationId) {
             .concat(isUil && wrf ? buildWrfTraces(wrf, units) : [])
             .concat(isUil && wrf && fc ? buildForecastTraces(fc, wrf, units) : []);
         const hasForecast = isUil && wrf && fc && (fc.frames || []).length > 0;
+        document.getElementById('history-help').innerHTML = (isUil ? 'Left of the black line is what the balloons measured. Right of it is the latest <a href="https://a.atmos.washington.edu/wrfrt/" target="_blank" rel="noopener noreferrer">UW WRF</a> forecast.'
+            : 'What the balloons measured. The forecast is only available for Quillayute.') + ' Heights are above the ground.';
 
         // x range: days back and ahead of now
         const now = Date.now(), day = 864e5;
@@ -456,7 +381,7 @@ function renderHistoryChart(stationId) {
         const noteEl = document.getElementById('history-note');
         const hasObs = win && entries.some(en => Date.parse(en.valid) >= now - win[0] * day);
         if (win && !hasObs) win = null;
-        if (noteEl) { noteEl.hidden = !(HISTORY_WINDOWS[state.historyWindow] && !hasObs); noteEl.textContent = 'No soundings were recorded in this window for this station, so everything recorded is shown.'; }
+        if (noteEl) { noteEl.hidden = !(HISTORY_WINDOWS[state.historyWindow] && !hasObs); }
         const xRange = win ? [new Date(now - win[0] * day).toISOString(), new Date(now + win[1] * day).toISOString()] : null;
         const nowIso = new Date(now).toISOString();
         // y range from what is in view, so the metres/feet axes can share one scale
@@ -474,22 +399,22 @@ function renderHistoryChart(stationId) {
         traces.push({ x: [nowIso], y: [null], yaxis: 'y2', mode: 'markers', showlegend: false, hoverinfo: 'skip' });
 
         const layout = {
-            margin: { l: 58, r: 66, t: 34, b: narrow ? 90 : 40 },
+            margin: { l: 74, r: 70, t: 34, b: narrow ? 90 : 40 },
             xaxis: Object.assign({ type: 'date', tickformat: '%b %d', gridcolor: '#cbd5e1', minor: { dtick: 6 * 3600e3, showgrid: true, gridcolor: '#eef2f7', ticks: '' } }, xRange ? { range: xRange } : {}),
-            yaxis: { title: units === 'imperial' ? 'Feet above ground' : 'Meters above ground', range: [0, ymax], gridcolor: '#cbd5e1', tickformat: ',.0f', dtick: major, minor: { dtick: minor, showgrid: true, gridcolor: '#eef2f7', ticks: '' } },
-            yaxis2: { title: units === 'imperial' ? 'Meters' : 'Feet', overlaying: 'y', side: 'right', range: [0, toOther(ymax)], showgrid: false, tickformat: ',.0f', dtick: units === 'imperial' ? 250 : 1000 },
+            yaxis: { title: { text: units === 'imperial' ? 'Feet above ground' : 'Meters above ground' }, range: [0, ymax], gridcolor: '#cbd5e1', tickformat: ',.0f', dtick: major, minor: { dtick: minor, showgrid: true, gridcolor: '#eef2f7', ticks: '' } },
+            yaxis2: { title: { text: units === 'imperial' ? 'Meters' : 'Feet' }, overlaying: 'y', side: 'right', range: [0, toOther(ymax)], showgrid: false, tickformat: ',.0f', dtick: units === 'imperial' ? 250 : 1000 },
             legend: { orientation: 'h', y: narrow ? -0.28 : -0.2 },
-            dragmode: 'zoom',
+            dragmode: narrow ? false : 'zoom',   // on a phone a drag scrolls the chart sideways
             hovermode: 'closest',
             shapes: [{ type: 'line', xref: 'x', yref: 'paper', x0: nowIso, x1: nowIso, y0: 0, y1: 1, line: { color: '#0f172a', width: 2 } }],
             annotations: [
-                { xref: 'x', yref: 'paper', x: nowIso, y: 1.02, xanchor: 'right', yanchor: 'bottom', text: '\u25c0 Observed (soundings)', showarrow: false, font: { size: 12, color: '#334155' } },
-                { xref: 'x', yref: 'paper', x: nowIso, y: 1.02, xanchor: 'left', yanchor: 'bottom', text: hasForecast ? 'Forecast (UW WRF) \u25b6' : 'Forecast: Quillayute only \u25b6', showarrow: false, font: { size: 12, color: '#334155' } },
+                { xref: 'x', yref: 'paper', x: nowIso, y: 1.02, xanchor: 'right', yanchor: 'bottom', text: '\u25c0 Measured ', showarrow: false, font: { size: 12, color: '#334155' } },
+                { xref: 'x', yref: 'paper', x: nowIso, y: 1.02, xanchor: 'left', yanchor: 'bottom', text: hasForecast ? ' Forecast \u25b6' : '', showarrow: false, font: { size: 12, color: '#334155' } },
             ],
         };
         // visible first: Plotly sizes itself from the container, and a display:none one falls back to 700px wide
         els.historyPlot.classList.add('is-visible');
-        Plotly.react(els.historyPlot, traces, layout, { responsive: true, displaylogo: false, displayModeBar: true, scrollZoom: false, modeBarButtonsToRemove: ['select2d', 'lasso2d'] });
+        Plotly.react(els.historyPlot, traces, layout, { responsive: true, displaylogo: false, displayModeBar: false, scrollZoom: false });
     });
 }
 
@@ -537,26 +462,30 @@ function buildWrfTraces(wrf, units) {
             y: rows.map(r => wrfConvert(key, r.wrf[String(lead)][key] - surface, units)),
             mode: 'lines+markers', name: `WRF ${lead} h: ${label}`,
             line: { color: LEAD_COLORS[lead] || '#475569', width: 2, dash: 'dash' }, marker: { size: 5, symbol: 'diamond' },
-            hovertemplate: `%{x|%b %d %HZ}<br>WRF ${lead} h ${label}: %{y:.0f} ${unit} AGL<extra></extra>`,
+            hovertemplate: `%{x|%b %d %HZ}<br>WRF ${lead} h ${label}: %{y:.0f} ${unit}<extra></extra>`,
         };
     });
 }
 
+// Rows of choice buttons: one stays pressed, or any number with `many`
+function chips(id, onChange, many) {
+    const group = document.getElementById(id);
+    if (!group) return;
+    group.addEventListener('click', event => {
+        const button = event.target.closest('button');
+        if (!button) return;
+        if (many) button.setAttribute('aria-pressed', String(button.getAttribute('aria-pressed') !== 'true'));
+        else setPressed(group, [button.dataset.value]);
+        onChange(many ? [...group.querySelectorAll('[aria-pressed="true"]')].map(b => b.dataset.value) : button.dataset.value);
+    });
+}
+
 function initWrfControls() {
-    const winSel = document.getElementById('history-window');
-    if (winSel) winSel.addEventListener('change', () => { state.historyWindow = winSel.value; renderHistoryChart(state.station); });
-    const varSel = document.getElementById('wrf-var');
-    if (varSel) varSel.addEventListener('change', () => { state.wrfVar = varSel.value; renderHistoryChart(state.station); });
-    document.querySelectorAll('input[name="wrf-lead"]').forEach(box => {
-        box.addEventListener('change', () => {
-            state.wrfLeads = Array.from(document.querySelectorAll('input[name="wrf-lead"]:checked')).map(b => Number(b.value));
-            renderHistoryChart(state.station);
-        });
-    });
-    [['skill-var', 'skillVar'], ['skill-init', 'skillInit'], ['skill-metric', 'skillMetric']].forEach(([id, prop]) => {
-        const el = document.getElementById(id);
-        if (el) el.addEventListener('change', () => { state[prop] = el.value; renderWrfSkill(); });
-    });
+    chips('history-window', v => { state.historyWindow = v; renderHistoryChart(state.station); });
+    chips('wrf-var', v => { state.wrfVar = v; renderHistoryChart(state.station); });
+    chips('wrf-lead', v => { state.wrfLeads = v.map(Number); renderHistoryChart(state.station); }, true);
+    chips('skill-var', v => { state.skillVar = v; renderWrfSkill(); });
+    document.getElementById('wrf-skill-weekly').addEventListener('toggle', renderWrfSkill);
 }
 
 function renderWrfSkill() {
@@ -573,37 +502,35 @@ function renderWrfSkill() {
         const data = wrf.metrics[season];
         document.getElementById('wrf-skill-season').textContent = season;
 
-        // Table: one row per lead for the chosen init time; lowest RMSE is highlighted.
-        const cells = data.overall[key].filter(c => c.init === state.skillInit);
+        // Table: one row per lead, 00Z and 12Z runs together; lowest RMSE is highlighted.
+        const cells = data.overall[key].filter(c => c.init === 'all');
         const best = cells.length ? Math.min(...cells.map(c => c.rmse)) : null;
         const digits = key.endsWith('_ft') ? 0 : 1;
         const fmt = v => (v == null ? '&ndash;' : wrfConvert(key, v, units, true).toFixed(digits));
         document.getElementById('wrf-skill-table').innerHTML =
-            `<thead><tr><th>Lead</th><th>n</th><th>Bias (${unit})</th><th>MAE (${unit})</th><th>RMSE (${unit})</th><th>r</th></tr></thead><tbody>` +
+            `<thead><tr><th>Hours ahead</th><th>Balloons</th><th>Bias (${unit})</th><th>Average error (${unit})</th><th>RMSE (${unit})</th></tr></thead><tbody>` +
             cells.map(c => `<tr${c.rmse === best ? ' class="is-best"' : ''}><td>${c.lead} h</td><td>${c.n}</td>` +
-                `<td>${fmt(c.bias)}</td><td>${fmt(c.mae)}</td><td>${fmt(c.rmse)}</td>` +
-                `<td>${c.r == null ? '&ndash;' : c.r.toFixed(2)}</td></tr>`).join('') + '</tbody>';
+                `<td>${fmt(c.bias)}</td><td>${fmt(c.mae)}</td><td>${fmt(c.rmse)}</td></tr>`).join('') + '</tbody>';
 
-        // Weekly chart of the chosen metric, one line per lead.
-        const metric = state.skillMetric;
+        // Weekly RMSE, one line per lead; drawn only while its section is open, since Plotly cannot size itself inside a closed one.
         const byLead = {};
         data.weekly[key].forEach(w => { (byLead[w.lead] = byLead[w.lead] || []).push(w); });
         const palette = ['#94a3b8', '#7c3aed', '#2563eb', '#0d9488', '#65a30d', '#ca8a04', '#dc2626'];
         const traces = Object.keys(byLead).map((lead, i) => ({
             x: byLead[lead].map(w => w.week),
-            y: byLead[lead].map(w => wrfConvert(key, w[metric], units, true)),
+            y: byLead[lead].map(w => wrfConvert(key, w.rmse, units, true)),
             mode: 'lines+markers', name: `${lead} h`,
             line: { color: palette[i % palette.length], width: 2 }, marker: { size: 5 },
-            hovertemplate: `Week of %{x|%b %d}<br>${lead} h ${metric.toUpperCase()}: %{y:.${digits}f} ${unit}<extra></extra>`,
+            hovertemplate: `Week of %{x|%b %d}<br>${lead} h RMSE: %{y:.${digits}f} ${unit}<extra></extra>`,
         }));
         const plot = document.getElementById('wrf-skill-plot');
-        if (window.Plotly && plot) {
+        if (window.Plotly && plot && document.getElementById('wrf-skill-weekly').open) {
             Plotly.react(plot, traces, {
                 margin: { l: 55, r: 15, t: 10, b: 40 },
-                xaxis: { type: 'date', title: 'Week starting' },
-                yaxis: { title: `${metric === 'rmse' ? 'RMSE' : 'Bias (WRF - observed)'} (${unit})`, zeroline: true },
-                legend: { orientation: 'h', y: -0.25 }, hovermode: 'closest',
-            }, { responsive: true, displaylogo: false });
+                xaxis: { type: 'date', title: { text: 'Week starting' } },
+                yaxis: { title: { text: `RMSE (${unit})` }, zeroline: true },
+                legend: { orientation: 'h', y: -0.35 }, hovermode: 'closest',
+            }, { responsive: true, displaylogo: false, displayModeBar: false });
         }
     });
 }

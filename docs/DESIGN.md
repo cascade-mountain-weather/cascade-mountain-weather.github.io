@@ -8,7 +8,7 @@ What the site looks like now, so new work matches it. This overrides the style a
 - **Layout:** one column (`--content-w`, 1100 px) of white cards on a pale blue-gray page. Every card uses the same padding, gap, radius and shadow, set in `:root` in `style.css`. Change them there, never per page.
 - **Color:** `--navy` for headings and main buttons, `--blue` for links and hover, `--muted` for secondary text, white cards. Amber (`#f59e0b`) means attention or "in development", red means danger or a problem. Color never carries meaning alone: add a word or a symbol.
 - **Data colors** belong to the data. Never recolor a model map, and use one color per model across all charts.
-- **Type:** the system font. Card headings are navy with a thin blue rule. Nothing under 12 px (`--text-min`).
+- **Type:** the system font. Card headings are navy with a 3 px blue rule; homepage cards use `_includes/card-title.html` (icon, name, and the time the card covers). Nothing under 12 px (`--text-min`).
 - **Header:** the Cascades photo with the round logo. The only decorative image on a page.
 - **Controls:** white buttons with 8 px corners for choices, filled navy when chosen; a select when there are more than about eight options. Forecast tools and long-term outlooks keep their controls in the viewer's left panel (a panel from the bottom on a phone), and the page's intro text goes below the maps.
 - **Maps and loops:** the shared viewer (`assets/model-viewer.js`), always, on the forecast tools, the satellite loop and the long-term outlooks: one to four maps, each with a slim title and its own settings, one clock for all, and every map whole on a laptop screen.

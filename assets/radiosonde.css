@@ -1,0 +1,50 @@
+/* Skew-T Soundings page (tools/radiosonde.html). Choice buttons come from model-table.css (.mt-chip). */
+.rs-card h2 { font-size: 1.35rem; margin: 0 0 0.9rem; }
+.rs-card .PlotTitle { margin: 0 0 0.3rem; text-align: center; }
+.rs-card > p + .mt-controls { margin-top: 0.8rem; }
+.rs-intro { margin: 0 0 1rem; text-align: center; color: var(--muted); }
+.rs-note { margin: 0.6rem 0 0; font-size: 0.85rem; line-height: 1.5; color: var(--muted); }
+.rs-card a { color: var(--blue); }
+.mt-chip:disabled { opacity: 0.45; cursor: default; }
+
+.rs-time { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.5rem; background: #e6f0fb; border-radius: var(--radius); }
+.rs-time .mt-chip { flex: none; min-height: 44px; }
+#selected-cycle { color: var(--navy); font-weight: 700; line-height: 1.35; text-align: center; }
+#selected-cycle small { display: block; color: var(--muted); font-size: 0.8rem; font-weight: 400; }
+.rs-age { margin: 0.6rem 0 0; padding: 0.5rem 0.75rem; background: #fef3c7; border: 1px solid #f59e0b; border-radius: var(--radius); color: #78350f; font-size: 0.88rem; }
+
+.rs-plot { display: flex; align-items: center; justify-content: center; min-height: 200px; margin: 0.8rem 0 1rem; }
+#skewt-output { display: none; max-width: 100%; height: auto; }
+#skewt-output.is-visible { display: block; }
+#plot-placeholder { display: none; padding: 2rem 1rem; color: var(--muted); text-align: center; }
+#plot-placeholder.is-visible { display: block; }
+
+.rs-numbers { display: grid; grid-template-columns: repeat(auto-fit, minmax(205px, 1fr)); gap: 0.75rem; margin: 0; }
+.rs-numbers > div { padding: 0.75rem 0.9rem; border: 1px solid #e2e8f0; border-radius: var(--radius); }
+.rs-numbers dt { color: var(--navy); font-size: 0.88rem; font-weight: 600; }
+.rs-numbers dd { margin: 0.1rem 0 0; color: #0f172a; font-size: 1.35rem; font-weight: 800; line-height: 1.25; }
+.rs-numbers .rs-hint { margin-top: 0.3rem; color: var(--muted); font-size: 0.82rem; font-weight: 400; line-height: 1.4; }
+
+.rs-more { margin-top: 0.8rem; border-top: 1px solid #e2e8f0; }
+.rs-more > summary { min-height: 44px; padding: 0.65rem 0 0.4rem; color: var(--navy); font-weight: 600; cursor: pointer; }
+.rs-more > summary:focus-visible { outline: 3px solid #f59e0b; outline-offset: 2px; }
+.rs-more ul { margin: 0 0 0.6rem; padding-left: 1.2rem; }
+.rs-more li { margin-bottom: 0.4rem; }
+.rs-more .mt-controls { margin: 0.4rem 0 0; }
+
+#history-plot { display: none; width: 100%; height: 460px; }
+#history-plot.is-visible { display: block; }
+#wrf-skill-plot { width: 100%; height: 340px; }
+.history-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.wrf-skill-table { width: 100%; max-width: 640px; border-collapse: collapse; font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+.wrf-skill-table th, .wrf-skill-table td { padding: 0.4rem 0.6rem; border-bottom: 1px solid #e2e8f0; text-align: right; }
+.wrf-skill-table th { color: var(--navy); }
+.wrf-skill-table th:first-child, .wrf-skill-table td:first-child { text-align: left; }
+.wrf-skill-table tr.is-best td { background: #e6f4ea; font-weight: 700; }
+
+/* On a phone the trend is wider than the screen and scrolls sideways, so the days are not squeezed together */
+@media (max-width: 700px) {
+    #history-plot { min-width: 640px; }
+    .rs-numbers { grid-template-columns: minmax(0, 1fr); gap: 0.5rem; }
+    .rs-time .mt-chip { padding: 0 0.6rem; }
+}
