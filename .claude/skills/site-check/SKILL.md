@@ -11,7 +11,8 @@ Read-only unless the user asks for fixes.
 2. **Changed files**: `git status` and `git diff --stat` against `main`.
 3. **Front matter**: for any new/changed file in `_posts/` or a top-level page, confirm required fields are present (posts: `title`, `tagline`, `summary`, `forecast_period`; pages: at least `layout` and `title`).
 4. **Leftover markers**: grep `_posts/`, `posts/TEMPLATE-post.html`, and top-level `*.html` for `[UPDATE` and `TODO`.
-5. **Figures**: a new post should have been through `python scripts/web_figures.py _posts/<post>.html`; commit the `web/` copies and the originals.
+   A post with `published: false` is a draft and will not show on the site.
+5. **Figures**: a new post should have been through `python scripts/web_figures.py _posts/<post>` (the post editor's Finish button does this); commit the `web/` copies and the originals.
 6. **Rendered output**: for a changed post, check `_site/posts/<file>` (after building) actually shows the new content, and that it appears in the rendered `_site/index.html` Latest Forecast card and `_site/posts/archive.html`.
 7. **Canonical/date consistency**: the post's filename date, its rendered `<title>`, and its forecast_period text should agree.
 8. **Large files**: flag any newly added image over roughly 5 MB.

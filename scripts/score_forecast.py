@@ -76,7 +76,7 @@ PERIOD_IDS = ("fri_day", "fri_night", "sat_day", "sat_night", "sun_day", "sun_ni
 
 def load_our_forecast(first_day):
     """The `forecast:` block of the post written against this snapshot, or None."""
-    for post in sorted(POSTS.glob("*.html")):
+    for post in sorted(POSTS.glob("*-weekend-forecast.*")):
         m = re.match(r"---\n(.*?)\n---\n", post.read_text(encoding="utf-8").replace("\r\n", "\n"), re.S)
         if not m:
             continue

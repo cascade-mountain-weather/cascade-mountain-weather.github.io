@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Post editor</title>
+<link rel="icon" href="/assets/images/favicon-32.png">
+<style>
+:root { --navy: #1e3c72; --blue: #2a5298; --muted: #56637a; --line: #cbd5e1; --page: #eef2f8; --amber: #f59e0b; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; height: 100vh; display: flex; flex-direction: column; font: 15px/1.5 system-ui, "Segoe UI", sans-serif; color: #1e293b; background: var(--page); }
+button, input, textarea, select { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--amber); outline-offset: 1px; }
+button { min-height: 32px; padding: 0.2rem 0.8rem; border: 1px solid var(--blue); border-radius: 8px; background: #fff; color: var(--navy); cursor: pointer; }
+button:hover { background: #eaf1fb; }
+button.main, button[aria-pressed="true"] { background: var(--navy); color: #fff; }
+button:disabled { opacity: 0.55; cursor: default; }
+header { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; padding: 0.55rem 1rem; background: #fff; border-bottom: 1px solid var(--line); }
+header h1 { margin: 0; font-size: 1.05rem; color: var(--navy); }
+header select { min-height: 32px; border: 1px solid var(--line); border-radius: 8px; padding: 0 0.4rem; background: #fff; }
+.badge { padding: 0.1rem 0.6rem; border-radius: 999px; font-size: 0.85rem; background: #fef3c7; color: #713f12; }
+.badge.ready { background: #dcfce7; color: #14532d; }
+#state { color: var(--muted); font-size: 0.9rem; }
+#state.bad { color: #b91c1c; font-weight: 600; }
+.space { flex: 1; }
+#notice { padding: 0.6rem 1rem; background: #fff4e5; border-bottom: 1px solid var(--amber); display: flex; flex-wrap: wrap; gap: 0.5rem 0.75rem; align-items: center; white-space: pre-wrap; }
+main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+#edit { overflow-y: auto; padding: 1rem; }
+#view { position: relative; min-height: 0; border-left: 1px solid var(--line); background: #dfe6f0; overflow: hidden; }
+#view iframe { position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 100%; height: 100%; border: 0; background: #fff; }
+#view.phone iframe { width: 390px; max-width: 100%; }
+#view iframe.next { visibility: hidden; }
+#viewmsg { position: absolute; inset: auto 0 0 0; margin: 0; padding: 0.5rem 1rem; background: #fff4e5; border-top: 1px solid var(--amber); z-index: 2; }
+.card { background: #fff; border-radius: 10px; padding: 1rem; margin: 0 0 1rem; box-shadow: 0 1px 4px rgba(30, 60, 114, 0.14); }
+.card.drop { outline: 3px dashed var(--blue); outline-offset: -3px; }
+.card h2 { margin: 0 0 0.6rem; font-size: 1.1rem; color: var(--navy); }
+.head { display: flex; align-items: baseline; gap: 0.4rem; margin-bottom: 0.5rem; }
+.head span { font-weight: 700; color: var(--navy); }
+.head input { flex: 1; min-width: 0; font-size: 1.1rem; font-weight: 700; color: var(--navy); border: 1px solid transparent; border-radius: 6px; padding: 0.1rem 0.3rem; background: none; }
+.head input:hover, .head input:focus { border-color: var(--line); }
+label.f { display: block; margin: 0 0 0.7rem; font-size: 0.85rem; font-weight: 600; color: var(--muted); }
+label.f > :is(input, textarea) { display: block; margin-top: 0.15rem; font-size: 15px; font-weight: 400; color: #1e293b; }
+input[type=text], textarea { width: 100%; border: 1px solid var(--line); border-radius: 8px; padding: 0.45rem 0.6rem; background: #fff; }
+textarea { resize: vertical; line-height: 1.6; field-sizing: content; min-height: 2.6rem; }
+textarea.body { min-height: 9rem; }
+textarea.list { min-height: 5.5rem; }
+::placeholder { color: #64748b; opacity: 1; }
+.tools { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0 0 0.35rem; }
+.tools button { font-size: 0.85rem; }
+details.notes { margin: 0 0 0.6rem; background: #fffbea; border: 1px solid #f3e3a3; border-radius: 8px; padding: 0.3rem 0.6rem; }
+details.notes summary { cursor: pointer; font-size: 0.85rem; font-weight: 600; color: #6b4f00; }
+details.notes textarea { margin: 0.3rem 0; background: #fffef8; font: 13px/1.55 Consolas, monospace; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 0.75rem; }
+.fig { display: grid; grid-template-columns: 110px minmax(0, 1fr) auto; gap: 0.6rem; margin-top: 0.6rem; padding: 0.6rem; border: 1px solid var(--line); border-radius: 8px; align-items: start; }
+.fig img { width: 110px; height: 84px; object-fit: contain; background: #f1f5f9; border-radius: 4px; }
+.fig .name { font-size: 0.85rem; color: var(--muted); overflow-wrap: anywhere; margin-bottom: 0.25rem; }
+.fig label.f { margin-bottom: 0.4rem; }
+.need input { border-color: var(--amber); background: #fffaf0; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; font-size: 0.9rem; margin: 0.3rem 0; }
+th, td { padding: 0.15rem 0.3rem; text-align: left; white-space: nowrap; }
+td input { width: 5.2rem !important; padding: 0.2rem 0.4rem !important; }
+td input.odd { border-color: var(--amber); background: #fffaf0; }
+.small { font-size: 0.85rem; color: var(--muted); margin: 0.25rem 0; }
+#checks ul { list-style: none; margin: 0; padding: 0; }
+#checks li { padding: 0.25rem 0; }
+#checks a { color: var(--blue); }
+#checks code { display: block; margin: 0.15rem 0 0.15rem 1.5rem; padding: 0.3rem 0.5rem; background: #f1f5f9; border-radius: 6px; font-size: 0.85rem; overflow-wrap: anywhere; user-select: all; }
+dialog { width: min(860px, 92vw); max-height: 84vh; border: 0; border-radius: 12px; padding: 1rem; }
+dialog::backdrop { background: rgba(15, 23, 42, 0.5); }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0.6rem; margin: 0.5rem 0 1rem; }
+.grid button { padding: 0.4rem; font-size: 0.85rem; overflow-wrap: anywhere; }
+.grid img { display: block; width: 100%; height: 100px; object-fit: contain; background: #f1f5f9; margin-bottom: 0.3rem; }
+@media (max-width: 900px) { main { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; } #view { border-left: 0; border-top: 1px solid var(--line); } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Post editor</h1>
+  <select id="which" aria-label="Post"></select>
+  <span id="badge" class="badge" hidden></span>
+  <span id="state" role="status"></span>
+  <span class="space"></span>
+  <button id="desktop" aria-pressed="true">Desktop</button>
+  <button id="phone" aria-pressed="false">Phone</button>
+  <button id="finish" class="main" disabled>Finish</button>
+</header>
+<div id="notice" role="alert" hidden></div>
+<main>
+  <div id="edit"></div>
+  <div id="view" aria-label="Preview"><p id="viewmsg" hidden></p></div>
+</main>
+<dialog id="picker" aria-label="Pick a figure"></dialog>
+<script>
+'use strict';
+const TOKEN = '__TOKEN__', START = '__DATE__';
+const $ = id => document.getElementById(id);
+let post = null, timer = 0, saving = null, dirty = false, stopped = false, frame = null;
+
+/* ---------- small helpers ---------- */
+function el(tag, props, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) {
+    if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else if (k in e && k !== 'list') e[k] = v; else e.setAttribute(k, v);
+  }
+  e.append(...kids.filter(k => k != null));
+  return e;
+}
+async function api(path, body, date = post && post.date) {
+  const raw = body instanceof Blob;
+  const opt = body === undefined ? {} : { method: 'POST', headers: { 'X-Editor-Token': TOKEN }, body: raw ? body : JSON.stringify(body) };
+  let r;
+  try { r = await fetch(path + (path.includes('?') ? '&' : '?') + 'date=' + (date || ''), opt); }
+  catch (e) { throw Object.assign(new Error('The editor is not running. Start it again in the terminal; what you typed is still on this page.'), { status: 0 }); }
+  const data = await r.json();
+  if (!r.ok) throw Object.assign(new Error(data.error), { status: r.status });
+  return data;
+}
+function state(text, bad) { $('state').textContent = text; $('state').className = bad ? 'bad' : ''; }
+function notice(text, ...buttons) {
+  $('notice').hidden = !text;
+  $('notice').replaceChildren(...(text ? [el('span', { textContent: text }), ...buttons, el('button', { textContent: 'Dismiss', onclick: () => notice('') })] : []));
+}
+const pretty = d => new Date(d + 'T12:00').toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+const src = (name, sub = '') => `/assets/images/${post.folder}/${sub}${encodeURIComponent(name)}`;
+
+/* ---------- saving and preview ---------- */
+function changed() {
+  dirty = true;
+  if (stopped) return;
+  state('Typing…');
+  clearTimeout(timer);
+  timer = setTimeout(save, 700);
+}
+async function save(force) {
+  clearTimeout(timer);
+  if (saving) { await saving; if (!dirty) return !stopped; }
+  if (!post || (!dirty && !force)) return true;
+  if (stopped) return false;
+  let ok = true;
+  saving = (async () => {
+    dirty = false;
+    state('Saving…');
+    try {
+      const r = await api('/api/save', post);
+      post.rev = r.rev;
+      post.checks = r.checks;
+      drawChecks();
+      state('Saved');
+    } catch (e) {
+      ok = false; dirty = true;
+      state('Not saved', true);
+      if (e.status === 409) {
+        stopped = true;
+        notice(e.message + ' Saving is paused.',
+          el('button', { textContent: 'Load the version on disk', onclick: () => open(post.date) }),
+          el('button', { textContent: 'Keep what is on this page', onclick: keepMine }));
+      } else notice(e.message, el('button', { textContent: 'Try again', onclick: () => { notice(''); save(); } }));
+    }
+  })();
+  await saving;
+  saving = null;
+  if (ok) preview();
+  if (ok && dirty) changed();
+  return ok;
+}
+async function keepMine() {
+  try {
+    post.rev = (await api('/api/post')).rev;
+    stopped = false; dirty = true; notice('');
+    save();
+  } catch (e) { notice(e.message); }
+}
+let building = false, again = false;
+async function preview() {
+  if (building) { again = true; return; }
+  building = true;
+  try {
+    const { url } = await api('/api/preview', {});
+    await swap(url);
+    $('viewmsg').hidden = true;
+  } catch (e) { $('viewmsg').textContent = e.message; $('viewmsg').hidden = false; }
+  building = false;
+  if (again) { again = false; preview(); }
+}
+/* Load the new build behind the old one, scroll it to the same place, then swap, so the preview does not flash. */
+function swap(url) {
+  return new Promise(done => {
+    const old = frame, next = el('iframe', { className: 'next', title: 'Preview of the post' });
+    let over = false;
+    const show = () => {
+      if (over) return;
+      over = true;
+      try { if (old && old.dataset.url === url) next.contentWindow.scrollTo({ top: old.contentWindow.scrollY, behavior: 'instant' }); } catch (e) { /* first load */ }
+      next.className = '';
+      next.dataset.url = url;
+      frame = next;
+      if (old) old.remove();
+      done();
+    };
+    next.addEventListener('load', () => setTimeout(show, 150));
+    setTimeout(show, 8000);
+    next.src = url;
+    $('view').append(next);
+  });
+}
+let looking = 'top';
+function lookAt(id) {
+  looking = id;
+  try {
+    const d = frame.contentDocument, t = id === 'top' ? d.querySelector('article') : d.getElementById(id);
+    if (t) t.scrollIntoView({ block: 'start', behavior: 'instant' });
+  } catch (e) { /* no preview yet */ }
+}
+
+/* ---------- the form ---------- */
+function field(label, obj, key, opt = {}) {
+  const box = el(opt.rows ? 'textarea' : 'input', { value: obj[key] || '', placeholder: opt.hint || '', className: opt.cls || '', spellcheck: true,
+    oninput: e => { obj[key] = e.target.value; if (opt.on) opt.on(e.target); changed(); } });
+  if (!opt.rows) box.type = 'text';
+  return label ? el('label', { className: 'f' }, label, box) : box;
+}
+function insert(box, text) {
+  box.focus();
+  document.execCommand('insertText', false, text);   // keeps Ctrl+Z working
+}
+function wrap(box, a, b, empty) {
+  const s = box.value.slice(box.selectionStart, box.selectionEnd) || empty;
+  insert(box, a + s + b);
+}
+function addFigure(box, name) {
+  const before = box.value.slice(0, box.selectionStart), after = box.value.slice(box.selectionEnd);
+  insert(box, (before && !before.endsWith('\n\n') ? (before.endsWith('\n') ? '\n' : '\n\n') : '') + `[[fig: ${name}]]` + (after.startsWith('\n\n') ? '' : after.startsWith('\n') ? '\n' : '\n\n'));
+}
+async function uploadAll(files, use) {
+  for (const f of files) {
+    if (!f.type.startsWith('image/')) { notice(`${f.name} is not an image.`); continue; }
+    state('Adding figure…');
+    try {
+      const generic = /^image\.\w+$/i.test(f.name);   // what a pasted screenshot is called
+      const r = await api('/api/upload?name=' + encodeURIComponent(generic ? use.stem + '.png' : f.name), f);
+      post.images = r.images;
+      use.add(r.name);
+    } catch (e) { state(''); notice(e.message); }
+  }
+}
+/* Paste, drop and the two buttons, all for one card */
+function figureSource(card, box, use) {
+  const file = el('input', { type: 'file', accept: 'image/*', multiple: use.many, hidden: true, onchange: () => { uploadAll([...file.files], use).then(() => { file.value = ''; }); } });
+  card.addEventListener('paste', e => {
+    const f = [...e.clipboardData.files];
+    if (f.length) { e.preventDefault(); uploadAll(use.many ? f : f.slice(0, 1), use); }
+  });
+  card.addEventListener('dragover', e => { if ([...e.dataTransfer.types].includes('Files')) { e.preventDefault(); card.classList.add('drop'); } });
+  card.addEventListener('dragleave', e => { if (!card.contains(e.relatedTarget)) card.classList.remove('drop'); });
+  card.addEventListener('drop', e => {
+    card.classList.remove('drop');
+    const f = [...e.dataTransfer.files];
+    if (f.length) { e.preventDefault(); uploadAll(use.many ? f : f.slice(0, 1), use); }
+  });
+  return [el('button', { type: 'button', textContent: 'Add figure', onclick: () => file.click() }),
+    el('button', { type: 'button', textContent: "Pick from this week's folder", onclick: () => pick(use) }), file];
+}
+function pick(use) {
+  const dlg = $('picker');
+  const grid = (names, sub, go) => names.length ? el('div', { className: 'grid' }, ...names.map(n =>
+    el('button', { type: 'button', onclick: () => { dlg.close(); go(n); } }, el('img', { src: src(n, sub), alt: '', loading: 'lazy' }), n))) : el('p', { className: 'small', textContent: 'None yet.' });
+  dlg.replaceChildren(el('button', { textContent: 'Close', onclick: () => dlg.close() }),
+    el('h2', { textContent: 'Candidates' }), grid(post.images.candidates, 'candidates/', async n => {
+      try { const r = await api('/api/pick', { name: n }); post.images = r.images; use.add(r.name); } catch (e) { notice(e.message); }
+    }),
+    el('h2', { textContent: 'In the post folder' }), grid(post.images.used, '', use.add));
+  dlg.showModal();
+}
+function figureCards(s, box, holder) {
+  const names = [...new Set([...box.value.matchAll(/\[\[fig:\s*(.+?)\s*\]\]/g)].map(m => m[1]))];
+  if (holder.dataset.names === names.join('|')) return;
+  holder.dataset.names = names.join('|');
+  holder.replaceChildren(...names.map(n => {
+    const f = s.figs[n] = s.figs[n] || { alt: '', caption: '' };
+    const alt = field('What it shows (read aloud to people who cannot see it)', f, 'alt', { on: t => alt.classList.toggle('need', !t.value.trim()) });
+    alt.classList.toggle('need', !f.alt);
+    return el('div', { className: 'fig' }, el('img', { src: src(n), alt: '' }),
+      el('div', {}, el('div', { className: 'name', textContent: n }),
+        field('Caption', f, 'caption', { hint: 'Model, init, valid time (Pacific). What to notice.' }), alt),
+      el('button', { type: 'button', textContent: 'Remove', title: 'Takes it out of the post. The file stays in the folder.', onclick: () => {
+        const i = box.value.indexOf(box.value.match(new RegExp('\\[\\[fig:\\s*' + n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s*\\]\\]'))[0]);
+        box.focus();
+        box.setSelectionRange(i, box.value.indexOf(']]', i) + 2);
+        document.execCommand('delete');
+      } }));
+  }));
+}
+function notesBox(id, label) {
+  if (!post.notes || !(id in post.notes)) return null;
+  return el('details', { className: 'notes', open: true }, el('summary', { textContent: label }), field('', post.notes, id, { rows: 1 }));
+}
+function topCard() {
+  const f = post.fields, h = post.hints;
+  const card = el('section', { className: 'card', id: 'c-top' }, el('h2', { textContent: 'Headline and summary' }),
+    notesBox('_last', 'Outline notes'),
+    field('Title', f, 'title', { hint: h.title }),
+    field('Summary (also the homepage)', f, 'summary', { rows: 1, hint: h.summary }),
+    field('Line under the title (optional)', f, 'subtitle'),
+    field('Forecast period', f, 'forecast_period', { hint: h.forecast_period }),
+    field('Google description: fill in this week\'s hook, keep the area names', f, 'description', { rows: 1 }));
+  card.addEventListener('focusin', () => lookAt('top'));
+  return card;
+}
+function leadCard() {
+  const f = post.fields, card = el('section', { className: 'card' }), holder = el('div');
+  const use = { many: false, stem: 'lead', add: n => { f.thumbnail = n; draw(); changed(); } };
+  const draw = () => {
+    if (!f.thumbnail) { holder.replaceChildren(el('p', { className: 'small', textContent: 'No lead photo. Paste or drop one here.' })); return; }
+    const alt = field('What it shows (read aloud to people who cannot see it)', f, 'thumbnail_alt', { on: t => alt.classList.toggle('need', !t.value.trim()) });
+    alt.classList.toggle('need', !f.thumbnail_alt);
+    holder.replaceChildren(el('div', { className: 'fig' }, el('img', { src: src(f.thumbnail), alt: '' }),
+      el('div', {}, el('div', { className: 'name', textContent: f.thumbnail }), field('Caption', f, 'thumbnail_caption'), alt),
+      el('button', { type: 'button', textContent: 'Remove', onclick: () => { f.thumbnail = ''; draw(); changed(); } })));
+  };
+  card.append(el('h2', { textContent: 'Lead photo' }), el('div', { className: 'tools' }, ...figureSource(card, null, use)), holder);
+  draw();
+  return card;
+}
+function totals() {
+  const o = post.ours;
+  if (!o) return el('p', { className: 'small', textContent: 'Your totals table shows up here once the snow map data is saved (command in the checklist below), then reload the page.' });
+  const range = /^\s*\d+(\.\d+)?(\s*[-–—]\s*\d+(\.\d+)?)?\s*$/;
+  const cell = (obj, key, label) => {
+    const box = field('', obj, key, { on: t => t.classList.toggle('odd', !!t.value.trim() && !range.test(t.value)) });
+    box.classList.toggle('odd', !!box.value.trim() && !range.test(box.value));
+    box.setAttribute('aria-label', label);
+    return el('td', {}, box);
+  };
+  return el('div', {}, el('h3', { textContent: 'Your forecast (inches)', style: 'margin:.8rem 0 0;font-size:1rem' }),
+    el('p', { className: 'small', textContent: 'A number or a range like 8-12. Leave a box empty rather than guess. Anything else is not scored and turns amber.' }),
+    el('div', { className: 'scroll' }, el('table', {},
+      el('thead', {}, el('tr', {}, ...['Area', ...o.days, 'Weekend snow', 'Liquid'].map(t => el('th', { textContent: t, scope: 'col' })))),
+      el('tbody', {}, ...o.sites.map(s => el('tr', {}, el('th', { textContent: s.name, scope: 'row' }),
+        ...s.days.map((_, i) => cell(s.days, i, `${s.name} ${o.days[i] || i + 1}`)), cell(s, 'total', s.name + ' weekend snow'), cell(s, 'precip', s.name + ' liquid')))))));
+}
+function sectionCard(s, i) {
+  const card = el('section', { className: 'card', id: 'c-' + s.id }), holder = el('div');
+  const box = field('', s, 'text', { rows: 1, cls: 'body', hint: s.hint, on: () => figureCards(s, box, holder) });
+  box.setAttribute('aria-label', s.heading);
+  const use = { many: true, stem: s.id, add: n => addFigure(box, n) };
+  const heading = field('', s, 'heading');
+  heading.setAttribute('aria-label', `Heading of section ${i + 1}`);
+  card.append(el('div', { className: 'head' }, el('span', { textContent: `${i + 1}.` }), heading), notesBox(s.id, 'Outline notes') || '');
+  if ('up' in s) {
+    card.append(el('div', { className: 'two' },
+      field('🏆 Winners, one per line', s, 'up', { rows: 1, cls: 'list', hint: s.up_hint }),
+      field('🥀 Losers, one per line', s, 'down', { rows: 1, cls: 'list', hint: s.down_hint })));
+  }
+  if (s.id === 'snow-table') card.append(field('Model cycles, for the "Frozen in time" note', post.fields, 'model_cycles', { hint: post.hints.model_cycles }));
+  card.append(el('div', { className: 'tools' },
+    el('button', { type: 'button', textContent: 'Bold', onclick: () => wrap(box, '**', '**', 'bold') }),
+    el('button', { type: 'button', textContent: 'Italic', onclick: () => wrap(box, '*', '*', 'italic') }),
+    el('button', { type: 'button', textContent: 'Link', onclick: () => wrap(box, '[', '](https://)', 'link text') }),
+    ...figureSource(card, box, use)), box, holder);
+  if (s.id === 'snow-table') card.append(totals());
+  card.addEventListener('focusin', () => { if (card.dataset.seen !== '1') { document.querySelectorAll('.card').forEach(c => { c.dataset.seen = ''; }); card.dataset.seen = '1'; lookAt(s.id); } });
+  figureCards(s, box, holder);
+  return card;
+}
+function drawChecks() {
+  const holder = $('checks');
+  if (!holder) return;
+  const left = post.checks.filter(c => !c.ok), done = post.checks.length - left.length;
+  holder.replaceChildren(el('h2', { textContent: left.length ? `Still to do (${done} of ${post.checks.length} done)` : 'Everything is done' }),
+    el('ul', {}, ...left.map(c => el('li', {}, c.must ? '⬜ ' : '💡 ',
+      c.at ? el('a', { href: '#c-' + c.at, textContent: c.text }) : c.text, c.must ? '' : ' (will not hold up the post)', c.cmd ? el('code', { textContent: c.cmd }) : null))));
+  $('badge').hidden = false;
+  $('badge').textContent = post.draft ? 'Draft' : 'Ready to push';
+  $('badge').className = 'badge' + (post.draft ? '' : ' ready');
+  $('finish').disabled = false;
+  $('finish').textContent = post.draft ? 'Finish' : 'Back to draft';
+}
+function draw() {
+  $('edit').replaceChildren(topCard(), leadCard(), ...post.sections.map(sectionCard), el('section', { className: 'card', id: 'checks' }));
+  drawChecks();
+}
+
+/* ---------- opening and finishing ---------- */
+async function open(date) {
+  clearTimeout(timer);
+  stopped = false; dirty = false;
+  notice('');
+  try {
+    post = await api('/api/post', undefined, date);
+    draw();
+    state('Saved');
+    preview();
+  } catch (e) {
+    post = null;
+    $('finish').disabled = true; $('badge').hidden = true;
+    if (frame) { frame.remove(); frame = null; }
+    state('');
+    $('edit').replaceChildren(el('section', { className: 'card' }, el('h2', { textContent: pretty(date) }),
+      el('p', { textContent: e.message }),
+      e.status === 404 ? el('button', { className: 'main', textContent: 'Start this post', onclick: async () => {
+        try { await api('/api/new', {}, date); await list(date); open(date); } catch (x) { notice(x.message); }
+      } }) : null));
+  }
+}
+async function list(date) {
+  const { posts } = await api('/api/posts', undefined, date);
+  const all = [...new Set([START, date, ...posts])].sort().reverse();
+  $('which').replaceChildren(...all.map(d => el('option', { value: d, textContent: pretty(d) + (posts.includes(d) ? '' : ' (new)') })));
+  $('which').value = date;
+}
+$('which').addEventListener('change', async e => {
+  const to = e.target.value;
+  if (dirty && !(await save())) { e.target.value = post.date; return; }
+  open(to);
+});
+$('finish').addEventListener('click', async () => {
+  if (!(await save())) return;
+  $('finish').disabled = true;
+  state('Working…');
+  try {
+    const wasDraft = post.draft, r = await api('/api/finish', { draft: !wasDraft });
+    post = r.post;
+    draw();
+    preview();
+    state('Saved');
+    if (!wasDraft) notice('Back to draft. It will not show on the site even if it is pushed.');
+    else if (r.left.length) notice(`Still a draft. Left to do: ${r.left.join('; ')}.`);
+    else notice(`Ready. ${r.log}\nNothing has been published: run /site-check, then commit and push the post, the ${post.folder} folder and the NBM snapshot.`);
+  } catch (e) { state(''); notice(e.message); $('finish').disabled = false; }
+});
+for (const id of ['desktop', 'phone']) $(id).addEventListener('click', () => {
+  $('view').classList.toggle('phone', id === 'phone');
+  $('desktop').setAttribute('aria-pressed', id === 'desktop');
+  $('phone').setAttribute('aria-pressed', id === 'phone');
+  lookAt(looking);
+});
+addEventListener('beforeunload', e => { if (dirty) { save(); e.preventDefault(); } });
+addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key === 's') { e.preventDefault(); save(true); } });
+// a file dropped outside a card must not replace this page
+for (const t of ['dragover', 'drop']) addEventListener(t, e => { if ([...e.dataTransfer.types].includes('Files')) e.preventDefault(); });
+list(START).then(() => open(START)).catch(e => notice(e.message));
+</script>
+</body>
+</html>

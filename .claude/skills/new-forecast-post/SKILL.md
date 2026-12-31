@@ -7,6 +7,8 @@ description: Scaffold the weekly weekend forecast post as a new _posts/ file fro
 
 Ask the user for anything not already provided: the post date (default: the coming Thursday), the tagline, a 1-2 sentence summary, and the figure files. Never invent forecast content, numbers, or model output.
 
+**First choice: the post editor.** If the user wants to write it themselves, tell them to run `python scripts/post_editor.py` (it creates the draft, outline and figure folder). To scaffold or fill in a post for them, use `posts/TEMPLATE-post.md`, saved as `_posts/YYYY-MM-DD-weekend-forecast.md`: keep `format: simple`, the `{#id}` after each heading and the winners `<div>` lines, so the editor can still open it. The layout adds everything else. Remove `published: false` only when the post is finished. The steps below apply to both formats, with `.md` for `.html`; `posts/TEMPLATE-post.html` is the older fallback.
+
 ## Steps
 
 1. **Pick the date** `YYYY-MM-DD` and confirm `_posts/YYYY-MM-DD-weekend-forecast.html` does not already exist.

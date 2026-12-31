@@ -179,7 +179,8 @@ def weights():
         files = [p for p in (ROOT / "assets/images" / unquote(s.split("assets/images/")[1].split("?")[0]) for s in srcs if "assets/images/" in s) if p.is_file()]
         mb = sum(p.stat().st_size for p in files) / 1e6
         if mb > MAX_POST_MB:
-            heavy.append(f"{f.name}: {mb:.1f} MB of images load up front (limit {MAX_POST_MB:.0f}); run python scripts/web_figures.py _posts/{f.name}")
+            src = f"{f.stem}.md" if (ROOT / "_posts" / f"{f.stem}.md").exists() else f.name
+            heavy.append(f"{f.name}: {mb:.1f} MB of images load up front (limit {MAX_POST_MB:.0f}); run python scripts/web_figures.py _posts/{src}")
     return heavy
 
 

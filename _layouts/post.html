@@ -29,7 +29,7 @@
         {% endif %}
 
         <div class="post-content">
-{{ content }}
+{% if page.format == 'simple' %}{% include post-sections.html %}{% else %}{{ content }}{% endif %}
         </div>
 
         <footer class="post-footer">
