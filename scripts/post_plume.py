@@ -107,6 +107,24 @@ def iso(t):
     return f"{t:%Y-%m-%dT%H:%MZ}"
 
 
+def day_list(days):
+    return [{"id": d["id"], "label": d["label"], "start_utc": iso(d["start_utc"]), "end_utc": iso(d["end_utc"]), "local": d["local"]} for d in days]
+
+
+def ours_skeleton(days, names):
+    """An empty ours.json ("Our call"): our forecast days, and a dash for every number. The post editor starts from it too."""
+    out = {"_windows": {"days": day_list(days), "total": {"start_utc": iso(days[0]["start_utc"]), "end_utc": iso(days[-1]["end_utc"])}}}
+    out.update({n: {"days": ["—"] * len(days), "total": "—", "precip": "—"} for n in names})
+    return out
+
+
+def site_names():
+    import yaml
+
+    cfg = yaml.safe_load((ROOT / "data" / "nbm" / "sites.yml").read_text(encoding="utf-8"))
+    return [s["name"] for s in cfg["sites"] + cfg.get("plume_only_sites", [])]
+
+
 def build(kind, areas, t0, t1, nbm, hires, out_path, days=()):
     snow = kind == "snow"
     unit = "snow (in)" if snow else "liquid (in)"
@@ -270,8 +288,7 @@ def map_data(t0, t1, nbm, hires, days=()):
             "generated_utc": nbm["generated_utc"],
             "cycles": {"nbm": nbm["cycle_utc"], **{k: v["cycle_utc"] for k, v in hires["models"].items()}},
             "ends_utc": ends_utc, "sites": sites,
-            "days": [{"id": d["id"], "label": d["label"], "start_utc": iso(d["start_utc"]), "end_utc": iso(d["end_utc"]),
-                      "local": d["local"]} for d in days]}
+            "days": day_list(days)}
 
 
 def main():
@@ -302,10 +319,7 @@ def main():
     # "Our call" row of the map's table: a skeleton you fill in. Never overwritten, so your numbers are safe on a re-run.
     ours = out / "ours.json"
     if not ours.exists():
-        skeleton = {"_windows": {"days": data["days"],
-                                 "total": {"start_utc": data["days"][0]["start_utc"], "end_utc": data["days"][-1]["end_utc"]}}}
-        skeleton.update({n: {"days": ["—"] * len(days), "total": "—", "precip": "—"} for n in data["sites"]})
-        ours.write_text(json.dumps(skeleton, indent=1, ensure_ascii=False), encoding="utf-8")
+        ours.write_text(json.dumps(ours_skeleton(days, data["sites"]), indent=1, ensure_ascii=False), encoding="utf-8")
         print("wrote", ours, "(fill in your forecast: snowfall for each day in _windows, the weekend snow total, and optionally the liquid precipitation total)")
 
 

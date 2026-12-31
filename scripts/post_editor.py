@@ -278,21 +278,26 @@ def blank(v):
     return "" if str(v).strip() in ("—", "-", "") else str(v)
 
 
-def load_ours(day):
+def ours_data(day):
+    """ours.json, or the same empty table scripts/post_plume.py would write if there is no file yet."""
     path = fx_dir(day) / "ours.json"
-    if not path.exists():
-        return None
-    data = json.loads(read(path))
+    if path.exists():
+        return json.loads(path.read_text(encoding="utf-8-sig"))
+    import post_plume   # slow to import, so only when it is needed
+    return post_plume.ours_skeleton(post_plume.our_days(friday(day).isoformat(), 3), post_plume.site_names())
+
+
+def load_ours(day):
+    data = ours_data(day)
     days = [d.get("label", "") for d in (data.get("_windows") or {}).get("days", [])]
     return {"days": days, "sites": [{"name": k, "days": [blank(x) for x in v.get("days", [])], "total": blank(v.get("total", "")),
                                      "precip": blank(v.get("precip", ""))} for k, v in data.items() if not k.startswith("_")]}
 
 
 def save_ours(day, ours):
-    path = fx_dir(day) / "ours.json"
-    if not ours or not path.exists():
+    if not ours:
         return
-    data = json.loads(read(path))
+    data = ours_data(day)
     before = json.dumps(data)
     for s in ours["sites"]:
         old = data.get(s["name"])
@@ -304,7 +309,8 @@ def save_ours(day, ours):
             if blank(old.get(k, "")) != s[k].strip():
                 old[k] = s[k].strip() or "—"
     if json.dumps(data) != before:
-        write(path, json.dumps(data, indent=1, ensure_ascii=False))
+        fx_dir(day).mkdir(parents=True, exist_ok=True)
+        write(fx_dir(day) / "ours.json", json.dumps(data, indent=1, ensure_ascii=False))
 
 
 # ---------------------------------------------------------------- newsletter
@@ -478,9 +484,7 @@ def checks(day):
     first, folder = friday(day).isoformat(), f"assets/images/{fx_dir(day).name}"
     add((fx_dir(day) / "plume_data.json").exists(), "Snow map data saved for this post", "snow-table",
         cmd=f"python scripts/post_plume.py --start {first} --days 3 --out {folder}")
-    ours = load_ours(day)
-    if ours:
-        add(any(s["total"] for s in ours["sites"]), "Your weekend totals filled in", "snow-table", must=False)
+    add(any(s["total"] for s in load_ours(day)["sites"]), "Your weekend totals filled in", "snow-table", must=False)
     add((ROOT / "data" / "forecasts" / f"nbm_snapshot_{first}.json").exists(),
         "NBM snapshot saved (needed to score the weekend, cannot be made later)", must=False,
         cmd=f"python scripts/nbm_snapshot.py --first-day {first}")
