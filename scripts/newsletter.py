@@ -91,7 +91,11 @@ def is_live(url):
 
 
 def read_key():
-    key = KEY_FILE.read_text(encoding="utf-8-sig").strip() if KEY_FILE.exists() else os.environ.get("MAILCHIMP_API_KEY", "").strip()
+    if KEY_FILE.exists():
+        raw = KEY_FILE.read_bytes()   # PowerShell and Notepad may save it as UTF-16
+        key = raw.decode("utf-16" if raw[:2] in (b"\xff\xfe", b"\xfe\xff") else "utf-8-sig", errors="replace").strip()
+    else:
+        key = os.environ.get("MAILCHIMP_API_KEY", "").strip()
     if not key:
         raise NewsletterError(f"No Mailchimp key yet. In Mailchimp go to Account, Extras, API keys, make one, and save it alone in {KEY_FILE}")
     if not re.fullmatch(r"[0-9A-Za-z]+-[a-z]+\d+", key):   # the end names the server the key is sent to, so check it

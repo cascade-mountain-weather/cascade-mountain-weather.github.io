@@ -10,7 +10,7 @@ It runs only on this computer (127.0.0.1) and never commits, pushes or publishes
     data/newsletters/YYYYMMDD.json                what you type in the newsletter card (scripts/newsletter.py makes the Mailchimp draft)
     assets/images/YYYYMMDD_fx/                    figures you paste, drop or pick, and your totals in ours.json
 The files stay plain text, so they can also be edited by hand. If one changes on disk while the page is open, the page
-asks before saving over it. Only `format: simple` posts can be edited here; older .html posts cannot.
+asks before saving over it. The Loop maker link makes GIFs and MP4s from the forecast tools' maps (scripts/figure_tools.py). Only `format: simple` posts can be edited here; older .html posts cannot.
 The preview is the real site layout, built by Jekyll (scripts/post_editor/preview.rb) from a temporary copy.
 Needs Python with pillow and pyyaml, and Ruby with Jekyll for the preview.
 """
@@ -36,6 +36,7 @@ from urllib.parse import parse_qs, quote, unquote, urlsplit
 
 import yaml
 
+import figure_tools
 import newsletter
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -47,7 +48,8 @@ IMAGE_EXT = {".png", ".jpg", ".jpeg", ".gif", ".webp"}
 MAX_UPLOAD = 60_000_000
 HINT = re.compile(r"\[UPDATE:\s*(.*)\]", re.S)
 SECTION = re.compile(r"^## (.+?) \{#([\w-]+)\}[ \t]*$", re.M)
-FIGURE = re.compile(r'<figure class="figure-slot">\s*(<img\b[^>]*>)\s*<figcaption>(.*?)</figcaption>\s*</figure>', re.S)
+SIZES = ("small", "large", "full")   # how wide a figure is shown; normal has no class (posts/post-style.css)
+FIGURE = re.compile(r'<figure class="figure-slot(?: size-(\w+))?">\s*(<img\b[^>]*>)\s*<figcaption>(.*?)</figcaption>\s*</figure>', re.S)
 TOKEN = re.compile(r"[ \t]*\[\[fig:\s*(.+?)\s*\]\][ \t]*")
 BOX = r'<div class="winners winners-(up|down)" markdown="1">\n(.*?)\n</div>\n'
 GRID = re.compile(r'<div class="winners-grid" markdown="1">\n((?:' + BOX.replace("(up|down)", "(?:up|down)").replace("(.*?)", ".*?") + r")+)</div>\n*", re.S)
@@ -185,10 +187,10 @@ def parse_sections(body, day):
                 text = ((text + "\n")[:grid.start()] + (text + "\n")[grid.end():]).strip("\n")
 
         def take(f):
-            name = img_file(f.group(1), day)
+            name = img_file(f.group(2), day)
             if not name:
                 return f.group(0)
-            s["figs"][name] = {"alt": img_attr(f.group(1), "alt"), "caption": html.unescape(f.group(2)).strip()}
+            s["figs"][name] = {"alt": img_attr(f.group(2), "alt"), "caption": html.unescape(f.group(3)).strip(), "size": f.group(1) or ""}
             return f"[[fig: {name}]]"
         s["text"] = FIGURE.sub(take, text).strip()
         out.append(s)
@@ -206,7 +208,8 @@ def render_section(s, day, tags, hints):
         caption = html.escape(" ".join(fig.get("caption", "").split()), quote=False)
         tag = tags.get(name) or f'<img class="PlotFormat" src="../assets/images/{fx_dir(day).name}/{quote(name)}" alt="">'
         tag = re.sub(r'\salt="[^"]*"', lambda _: f' alt="{alt}"', tag, count=1)
-        return f'\n\n<figure class="figure-slot">{tag}<figcaption>{caption}</figcaption></figure>\n\n'
+        size = f' size-{fig["size"]}' if fig.get("size") in SIZES else ""
+        return f'\n\n<figure class="figure-slot{size}">{tag}<figcaption>{caption}</figcaption></figure>\n\n'
 
     hint = hints.get(s["id"], {})
     text = s["text"].replace("\r\n", "\n").strip() or hint.get("text", "")
@@ -513,10 +516,10 @@ def fx_file(folder, name):
     return folder / name
 
 
-def free_name(day, stem, ext):
+def free_name(folder, stem, ext):
     stem = re.sub(r"[^A-Za-z0-9_-]+", "-", stem).strip("-") or "figure"
     name, n = stem + ext, 2
-    while (fx_dir(day) / name).exists():
+    while (folder / name).exists():
         name, n = f"{stem}-{n}{ext}", n + 1
     return name
 
@@ -531,7 +534,7 @@ def upload(day, name, data):
         raise Problem(f"{name or 'That file'} is not an image this can read. Use PNG, JPG, GIF or WebP.")
     if kind not in IMAGE_TYPES:
         raise Problem(f"{kind} images do not work on the site. Save it as PNG, JPG, GIF or WebP.")
-    name = free_name(day, Path(name).stem, IMAGE_TYPES[kind])
+    name = free_name(fx_dir(day), Path(name).stem, IMAGE_TYPES[kind])
     fx_dir(day).mkdir(parents=True, exist_ok=True)
     (fx_dir(day) / name).write_bytes(data)
     return {"name": name, "images": images(day)}
@@ -543,9 +546,38 @@ def pick(day, name):
     same = fx_dir(day) / name
     if same.is_file() and same.read_bytes() == src.read_bytes():
         return {"name": name, "images": images(day)}
-    new = free_name(day, src.stem, src.suffix.lower())
+    new = free_name(fx_dir(day), src.stem, src.suffix.lower())
     shutil.copyfile(src, fx_dir(day) / new)
     return {"name": new, "images": images(day)}
+
+
+def combine(day, data):
+    """Two to four figures from this week's folder as one new figure."""
+    d = fx_dir(day)
+    paths = [fx_file(d / "candidates" if f.get("candidate") else d, f.get("name", "")) for f in data.get("figures", [])]
+    name = figure_tools.combine(paths, bool(data.get("stacked")), data.get("gap", 12), d, free_name)
+    return {"name": name, "images": images(day)}
+
+
+CATALOGS = {   # the forecast tools pages: what their viewer element carries, and their scripts
+    "synoptic": ("", ["model-tools-synoptic.js"]),
+    "precip": ('data-page="precip"', ["uw-soundings.js", "post-plume-map.js", "nbm-cloud-chart.js", "model-tools-areas.js"]),
+    "level": ('data-page="level"', ["uw-soundings.js", "model-tools-areas.js"]),
+    "lowland": ("", ["model-tools-lowland-snow.js"]),
+    "satellite": (None, ["satellite-loop.js"]),
+}
+
+
+def catalog_page(name):
+    """A bare page that runs a forecast tool's catalog and keeps what it hands to the viewer, so the loop maker has the same maps."""
+    if name not in CATALOGS:
+        raise Problem("Not found.", 404)
+    attrs, scripts = CATALOGS[name]
+    if attrs is None:
+        remote = (yaml.safe_load(read(ROOT / "_config.yml")) or {}).get("satellite_data_url", "")
+        attrs = f'data-remote="{html.escape(remote)}" data-local="/assets/images/satellite" data-data="/assets/data/"'
+    tags = "".join(f'<script src="/assets/{s}"></script>' for s in scripts)
+    return (f'<!DOCTYPE html><div id="viewer" {attrs}></div><script>window.CMWViewer = {{ mount: (el, cfg) => {{ window.catalog = cfg; }} }};</script>{tags}')
 
 
 # ---------------------------------------------------------------- preview
@@ -626,9 +658,9 @@ class Handler(BaseHTTPRequestHandler):
         except newsletter.NewsletterError as e:
             self.close_connection = True
             self.reply({"error": str(e), "exists": isinstance(e, newsletter.DraftExists)}, status=400)
-        except Problem as e:
+        except (Problem, figure_tools.FigureError) as e:
             self.close_connection = True
-            self.reply({"error": str(e)}, status=e.status)
+            self.reply({"error": str(e)}, status=getattr(e, "status", 400))
         except (ConnectionError, TimeoutError):
             self.close_connection = True
         except Exception as e:
@@ -660,12 +692,28 @@ class Handler(BaseHTTPRequestHandler):
             self.reply({"posts": days})
         elif path == "/api/post":
             self.reply(load(self.day(query.get("date", [""])[0])))
+        elif path == "/loops":
+            page = read(HERE / "loops.html").replace("__TOKEN__", self.server.token).replace("__DATE__", self.day(query.get("date", [""])[0]))
+            self.reply(page.encode("utf-8"), "text/html", extra=[("X-Frame-Options", "DENY")])
+        elif path == "/loops/catalog":
+            self.reply(catalog_page(query.get("page", [""])[0]).encode("utf-8"), "text/html")
+        elif path == "/api/images":
+            self.reply(images(self.day(query.get("date", [""])[0])))
         elif path == "/newsletter":
             page = letter_html(self.day(query.get("date", [""])[0]), local=True)[0]
             page = re.sub(r'href="[^"]*"', 'href="#"', page).replace("*|LIST_ADDRESSLINE|*", "(your mailing address, added by Mailchimp)")
             self.reply(page.encode("utf-8"), "text/html", extra=[("Content-Security-Policy", PREVIEW_CSP)])
         else:
             self.static(path.lstrip("/"))
+
+    def own_file(self, url):
+        """The file behind one of our own image addresses (the site's own maps), else None."""
+        u = urlsplit(url)
+        path = unquote(u.path).lstrip("/")
+        if u.hostname not in ("127.0.0.1", "localhost") or not path.startswith("assets/"):
+            return None
+        f = (ROOT / path).resolve()
+        return f if f.is_relative_to((ROOT / "assets").resolve()) and f.is_file() else None
 
     def static(self, path):
         """The built post, or one of the site's own files it uses. Nothing else in the repo is served."""
@@ -690,6 +738,12 @@ class Handler(BaseHTTPRequestHandler):
         day = self.day(query.get("date"))
         if url.path == "/api/preview":   # has its own lock, so writing is never held up by a build
             return self.reply(self.server.preview.build(day))
+        if url.path in ("/api/loop/check", "/api/loop/make"):   # downloads can take a minute, so these do not hold up saving either
+            data = json.loads(raw or b"{}")
+            maps = figure_tools.Maps(self.server.preview.dir / "maps", self.own_file)
+            if url.path == "/api/loop/check":
+                return self.reply({"sizes": maps.sizes([str(u) for u in data.get("urls", [])])})
+            return self.reply(figure_tools.make_loop(maps, data, fx_dir(day) / "candidates", free_name))
         with self.server.lock:
             if url.path == "/api/upload":
                 return self.reply(upload(day, query.get("name", ""), raw))
@@ -701,6 +755,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self.reply(save(day, data))
             if url.path == "/api/pick":
                 return self.reply(pick(day, data.get("name", "")))
+            if url.path == "/api/combine":
+                return self.reply(combine(day, data))
             if url.path == "/api/newsletter":
                 return self.reply(draft_letter(day, data.get("replace") is True))
             if url.path == "/api/finish":

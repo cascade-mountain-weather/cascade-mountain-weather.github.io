@@ -71,6 +71,9 @@ dialog { width: min(860px, 92vw); max-height: 84vh; border: 0; border-radius: 12
 dialog::backdrop { background: rgba(15, 23, 42, 0.5); }
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0.6rem; margin: 0.5rem 0 1rem; }
 .grid button { padding: 0.4rem; font-size: 0.85rem; overflow-wrap: anywhere; }
+.grid button.on { outline: 3px solid var(--navy); background: #eaf1fb; }
+#loops { color: var(--blue); }
+.name select { font-size: 0.85rem; margin-left: 0.5rem; border: 1px solid var(--line); border-radius: 6px; min-height: 28px; background: #fff; }
 .grid img { display: block; width: 100%; height: 100px; object-fit: contain; background: #f1f5f9; margin-bottom: 0.3rem; }
 @media (max-width: 900px) { main { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; } #view { border-left: 0; border-top: 1px solid var(--line); } }
 </style>
@@ -82,6 +85,7 @@ dialog::backdrop { background: rgba(15, 23, 42, 0.5); }
   <span id="badge" class="badge" hidden></span>
   <span id="state" role="status"></span>
   <span class="space"></span>
+  <a id="loops" target="_blank" rel="noopener" href="/loops">Loop maker ↗</a>
   <button id="desktop" aria-pressed="true">Desktop</button>
   <button id="phone" aria-pressed="false">Phone</button>
   <button id="finish" class="main" disabled>Finish</button>
@@ -263,9 +267,47 @@ function figureSource(card, box, use) {
     if (f.length) { e.preventDefault(); uploadAll(use.many ? f : f.slice(0, 1), use); }
   });
   return [el('button', { type: 'button', textContent: 'Add figure', onclick: () => file.click() }),
-    el('button', { type: 'button', textContent: "Pick from this week's folder", onclick: () => pick(use) }), file];
+    el('button', { type: 'button', textContent: "Pick from this week's folder", onclick: () => pick(use) }),
+    el('button', { type: 'button', textContent: 'Combine figures', onclick: () => combine(use) }), file];
 }
-function pick(use) {
+async function freshImages() {   // the loop maker may have added some
+  try { post.images = await api('/api/images'); } catch (e) { notice(e.message); }
+}
+/* Two to four figures as one: click them in order */
+async function combine(use) {
+  await freshImages();
+  const dlg = $('picker'), chosen = [];
+  const how = el('select', {}, new Option('Side by side', ''), new Option('Stacked', '1'));
+  const gap = el('select', {}, new Option('Small gap', '12'), new Option('No gap', '0'), new Option('Wide gap', '40'));
+  how.setAttribute('aria-label', 'Layout'); gap.setAttribute('aria-label', 'Space between');
+  const go = el('button', { className: 'main', textContent: 'Combine', disabled: true, onclick: async () => {
+    go.disabled = true;
+    msg.textContent = 'Working…';
+    try {
+      const r = await api('/api/combine', { figures: chosen.map(c => c.fig), stacked: !!how.value, gap: +gap.value });
+      post.images = r.images;
+      dlg.close();
+      use.add(r.name);
+    } catch (e) { msg.textContent = e.message; go.disabled = false; }
+  } });
+  const msg = el('p', { className: 'small', textContent: 'Click two to four figures, in the order you want them. The originals are kept.' });
+  const tile = (n, candidate) => {
+    const tag = el('strong');
+    const b = el('button', { type: 'button', onclick: () => {
+      const i = chosen.findIndex(c => c.b === b);
+      if (i >= 0) chosen.splice(i, 1); else if (chosen.length < 4) chosen.push({ b, tag, fig: { name: n, candidate } });
+      if (i >= 0) { tag.textContent = ''; b.className = ''; b.setAttribute('aria-pressed', false); }
+      chosen.forEach((c, k) => { c.tag.textContent = k + 1 + '. '; c.b.classList.add('on'); });
+      go.disabled = chosen.length < 2;
+    } }, el('img', { src: src(n, candidate ? 'candidates/' : ''), alt: '', loading: 'lazy' }), tag, n);
+    return b;
+  };
+  dlg.replaceChildren(el('div', { className: 'tools' }, how, gap, go, el('button', { textContent: 'Close', onclick: () => dlg.close() })), msg,
+    el('div', { className: 'grid' }, ...post.images.candidates.map(n => tile(n, true)), ...post.images.used.map(n => tile(n, false))));
+  dlg.showModal();
+}
+async function pick(use) {
+  await freshImages();
   const dlg = $('picker');
   const grid = (names, sub, go) => names.length ? el('div', { className: 'grid' }, ...names.map(n =>
     el('button', { type: 'button', onclick: () => { dlg.close(); go(n); } }, el('img', { src: src(n, sub), alt: '', loading: 'lazy' }), n))) : el('p', { className: 'small', textContent: 'None yet.' });
@@ -281,11 +323,14 @@ function figureCards(s, box, holder) {
   if (holder.dataset.names === names.join('|')) return;
   holder.dataset.names = names.join('|');
   holder.replaceChildren(...names.map(n => {
-    const f = s.figs[n] = s.figs[n] || { alt: '', caption: '' };
+    const f = s.figs[n] = s.figs[n] || { alt: '', caption: '', size: '' };
+    const size = el('select', { onchange: () => { f.size = size.value; changed(); } }, ...[['small', 'Small'], ['', 'Normal size'], ['large', 'Large'], ['full', 'Full width']].map(([v, t]) => new Option(t, v)));
+    size.value = f.size || '';
+    size.setAttribute('aria-label', `Size of ${n} in the post`);
     const alt = field('What it shows (read aloud to people who cannot see it)', f, 'alt', { on: t => alt.classList.toggle('need', !t.value.trim()) });
     alt.classList.toggle('need', !f.alt);
     return el('div', { className: 'fig' }, el('img', { src: src(n), alt: '' }),
-      el('div', {}, el('div', { className: 'name', textContent: n }),
+      el('div', {}, el('div', { className: 'name' }, n, size),
         field('Caption', f, 'caption', { hint: 'Model, init, valid time (Pacific). What to notice.' }), alt),
       el('button', { type: 'button', textContent: 'Remove', title: 'Takes it out of the post. The file stays in the folder.', onclick: () => {
         const i = box.value.indexOf(box.value.match(new RegExp('\\[\\[fig:\\s*' + n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s*\\]\\]'))[0]);
@@ -418,6 +463,7 @@ async function open(date) {
   notice('');
   try {
     post = await api('/api/post', undefined, date);
+    $('loops').href = '/loops?date=' + date;
     draw();
     state('Saved');
     preview();

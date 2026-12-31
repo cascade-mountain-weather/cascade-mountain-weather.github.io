@@ -515,6 +515,10 @@ figure.figure-slot:not(:has(img)) figcaption::before { content: none; }
     .post-text > figure.figure-slot + figure.figure-slot { display: block; width: 100%; max-width: 420px; margin: 1rem auto 0; }
 }
 .post-text > :first-child { margin-top: 0; }
+/* Sizes picked in the post editor; normal (420 px, or half when two are in a row) has no class */
+.post-text.simple > figure.figure-slot.size-small { width: 100%; max-width: 260px; }
+.post-text.simple > figure.figure-slot.size-large { display: block; width: 100%; max-width: 700px; }
+.post-text.simple > figure.figure-slot.size-full { display: block; width: 100%; max-width: none; }
 .post-text.simple > figure.figure-slot + :not(figure) { margin-top: 1rem; }   /* Markdown posts: text after a figure */
 .post-text > :last-child { margin-bottom: 0; }
 figure.figure-slot figcaption { text-align: left !important; }

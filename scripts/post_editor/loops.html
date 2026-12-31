@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loop maker</title>
+<link rel="icon" href="/assets/images/favicon-32.png">
+<style>
+:root { --navy: #1e3c72; --blue: #2a5298; --muted: #56637a; --line: #cbd5e1; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; font: 15px/1.5 system-ui, "Segoe UI", sans-serif; color: #1e293b; background: #eef2f8; }
+header { padding: 0.6rem 1rem; background: #fff; border-bottom: 1px solid var(--line); display: flex; gap: 1rem; align-items: baseline; flex-wrap: wrap; }
+h1 { margin: 0; font-size: 1.05rem; color: var(--navy); }
+main { display: grid; grid-template-columns: 380px minmax(0, 1fr); gap: 1rem; padding: 1rem; align-items: start; }
+@media (max-width: 800px) { main { grid-template-columns: 1fr; } }
+.card { background: #fff; border-radius: 10px; padding: 1rem; box-shadow: 0 1px 4px rgba(30, 60, 114, 0.14); }
+label { display: block; margin-bottom: 0.65rem; font-size: 0.85rem; font-weight: 600; color: var(--muted); }
+select, input[type=range] { display: block; width: 100%; min-height: 34px; margin-top: 0.15rem; font: 15px system-ui, "Segoe UI", sans-serif; color: #1e293b; }
+select { border: 1px solid var(--line); border-radius: 8px; background: #fff; padding: 0 0.4rem; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 0.75rem; }
+.row { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0 0 0.65rem; }
+button { min-height: 34px; padding: 0.2rem 0.9rem; border: 1px solid var(--blue); border-radius: 8px; background: #fff; color: var(--navy); font: inherit; cursor: pointer; }
+button:hover { background: #eaf1fb; }
+button.main { background: var(--navy); color: #fff; }
+button:disabled { opacity: 0.55; cursor: default; }
+:focus-visible { outline: 3px solid #f59e0b; outline-offset: 1px; }
+label.check { display: flex; gap: 0.5rem; align-items: center; color: #1e293b; font-weight: 400; font-size: 15px; }
+#result img, #result video { display: block; max-width: 100%; max-height: 78vh; margin: 0.5rem 0; border: 1px solid var(--line); }
+.small { font-size: 0.85rem; color: var(--muted); margin: 0.2rem 0; }
+#state.bad { color: #b91c1c; font-weight: 600; }
+iframe { display: none; }
+</style>
+</head>
+<body>
+<header><h1>Loop maker</h1><span class="small" id="where"></span></header>
+<main>
+  <section class="card">
+    <label>Maps from <select id="page">
+      <option value="synoptic">Upper Air and Surface Weather</option>
+      <option value="precip">Precipitation</option>
+      <option value="level">Freezing and snow level</option>
+      <option value="lowland">Lowland snow</option>
+      <option value="satellite">Satellite and radar</option>
+    </select></label>
+    <div id="choices"></div>
+    <label>Model run <select id="run"></select></label>
+    <div class="row"><button id="weekend" type="button">This weekend</button><button id="whole" type="button">Whole run</button></div>
+    <div class="two"><label>From <select id="from"></select></label><label>To <select id="to"></select></label></div>
+    <div class="two"><label>Timestep <select id="step"></select></label>
+      <label><span id="speedtext"></span><input id="speed" type="range" min="0.15" max="1.5" step="0.05" value="0.5"></label></div>
+    <label class="check"><input id="strip" type="checkbox" checked> Pacific time and source in a bar under the map</label>
+    <div class="two"><label>GIF width <select id="width"><option value="600">600 px (small file)</option><option value="800" selected>800 px</option><option value="1100">1100 px (big file)</option></select></label>
+      <label>Video shape <select id="shape"><option value="post">Instagram post, 4:5</option><option value="reel">Reel or Story, 9:16</option><option value="square">Square</option><option value="">Same as the map</option></select></label></div>
+    <p class="small" id="count"></p>
+    <div class="row"><button id="gif" class="main" type="button" disabled>Make GIF</button><button id="mp4" type="button" disabled>Make MP4</button></div>
+    <p id="state" role="status"></p>
+  </section>
+  <section class="card" id="result"><p class="small">The loop shows up here. GIFs are ready to pick in the post editor under "Pick from this week's folder".</p></section>
+</main>
+<script>
+'use strict';
+const TOKEN = '__TOKEN__', DATE = '__DATE__', FOLDER = DATE.replace(/-/g, '') + '_fx';
+const $ = id => document.getElementById(id), PAC = 'America/Los_Angeles';
+let cfg = null, st = {}, view = null, runs = [], turn = 0, crop = null;
+$('where').textContent = `Saves to assets/images/${FOLDER}/candidates`;
+
+const say = (text, bad) => { $('state').textContent = text; $('state').className = bad ? 'bad' : ''; };
+async function api(path, body) {
+  let r;
+  try { r = await fetch(`${path}?date=${DATE}`, { method: 'POST', headers: { 'X-Editor-Token': TOKEN }, body: JSON.stringify(body) }); }
+  catch (e) { throw new Error('The editor is not running. Start it again in the terminal.'); }
+  const data = await r.json();
+  if (!r.ok) throw new Error(data.error);
+  return data;
+}
+function fill(sel, items, value) {
+  const groups = new Map();
+  sel.replaceChildren();
+  items.forEach(([v, text, group], i) => {
+    const o = new Option(text, v, false, value !== undefined ? v === value : i === 0);
+    if (!group) { sel.append(o); return; }
+    if (!groups.has(group)) { const g = document.createElement('optgroup'); g.label = group; groups.set(group, g); sel.append(g); }
+    groups.get(group).append(o);
+  });
+}
+
+/* ---------- the forecast tools' own list of maps ---------- */
+const optionsOf = (s, state) => (typeof s.options === 'function' ? s.options(state) : s.options).filter(o => !o.href);
+const isOn = (o, s, state) => o.value === state[s.key] && Object.entries(o.set || {}).every(([k, v]) => state[k] === v);
+function choose(state, s, o) { state[s.key] = o.value; Object.assign(state, o.set || {}); }
+function fix(state) {
+  cfg.selectors.forEach(s => { const opts = optionsOf(s, state); if (opts.length && !opts.some(o => o.value === state[s.key])) choose(state, s, opts[0]); });
+  return state;
+}
+function loopable(v) {   // a series of real images; charts drawn on the page and single figures are not
+  try { return v && v.hours.length > 1 && !v.frame && /^https?:/.test(new URL(v.urlFor(v.runs[0], v.hours[0]), location.href).href); } catch (e) { return false; }
+}
+function tryState(s, o) { const t = Object.assign({}, st); choose(t, s, o); try { return cfg.resolve(fix(t)); } catch (e) { return null; } }
+
+function loadCatalog() {
+  const mine = ++turn;
+  say('Loading the list of maps…');
+  $('gif').disabled = $('mp4').disabled = true;
+  document.querySelectorAll('iframe').forEach(f => f.remove());
+  const f = document.createElement('iframe');
+  f.src = '/loops/catalog?page=' + $('page').value;
+  document.body.append(f);
+  const t0 = Date.now(), wait = setInterval(() => {
+    if (mine !== turn) { clearInterval(wait); return; }
+    if (f.contentWindow && f.contentWindow.catalog) {
+      clearInterval(wait);
+      cfg = f.contentWindow.catalog; st = fix({});
+      const list = cfg.selectors.find(s => s.list);   // open on something that can be a loop
+      const cats = cfg.selectors.find(s => s.key === list.within);
+      for (const c of cats ? optionsOf(cats, st) : [null]) {
+        if (c) { choose(st, cats, c); fix(st); }
+        const good = optionsOf(list, st).find(o => loopable(tryState(list, o)));
+        if (good) { choose(st, list, good); fix(st); break; }
+      }
+      changed();
+    } else if (Date.now() - t0 > 15000) { clearInterval(wait); say('Those maps are not available right now.', true); }
+  }, 100);
+}
+function changed() {
+  fix(st);
+  const list = cfg.selectors.find(s => s.list);
+  $('choices').replaceChildren(...cfg.selectors.map(s => {
+    if (s.hidden || s.key === 'overlay') return null;
+    let opts = optionsOf(s, st);
+    if (s === list) opts = opts.filter(o => isOn(o, s, st) || loopable(tryState(s, o)));
+    if (opts.length < 2 && s !== list) return null;
+    const label = document.createElement('label'), sel = document.createElement('select');
+    fill(sel, opts.map((o, i) => [String(i), o.label.replace(/&\w+;/g, ' '), o.group]), String(opts.findIndex(o => isOn(o, s, st))));
+    sel.onchange = () => { choose(st, s, opts[+sel.value]); changed(); };
+    label.append((typeof s.label === 'function' ? s.label(st) : s.label) || 'Option', sel);
+    return label;
+  }).filter(Boolean));
+  view = cfg.resolve(st);
+  findRuns();
+}
+
+/* ---------- runs and times ---------- */
+const zulu = d => `${String(d.getUTCHours()).padStart(2, '0')}Z ${new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', weekday: 'short', month: 'short', day: 'numeric' }).format(d)}`;
+const url = (r, h) => new URL(view.urlFor(r, h), location.href).href;
+const at = h => new Date(+runs[+$('run').value].run + h * 3600e3);
+function when(h) {
+  if (view.timeText) { const t = view.timeText(h); return String(t.main).replace(/<[^>]+>/g, ''); }
+  return new Intl.DateTimeFormat('en-US', Object.assign({ timeZone: PAC, weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', timeZoneName: 'short' }, view.clock ? { minute: '2-digit' } : {})).format(at(h)).replace(/,/g, '');
+}
+async function findRuns() {
+  const mine = ++turn, v = view;
+  $('gif').disabled = $('mp4').disabled = true;
+  runs = [];
+  if (!loopable(v)) { say('This one is a single figure, not a series of maps, so it cannot be a loop.', true); $('count').textContent = ''; return; }
+  say('Looking for the newest run…');
+  const H = v.hours, probe = [...new Set([v.probeHour != null && H.includes(v.probeHour) ? v.probeHour : H[0], H[Math.floor(H.length / 2)], H[H.length - 1]])];
+  const cand = v.runs.slice(0, 6);
+  try {
+    const { sizes } = await api('/api/loop/check', { urls: cand.flatMap(r => probe.map(h => url(r, h))) });
+    if (mine !== turn) return;
+    cand.forEach((run, i) => {
+      const got = probe.map((_, k) => sizes[i * probe.length + k]), n = got.filter(Boolean).length;
+      if (got[0]) runs.push({ run, size: got[0], full: n === probe.length, last: probe[got.findLastIndex(Boolean)] });
+    });
+  } catch (e) { if (mine === turn) say(e.message, true); return; }
+  if (!runs.length) { say('No recent run of this map was found.', true); return; }
+  fill($('run'), runs.map((r, i) => [String(i), v.observed ? 'Latest' : zulu(r.run) + (r.full ? '' : ' (still coming in)')]), String(Math.max(0, runs.findIndex(r => r.full))));
+  say('');
+  times();
+}
+function times() {
+  const r = runs[+$('run').value], H = view.hours.filter(h => r.full || h <= r.last);
+  crop = view.crop && view.crop.fits({ naturalWidth: r.size[0], naturalHeight: r.size[1] }) ? { w: view.crop.w, h: view.crop.h, parts: view.crop.parts } : null;
+  const items = H.map(h => [String(h), when(h)]);
+  fill($('from'), items); fill($('to'), items, items[items.length - 1][0]);
+  const gaps = H.slice(1).map((h, i) => h - H[i]), least = Math.min(...gaps), most = H[H.length - 1] - H[0];
+  fill($('step'), [['0', 'Every map']].concat([0.5, 1, 3, 6, 12, 24].filter(s => s > least + 0.01 && s <= most / 2).map(s => [String(s), s < 1 ? '30 minutes' : s === 1 ? '1 hour' : s + ' hours'])));
+  const w = weekend();
+  $('weekend').disabled = !w;
+  if (w) setWindow(w);
+  for (const o of $('step').options) { $('step').value = o.value; if (frames().length <= 30) break; }   // hourly maps would start as a huge file
+  $('gif').disabled = $('mp4').disabled = false;
+  count();
+}
+/* Our forecast weekend: Thursday 4 pm to Monday 4 am Pacific, which is Friday 00Z to Monday 12Z in winter */
+function weekend() {
+  if (view.observed || view.timeText) return null;
+  const d = new Date(DATE + 'T00:00Z'), t0 = +d + (((5 - d.getUTCDay() + 7) % 7) || 7) * 864e5, t1 = t0 + 3.5 * 864e5;
+  const H = [...$('from').options].map(o => +o.value).filter(h => +at(h) >= t0 && +at(h) <= t1);
+  return H.length > 1 ? [H[0], H[H.length - 1]] : null;
+}
+function setWindow([a, b]) { $('from').value = String(a); $('to').value = String(b); count(); }
+function frames() {
+  const a = +$('from').value, b = +$('to').value, step = +$('step').value, out = [];
+  for (const o of $('from').options) { const h = +o.value; if (h >= a && h <= b && (!out.length || h >= out[out.length - 1] + step - 0.02)) out.push(h); }
+  return out;
+}
+function count() {
+  if (!runs.length) return;
+  const n = frames().length, s = +$('speed').value;
+  $('speedtext').textContent = `Speed: ${s.toFixed(2)} s a map`;
+  $('count').textContent = n < 2 ? '"To" has to be later than "From".' : `${n} maps, about ${Math.round(n * s + 1)} seconds once through.${view.area === 'alb' ? ' This source does not say which run its maps are from, so check the bar against the time printed on the map.' : ''}`;
+}
+
+/* ---------- making it ---------- */
+async function make(kind) {
+  const hs = frames(), r = runs[+$('run').value];
+  if (hs.length < 2) { say('Pick at least two times.', true); return; }
+  $('gif').disabled = $('mp4').disabled = true;
+  say(`Downloading ${hs.length} maps and making the ${kind.toUpperCase()}…`);
+  try {
+    const stamp = view.observed ? '' : ' ' + r.run.toISOString().slice(0, 13).replace(/[-T]/g, '') + 'z';
+    const d = await api('/api/loop/make', { kind, crop, frames: hs.map(h => ({ url: url(r.run, h), label: when(h) })), seconds: +$('speed').value, strip: $('strip').checked,
+      width: +$('width').value, shape: $('shape').value, source: 'Source: ' + ((view.info || {}).source || ''), name: String(view.title).slice(0, 60) + stamp });
+    const src = `/assets/images/${FOLDER}/candidates/${encodeURIComponent(d.name)}`;
+    const show = document.createElement(kind === 'mp4' ? 'video' : 'img');
+    if (kind === 'mp4') { show.controls = show.loop = show.muted = show.autoplay = true; } else show.alt = view.title;
+    show.src = src;
+    const p = document.createElement('p'), a = document.createElement('a');
+    a.href = src; a.download = d.name; a.textContent = 'Download a copy';
+    p.append(`${d.name}: ${d.frames} maps, ${d.width} x ${d.height}, ${(d.kb / 1000).toFixed(1)} MB. `, a);
+    $('result').replaceChildren(p, show);
+    say((d.missing ? `Done, but ${d.missing} maps were missing and left out.` : 'Done.') + (kind === 'gif' && d.kb > 5000 ? ' That is a big file for a post: try 600 px or a longer timestep.' : ''), !!d.missing);
+  } catch (e) { say(e.message, true); }
+  $('gif').disabled = $('mp4').disabled = false;
+}
+$('page').onchange = loadCatalog;
+$('run').onchange = times;
+for (const id of ['from', 'to', 'step']) $(id).onchange = count;
+$('speed').oninput = count;
+$('weekend').onclick = () => setWindow(weekend());
+$('whole').onclick = () => setWindow([+$('from').options[0].value, +$('to').options[$('to').options.length - 1].value]);
+$('gif').onclick = () => make('gif');
+$('mp4').onclick = () => make('mp4');
+loadCatalog();
+</script>
+</body>
+</html>
