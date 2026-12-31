@@ -1,0 +1,68 @@
+{% comment %}
+  Everything around the writing in a Markdown forecast post (`format: simple`). The post is just "## Heading {#id}" and
+  text; this adds the Summary, Contents, numbered cards, the snow map, related tools (_data/post_sections.yml) and Safety.
+  Keep to Liquid that Jekyll 3 (GitHub Pages) supports.
+{% endcomment %}
+{% assign parts = content | split: '<h2 id="' %}
+<section class="summary" id="summary">
+    <h2>Summary</h2>
+    <p>{{ page.summary }}</p>
+</section>
+
+<details class="post-toc" id="contents" open>
+    <summary><h2>📑 Contents</h2></summary>
+    <div class="post-toc-body">
+        <div class="post-toc-controls">
+            <button type="button" data-sections="open">Expand all sections</button>
+            <button type="button" data-sections="close">Collapse all sections</button>
+        </div>
+        <ol>
+{% for part in parts offset: 1 %}{% assign id = part | split: '"' | first %}{% assign head = part | split: '</h2>' | first %}{% assign start = id | append: '">' %}
+        <li><a href="#{{ id }}">{{ head | remove_first: start }}</a></li>
+{% endfor %}
+        <li><a href="#safety">Safety &amp; travel</a></li>
+        </ol>
+    </div>
+</details>
+
+{{ parts[0] }}
+{% for part in parts offset: 1 %}
+{% assign id = part | split: '"' | first %}{% assign head = part | split: '</h2>' | first %}{% assign start = id | append: '">' %}{% assign head_end = head | append: '</h2>' %}
+{% assign info = site.data.post_sections[id] %}
+<details class="post-section" id="{{ id }}" open>
+    <summary><h2>{{ forloop.index }}. {{ head | remove_first: start }}</h2></summary>
+    <div class="post-section-body">
+{% if id == 'snow-table' %}
+        <div class="snow-table-warning" role="note">
+            <strong>⚠️ Frozen in time.</strong> These numbers are a snapshot taken when this post was written{% if page.model_cycles %}
+            ({{ page.model_cycles }}){% endif %} and are <strong>not updated</strong> afterward.
+            Models change every few hours. For the latest, check the
+            <a href="{{ '/in-house/ski-model.html' | relative_url }}">meteograms</a> and the
+            <a href="{{ '/index.html' | relative_url }}">home page</a>.
+        </div>
+{% endif %}
+        <div class="post-text simple">
+{{ part | remove_first: head_end }}
+{% if info.note %}<p><em>{{ info.note }}</em></p>{% endif %}
+        </div>
+{% if id == 'snow-table' %}
+        <p>Click a location on the map (or its name below it) to see that site's snowfall and liquid precipitation plumes and its snow table. Sites are colored by their weekend total.</p>
+        <div class="plume-map" data-src="../assets/images/{{ page.date | date: '%Y%m%d' }}_fx/plume_data.json"><noscript>The interactive map needs JavaScript. For current model output see the meteograms.</noscript></div>
+{% endif %}
+{% if info.tools %}
+        <p class="section-tools"><span>🧰 Related tools:</span> {% for t in info.tools %}<a href="{{ t.url | relative_url }}">{{ t.name | escape }}</a>{% endfor %}</p>
+{% endif %}
+        <p class="to-top"><a href="#contents">↑ Back to contents</a></p>
+    </div>
+</details>
+{% endfor %}
+
+<section class="safety-note" id="safety">
+    <h2>⚠️ Safety &amp; Travel</h2>
+    <ul>
+        <li><strong>Avalanche forecast:</strong> check <a href="https://nwac.us" target="_blank" rel="noopener noreferrer">NWAC.us</a> before any backcountry travel.</li>
+        <li><strong>Roads and passes:</strong> check <a href="https://wsdot.wa.gov/travel" target="_blank" rel="noopener noreferrer">WSDOT</a>.</li>
+        <li><strong>Next forecast:</strong> {{ page.date | date: "%s" | plus: 648000 | date: "%A, %-d %B %Y" }}.</li>
+    </ul>
+    <p>Our forecasts are free. If they help you find good snow, <a href="{{ '/merch.html' | relative_url }}">stickers, hats and hoodies</a> help keep them that way.</p>
+</section>

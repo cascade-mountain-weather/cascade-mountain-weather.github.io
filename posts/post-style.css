@@ -515,6 +515,7 @@ figure.figure-slot:not(:has(img)) figcaption::before { content: none; }
     .post-text > figure.figure-slot + figure.figure-slot { display: block; width: 100%; max-width: 420px; margin: 1rem auto 0; }
 }
 .post-text > :first-child { margin-top: 0; }
+.post-text.simple > figure.figure-slot + :not(figure) { margin-top: 1rem; }   /* Markdown posts: text after a figure */
 .post-text > :last-child { margin-bottom: 0; }
 figure.figure-slot figcaption { text-align: left !important; }
 
