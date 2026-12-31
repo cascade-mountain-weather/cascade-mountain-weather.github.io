@@ -115,7 +115,7 @@ async function api(path, body, date = post && post.date) {
   try { r = await fetch(path + (path.includes('?') ? '&' : '?') + 'date=' + (date || ''), opt); }
   catch (e) { throw Object.assign(new Error('The editor is not running. Start it again in the terminal; what you typed is still on this page.'), { status: 0 }); }
   const data = await r.json();
-  if (!r.ok) throw Object.assign(new Error(data.error), { status: r.status });
+  if (!r.ok) throw Object.assign(new Error(data.error), { status: r.status, exists: data.exists });
   return data;
 }
 function state(text, bad) { $('state').textContent = text; $('state').className = bad ? 'bad' : ''; }
@@ -173,12 +173,12 @@ async function keepMine() {
     save();
   } catch (e) { notice(e.message); }
 }
-let building = false, again = false;
+let building = false, again = false, mail = false;   // mail: the preview shows the newsletter, not the post
 async function preview() {
   if (building) { again = true; return; }
   building = true;
   try {
-    const { url } = await api('/api/preview', {});
+    const url = mail ? '/newsletter?date=' + post.date : (await api('/api/preview', {})).url;
     await swap(url);
     $('viewmsg').hidden = true;
   } catch (e) { $('viewmsg').textContent = e.message; $('viewmsg').hidden = false; }
@@ -209,6 +209,8 @@ function swap(url) {
 let looking = 'top';
 function lookAt(id) {
   looking = id;
+  if (mail !== (id === 'mail')) { mail = !mail; preview().then(() => lookAt(looking)); return; }
+  if (mail) return;
   try {
     const d = frame.contentDocument, t = id === 'top' ? d.querySelector('article') : d.getElementById(id);
     if (t) t.scrollIntoView({ block: 'start', behavior: 'instant' });
@@ -365,6 +367,32 @@ function sectionCard(s, i) {
   figureCards(s, box, holder);
   return card;
 }
+function letterCard() {
+  const l = post.letter, h = post.letter_hints;
+  const go = el('button', { type: 'button', className: 'main', textContent: 'Create newsletter draft', onclick: () => sendDraft(false) });
+  async function sendDraft(replace) {
+    if (!(await save())) return;
+    go.disabled = true;
+    state('Talking to Mailchimp…');
+    try {
+      const r = await api('/api/newsletter', { replace });
+      notice(`Draft "${r.title}" is in Mailchimp under Campaigns. Nothing has been sent: check it there and press Send yourself.`);
+    } catch (e) {
+      notice(e.message, ...(e.exists ? [el('button', { textContent: 'Replace that draft', onclick: () => { notice(''); sendDraft(true); } })] : []));
+    }
+    go.disabled = false;
+    state('Saved');
+  }
+  const card = el('section', { className: 'card', id: 'c-mail' }, el('h2', { textContent: 'Newsletter' }),
+    el('p', { className: 'small', textContent: 'Uses the summary, lead photo and link from the post. Empty boxes use the gray text, or are left out.' }),
+    field('Subject', l, 'subject', { hint: h.subject }),
+    field('Preview line (shown next to the subject in an inbox)', l, 'preview'),
+    field('A few more words, with an empty line between paragraphs', l, 'points', { rows: 1, cls: 'list' }),
+    field('Tip of the week', l, 'tip', { rows: 1, hint: h.tip || 'Uses your "Best bet" once it is written' }),
+    go, el('p', { className: 'small', textContent: 'Do this after the post is live. It makes a draft in Mailchimp and never sends it.' }));
+  card.addEventListener('focusin', () => lookAt('mail'));
+  return card;
+}
 function drawChecks() {
   const holder = $('checks');
   if (!holder) return;
@@ -379,7 +407,7 @@ function drawChecks() {
   $('finish').textContent = post.draft ? 'Finish' : 'Back to draft';
 }
 function draw() {
-  $('edit').replaceChildren(topCard(), leadCard(), ...post.sections.map(sectionCard), el('section', { className: 'card', id: 'checks' }));
+  $('edit').replaceChildren(topCard(), leadCard(), ...post.sections.map(sectionCard), letterCard(), el('section', { className: 'card', id: 'checks' }));
   drawChecks();
 }
 

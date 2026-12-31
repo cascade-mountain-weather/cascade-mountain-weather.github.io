@@ -144,6 +144,39 @@ def main():
         text = pe.read(post)
         assert "New caption" in text and "data-full" in text and "thumbnail_web" in text and "published:" not in text
         assert call("POST", "/api/finish" + q, {"draft": True})[1]["post"]["draft"]
+
+        # newsletter: built from the post, kept across a save, and only ever a draft (Mailchimp and the live site are faked)
+        p = call("GET", "/api/post" + q)[1]
+        assert p["letter_hints"] == {"subject": "CMW weekend forecast for January 29-31", "tip": "Friday"}
+        p["letter"].update(preview="Snow & wind", points="One **big** <b>\n\nTwo [map](https://example.com/a?b=1&c=2)")
+        assert call("POST", "/api/save" + q, p)[0] == 200 and call("GET", "/api/post" + q)[1]["letter"] == p["letter"]
+        page = call("GET", "/newsletter" + q)[1].decode()
+        assert "January 29-31 Weekend Forecast" in page and "my-map-1-email.jpg" in page and "{{" not in page and "&lt;b&gt;" in page
+        assert (pe.fx_dir(DAY) / "web" / "my-map-1-email.jpg").exists()
+        news, sent_calls, campaigns, live = pe.newsletter, [], [], []
+
+        def fake(method, path, body=None):
+            sent_calls.append((method, path.split("?")[0], body))
+            if path.startswith("/lists"):
+                return {"lists": [{"id": "L", "campaign_defaults": {"from_name": "CMW", "from_email": "a@example.com"}}]}
+            if method == "GET":
+                return {"campaigns": campaigns}
+            return {"id": "C"}
+        news.mailchimp, news.read_key, news.is_live = fake, lambda: "x-us1", lambda url: url in live
+        assert "not on the live site" in call("POST", "/api/newsletter" + q, {})[1]["error"] and not sent_calls
+        live += [f"{news.SITE}/posts/{DAY}-weekend-forecast.html"]
+        assert "photo" in call("POST", "/api/newsletter" + q, {})[1]["error"]
+        live += [f"{news.SITE}/assets/images/20270128_fx/web/my-map-1-email.jpg"]
+        assert call("POST", "/api/newsletter" + q, {}) == (200, {"title": "January 29-31 Weekend Forecast"})
+        assert [c[:2] for c in sent_calls] == [("GET", "/lists"), ("GET", "/campaigns"), ("POST", "/campaigns"), ("PUT", "/campaigns/C/content")]
+        content = sent_calls[-1][2]["html"]
+        assert "*|UNSUB|*" in content and "*|LIST_ADDRESSLINE|*" in content and 'src="/' not in content and live[1] in content
+        campaigns.append({"id": "D", "status": "save", "create_time": "2027-01-28T00:00:00", "settings": {"title": "January 29-31 Weekend Forecast"}})
+        assert call("POST", "/api/newsletter" + q, {})[1]["exists"] is True
+        assert call("POST", "/api/newsletter" + q, {"replace": True})[0] == 200 and sent_calls[-2][:2] == ("PATCH", "/campaigns/D")
+        campaigns[0]["status"] = "sent"
+        assert "already been sent" in call("POST", "/api/newsletter" + q, {"replace": True})[1]["error"]
+        assert not any("actions" in c[1] for c in sent_calls)
         print("ok: post editor")
     finally:
         server.shutdown()

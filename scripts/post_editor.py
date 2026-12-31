@@ -7,6 +7,7 @@
 It runs only on this computer (127.0.0.1) and never commits, pushes or publishes. Ctrl+C stops it. What it writes:
     _posts/DATE-weekend-forecast.md               the post, from posts/TEMPLATE-post.md (`published: false` until Finish)
     data/outlines/YYYYMMDD.txt                    the outline notes shown above each box
+    data/newsletters/YYYYMMDD.json                what you type in the newsletter card (scripts/newsletter.py makes the Mailchimp draft)
     assets/images/YYYYMMDD_fx/                    figures you paste, drop or pick, and your totals in ours.json
 The files stay plain text, so they can also be edited by hand. If one changes on disk while the page is open, the page
 asks before saving over it. Only `format: simple` posts can be edited here; older .html posts cannot.
@@ -34,6 +35,8 @@ from pathlib import Path
 from urllib.parse import parse_qs, quote, unquote, urlsplit
 
 import yaml
+
+import newsletter
 
 ROOT = Path(__file__).resolve().parent.parent
 HERE = Path(__file__).resolve().parent / "post_editor"
@@ -72,6 +75,10 @@ def outline_path(day):
     return ROOT / "data" / "outlines" / f"{day.replace('-', '')}.txt"
 
 
+def letter_path(day):
+    return ROOT / "data" / "newsletters" / f"{day.replace('-', '')}.json"
+
+
 def friday(day):
     d = date.fromisoformat(day)
     return d + timedelta(days=(4 - d.weekday()) % 7 or 7)
@@ -101,7 +108,7 @@ def write(path, text):
 
 def revision(day):
     """Changes whenever the post, the outline or the totals change on disk."""
-    return hashlib.sha1("\0".join(read(p) for p in (post_path(day), outline_path(day), fx_dir(day) / "ours.json")).encode()).hexdigest()
+    return hashlib.sha1("\0".join(read(p) for p in (post_path(day), outline_path(day), fx_dir(day) / "ours.json", letter_path(day))).encode()).hexdigest()
 
 
 # ---------------------------------------------------------------- the post file
@@ -297,6 +304,70 @@ def save_ours(day, ours):
         write(path, json.dumps(data, indent=1, ensure_ascii=False))
 
 
+# ---------------------------------------------------------------- newsletter
+
+def load_letter(day):
+    saved = json.loads(read(letter_path(day)) or "{}")
+    return {k: saved.get(k, "") for k in newsletter.FIELDS}
+
+
+def save_letter(day, letter):
+    if letter is None:
+        return
+    new = {k: str(letter.get(k, "")).replace("\r\n", "\n") for k in newsletter.FIELDS}
+    if new != load_letter(day):
+        write(letter_path(day), json.dumps(new, indent=1, ensure_ascii=False) + "\n")
+
+
+def letter_defaults(day, sections):
+    return newsletter.defaults(friday(day), next((s["text"] for s in sections if s["id"] == "winners"), ""))
+
+
+def email_photo(day, values):
+    """A JPG of the lead photo for the email (many mail programs cannot show WebP, and originals are large). None if there is no photo."""
+    from PIL import Image, ImageOps
+    src = ROOT / str(values.get("thumbnail") or "").lstrip("./")
+    if not values.get("thumbnail") or not src.is_file():
+        return None
+    out = fx_dir(day) / "web" / f"{src.stem}-email.jpg"
+    if not out.exists() or out.stat().st_mtime < src.stat().st_mtime:
+        im = ImageOps.exif_transpose(Image.open(src)).convert("RGBA")
+        im.thumbnail((1200, 1600))
+        flat = Image.new("RGB", im.size, "white")
+        flat.paste(im, mask=im.getchannel("A"))
+        out.parent.mkdir(parents=True, exist_ok=True)
+        flat.save(out, "JPEG", quality=85, optimize=True)
+    return out.relative_to(ROOT).as_posix()
+
+
+def letter_html(day, local):
+    """The email, with this computer's images for the preview or the live site's for the draft. Also its image address."""
+    front, body = split_post(read(post_path(day)))
+    values = front_values(front)
+    base = "" if local else newsletter.SITE
+    photo = email_photo(day, values)
+    photo = f"{base}/{quote(photo)}" if photo else ""
+    page = newsletter.build(friday(day), f"{newsletter.SITE}/posts/{day}-weekend-forecast.html", str(values.get("summary") or ""), load_letter(day),
+                            letter_defaults(day, parse_sections(body, day)), photo, str(values.get("thumbnail_alt") or ""),
+                            f"{base}/assets/images/icon-512.png")
+    return page, photo
+
+
+def draft_letter(day, replace):
+    """Put the email in Mailchimp as a draft, once everything it points at is on the live site."""
+    front, body = split_post(read(post_path(day)))
+    page, photo = letter_html(day, local=False)
+    if "[UPDATE" in page:
+        raise Problem("The summary is not written yet, so no newsletter draft was made.")
+    newsletter.read_key()
+    if not newsletter.is_live(f"{newsletter.SITE}/posts/{day}-weekend-forecast.html"):
+        raise Problem("The post is not on the live site yet. Push it, wait a few minutes, and try again.")
+    if photo and not newsletter.is_live(photo):
+        raise Problem("The email's photo is not on the live site yet. Push this week's figure folder (web/ included), wait a few minutes, and try again.")
+    letter, fallback = load_letter(day), letter_defaults(day, parse_sections(body, day))
+    return {"title": newsletter.make_draft(friday(day), letter["subject"].strip() or fallback["subject"], letter["preview"].strip(), page, replace)}
+
+
 # ---------------------------------------------------------------- load, save, check
 
 def images(day):
@@ -334,7 +405,8 @@ def load(day):
                 if hint_of(s[side]) is not None:
                     s[side] = ""
     return {"date": day, "folder": fx_dir(day).name, "fields": fields, "hints": hints, "sections": sections,
-            "notes": load_notes(day, [s["id"] for s in sections]), "ours": load_ours(day), "images": images(day),
+            "notes": load_notes(day, [s["id"] for s in sections]), "letter": load_letter(day), "letter_hints": letter_defaults(day, sections),
+            "ours": load_ours(day), "images": images(day),
             "draft": values.get("published") is False, "rev": revision(day), "checks": checks(day)}
 
 
@@ -366,6 +438,7 @@ def save(day, model):
     write(post_path(day), f"---\n{front}---\n\n{text}\n")
     save_notes(day, ids, model.get("notes") or {})
     save_ours(day, model.get("ours"))
+    save_letter(day, model.get("letter"))
     return {"rev": revision(day), "checks": checks(day)}
 
 
@@ -420,6 +493,7 @@ def finish(day, draft):
         if r.returncode:
             raise Problem("Making the smaller figures failed: " + (r.stderr.strip().splitlines() or ["unknown error"])[-1])
         log = r.stdout.strip()
+        email_photo(day, front_values(split_post(read(post_path(day)))[0]))
     left = [c["text"] for c in checks(day) if c["must"] and not c["ok"]]
     if draft or not left:
         front, body = split_post(read(post_path(day)))
@@ -520,6 +594,10 @@ class Preview:
 
 # ---------------------------------------------------------------- server
 
+# outside scripts (analytics, the sign-up pop-up) and the service worker stay off in the preview
+PREVIEW_CSP = "default-src 'self' data: blob: 'unsafe-inline'; worker-src 'none'; frame-ancestors 'self'"
+
+
 class Handler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
 
@@ -545,6 +623,9 @@ class Handler(BaseHTTPRequestHandler):
             if self.headers.get("Host") not in (f"127.0.0.1:{self.server.server_port}", f"localhost:{self.server.server_port}"):
                 raise Problem("Not allowed.", 403)
             work()
+        except newsletter.NewsletterError as e:
+            self.close_connection = True
+            self.reply({"error": str(e), "exists": isinstance(e, newsletter.DraftExists)}, status=400)
         except Problem as e:
             self.close_connection = True
             self.reply({"error": str(e)}, status=e.status)
@@ -579,6 +660,10 @@ class Handler(BaseHTTPRequestHandler):
             self.reply({"posts": days})
         elif path == "/api/post":
             self.reply(load(self.day(query.get("date", [""])[0])))
+        elif path == "/newsletter":
+            page = letter_html(self.day(query.get("date", [""])[0]), local=True)[0]
+            page = re.sub(r'href="[^"]*"', 'href="#"', page).replace("*|LIST_ADDRESSLINE|*", "(your mailing address, added by Mailchimp)")
+            self.reply(page.encode("utf-8"), "text/html", extra=[("Content-Security-Policy", PREVIEW_CSP)])
         else:
             self.static(path.lstrip("/"))
 
@@ -590,10 +675,8 @@ class Handler(BaseHTTPRequestHandler):
         allowed = built or path in ("style.css", "posts/post-style.css") or path.startswith("assets/")
         if not allowed or not f.is_relative_to(base.resolve() if built else (ROOT / path.split("/")[0]).resolve()) or not f.is_file():
             raise Problem("Not found.", 404)
-        # outside scripts (analytics, the sign-up pop-up) and the service worker stay off in the preview
-        csp = "default-src 'self' data: blob: 'unsafe-inline'; worker-src 'none'; frame-ancestors 'self'"
         self.reply(f.read_bytes(), mimetypes.guess_type(f.name)[0] or "application/octet-stream",
-                   extra=[("Content-Security-Policy", csp)] if built else [])
+                   extra=[("Content-Security-Policy", PREVIEW_CSP)] if built else [])
 
     def post(self):
         if not secrets.compare_digest(self.headers.get("X-Editor-Token", ""), self.server.token):
@@ -618,6 +701,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self.reply(save(day, data))
             if url.path == "/api/pick":
                 return self.reply(pick(day, data.get("name", "")))
+            if url.path == "/api/newsletter":
+                return self.reply(draft_letter(day, data.get("replace") is True))
             if url.path == "/api/finish":
                 return self.reply(finish(day, bool(data.get("draft"))))
         raise Problem("Not found.", 404)
