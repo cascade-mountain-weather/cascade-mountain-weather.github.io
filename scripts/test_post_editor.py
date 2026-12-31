@@ -100,7 +100,7 @@ def main():
         for s in p["sections"]:
             s["text"] = "Written."
         by["recap"].update(text='First *para* with `code`, 5 < 6 & "quotes".\n\n[[fig: my-map-1.png]]\n\n[[fig: my-map-1-2.png]]\n\nSecond para.\n\n### Small heading\n\n- a\n- b',
-                           figs={"my-map-1.png": {"alt": 'Say "hi" <b>', "caption": "NBM & HRRR, <10 in"}, "my-map-1-2.png": {"alt": "Red", "caption": "Red"}})
+                           figs={"my-map-1.png": {"alt": 'Say "hi" <b>', "caption": "NBM & HRRR, <10 in", "size": ""}, "my-map-1-2.png": {"alt": "Red", "caption": "Red", "size": "full"}})
         by["winners"].update(up="Mt. Baker: deep, 30-40 in\nFriday: go", down="", text="**Best bet this weekend:** Friday")
         p["notes"]["recap"] = "- what fell / where: lots\n2. not a heading"
         p["ours"]["sites"][0].update(days=["4-6", "", "2"], total="8-12")
@@ -126,7 +126,7 @@ def main():
         page = call("GET", built["url"])[1].decode()
         for want in ("<h2>1. State of the Snowpack</h2>", "<h2>7. Long-Term Outlook</h2>", '<a href="#winners">Recommended Spots</a>',
                      "<strong>Mt. Baker</strong>: deep", "(NBM 19Z)", "20270128_fx/plume_data.json", "by hand.",
-                     "Say &quot;hi&quot; &lt;b&gt;", "low-confidence territory"):
+                     "Say &quot;hi&quot; &lt;b&gt;", 'class="figure-slot size-full"', "low-confidence territory"):
             assert want in page, want
         assert "Losers" not in page and "[UPDATE" not in page and "markdown=" not in page and "{#" not in page
         assert page.count("<details") == page.count("</details>") and page.count("<div") == page.count("</div>")
@@ -144,6 +144,77 @@ def main():
         text = pe.read(post)
         assert "New caption" in text and "data-full" in text and "thumbnail_web" in text and "published:" not in text
         assert call("POST", "/api/finish" + q, {"draft": True})[1]["post"]["draft"]
+
+        # combining figures, and loops (from the site's own files, so nothing is downloaded)
+        figs = [{"name": "my-map-1.png"}, {"name": "local wind.png", "candidate": True}]
+        side = call("POST", "/api/combine" + q, {"figures": figs, "stacked": False, "gap": 12})[1]["name"]
+        tall = call("POST", "/api/combine" + q, {"figures": figs, "stacked": True, "gap": 0})[1]["name"]
+        assert Image.open(pe.fx_dir(DAY) / side).size == (3012, 750) and Image.open(pe.fx_dir(DAY) / tall).size == (2400, 2400)
+        assert call("POST", "/api/combine" + q, {"figures": figs[:1]})[0] == 400
+        (root / "assets" / "data").mkdir(parents=True)
+        for i, c in enumerate(("red", "green", "blue", "orange")):
+            (root / "assets" / "data" / f"f{i}.png").write_bytes(png(c, (901, 601)))
+        site = f"http://127.0.0.1:{port}/assets/"
+        urls = [f"{site}data/f{i}.png" for i in range(5)]   # the last is missing
+        assert call("POST", "/api/loop/check" + q, {"urls": [urls[0], urls[4], site + "../.git_token", "file:///etc/hosts"]})[1] == {"sizes": [[901, 601], None, None, None]}
+        spec = {"frames": [{"url": u, "label": "Fri Jan 29 4 PM PST"} for u in urls], "seconds": 0.5, "name": "UW <b>wind</b>", "source": "Source: UW", "width": 600}
+        d = call("POST", "/api/loop/make" + q, spec)[1]
+        gif = Image.open(pe.fx_dir(DAY) / "candidates" / d["name"])
+        assert d["name"] == "uw-wind.gif" and (d["frames"], d["missing"], gif.n_frames) == (4, 1, 4) and gif.width == 600 and gif.height > 400
+        r = call("POST", "/api/combine" + q, {"figures": [{"name": "uw-wind.gif", "candidate": True}, figs[0]], "stacked": True})[1]
+        assert Image.open(pe.fx_dir(DAY) / r["name"]).n_frames == 4
+        cropped = call("POST", "/api/loop/make" + q, dict(spec, strip=False, crop={"w": 100, "h": 50, "parts": [[0, 0, 200, 100, 0, 0, 100, 50]]}))[1]
+        assert (cropped["name"], cropped["width"], cropped["height"]) == ("uw-wind-2.gif", 100, 50)
+        assert call("POST", "/api/loop/make" + q, dict(spec, frames=spec["frames"] * 40))[0] == 400
+        try:
+            import imageio_ffmpeg
+        except ImportError:
+            print("skipped the MP4 check (imageio-ffmpeg is not installed)")
+        else:
+            d = call("POST", "/api/loop/make" + q, dict(spec, kind="mp4", shape="post"))[1]
+            film = imageio_ffmpeg.read_frames(str(pe.fx_dir(DAY) / "candidates" / d["name"]))
+            meta = next(film)
+            film.close()
+            assert meta["size"] == (1080, 1350) and meta["codec"] == "h264" and meta["duration"] >= 8, meta
+
+        # the key may have been saved as UTF-16
+        keyfile = root / "key"
+        keyfile.write_text("a" * 32 + "-us6\n", encoding="utf-16")
+        pe.newsletter.KEY_FILE = keyfile
+        assert pe.newsletter.read_key() == "a" * 32 + "-us6"
+
+        # newsletter: built from the post, kept across a save, and only ever a draft (Mailchimp and the live site are faked)
+        p = call("GET", "/api/post" + q)[1]
+        assert p["letter_hints"] == {"subject": "CMW weekend forecast for January 29-31", "tip": "Friday"}
+        p["letter"].update(preview="Snow & wind", points="One **big** <b>\n\nTwo [map](https://example.com/a?b=1&c=2)")
+        assert call("POST", "/api/save" + q, p)[0] == 200 and call("GET", "/api/post" + q)[1]["letter"] == p["letter"]
+        page = call("GET", "/newsletter" + q)[1].decode()
+        assert "January 29-31 Weekend Forecast" in page and "my-map-1-email.jpg" in page and "{{" not in page and "&lt;b&gt;" in page
+        assert (pe.fx_dir(DAY) / "web" / "my-map-1-email.jpg").exists()
+        news, sent_calls, campaigns, live = pe.newsletter, [], [], []
+
+        def fake(method, path, body=None):
+            sent_calls.append((method, path.split("?")[0], body))
+            if path.startswith("/lists"):
+                return {"lists": [{"id": "L", "campaign_defaults": {"from_name": "CMW", "from_email": "a@example.com"}}]}
+            if method == "GET":
+                return {"campaigns": campaigns}
+            return {"id": "C"}
+        news.mailchimp, news.read_key, news.is_live = fake, lambda: "x-us1", lambda url: url in live
+        assert "not on the live site" in call("POST", "/api/newsletter" + q, {})[1]["error"] and not sent_calls
+        live += [f"{news.SITE}/posts/{DAY}-weekend-forecast.html"]
+        assert "photo" in call("POST", "/api/newsletter" + q, {})[1]["error"]
+        live += [f"{news.SITE}/assets/images/20270128_fx/web/my-map-1-email.jpg"]
+        assert call("POST", "/api/newsletter" + q, {}) == (200, {"title": "January 29-31 Weekend Forecast"})
+        assert [c[:2] for c in sent_calls] == [("GET", "/lists"), ("GET", "/campaigns"), ("POST", "/campaigns"), ("PUT", "/campaigns/C/content")]
+        content = sent_calls[-1][2]["html"]
+        assert "*|UNSUB|*" in content and "*|LIST_ADDRESSLINE|*" in content and 'src="/' not in content and live[1] in content
+        campaigns.append({"id": "D", "status": "save", "create_time": "2027-01-28T00:00:00", "settings": {"title": "January 29-31 Weekend Forecast"}})
+        assert call("POST", "/api/newsletter" + q, {})[1]["exists"] is True
+        assert call("POST", "/api/newsletter" + q, {"replace": True})[0] == 200 and sent_calls[-2][:2] == ("PATCH", "/campaigns/D")
+        campaigns[0]["status"] = "sent"
+        assert "already been sent" in call("POST", "/api/newsletter" + q, {"replace": True})[1]["error"]
+        assert not any("actions" in c[1] for c in sent_calls)
         print("ok: post editor")
     finally:
         server.shutdown()
