@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "generated_utc": "2027-01-01T02:06Z",
+ "generated_utc": "2027-01-01T08:05Z",
  "window_hours": 6,
  "units": "inches of snow per 6-hour window",
  "notes": [
@@ -11,10 +11,8 @@
  "models": {
   "uw_wrf": {
    "label": "UW WRF (1.33 km)",
-   "cycle_utc": "2026-12-31T12:00Z",
+   "cycle_utc": "2027-01-01T00:00Z",
    "window_end_utc": [
-    "2026-12-31T18:00Z",
-    "2027-01-01T00:00Z",
     "2027-01-01T06:00Z",
     "2027-01-01T12:00Z",
     "2027-01-01T18:00Z",
@@ -24,24 +22,96 @@
     "2027-01-02T18:00Z",
     "2027-01-03T00:00Z",
     "2027-01-03T06:00Z",
-    "2027-01-03T12:00Z"
+    "2027-01-03T12:00Z",
+    "2027-01-03T18:00Z",
+    "2027-01-04T00:00Z"
    ],
    "sites": {
     "Mt. Baker": {
      "km_to_grid_point": 0.5,
      "snow": [
       0.02,
-      0.0,
-      0.0,
-      0.36,
-      0.17,
+      0.01,
+      0.02,
       0.14,
-      0.13,
-      0.24,
-      0.5,
-      0.07,
-      0.04,
-      0.72
+      1.03,
+      0.41,
+      0.03,
+      0.01,
+      0.0,
+      0.0,
+      4.34,
+      2.91
+     ],
+     "precip": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ],
+     "total_range": [
+      8.0,
+      9.51
+     ]
+    },
+    "Washington Pass": {
+     "km_to_grid_point": 0.6,
+     "snow": [
+      0.02,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.01,
+      2.4,
+      0.41
+     ],
+     "precip": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ],
+     "total_range": [
+      2.83,
+      4.0
+     ]
+    },
+    "Stevens Pass": {
+     "km_to_grid_point": 1.7,
+     "snow": [
+      0.02,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.67,
+      0.71,
+      1.03
      ],
      "precip": [
       null,
@@ -62,91 +132,196 @@
       2.83
      ]
     },
-    "Washington Pass": {
-     "km_to_grid_point": 0.6,
-     "snow": [
-      0.02,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.34,
-      0.35,
-      0.01,
-      0.01,
-      0.02,
-      0.06,
-      0.16
-     ],
-     "precip": [
-      null,
-      null,
-      null,
-      null,
-      null,
-      null,
-      null,
-      null,
-      null,
-      null,
-      null,
-      null
-     ],
-     "total_range": [
-      1.0,
-      1.41
-     ]
-    },
-    "Stevens Pass": {
-     "km_to_grid_point": 1.7,
-     "snow": [
-      0.02,
-      0.0,
-      0.0,
-      0.0,
-      0.03,
-      0.21,
-      0.09,
-      0.07,
-      0.18,
-      0.06,
-      0.02,
-      0.59
-     ],
-     "precip": [
-      null,
-      null,
-      null,
-      null,
-      null,
-      null,
-      null,
-      null,
-      null,
-      null,
-      null,
-      null
-     ],
-     "total_range": [
-      1.0,
-      1.41
-     ]
-    },
     "Hurricane Ridge": {
      "km_to_grid_point": 0.2,
      "snow": [
-      0.35,
-      0.02,
-      1.27,
-      0.37,
-      0.43,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.03,
+      0.42,
+      0.18,
       0.07,
-      1.63
+      0.02,
+      0.01,
+      0.0,
+      0.0,
+      0.01,
+      0.02,
+      0.8,
+      3.59,
+      5.01
+     ],
+     "precip": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ],
+     "total_range": [
+      9.51,
+      11.31
+     ]
+    },
+    "Blewett Pass": {
+     "km_to_grid_point": 1.2,
+     "snow": [
+      0.02,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.36,
+      1.21,
+      0.06
+     ],
+     "precip": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ],
+     "total_range": [
+      1.41,
+      2.0
+     ]
+    },
+    "Snoqualmie Pass": {
+     "km_to_grid_point": 1.8,
+     "snow": [
+      0.02,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.72,
+      0.37,
+      2.94
+     ],
+     "precip": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ],
+     "total_range": [
+      2.83,
+      4.0
+     ]
+    },
+    "Crystal": {
+     "km_to_grid_point": 0.2,
+     "snow": [
+      0.02,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.01,
+      0.07,
+      2.42,
+      2.06,
+      2.57
+     ],
+     "precip": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ],
+     "total_range": [
+      6.73,
+      8.0
+     ]
+    },
+    "Paradise": {
+     "km_to_grid_point": 1.2,
+     "snow": [
+      0.02,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.01,
+      0.04,
+      2.65,
+      1.69,
+      3.32
+     ],
+     "precip": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ],
+     "total_range": [
+      6.73,
+      8.0
+     ]
+    },
+    "White Pass": {
+     "km_to_grid_point": 1.5,
+     "snow": [
+      0.02,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1.7,
+      2.09,
+      0.42
      ],
      "precip": [
       null,
@@ -167,181 +342,6 @@
       4.76
      ]
     },
-    "Blewett Pass": {
-     "km_to_grid_point": 1.2,
-     "snow": [
-      0.02,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.34
-     ],
-     "precip": [
-      null,
-      null,
-      null,
-      null,
-      null,
-      null,
-      null,
-      null,
-      null,
-      null,
-      null,
-      null
-     ],
-     "total_range": [
-      0.25,
-      0.5
-     ]
-    },
-    "Snoqualmie Pass": {
-     "km_to_grid_point": 1.8,
-     "snow": [
-      0.02,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.03,
-      0.2,
-      0.41,
-      0.04,
-      0.03,
-      0.4
-     ],
-     "precip": [
-      null,
-      null,
-      null,
-      null,
-      null,
-      null,
-      null,
-      null,
-      null,
-      null,
-      null,
-      null
-     ],
-     "total_range": [
-      1.0,
-      1.41
-     ]
-    },
-    "Crystal": {
-     "km_to_grid_point": 0.2,
-     "snow": [
-      0.02,
-      0.0,
-      0.0,
-      0.34,
-      0.04,
-      0.77,
-      0.02,
-      0.04,
-      0.4,
-      0.03,
-      0.02,
-      1.85
-     ],
-     "precip": [
-      null,
-      null,
-      null,
-      null,
-      null,
-      null,
-      null,
-      null,
-      null,
-      null,
-      null,
-      null
-     ],
-     "total_range": [
-      2.83,
-      4.0
-     ]
-    },
-    "Paradise": {
-     "km_to_grid_point": 1.2,
-     "snow": [
-      0.02,
-      0.01,
-      0.03,
-      0.21,
-      0.08,
-      0.37,
-      0.05,
-      0.43,
-      0.43,
-      0.05,
-      0.04,
-      1.47
-     ],
-     "precip": [
-      null,
-      null,
-      null,
-      null,
-      null,
-      null,
-      null,
-      null,
-      null,
-      null,
-      null,
-      null
-     ],
-     "total_range": [
-      2.83,
-      4.0
-     ]
-    },
-    "White Pass": {
-     "km_to_grid_point": 1.5,
-     "snow": [
-      0.02,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.0,
-      0.01,
-      0.08,
-      0.21,
-      0.03,
-      0.01,
-      0.36
-     ],
-     "precip": [
-      null,
-      null,
-      null,
-      null,
-      null,
-      null,
-      null,
-      null,
-      null,
-      null,
-      null,
-      null
-     ],
-     "total_range": [
-      0.5,
-      1.0
-     ]
-    },
     "Mission Ridge": {
      "km_to_grid_point": 0.4,
      "snow": [
@@ -354,9 +354,9 @@
       0.0,
       0.0,
       0.0,
-      0.0,
-      0.0,
-      0.34
+      0.36,
+      1.64,
+      0.37
      ],
      "precip": [
       null,
@@ -373,25 +373,25 @@
       null
      ],
      "total_range": [
-      0.25,
-      0.5
+      2.0,
+      2.83
      ]
     },
     "Mt. Hood": {
      "km_to_grid_point": 0.5,
      "snow": [
       0.02,
-      1.16,
-      0.01,
+      0.34,
       0.0,
       0.0,
-      0.01,
-      0.03,
-      0.1,
-      0.19,
-      0.06,
       0.0,
-      1.75
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      3.13,
+      1.69,
+      0.03
      ],
      "precip": [
       null,
@@ -408,8 +408,8 @@
       null
      ],
      "total_range": [
-      2.83,
-      4.0
+      4.76,
+      5.66
      ]
     }
    }
