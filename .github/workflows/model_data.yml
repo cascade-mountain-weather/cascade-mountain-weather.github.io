@@ -4,6 +4,7 @@ name: Update Model Forecast Data
 #   nbm_plume.py -> assets/data/nbm_plumes.json      NBM snowfall and precipitation plumes
 #   hires_plume.py -> assets/data/hires_plumes.json  HRRR and HRDPS plumes
 #   uw_snow_maps.py -> assets/data/uw_snow.json      UW WRF snowfall, read from UW's map images (no Herbie; 00Z and 12Z runs)
+#   uw_wind_maps.py -> assets/data/uw_wind.json      UW WRF wind and gusts for the point forecast table, read the same way
 #   wn3_snow.py -> data/forecasts/wn3/               WeatherNext 3 ensemble snowfall totals, one file per run, kept for scoring
 #   meteograms.py -> assets/data/meteograms.json     home-page point forecast (NBM, HRRR, RRFS, HRDPS)
 # Each script takes the newest complete cycle of its model, so one run time serves all of them.
@@ -64,6 +65,12 @@ jobs:
         timeout-minutes: 5
         run: python scripts/uw_snow_maps.py
 
+      - name: Read UW WRF wind and gusts from its maps
+        id: uw_wind
+        continue-on-error: true
+        timeout-minutes: 5
+        run: python scripts/uw_wind_maps.py
+
       - name: Save the WeatherNext 3 snowfall totals
         # for scoring later; a third-party site, so a failure is a warning and does not turn the job red
         continue-on-error: true
@@ -80,7 +87,7 @@ jobs:
         run: |
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
-          git add assets/data/nbm_plumes.json assets/data/hires_plumes.json assets/data/uw_snow.json assets/data/plume_live.json data/forecasts/wn3
+          git add assets/data/nbm_plumes.json assets/data/hires_plumes.json assets/data/uw_snow.json assets/data/uw_wind.json assets/data/plume_live.json data/forecasts/wn3
           git commit -m "Update model forecast data [skip ci]" || echo "No changes to commit"
           git pull --rebase --autostash origin main
           git push origin HEAD:main
@@ -99,7 +106,7 @@ jobs:
           git push origin HEAD:main
 
       - name: Fail the job if any build step failed
-        if: steps.nbm.outcome != 'success' || steps.hires.outcome != 'success' || steps.uw_snow.outcome != 'success' || steps.plume_live.outcome != 'success' || steps.meteograms.outcome != 'success'
+        if: steps.nbm.outcome != 'success' || steps.hires.outcome != 'success' || steps.uw_snow.outcome != 'success' || steps.uw_wind.outcome != 'success' || steps.plume_live.outcome != 'success' || steps.meteograms.outcome != 'success'
         run: |
-          echo "nbm: ${{ steps.nbm.outcome }}, hires: ${{ steps.hires.outcome }}, uw_snow: ${{ steps.uw_snow.outcome }}, meteograms: ${{ steps.meteograms.outcome }}"
+          echo "nbm: ${{ steps.nbm.outcome }}, hires: ${{ steps.hires.outcome }}, uw_snow: ${{ steps.uw_snow.outcome }}, uw_wind: ${{ steps.uw_wind.outcome }}, meteograms: ${{ steps.meteograms.outcome }}"
           exit 1
