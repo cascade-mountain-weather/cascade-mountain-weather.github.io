@@ -371,9 +371,15 @@ function leadCard() {
   draw();
   return card;
 }
+function down(e) {   // Enter goes to the same column of the next area, Shift+Enter back up
+  if (e.key !== 'Enter' || e.isComposing) return;
+  e.preventDefault();
+  const td = e.target.closest('td'), row = td && td.parentNode[e.shiftKey ? 'previousElementSibling' : 'nextElementSibling'];
+  if (row) row.cells[td.cellIndex].querySelector('input').select();
+}
 function totals() {
   const o = post.ours;
-  if (!o) return el('p', { className: 'small', textContent: 'Your totals table shows up here once the snow map data is saved (command in the checklist below), then reload the page.' });
+  if (!o) return el('p', { className: 'small', textContent: 'Restart the editor to fill in your totals here.' });
   const range = /^\s*\d+(\.\d+)?(\s*[-–—]\s*\d+(\.\d+)?)?\s*$/;
   const cell = (obj, key, label) => {
     const box = field('', obj, key, { on: t => t.classList.toggle('odd', !!t.value.trim() && !range.test(t.value)) });
@@ -382,8 +388,8 @@ function totals() {
     return el('td', {}, box);
   };
   return el('div', {}, el('h3', { textContent: 'Your forecast (inches)', style: 'margin:.8rem 0 0;font-size:1rem' }),
-    el('p', { className: 'small', textContent: 'A number or a range like 8-12. Leave a box empty rather than guess. Anything else is not scored and turns amber.' }),
-    el('div', { className: 'scroll' }, el('table', {},
+    el('p', { className: 'small', textContent: 'A number or a range like 8-12. Leave a box empty rather than guess. Anything else is not scored and turns amber. Enter moves down, Tab moves across. Saved as you type.' }),
+    el('div', { className: 'scroll' }, el('table', { onkeydown: down },
       el('thead', {}, el('tr', {}, ...['Area', ...o.days, 'Weekend snow', 'Liquid'].map(t => el('th', { textContent: t, scope: 'col' })))),
       el('tbody', {}, ...o.sites.map(s => el('tr', {}, el('th', { textContent: s.name, scope: 'row' }),
         ...s.days.map((_, i) => cell(s.days, i, `${s.name} ${o.days[i] || i + 1}`)), cell(s, 'total', s.name + ' weekend snow'), cell(s, 'precip', s.name + ' liquid')))))));

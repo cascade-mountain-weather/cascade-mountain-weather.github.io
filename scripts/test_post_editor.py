@@ -90,6 +90,20 @@ def main():
         assert (pe.fx_dir(DAY) / "candidates" / "local wind.png").exists()
         assert call("POST", "/api/pick" + q, {"name": "../../../../.git_token"})[0] == 400
 
+        # our totals: the table is there before any file is, an untouched one writes nothing, and what is typed is what gets scored
+        path = pe.fx_dir(DAY) / "ours.json"
+        p = call("GET", "/api/post" + q)[1]
+        assert p["ours"]["days"] == ["Fri", "Sat", "Sun"] and len(p["ours"]["sites"]) >= 9 and not path.exists()
+        p["rev"] = call("POST", "/api/save" + q, p)[1]["rev"]
+        assert not path.exists()
+        p["ours"]["sites"][0].update(days=["4-6", "", "2"], total="8-12")
+        assert call("POST", "/api/save" + q, p)[0] == 200
+        import score_forecast
+        score_forecast.FX_DIR = pe.fx_dir(DAY).parent
+        scored = score_forecast.load_ours_json(pe.friday(DAY).isoformat())
+        assert {k: list(v) for k, v in scored["Mt. Baker"].items()} == {"total": [8, 12], "day1": [4, 6], "day3": [2, 2]}, scored["Mt. Baker"]
+        assert [f"{t:%a %H}" for t in scored["_windows"]["total"]] == ["Fri 00", "Mon 12"]
+
         # awkward writing survives a save and a load exactly
         ours = {"_windows": {"days": [{"label": d} for d in ("Fri", "Sat", "Sun")]}, "Mt. Baker": {"days": ["—"] * 3, "total": "—", "precip": "—"}}
         (pe.fx_dir(DAY) / "ours.json").write_text(json.dumps(ours, ensure_ascii=False), encoding="utf-8")
